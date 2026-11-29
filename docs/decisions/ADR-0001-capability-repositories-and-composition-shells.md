@@ -44,3 +44,7 @@ The default runtime remains a modular monolith. A separate repository does not m
 A new repository requires a cohesive artefact responsibility and independent-development justification under ADR-0019. Microscopic repositories are discouraged.
 
 The combined dependency graph (including contract requirements and direct Nuxt extension edges) must remain acyclic. Capability services are connected through their public ports by the host's composition call ([ADR-0012](ADR-0012-trivial-composition.md)), never by mutual domain dependencies. Deliberate Nuxt `extends` for documented public framework contributions and schema-validated specialisation are permitted under [ADR-0016](ADR-0016-controlled-layer-specialisation-and-composition.md); this does not grant access to private implementation or alter domain ownership.
+
+## Installation architecture supplement (29 November 2026)
+
+Owner-approved direction, subject to governing adoption of this change. Apply [Installation Architecture](../architecture/installation-architecture.md). Every operational installation has exclusive supporting physical or virtual infrastructure (or an exclusive set), subject to the non-operational test exception. The host composition owns initialisation and durable technical coordination, not source-owned domain facts; federation preserves installation independence.

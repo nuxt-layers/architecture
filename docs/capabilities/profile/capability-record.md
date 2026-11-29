@@ -207,3 +207,7 @@ These are **conceptual acceptance criteria**, not reports of executed tests. CI 
 ## FAC-D01 — Party authority
 
 [Party](../party/capability-record.md) owns scoped legal/commercial party references, not canonical Profile descriptors. Profile supplies only purpose-authorised descriptive/contact projections by opaque reference. Party may own minimised necessary accountless contact facts only where no existing owner supplies them; no copying a canonical Profile or global cross-tenant matching.
+
+## Installation security domains (29 November 2026)
+
+Apply [Installation Architecture](../../architecture/installation-architecture.md). Retain personal-data ownership for administrators and application users; provisioning paths and privileges do not change Profile's ownership boundary. These are conceptual conformance requirements, not claims of implemented interfaces.

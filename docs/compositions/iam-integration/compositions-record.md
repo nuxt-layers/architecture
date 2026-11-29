@@ -253,3 +253,7 @@ The [application-test-template](../../../RESOURCES.md#application-test-template-
 ## Profile approved decisions — bounded reciprocal alignment (22 November 2026)
 
 **Owner-approved Profile PRO-01/04/05, 22 November 2026.** IAM Integration is the single global cross-capability rights-case coordinator, receiving source-owned disposition from Profile and independent owners, not duplicating their records. Coordinate Identity-owned duplicate/orphan account claiming, Authentication assurance, Authorisation decisions, user notices, dispute/appeal and source-by-source authorised transfers. Profile contributes minimal verification and its own data reconciliation; legacy published Profile multi-part coordination requires planned contract migration, not unilateral removal. A claim never resurrects an erased person. See [Profile's canonical contract](../../capabilities/profile/capability-record.md#approved-conceptual-decisions-and-remaining-verification). This records approved principles, not implemented new APIs or a completed review of this neighbour.
+
+## Installation security domains (29 November 2026)
+
+Apply [Installation Architecture](../../architecture/installation-architecture.md). Provide reusable public IAM orchestration for owner activation, administrator invitation, delegation, revocation and recovery; host composition owns overall initialisation and technical state. No circular dependency or duplicate source facts. These are conceptual conformance requirements, not claims of implemented interfaces.

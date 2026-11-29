@@ -356,3 +356,7 @@ Proposed elaboration above is ready for review in this draft PR; it does not set
 ## Final completeness approval reconciliation
 
 IDN-04–08 conceptual alignment approved: qualified directory facts, independent revocation reconciliation, guarded tenant onboarding and recovery, Party/Verification/legal authority split and protected tenant lifecycle. IDN-09 remains technical investigation. No new IAM emergency powers. Earlier provisional status statements describe historical review stages only where superseded by the explicit approvals above.
+
+## Installation security domains (29 November 2026)
+
+Apply [Installation Architecture](../../architecture/installation-architecture.md). Identity retains identity, personal-group, membership and tenant facts; support authorised initial owner establishment and invitation-based administrator activation without exposing privileged provisioning to self-service. Installation ownership is distinct from tenant ownership. These are conceptual conformance requirements, not claims of implemented interfaces.

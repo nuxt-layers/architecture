@@ -558,3 +558,7 @@ The owning capability requests a current resource/action-scoped server-side Auth
 **Status: Workflow-side conceptual design owner-approved (WF-01–08, 23 November 2026); not new approval of this neighbouring capability or an implemented integration.** [Workflow's idealised public contract](../workflow/capability-record.md) keeps human review-route definitions, approver eligibility/assignment, delegation and qualified approval evidence with Workflow; each originator retains its own authoritative source record and final decision. Authorisation supplies current, resource-aware permission decisions and governs grants; Workflow checks eligibility, step-up, independence and routes decisions without issuing roles or replacing access decisions.
 
 Dependencies are host-composed public ports/events, not private storage or automatic package imports. Resolve concurrent draft changes against latest master before merging.
+
+## Installation security domains (29 November 2026)
+
+Apply [Installation Architecture](../../architecture/installation-architecture.md). Enforce independently authorised installation administration and business contexts, scoped delegation and no implicit cross-domain or cross-tenant rights. These are conceptual conformance requirements, not claims of implemented interfaces.

@@ -49,3 +49,7 @@ Privacy follows data protection by design: storage and access technologies, tele
 ## 6. Change
 
 A change to an invariant, the contract model, a dependency rule or an ecosystem-wide standard needs an ADR or a revision of the governing document. Compatibility and migration are always explicit; during development consumers integrate the latest accepted `master` under ADR-0008.
+
+## Installation independence
+
+Every operational installation MUST occupy an exclusive physical or virtual infrastructure environment or set of environments, with independent operational and security authority. Federation is explicit collaboration, not shared internal infrastructure. Apply [Installation Architecture](../architecture/installation-architecture.md), including its controlled non-operational development exception.

@@ -360,3 +360,7 @@ Dependencies are host-composed public ports/events, not private storage or autom
 ## Final completeness approval reconciliation
 
 CFG-01–04 are now approved: registered settings/resolution and revision authority; typed qualified effective values; source-owner validation and protected change/rollback; public ports and optional presentation. Earlier CFG-05–08-only approval is historical, not the current limit. Earlier provisional status statements describe historical review stages only where superseded by the explicit approvals above.
+
+## Installation security domains (29 November 2026)
+
+Apply [Installation Architecture](../../architecture/installation-architecture.md). Own approved initial settings and operational policy values, not installation ownership, authorisation or applied lifecycle coordination state. These are conceptual conformance requirements, not claims of implemented interfaces.

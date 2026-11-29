@@ -182,3 +182,7 @@ Reporting consumes separately authorised operational metric series, traces/SLI a
 ## `site-hosting` reciprocal interface — 23 November 2026 (SH-01–SH-06 owner-approved concept; integration unverified; PR #135)
 
 Site Hosting supplies qualified domain verification and request-resolution health, rejection/latency counts, planned versus applied proxy-route readiness and last-observed timestamps. Observability owns metrics/traces/alerts, not the domain claim source, Audit accountability or provider TLS authority. Unverified/stale provider evidence is not healthy-by-default. [Proposed Site Hosting contract](../site-hosting/services-record.md).
+
+## Installation security domains (29 November 2026)
+
+Apply [Installation Architecture](../../architecture/installation-architecture.md). Separate infrastructure operator control from scoped application health; provide qualified evidence and escalation without implicit infrastructure or tenant-data access. These are conceptual conformance requirements, not claims of implemented interfaces.

@@ -126,3 +126,22 @@ A suite's integration repository composes its members only after their independe
 ## Installation architecture supplement (29 November 2026)
 
 Owner-approved direction, subject to governing adoption of this change. Apply [Installation Architecture](../architecture/installation-architecture.md). Reusable first-start orchestration must use documented public contracts, retain the applicable capability-specific integration budget and avoid circular bootstrap dependencies. The host owns overall technical coordination, not other owners' authoritative state. No change to shared shapes or integration ceilings.
+
+## Mandatory dependencies and provider neutrality (29 November 2026)
+
+Owner-approved clarification, subject to adoption of this amendment. The following requirements apply to all applicable artefacts; they do not create a shared persistence capability or change the shared port shapes, schema ownership or composition budget.
+
+| Ref | Normative requirement |
+|---|---|
+| DEP-01 | Declare every functional dependency required for the selected operating mode, including data persistence and other infrastructure resources. A dependency is optional only when its absence preserves the documented mandatory behaviour. |
+| DEP-02 | Consume dependencies through published, version-compatible contracts. Declare infrastructure requirements in the applicable machine-readable [requirements manifest](../../schemas/infrastructure-requirements.schema.json) and document ports in the owning `CONTRACT.md`. |
+| DEP-03 | Implementations are replaceable by conforming implementations within the accepted compatibility boundary. Provider-neutral does not mean database-engine-independent where an accepted contract requires PostgreSQL or a particular protocol. |
+| DEP-04 | Use provisioned infrastructure for integrated development when available; resolve the environment via the canonical infrastructure catalogue and verify compatibility and readiness. |
+| DEP-05 | Test fakes and fixtures are explicitly selected, isolated and refused in operational configuration. They cannot substitute for real-provider functional acceptance; disposable conforming services may be used in CI. |
+| DEP-06 | Validate mandatory dependency configuration, compatibility and readiness before admitting affected operations. Fail safely and report unavailable/degraded/uncertain accurately; never silently replace mandatory persistence with ephemeral state or claim success without evidence. |
+| DEP-07 | Where presentation is supplied, its data controls consume the artefact's real public query/command interfaces, backed by conforming data services. Fixture-only GUI evidence does not establish integrated acceptance. |
+| DEP-08 | The host binds declared ports to scoped, compatible resources and owns infrastructure lifecycle; the artefact owns its stores, migrations, data semantics, authorisation and failure behaviour. |
+
+Headless means no mandatory GUI, not no mandatory data layer. Independent reuse means independent composition through a contract, not operation without its prerequisites. Stateless libraries and genuinely stateless capabilities need not acquire artificial persistence. Optional external sinks and deployment tools remain optional unless a selected operating mode requires them.
+
+Apply [ADR-0002](ADR-0002-composition-supplied-persistence-and-capability-owned-schemas.md) for persistence. The explicit development/test fallback allowance in ADR-0002 is restricted to isolated fixture work; it is not a conforming operational mode or real-provider acceptance. A missing Logging store must not cause another owner's already committed transaction to be undone; report diagnostic failure independently.

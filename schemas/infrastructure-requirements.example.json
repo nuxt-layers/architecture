@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "artefact": "example",
+  "requirements": [
+    {
+      "id": "owned-database",
+      "kind": "database",
+      "port": "database",
+      "contract": "CONTRACT.md",
+      "compatibility": "pg-compatible connection; PostgreSQL 18; owner-scoped roles and migrations",
+      "optional": false,
+      "failureBehavior": "Refuse affected operations and report unavailable until the store is ready."
+    }
+  ]
+}

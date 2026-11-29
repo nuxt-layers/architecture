@@ -50,7 +50,7 @@ A capability owns its state, business rules and lifecycle. Repositories are sepa
 
 A capability exposes deliberate public interfaces and keeps private implementation replaceable. Consumers must not import another capability's internal files, persistence adapters or database schemas.
 
-Required and optional dependencies, including Nuxt extension edges, must be explicit, directional and acyclic. Optional dependencies have a documented absence mode; required dependencies fail closed when unavailable. A Nuxt extension does not grant ownership or private implementation access (ADR-0016).
+Required and optional dependencies, including Nuxt extension edges, must be explicit, directional and acyclic. Optional dependencies have a documented absence mode; required dependencies fail closed when unavailable. Apply [ADR-0012 DEP-01–08](../decisions/ADR-0012-trivial-composition.md#mandatory-dependencies-and-provider-neutrality-29-november-2026). Data persistence is required whenever owned responsibilities depend upon durable data; headless operation does not remove this requirement. A Nuxt extension does not grant ownership or private implementation access (ADR-0016).
 
 A public contract may offer:
 
@@ -134,6 +134,8 @@ The `requires` entries are contract dependencies, not Nuxt inheritance. Direct `
 
 A framework-independent capability declares its provided contracts, dependencies and entry points in `CONTRACT.md` and package exports. **No new universal manifest schema is imposed here.** A future machine-readable capability registry needs separate schema approval; infrastructure integration libraries remain governed by ADR-0015 and do not need `capability.json`.
 
+Artefacts requiring infrastructure publish a root `infrastructure-requirements.json` conforming to the [infrastructure requirements schema](../../schemas/infrastructure-requirements.schema.json). This separate resource declaration complements existing capability/artefact descriptors without migrating them; infrastructure is not an artefact graph node. Requirements name neutral resource kinds, contract ports and compatibility constraints, not environment-specific endpoints or secrets. Keep the declaration consistent with `CONTRACT.md` and the selected mode; host composition resolves it against the canonical infrastructure catalogue and verifies readiness.
+
 Manifest and contract versions describe interface compatibility and do not require release pins during development (ADR-0008).
 
 ## 5. Self-contained consumer contracts
@@ -168,6 +170,8 @@ A capability proves its published contract, business rules, dependency integrati
 | Minimal consumer | Independent composition from `CONTRACT.md` |
 | Nuxt minimal host | The 50-line budget, Nuxt integration and presentation controls |
 | Application acceptance | Correct operation when capabilities are combined |
+
+Functional acceptance of infrastructure-dependent artefacts uses conforming real providers, including disposable services in CI where appropriate. Test fixtures are not acceptance substitutes. Exercise mandatory provider absence, readiness and compatibility, durable restart/recovery where applicable, and GUI reads/commands against real services via public interfaces. Report fixture-only and real-provider evidence separately.
 
 Nuxt capability layers retain `examples/minimal-host` and CI smoke testing under ADR-0012. A framework-independent capability without a Nuxt adapter uses an independent consumer instead. Intentional Nuxt `extends` requires tests of inherited behaviour, precedence, disabling, duplicate registration and dependency cycles under ADR-0016.
 

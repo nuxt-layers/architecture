@@ -181,3 +181,7 @@ Avoid mandatory bpmn-js/dmn-js editor watermark terms, commercial/open-core addi
 ## Checkout reciprocal conceptual interface — 24 November 2026
 
 **Checkout-side conceptual interface owner-approved (24 November 2026):** Checkout PR #151, [conceptual contract](../checkout/capability-record.md). Checkout requests scoped approval and consumes verified approval evidence; Workflow owns routing/checkpoints, not acceptance or payment authority. Existing approved decisions remain authoritative; host-bound public ports only, no circular imports.
+
+## Installation security domains (29 November 2026)
+
+Apply [Installation Architecture](../../architecture/installation-architecture.md). Support applicable durable execution without making first-start initialisation depend on an already initialised workflow service. These are conceptual conformance requirements, not claims of implemented interfaces.

@@ -932,3 +932,7 @@ Dependencies are host-composed public ports/events, not private storage or autom
 ## Final completeness approval reconciliation
 
 AUD-01–11 recommended conceptual directions approved; risk-based capture and source outbox, independent verification, scoped retention/holds, trusted provenance, native evidence annotations/review without competing investigation authority, qualified external custody, audit-of-audit, schema evolution and scoped reporting. Exact protected capture guarantees, anchors and applicable legal duties require deployment-specific validation; no blanket compliance. Earlier provisional status statements describe historical review stages only where superseded by the explicit approvals above.
+
+## Installation security domains (29 November 2026)
+
+Apply [Installation Architecture](../../architecture/installation-architecture.md). Record attributable installation initialisation, administrative assignment, revocation, ownership transfer, recovery and scoped cross-domain/tenant operations without exposing secrets. These are conceptual conformance requirements, not claims of implemented interfaces.

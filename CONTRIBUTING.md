@@ -4,6 +4,8 @@ Nuxt Layers is an experimental, AI-driven, specification-led open-source enginee
 
 This protocol applies to maintained artefacts and independent consumer and integration repositories adopting the architecture. It describes development process, not a new source of architectural authority. Follow the document hierarchy in [README.md](README.md), accepted ADRs and applicable standards.
 
+Before any machine-assisted development, retrieve and apply [ADR-0021 — Outcome-directed machine-assisted development](docs/decisions/ADR-0021-outcome-directed-machine-assisted-development.md). It governs objective persistence, execution, drift correction and justified termination alongside this protocol. Follow the root [machine-facing instructions](AGENTS.md).
+
 ## Development request
 
 A task may be initiated with:

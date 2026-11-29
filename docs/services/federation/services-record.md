@@ -360,3 +360,7 @@ All findings in this section are agreed conceptual recommendations where express
 ## `site-hosting` reciprocal interface — 23 November 2026 (SH-01–SH-06 owner-approved concept; integration unverified; PR #135)
 
 `site-hosting` offers verified exact-host local site/domain origin and hostname-withdrawal facts; the host supplies trusted ingress/proxy/TLS, while Federation owns optional protocol peer discovery, public endpoint advertisement and remote trust/exchange. Domain control does not authenticate a remote principal or certify content. Both parties should require bounded DNS/redirect/SSRF/rebinding checks and explicit stale/unknown handling. No direct package cycle follows from these reciprocal facts. [Site Hosting proposed contract](../site-hosting/services-record.md).
+
+## Installation independence (29 November 2026)
+
+Apply [Installation Architecture](../../architecture/installation-architecture.md) SEC-16–19. Each Node is an independent operational installation with exclusive infrastructure and independent authority. Peer relationships are explicit, scoped, authenticated and revocable; no shared internal service instances or implicit administrative privileges. Hub participation does not compromise standalone operation or independent lifecycle.

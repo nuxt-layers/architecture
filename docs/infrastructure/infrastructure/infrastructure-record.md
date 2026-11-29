@@ -190,3 +190,7 @@ The governing policy is ADR-0020 and Security Standard §8; this inventory is di
 | [PKCS#11](../../../RESOURCES.md#pkcs11) | Future risk-based hardware token interface; no purchase | Conditional |
 
 Verify exact released versions, complete dependency/licence set, audit scope, side-channel assumptions, supported protocol profiles, negotiation and recovery during implementation. Use standardised TLS implementations; do not compose a bespoke handshake from primitive libraries. No local hardware expenditure.
+
+## Installation exclusivity and administrative domains (29 November 2026)
+
+Apply [Installation Architecture](../../architecture/installation-architecture.md). Infrastructure owns exclusive operational environments, Domain 1 OS/infrastructure-managed identities, deployment, scoped credentials and qualified recovery. References above to host super-administrators for infrastructure controls mean explicitly authorised Domain 1 operators, not automatic Domain 2 access. Domain 2 may receive separately authorised, scoped application-level readiness views without infrastructure management privilege. Host composition owns initialisation; infrastructure nominates the owner and supplies secure activation prerequisites. Non-operational test environments retain the controlled exception.

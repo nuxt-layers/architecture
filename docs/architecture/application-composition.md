@@ -137,3 +137,7 @@ The table establishes semantic compatibility requirements for these high-risk ex
 ### Unresolved matters
 
 - Audit and Help reciprocal navigation proposals: Record explicitly distinguishes proposals from approved runtime interfaces.
+
+## Installation initialisation (29 November 2026)
+
+The host owns initialisation, durable technical lifecycle coordination and Domain 3 onboarding under [Installation Architecture](installation-architecture.md). Reuse public capability contracts; do not duplicate source-owned facts or depend on an already initialised workflow service. Domain 2 owner activation and invitation-only delegation remain distinct from self-service onboarding. Installation state survives redeployment and recovery; no automatic reopening of bootstrap.

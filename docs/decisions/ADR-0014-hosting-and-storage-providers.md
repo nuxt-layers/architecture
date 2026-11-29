@@ -45,3 +45,7 @@ Each application records its current providers in its `RESOURCES.md` the next ti
 - This decision covers providers' assurance. It does not make the platform's own certification mandatory ([Security](../standards/security-standard.md) §13).
 - A store that cannot honour a tenant's data region refuses that tenant's data rather than storing it elsewhere ([Security](../standards/security-standard.md) §16.6).
 - Changes to these rules require a new ADR.
+
+## Installation architecture supplement (29 November 2026)
+
+Owner-approved direction, subject to governing adoption of this change. Apply [Installation Architecture](../architecture/installation-architecture.md). Operational installations require exclusive physical or virtual infrastructure environments; provider physical hardware may be shared beneath appropriately isolated virtual environments. External provider facilities require isolated installation resources and scoped credentials. Existing assurance and region requirements remain unchanged.

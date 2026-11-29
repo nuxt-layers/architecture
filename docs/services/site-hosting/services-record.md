@@ -181,3 +181,7 @@ Hide unauthorised links **and** enforce all deep-link, API, export and action ch
 **Implementation and acceptance still required:** Published root `nuxt-layers/site-hosting/CONTRACT.md`; versioned exports, provider adapters, capability-owned persistence/outbox, `STORAGE-REGISTER.md`, threat model, independently usable minimal host (ADR-0012), ≤50-line composition, error and event schemas, negative-path tenant/proxy/transfer tests, outage/replay recovery, GUI WCAG 2.2 AA/i18n, monitoring, and CI evidence. CI/user, not this conceptual review, executes builds/tests.
 
 **Review and merge:** Keep PR #135 in draft until current-master governing/blueprint and overlapping reciprocal changes are reconciled, links/statuses and branch checks are validated, and the owner separately authorises any protected squash merge. The record's approval is **conceptual**, not merge approval.
+
+## Installation boundary (29 November 2026)
+
+Apply [Installation Architecture](../../architecture/installation-architecture.md). Site Hosting retains hostname claims, bindings and qualified ingress coordination, not infrastructure deployment, installation lifecycle or administrator identity. Infrastructure owns deployment and the host composition owns first-start initialisation. A site or tenant binding does not create another installation or confer cross-domain privileges.

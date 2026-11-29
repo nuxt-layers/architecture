@@ -40,3 +40,7 @@ The concrete controls are in [Security](../standards/security-standard.md) §16.
 - A capability that adds a store documents it in its `CONTRACT.md` and threat model, with the store's port, what it holds, its system of record and its erasure path.
 - Isolation tests ([Security](../standards/security-standard.md) §6) cover every store a capability uses, not only PostgreSQL.
 - Changes to these rules require a new ADR.
+
+## Installation architecture supplement (29 November 2026)
+
+Owner-approved direction, subject to governing adoption of this change. Apply [Installation Architecture](../architecture/installation-architecture.md). Installation isolation supplements tenant and capability isolation: operational installations do not share internal data-store instances or application storage resources. Scoped credentials and all existing data-store rules remain binding; the controlled development/acceptance exception is non-operational only.

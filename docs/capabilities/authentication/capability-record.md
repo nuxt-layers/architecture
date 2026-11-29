@@ -363,3 +363,7 @@ Authentication may submit safe authentication failure categories, throttling and
 ## Final completeness approval reconciliation
 
 AUT-01–12 approvals recorded; public contract alignment, assurance thresholds, revocation and technical/legal acceptance remain implementation gates. Earlier provisional status statements describe historical review stages only where superseded by the explicit approvals above.
+
+## Installation security domains (29 November 2026)
+
+Apply [Installation Architecture](../../architecture/installation-architecture.md). Support secure owner activation and privileged authentication assurance, recency and revocation; no permanent bootstrap credentials or Domain 3 self-elevation. These are conceptual conformance requirements, not claims of implemented interfaces.

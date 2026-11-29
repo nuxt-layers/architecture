@@ -40,6 +40,7 @@ This repository holds governing architecture and approved conceptual designs. Ea
 |---|---|
 | [Platform Charter](docs/platform-charter.md) | The platform's aims, principles and blueprint review objectives |
 | [Architecture](docs/standards/architecture-standard.md) | The model, invariants, deployment, routes, security and privacy in brief |
+| [Installation Architecture](docs/architecture/installation-architecture.md) | Exclusive environments, security domains, provisioning and federation |
 | [Capability Standard](docs/standards/capability-standard.md) | Capabilities, implementations, repositories, contracts, manifests, testing and consumption |
 | [Identity and Access](docs/standards/identity-and-access-standard.md) | Identity, groups, memberships, ownership and authorisation |
 | [Security](docs/standards/security-standard.md) | The security baseline and data-store controls |

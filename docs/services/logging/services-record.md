@@ -384,3 +384,7 @@ Logging may **receive** only sanitised Storage technical diagnostics: bounded er
 ## Warehouse reciprocal interface — 23 November 2026 (PR #149)
 
 **Warehouse (owner-approved Warehouse-side conceptual design, 23 November 2026; draft PR #149):** Warehouse submits authorised, sanitised handling/scan/provider technical diagnostics, severity and opaque correlation through Logging's public intake; Logging returns its own intake/delivery status and protected diagnostic views. Logging neither owns work completion nor Audit custody. Ordinary logging unavailability does not reverse a committed Warehouse operation; no live integration is asserted.
+
+## Installation security domains (29 November 2026)
+
+Apply [Installation Architecture](../../architecture/installation-architecture.md). Keep diagnostic visibility scoped to infrastructure, installation or tenant context; do not substitute logs for Audit or expose credentials. These are conceptual conformance requirements, not claims of implemented interfaces.

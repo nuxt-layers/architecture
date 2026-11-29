@@ -227,3 +227,7 @@ These **separate** public exchanges do not change the delivery owner. The approv
 **Status: Proposed Workflow-side consolidation, not new approval of this neighbouring capability or an implemented integration.** [Workflow's idealised public contract](../../capabilities/workflow/capability-record.md) keeps human review-route definitions, approver eligibility/assignment, delegation and qualified approval evidence with Workflow; each originator retains its own authoritative source record and final decision. Notifications owns delivery channels and receipts. Workflow may request invitations/reminders and track their uncertain delivery, but a delivered notice is not a vote and a failure is not a rejection.
 
 Dependencies are host-composed public ports/events, not private storage or automatic package imports. Resolve concurrent draft changes against latest master before merging.
+
+## Installation security domains (29 November 2026)
+
+Apply [Installation Architecture](../../architecture/installation-architecture.md). Deliver applicable invitations and lifecycle notifications through public contracts; delivery is not identity verification, privilege assignment or activation. These are conceptual conformance requirements, not claims of implemented interfaces.

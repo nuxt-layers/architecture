@@ -122,3 +122,7 @@ A suite's integration repository composes its members only after their independe
 - `CONTRACT.md` exists and keeps its required sections. Documentation checks validate structure and reference integrity, not an arbitrary line count.
 - A minimal consumer integration or contract acceptance test MUST demonstrate that the contract is sufficient without reading the capability's other documents or private source; missing necessary information fails acceptance.
 - Public API changes update `CONTRACT.md` in the same change. Consumers receive that document alone as their documentation handover.
+
+## Installation architecture supplement (29 November 2026)
+
+Owner-approved direction, subject to governing adoption of this change. Apply [Installation Architecture](../architecture/installation-architecture.md). Reusable first-start orchestration must use documented public contracts, retain the applicable capability-specific integration budget and avoid circular bootstrap dependencies. The host owns overall technical coordination, not other owners' authoritative state. No change to shared shapes or integration ceilings.

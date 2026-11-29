@@ -167,3 +167,7 @@ Ordinary users generally see no Mailer link. The host must hide disabled/unavail
 **Status: Notifications NOT-01–NOT-10 owner-approved 22 November 2026 (conceptual only), not implemented or independently acceptance-verified.** Notifications delegates only channel email send/qualified provider status to Mailer; Notifications owns source-scoped notice intent, recipient-policy routing, inbox, retry coordination and notification lifecycle. Mailer must not treat provider acceptance as human receipt; callback evidence and idempotency/reconciliation are proposed public channel ports. Mailer PR #90 has since merged; its approved conceptual channel boundary is preserved. This bounded reciprocal note preserves the independent mailer review and creates no direct package import.
 
 **Integrated refinement (21 November 2026, now conceptually approved):** Initial Notifications channels are in-app and Mailer email. Mailer records qualified provider hand-off, bounce and status evidence, without claiming human receipt; Notifications keeps per-channel lifecycle and reconciles ambiguous outcomes, so Mailer does not own notice inbox/read or cross-channel policy.
+
+## Installation security domains (29 November 2026)
+
+Apply [Installation Architecture](../../architecture/installation-architecture.md). Transport invitation and lifecycle messages where selected; delivery does not establish identity or administrative authority. These are conceptual conformance requirements, not claims of implemented interfaces.

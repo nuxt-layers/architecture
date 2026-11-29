@@ -105,6 +105,7 @@ The approved conceptual inventory covers 93 software artefacts across six kinds.
 These governing and operational specifications are not software artefacts and have no artefact descriptors.
 
 - [application-composition](architecture/application-composition.md)
+- [installation-architecture](architecture/installation-architecture.md)
 - [discovery](architecture/discovery.md)
 - [infrastructure](infrastructure/infrastructure/infrastructure-record.md)
 - [organisation-model](architecture/organisation-model.md)

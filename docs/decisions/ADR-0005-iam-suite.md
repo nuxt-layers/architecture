@@ -63,3 +63,7 @@ Following [ADR-0004](ADR-0004-documentation-placement.md), the approved conceptu
 - A member that stores personal data outside Profile, or imports another member, fails review.
 - Changes to these invariants require a new ADR.
 - Tenant records and governance remain Identity-owned; the composition root securely orchestrates authorised provisioning. [ADR-0017](ADR-0017-tenant-hierarchy-and-accountable-digital-control.md) establishes a distinct tenant tree and accountable human tenant-owner invariants without an independently approved `tenancy-service`. The founding **group** owner requirement in §2 remains unchanged and must not be treated as proof of legal-company authority or automatic tenant-wide permissions.
+
+## Installation architecture supplement (29 November 2026)
+
+Owner-approved direction, subject to governing adoption of this change. Apply [Installation Architecture](../architecture/installation-architecture.md). Domain 1 identity is independently infrastructure-managed. Domain 2 initial owner activation and invitation-only delegation are separate from Domain 3 self-service, with independent authorisation contexts even where the same principal participates. The host owns initialisation; IAM Integration coordinates source-owned services. Installation ownership is distinct from tenant ownership. Existing member boundaries and invariants remain unchanged.

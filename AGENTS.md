@@ -12,6 +12,8 @@ These instructions do not grant additional authority or override platform, secur
 
 ## Infrastructure-dependent development
 
+Retrieve and apply [ADR-0012 DEP-01–08](docs/decisions/ADR-0012-trivial-composition.md#mandatory-dependencies-and-provider-neutrality-29-november-2026). Do not interpret independent reuse, headless operation or provider neutrality as permission to omit a required data layer. Declare required resources, consume the provisioned backend in integrated development, and distinguish isolated fixtures from real-provider acceptance. For a required missing or unsafe dependency, fail affected operations safely and report the gap; do not silently substitute an ephemeral store or invent data for a GUI.
+
 When an authorised artefact development task requires infrastructure resources, retrieve the [canonical infrastructure catalogue](https://github.com/nuxt-layers/infrastructure/blob/master/infrastructure.json) from the accepted infrastructure revision, together with its [catalogue schema](https://github.com/nuxt-layers/infrastructure/blob/master/infrastructure.schema.json). Resolve the intended environment and retrieve its referenced discovery manifest, connection schemas, public contract and applicable acceptance gates at that same revision.
 
 Use these resource descriptors to inform the artefact's declared infrastructure requirements and host composition. Do not infer connection settings for uncatalogued environments, treat declared availability as verified readiness, or retrieve live secrets into development prompts, source control or diagnostics. Infrastructure provisioning remains an authorised host/operator responsibility; artefacts consume scoped host-supplied connections through their public provider-neutral contracts.

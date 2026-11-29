@@ -4,6 +4,8 @@
 
 > **AI-driven development.** Nuxt Layers is an experimental initiative in which AI does the principal architecture, development, testing, security assessment and documentation, under human direction. The project owner decides requirements, governance, acceptance and releases. Every contribution meets the same standards, whatever its origin. See [Contributing](CONTRIBUTING.md).
 
+Machine-assisted development follows [ADR-0021 — Outcome-directed machine-assisted development](docs/decisions/ADR-0021-outcome-directed-machine-assisted-development.md) and the root [machine-facing instructions](AGENTS.md).
+
 ## Principles
 
 The ecosystem consists of bounded capabilities with public contracts. Nuxt Layers are one implementation option; applications compose the capabilities they need. Every capability and application:

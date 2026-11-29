@@ -53,3 +53,7 @@ Identity, Authorisation and `iam-integration` require reviewed contract/version 
 - Concrete tenant-owner identifier and secure provisioning public contract without privilege escalation.
 
 Resolve these in capability design and later approved contract changes; they do not justify inventing a universal legal-owner engine.
+
+## Installation architecture supplement (29 November 2026)
+
+Owner-approved direction, subject to governing adoption of this change. Apply [Installation Architecture](../architecture/installation-architecture.md). Installation ownership and Domain 2 administrative authority remain distinct from tenant ownership and Domain 3 business authority. No implicit access follows from any of them; installation recovery is separately controlled and preserves the existing tenant governance invariants.

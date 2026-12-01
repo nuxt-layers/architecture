@@ -1,10 +1,10 @@
 # ADR-0013 — Development Toolchain Baseline
 
-**Status:** Proposed amendment to the accepted decision; owner approval required  
+**Status:** Accepted  
 **Date:** 2026-10-31  
-**Proposed amendment:** 2026-12-01
+**Amended:** 2026-12-01 — rolling baseline and host-owned toolchain
 
-> **In short:** use the latest stable, supported and mutually compatible toolchain and libraries. Keep exact tested versions reproducible in each repository; do not freeze version numbers in architecture.
+> **In short:** the canonical application template defines the rolling stable shared toolchain; host applications own framework resolution, and artefacts declare compatibility and own their specific dependencies. Keep tested versions reproducible without freezing them in architecture.
 
 ## Why
 
@@ -19,9 +19,14 @@ A common, maintained toolchain simplifies integration, reduces security exposure
 5. **Scope.** Apply the policy to maintained software repositories, nested packages, shared templates, independent test harnesses and consumers according to their actual dependencies. Documentation-only or conceptual repositories need no artificial package manager or application framework. Consumer minimum runtime requirements follow actual supported dependencies and declared compatibility; do not raise them solely to match a development toolchain.
 6. **Governance.** ADR-0008 continues to govern internal accepted development revisions. Existing protected-branch, owner approval, security and supply-chain requirements remain in force. CI must honour organisation Actions restrictions, including full SHA pins for permitted actions. Never weaken verification or bypass security controls merely to adopt a newer version.
 
+7. **Canonical baseline authority.** The maintained `nuxt-layers-test/application-test-template` repository is the reference application toolchain. Its machine-readable baseline identifies the selected Node.js, Corepack, pnpm, Nuxt, Vue, TypeScript and associated tooling versions, and the framework-managed Nitro and Vite resolutions verified by its lockfile. Version selection is maintained there, not independently prescribed by every artefact or by architecture. Its accepted revision is the source for synchronising applicable development templates, test hosts and consuming applications. A template is a source of configuration, not an additional runtime dependency.
+8. **Host-owned framework.** Each composed Nuxt host owns its application runtime, framework installation and build toolchain. Nuxt, Vue and Vue Router are supplied by the host as applicable; Nitro and Vite follow the compatible framework resolution. A layer declares the framework packages it directly requires through supported peer compatibility ranges, with development-only installations where needed for its own checks. Do not bundle a separate framework runtime or independently select competing framework versions. A host records its actual resolved graph in its own lockfile. Where a layer directly imports a framework API or subpackage, declare that dependency explicitly using the appropriate supported mechanism; do not rely on accidental hoisting or undeclared access to host packages.
+9. **Artefact-owned dependencies.** Each artefact declares its own direct capability-specific runtime libraries, optional integrations, supported runtime engines and required development dependencies. Do not move arbitrary runtime dependencies to the host solely to deduplicate versions. Use peer dependencies for genuinely shared host-supplied packages, including framework singletons where required. Independent unit, type, build and contract tests remain possible; use a baseline-aligned development environment or independent consumer host as appropriate. Framework-independent libraries do not depend on a Nuxt application or template at runtime and consume only the applicable Node/TypeScript/package-manager baseline.
+10. **Propagation.** The artefact template defines packaging conventions and consumes applicable baseline values; independent acceptance hosts and application templates adopt the canonical baseline. Provide lightweight machine-readable synchronisation and drift verification, using an identified accepted baseline revision and the repository's real dependency declarations. Update manifests, development setup, CI and generated lockfiles together, in dependency order. Do not assume GitHub template creation automatically propagates changes. An approved baseline upgrade does not prove compatibility of untested consumers; record any concrete compatibility exception and revisit it when resolved.
+
 ## Adopting it
 
-Identify actual toolchains and package manifests in maintained repositories, including workspaces, examples and test applications. Establish a compatible current development set using authoritative upstream release and compatibility information, then update and verify shared templates, active providers and affected consumers in dependency order. Continue normal capability development and resolve unrelated upgrades separately when appropriate. Refresh toolchain records and lockfiles as part of maintenance, not through edits to this ADR.
+Identify actual toolchains and package manifests in maintained repositories, including workspaces, examples and test applications. Establish a compatible current development set using authoritative upstream release and compatibility information, record it in the reference application template, then synchronise and verify the artefact template, active providers and affected consumer hosts in dependency order. Continue normal capability development and resolve unrelated upgrades separately when appropriate. Refresh toolchain records and lockfiles as part of maintenance, not through edits to this ADR.
 
 ## What follows
 

@@ -36,6 +36,10 @@ Each component exposes stable props, slots and typed local interaction events, w
 
 **Safe rich text:** accept supported, bounded, validated `RichTextNode[]` structures, including version/profile context where relevant. Revalidate external trees. Render text as text, never raw HTML. Resolve `doc:` and `asset:` references only via host-supplied, source-authorised references; missing, revoked, malformed or unsupported items produce non-disclosing safe fallbacks. SSR and hydration must preserve safe output and accessible meaning. Other export formats are deferred until an identified consumer justifies them and ownership with `export` is agreed.
 
+## Adaptive presentation patterns (UX-01–12)
+
+The [Presentation Standard §2.1](../../standards/presentation-standard.md#21-adaptive-presentation-and-user-experience) governs consumers. UI supplies generic container-aware layout primitives: a workspace with optional caller-supplied navigation and toolbar slots, compact rows that reflow, and accessible controls sized for touch where appropriate. Navigation models, labels, search, editing forms, approval/history routes and selection remain with the presenting owner. Prefer a single logical DOM and native controls; alternate responsive affordances must preserve accessible names, selection and focus. Theme Manager remains the sole token and theme authority. Configuration is the reference consumer; concrete APIs live in UI's implementation contract. New patterns require genuine consumers. Acceptance covers narrow embedded containers, tablet orientations, desktop, light/dark, keyboard, touch and manual review; hosts verify composed workflows.
+
 ## Idealised public input contract
 
 These are conceptual inputs, **not claims about shipped function signatures**.

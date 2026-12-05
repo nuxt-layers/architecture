@@ -80,6 +80,10 @@ These are **directional public contract relationships**, not direct package impo
 
 **Example:** broker acknowledgement times out. MQ records **uncertain**, uses Error Normalisation for a safe public error, emits redacted technical details to Logging and metrics to Observability, and exposes qualified performance counts to Reporting. If an operator subsequently authorises a replay, MQ records a new attempt under the **same source event ID**, and separately submits any required privileged control evidence to Audit. None of these secondary outcomes changes the underlying source business event.
 
+### Native historical interrogation and export (owner-approved 5 December 2026)
+
+MQ owns scoped historical interrogation and CSV/JSON export of supported operational projections (subscriptions, custody, deliveries, attempts, control evidence and operational aggregates). Apply independent export authorisation, qualified observation, data minimisation, bounded filters/selection, explicit completeness and durable Audit accountability before disclosure. No raw event payload, private credentials or arbitrary SQL. Preserve distinct delivery, business and Audit outcomes; Reporting consumes authorised public projections for derived reports. No Reporting dependency is required for MQ native exports.
+
 ## Security, privacy, governance and failure controls
 
 **Default security:** OWASP ASVS 5 Level 2, Level 3 for critical risks; W3C WCAG 2.2 AA for optional screens. Validate untrusted event content and source identity, minimise payloads, protect encryption/secrets, isolate tenant queues/subscriptions, enforce least-privilege service and operator access, quotas, replay rate limits, schema validation, redaction, revocation-aware dispatch, versioned policy floors and recoverable unknown outcomes. No parent-tenant access or unrestricted host-super-admin payload inspection. High-risk control changes need fresh assurance, independent approval where required, and auditable evidence.

@@ -69,6 +69,10 @@ Contracts use domain language and documented export maps or entry points such as
 
 Validate untrusted inputs at runtime. Removing a public member, changing its meaning or shape, or narrowing its accepted inputs is breaking; additions also need compatibility review.
 
+### Native interrogation and data export (owner-approved 5 December 2026)
+
+Applicable data-owning artefacts MUST provide authorised interrogation and native CSV and JSON export of their supported owned-data projections, independently of Reporting. Exceptions (e.g. stateless libraries, secret-bearing or non-disclosable data) must be justified in the public contract. Provide bounded, deterministic queries; enforce explicit tenant, purpose, resource and field-level disclosure, applicable privacy/classification, retention and legal constraints, independent export authority, qualified observation and provenance, and risk-appropriate durable Audit accountability before release. Do not infer export authority from view permission. Never export private payloads or credentials merely because they exist in storage. Disclose scope, filters, limits, freshness, completeness and snapshot consistency; refuse oversized requests or explicitly identify partial results, never silently truncate. CSV must protect spreadsheet consumers against formula injection; JSON preserves authorised structured values. Do not introduce shared private stores or mandatory Reporting dependencies. Headless contracts are required; applicable optional operational GUI exposes equivalent export controls. Reporting owns derived analytical reports, templates, cross-source reconciliation, scheduling and distribution; any rendering uses its authorised public integrations. Source owners retain their source query and disclosure decisions.
+
 ## 3. Repository and documentation
 
 Use only the directories and files the implementation needs. A Nuxt capability layer may include:

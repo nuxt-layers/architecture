@@ -23,6 +23,8 @@ Reporting lets authorised users and services **define, run, view, refresh, sched
 
 Reporting owns its state and stores behind its own persistence port. Applications provide infrastructure, caller/access decisions and configuration through public composition contracts. Neither Reporting nor its connectors may read another capability's private tables or code. All public-contract and Nuxt-extension dependencies must be declared, directional and acyclic.
 
+**Native source exports (owner-approved 5 December 2026).** Source artefacts own their authorised interrogation and native CSV/JSON exports under the Capability Standard. Reporting is not a prerequisite for these functions, and does not assume source ownership. Reporting consumes purpose-authorised projections through public contracts and owns derived reports, templates, analytical reconciliation, scheduling and distribution, with independently authorised report outputs and applicable Export rendering integration.
+
 ## 2. Native service, release scope and lifecycle
 
 **REP-01 — approved first release:** on-demand, single-source reports based on explicitly authorised projections. Supply curated built-in templates and safe parameterised counts, totals, grouped measures, trends, tables and read-only charts. Reject arbitrary SQL, unrestricted formulas, user-authored cross-source joins and cross-tenant benchmarking. Later cross-source reconciliations require reviewed common keys, units, periods, authority, corrections and completeness.

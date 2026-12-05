@@ -16,6 +16,29 @@ Where applicable, the presentation system MUST support semantic colour roles; ty
 
 User customisation MUST NOT break mandatory accessibility requirements. Theme and preference implementations MUST constrain, validate, adjust or reject combinations when needed to preserve contrast, readability, visible focus, reflow and usable interaction.
 
+## 2.1 Adaptive presentation and user experience
+
+**Owner-approved requirements (5 December 2026).** These refine the existing standard without changing ADR-0009 or ownership.
+
+| ID | Normative requirement |
+|---|---|
+| UX-01 | Responsive design MUST be fundamental to presentation development. |
+| UX-02 | Interfaces MUST make effective use of the available workspace. |
+| UX-03 | Reusable interfaces MUST adapt to their available container space, independently of the host application's layout. |
+| UX-04 | Desktop, tablet and mobile presentations MUST provide equivalent authorised functionality. |
+| UX-05 | Interfaces MUST establish a clear visual hierarchy and appropriate information density. |
+| UX-06 | Navigation, editing and complex interactions MUST adapt appropriately to available space and input methods. |
+| UX-07 | Reusable presentation patterns SHOULD be implemented centrally within `ui`. |
+| UX-08 | Touch targets SHOULD be at least 44 × 44 CSS pixels, while meeting mandatory accessibility requirements. |
+| UX-09 | Interfaces MUST prevent unintended horizontal overflow, clipping and inaccessible controls. |
+| UX-10 | Acceptance MUST include representative desktop, tablet and mobile layouts, light and dark modes, and appropriate manual usability verification. |
+| UX-11 | Responsive presentation MUST NOT weaken security, privacy, governance or capability boundaries. |
+| UX-12 | Presentation acceptance MUST consider usability and visual quality alongside functional correctness and accessibility. |
+
+Prefer intrinsic sizing and container-aware layout; viewport rules alone cannot account for host navigation or embedded workspaces. Retain readable line lengths, semantic hierarchy, wrapping of long values, accessible names, predictable focus and localised content. Dense specialist tables may scroll within a labelled region when two-dimensional relationships require it; the page itself must reflow. Do not hide required information or actions at narrow widths. Inline expansion, contextual panels or dedicated views may be used as appropriate to the task; preserve a single authoritative workflow and explicit outcomes. Use Theme Manager's public semantic tokens, not a parallel palette or theme. Do not impose an identical visual template on distinct capabilities.
+
+The drawing repository and composed consumer MUST exercise representative widths (reference matrix: 320, 390, 768, 1024, 1440 and 1920 CSS pixels), portrait and landscape tablets, touch and keyboard operation, both colour modes and narrowed host containers. Verify actual reflow and target sizes, authorisation parity, focus movement, errors, cancellation and pending/uncertain outcomes; record manual usability and visual review separately from automated checks. Configuration is the first reference implementation. Adopt these requirements in new or revised presentation work; do not reopen completed artefacts solely to impose an identical layout.
+
 ## 3. Internationalisation
 
 Internationalisation is a standard platform capability, built on these standards:
@@ -68,6 +91,7 @@ Every screen over a capability, whether a layer's presentation part, `ui`, a kit
 |---|---|
 | Each item in the capability's *Headless surface* section | The drawing repository's tests, against that contract version |
 | No serious or critical axe finding, in light and dark mode | Browser tests per page |
+| UX-01–12: adaptive layout, equivalent authorised workflows, usable controls and visual quality | Responsive composed-page tests and recorded manual review (§2.1) |
 | Keyboard operation, visible focus and one `<main>` per screen | Browser tests per workflow |
 | Administration and credential screens are never framed, cached or sent as a Referer | A test of the response headers |
 | Rich text drawn only from safe trees, never as HTML | `ui`'s renderer tests; a search for raw HTML insertion |

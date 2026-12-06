@@ -39,6 +39,10 @@ Prefer intrinsic sizing and container-aware layout; viewport rules alone cannot 
 
 The drawing repository and composed consumer MUST exercise representative widths (reference matrix: 320, 390, 768, 1024, 1440 and 1920 CSS pixels), portrait and landscape tablets, touch and keyboard operation, both colour modes and narrowed host containers. Verify actual reflow and target sizes, authorisation parity, focus movement, errors, cancellation and pending/uncertain outcomes; record manual usability and visual review separately from automated checks. Configuration is the first reference implementation. Adopt these requirements in new or revised presentation work; do not reopen completed artefacts solely to impose an identical layout.
 
+### 2.2 Shared visual language
+
+Apply UX-05–12 through the [UI presentation patterns](../presentation/ui/presentation-record.md#shared-visual-language-owner-approved-6-december-2026). Visually distinguish passive classifications from actions, navigation, alerts and confirmed empty states. Use meaning-based public semantic tokens, explicit localised wording, and visible current-page and interaction states. Reuse shared UI primitives and verify composed contrast, responsive reflow and accessibility. No badge colour conveys authority or proves a business outcome. Owners retain domain meaning, routes and decisions; Theme Manager retains colour authority. Apply the guidance in new and revised interfaces.
+
 ## 3. Internationalisation
 
 Internationalisation is a standard platform capability, built on these standards:

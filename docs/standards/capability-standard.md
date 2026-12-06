@@ -75,12 +75,12 @@ Applicable data-owning artefacts MUST provide authorised interrogation and nativ
 
 ## 3. Repository and documentation
 
-Use only the directories and files the implementation needs. A Nuxt capability layer may include:
+Use only the directories and files the implementation needs. Any artefact supplying Nuxt integration or presentation MUST follow the standard Nuxt directory convention under ADR-0009 and the Nuxt Layer Standard. An applicable repository may include:
 
 ```text
 app/                      optional presentation
-server/
-shared/
+server/                   server-only implementation and optional Nuxt adapters
+shared/                   browser-safe, environment-independent contracts
 tests/
 docs/
 examples/minimal-host/
@@ -88,7 +88,7 @@ nuxt.config.ts
 capability.json
 ```
 
-A framework-independent capability or library requires neither Nuxt files nor an artificial Nuxt host.
+A purely framework-independent capability or library requires neither Nuxt files nor an artificial Nuxt host. An optional Nuxt contribution may coexist with its compiled headless exports in the same repository and package; the core remains independent and the optional contribution does not change its responsibility classification. The illustrated capability manifest is applicable only where already required; an infrastructure integration library does not acquire a capability.json requirement merely by providing optional Nuxt integration.
 
 Independently developed packages retain applicable root documents:
 
@@ -154,7 +154,7 @@ A contract change updates `CONTRACT.md` in the same change. Consumers receive on
 
 ## 6. Composition and specialisation
 
-A Nuxt capability must satisfy ADR-0012: one package installation, one composition call in a server plugin and **at most 50 lines of capability-specific host code**. Host-supplied values remain limited to documented shared services, connections, secrets, configuration and application decisions. A published Nuxt adapter for a framework-independent capability also meets that budget.
+A Nuxt capability must satisfy ADR-0012: one package installation, one composition call in a server plugin and **at most 50 lines of capability-specific host code**. Host-supplied values remain limited to documented shared services, connections, secrets, configuration and application decisions. A published Nuxt adapter for a framework-independent capability also meets that budget. Optional technical presentation for a non-capability artefact follows the same minimal-composition principle, with a 50-line artefact-specific Nuxt integration ceiling for its optional contribution; do not impose artificial initialisation on direct headless library consumption.
 
 A framework-independent capability provides one documented entry point and a minimal independent consumer example. That example reports integration cost and proves the contract without requiring Nuxt. The same 50-line capability-specific integration ceiling applies under ADR-0012 and ADR-0019.
 

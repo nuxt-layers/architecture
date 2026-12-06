@@ -5,7 +5,8 @@
 **Amended and accepted:** 2026-10-22: no screen exceptions for sign-in or step-up; client helpers and protocol endpoints named; wording keys, theme authority and person names placed; screens removed only once replaced  
 **Amended:** 2026-10-22: `ui` offers styled, customisable components; kits are named `<capability>-ui`; composition kits and the host's part defined  
 **Amended:** 2026-10-25: a layer's core stays headless, but the layer may ship an optional presentation part for its own screens; kits become optional; existing layers retain their screens  
-**Amended:** 2026-11-13: capability responsibility is separate from implementation and deployment
+**Amended:** 2026-11-13: capability responsibility is separate from implementation and deployment  
+**Amended (owner-approved design):** 2026-12-06: optional artefact-owned presentation is independent of core classification; standard Nuxt directory conventions and one package by default
 
 > **In short:** a capability layer's core does the work and never depends on screens. A layer may also ship its own screens as an optional, separable part, drawn only with Theme Manager's vocabulary, which a host uses, overrides or switches off. Whoever composes it decides.
 
@@ -19,7 +20,13 @@ The 2026-10-22 decision went further and removed every screen from every layer, 
 
 ## The decision
 
-Every Nuxt capability layer, whether foundation, platform or domain, has a **headless core**, and may have an **optional presentation part**. A capability implemented without Nuxt exposes its headless behaviour through its public contract and needs no artificial Nuxt presentation part or Nuxt runtime. If a separate Nuxt adapter or presentation is supplied, that contribution follows the presentation and security rules in this ADR. No existing layer's screens are moved by this clarification.
+Every software artefact retains a **headless core** appropriate to its responsibility wherever it provides functional behaviour. A capability, adapter or library with a justified reusable presentation requirement may provide an **optional, separable presentation part**, irrespective of the core's classification or framework. This does not create new functional ownership or require a GUI for an otherwise headless artefact. A framework-independent core exposes its public contract without requiring Nuxt, Nitro, Vue or presentation dependencies; a Nuxt contribution may coexist in its repository without changing the core's classification. No existing screens are moved solely for conformity.
+
+### Repository and consumption convention (6 December 2026)
+
+Artefacts supplying Nuxt integration or presentation MUST use the standard Nuxt `app/`, `server/` and `shared/` directory convention where applicable. Use only necessary directories. `app/` owns optional presentation and client interaction; `server/` owns server-only functional implementation and explicitly separated Nuxt integration, including protected endpoints where justified; `shared/` contains environment-independent, browser-safe contracts, types, schemas and utilities. Server-only SDKs, secrets and privileged operations MUST NOT enter `shared/` or client bundles. Framework-independent functional code MUST NOT import Nuxt-specific runtime APIs. A purely headless artefact requires no artificial Nuxt files or empty directories.
+
+Prefer one owning repository and one package with distinct public entry points: a framework-independent compiled headless export where applicable and an explicit optional Nuxt entry point (for example `./nuxt`). Framework and UI dependencies needed only by the optional contribution MUST remain optional for headless consumers. A separate package or repository requires a documented justification, not a difference in core classification. Preserve supported headless entry points and runtime compatibility. Independent Node.js acceptance MUST prove the headless entry points work without installing or loading Nuxt, Nitro or Vue; separate minimal Nuxt consumer acceptance MUST prove optional composition, security, accessibility and the documented disabled/absence mode. Follow the applicable responsibility standard and ADR-0012 composition limits; do not invent a universal service or manifest requirement.
 
 | The headless core offers | The core never offers or depends on |
 |---|---|
@@ -34,7 +41,7 @@ Every Nuxt capability layer, whether foundation, platform or domain, has a **hea
 
 ### The optional presentation part
 
-A layer may ship pages and components for its own capability, for one audience at a time (people themselves, tenant administrators or platform operators, never mixing self-service with administration). When it does:
+An artefact may ship pages and components for its own bounded responsibility, for one audience at a time (people themselves, tenant administrators or platform operators, never mixing self-service with administration). When it does:
 
 - **It is separable.** It depends only on the core's contract and typed client, never the reverse. The host can switch it off entirely (`<layer>: { presentation: false }`), keep the components without the pages, or move the pages.
 - **It is styled only with Theme Manager's vocabulary** (`SemanticPresentationTheme`): its class names, no styles, tokens or theme handling of its own, and no package dependency on Theme Manager. Without Theme Manager the screens work, unstyled.
@@ -50,7 +57,7 @@ Theme Manager is headless too. Its themes, tokens, contrast checks and preferenc
 
 | Who | Does what |
 |---|---|
-| **A layer's presentation part** | Its own capability's standard screens, as above. The default for screens every application needs, such as sign-in, account, security and profile |
+| **An artefact's presentation part** | Its own reusable standard screens, as above. The default for screens shared by applications, such as sign-in, account, security, profile and justified technical operations |
 | **`nuxt-layers/ui`** | Generic, fully styled components on Theme Manager's tokens, which layers' presentation parts, kits and applications may share. No component knows a capability. Nothing is required to move into it |
 | **Composition kits** | One journey across several capabilities, such as managing users; created when a second application needs it. No data or services of their own |
 | **Applications** | Compose capabilities and use, override or replace their screens; own everything specific to the product, and every screen no layer offers |
@@ -91,8 +98,8 @@ The earlier migration-plan approach is superseded by this amendment. Any work to
 
 ## Guardrails
 
-- A capability's contract lists its public surface, its presentation part (pages, components, message keys) and its *Headless surface* duties.
+- An artefact's contract lists its public surface, its optional presentation part (entry points, pages, components, message keys and disabling) and its applicable *Headless surface* duties.
 - A test fails if the core imports the presentation part, or if the presentation part uses styles, tokens or classes outside Theme Manager's vocabulary.
-- With `presentation: false` the layer registers no page, component, route or style, and its core works unchanged; a test proves it.
+- With `presentation: false` the optional presentation registers no page, component, presentation route or style, and its core works unchanged; a test proves it. Explicitly enabled headless APIs are governed separately by their public contract.
 - A capability's codes and `messageKey`s are part of its contract: renaming or removing one is a breaking change.
 - Screens, wherever they live, never reach a capability's storage or private code (ADR-0001).

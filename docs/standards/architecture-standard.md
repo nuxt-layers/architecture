@@ -12,7 +12,7 @@
 | **Nuxt Layers and presentation** | Integrate capability services into Nuxt, with optional separable screens where applicable (ADR-0009); presentation contributions own no domain state |
 | **Framework-independent capabilities** | Implement public business or platform contracts without requiring Nuxt; may expose a Nuxt adapter (ADR-0001, ADR-0012) |
 | **Stateless libraries** | Provide reusable stateless functionality such as `rich-text` without owning a capability (ADR-0011) |
-| **Infrastructure integration libraries** | Framework-independent packages for shared external-system integration, such as `temporal-gateway`; not Nuxt Layers or business capabilities ([ADR-0015](../decisions/ADR-0015-infrastructure-integration-libraries.md)) |
+| **Infrastructure integration libraries** | Framework-independent packages for shared external-system integration, such as `temporal-gateway`; not Nuxt capability cores or business capabilities; optional co-maintained Nuxt presentation is permitted under ADR-0009 ([ADR-0015](../decisions/ADR-0015-infrastructure-integration-libraries.md)) |
 | **Suites** | Capabilities designed together, such as the IAM suite, wired once by their integration package ([ADR-0005](../decisions/ADR-0005-iam-suite.md), [ADR-0012](../decisions/ADR-0012-trivial-composition.md)) |
 | **Applications** | Composition roots: select the latest accepted development revisions, pass connections, secrets, configuration and application decisions, set routes and branding, and deploy. Domain behaviour never defaults to the application |
 
@@ -36,7 +36,7 @@ The default is a modular monolith: capability separation is logical and contract
 
 ## 4. Routes and presentation
 
-A capability's HTTP API and protocol endpoints sit under its own namespace, and the host may switch the API off. Its presentation part's pages can be moved or switched off; every other page belongs to the application, which may separate public pages from administration, for example on different hosts.
+A capability's HTTP API and protocol endpoints sit under its own namespace, and the host may switch the API off. An artefact's optional reusable presentation pages can be moved or switched off; product-specific and cross-artefact application pages belong to the application, which may separate public pages from administration, for example on different hosts. Presentation ownership and the core's implementation classification are independent under ADR-0009; the host retains route placement and authorised composition.
 
 Presentation meets WCAG 2.2 AA as a minimum, supports internationalisation even where one locale is enabled, uses semantic HTML and Theme Manager's vocabulary, and provides Schema.org structured data from authoritative data where public. People's preferences may change colour, type, density and layout, never below the accessibility baseline (see the [presentation, internationalisation and accessibility baseline](presentation-standard.md)).
 

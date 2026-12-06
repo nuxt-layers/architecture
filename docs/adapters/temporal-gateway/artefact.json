@@ -51,7 +51,9 @@
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0009",
     "ADR-0012",
+    "ADR-0015",
     "ADR-0016",
     "ADR-0019"
   ],

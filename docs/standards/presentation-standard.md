@@ -77,7 +77,7 @@ Metadata, canonical URLs, locale alternates and structured data SHOULD be genera
 
 ## 6. Layer responsibilities
 
-`ui` owns reusable presentation primitives and their accessibility behaviour; each layer's presentation part owns its own screens ([ADR-0009](../decisions/ADR-0009-headless-capability-layers.md)). Theme Manager alone owns the effective theme and its token vocabulary.
+`ui` owns reusable presentation primitives and their accessibility behaviour; each artefact's optional presentation part owns its own reusable screens where justified, regardless of core classification; hosts own adoption, navigation and authorised composition ([ADR-0009](../decisions/ADR-0009-headless-capability-layers.md)). Theme Manager alone owns the effective theme and its token vocabulary.
 
 Internationalisation, semantic metadata and user-preference persistence MAY be separately bounded capabilities or integrations where their responsibilities justify separation. Their public contracts MUST remain independent of any single replaceable implementation library.
 
@@ -91,7 +91,7 @@ Internationalisation tests SHOULD include missing-message behaviour and locale-s
 
 ## 8. Screen checklist
 
-Every screen over a capability, whether a layer's presentation part, `ui`, a kit or an application draws it, MUST meet this list, and the drawing repository's tests MUST prove it.
+Every screen over an artefact, whether an artefact's presentation part, `ui`, a kit or an application draws it, MUST meet this list, and the drawing repository's tests MUST prove it.
 
 | Check | Proved by |
 |---|---|

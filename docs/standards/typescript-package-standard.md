@@ -2,7 +2,7 @@
 
 **Status:** Normative under ADR-0019.
 
-Framework-independent packages expose deliberate public exports, types, supported runtimes, failure behaviour, dependencies and a self-contained contract. No artificial Nuxt host or dependency is required. Apply the Capability Standard when the package owns capability behaviour.
+Framework-independent packages expose deliberate public exports, types, supported runtimes, failure behaviour, dependencies and a self-contained contract. No artificial Nuxt host or dependency is required. If an artefact provides optional Nuxt integration or presentation under ADR-0009, retain independent compiled exports and supported runtime compatibility, with optional framework and UI dependencies and explicit Nuxt entry points. Prove a clean headless consumer installs and executes without Nuxt, Nitro or Vue; verify the optional Nuxt contribution separately under the Nuxt Layer Standard. The presence of standard Nuxt directories does not alter the core classification. Apply the Capability Standard when the package owns capability behaviour.
 
 | Subtype | Requirements |
 |---|---|

@@ -3,6 +3,7 @@
 **Status:** Accepted  
 **Amended:** 2026-11-25: reconcile with ADR-0004, ADR-0010 and ADR-0019.  
 **Amended:** 2026-11-25: ADR-0019 extends the 50-line integration ceiling to framework-independent capability consumers.  
+**Amended (owner-approved design):** 2026-12-06: apply minimal composition to optional Nuxt contributions irrespective of core classification.  
 **Date:** 2026-10-24  
 **Revised:** 2026-10-25: screens follow the amended ADR-0009; every capability has a one-page host contract  
 **Accepted:** 2026-10-25, with the host contract's limit raised from 150 to 200 lines  
@@ -30,7 +31,7 @@ Composing a **Nuxt capability layer** into a Nuxt host takes:
 - one call in one server plugin, passing only what the host already owns;
 - no more than **50 lines** of host code for that capability, counted as every line outside the host's own screens, content and data files that names the capability.
 
-A framework-independent capability MUST offer one documented composition entry point using declared inputs, with no consumer-written stores, relays or adapters for its own rules. Its independent consumer example MUST meet the same 50-line capability-specific integration ceiling, report integration code size and require no Nitro plugin. Where that capability is integrated through a Nuxt adapter, the **same 50-line budget** applies to the complete capability-specific host integration, including its adapter setup. Any exception to the common ceiling requires a separate accepted decision.
+A framework-independent capability MUST offer one documented composition entry point using declared inputs, with no consumer-written stores, relays or adapters for its own rules. Its independent consumer example MUST meet the same 50-line capability-specific integration ceiling, report integration code size and require no Nitro plugin. Where that capability is integrated through a Nuxt adapter, the **same 50-line budget** applies to the complete capability-specific host integration, including its adapter setup. Any exception to the common ceiling requires a separate accepted decision. Where a non-capability artefact supplies optional Nuxt integration or reusable presentation under ADR-0009, apply the same 50-line artefact-specific ceiling and one documented composition operation to its Nuxt contribution. This does not impose artificial initialisation or a capability manifest on an independently consumed library.
 
 What the host passes is limited to: services in the shared shapes of decision 2, connections and secrets ([ADR-0002](ADR-0002-composition-supplied-persistence-and-capability-owned-schemas.md)), configuration values, and decisions that belong to the application, such as which document types it registers. Everything else has a default.
 
@@ -75,7 +76,7 @@ Every **Nuxt capability layer** carries `examples/minimal-host`: a Nuxt applicat
 
 ### 5. Screens
 
-[ADR-0009](ADR-0009-headless-capability-layers.md), as amended on 2026-10-25, lets a capability ship its own screens as an optional presentation part. Using them costs the host only configuration: their paths, wording overrides, or `presentation: false`. That configuration counts against the budget; the screens themselves do not.
+[ADR-0009](ADR-0009-headless-capability-layers.md), as amended on 2026-10-25, lets an artefact ship its own reusable screens as an optional presentation part. Using them costs the host only configuration: their paths, wording overrides, or `presentation: false`. That configuration counts against the budget; the screens themselves do not.
 
 ### 6. A self-contained consumer contract
 

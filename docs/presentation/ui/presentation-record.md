@@ -40,6 +40,16 @@ Each component exposes stable props, slots and typed local interaction events, w
 
 The [Presentation Standard §2.1](../../standards/presentation-standard.md#21-adaptive-presentation-and-user-experience) governs consumers. UI supplies generic container-aware layout primitives: a workspace with optional caller-supplied navigation and toolbar slots, compact rows that reflow, and accessible controls sized for touch where appropriate. Navigation models, labels, search, editing forms, approval/history routes and selection remain with the presenting owner. Prefer a single logical DOM and native controls; alternate responsive affordances must preserve accessible names, selection and focus. Theme Manager remains the sole token and theme authority. Configuration is the reference consumer; concrete APIs live in UI's implementation contract. New patterns require genuine consumers. Acceptance covers narrow embedded containers, tablet orientations, desktop, light/dark, keyboard, touch and manual review; hosts verify composed workflows.
 
+### Shared visual language (owner-approved 6 December 2026)
+
+- **Actions** perform or request a task; use clearly interactive controls with keyboard, focus, hover/pressed and disabled states as appropriate.
+- **Navigation** moves between destinations; use genuine accessible links with a consistent icon-led navigation bar, visible current-page state and `aria-current`. Presenting owners supply routes and authorised scope. Inline prose links may remain underlined.
+- **Badges** communicate passive classifications; use compact borderless pills with matched semantic Fill/Pen roles and explicit localised wording. No focusability, click, hover or pressed treatment. Use neutral/base for ordinary classification, success for favourable qualified status, info for informational status, warning for caution, error for failure/critical risk, notification for attention required. The Configuration reference maps low/medium/high/critical risk to success/info/warning/error respectively; awaiting a decision uses notification. Low-risk classification does not prove authorisation, safety, approval or a committed change. Other artefacts map their own domain states by meaning, not by colour resemblance.
+- **Alerts** communicate outcomes or conditions requiring attention; preserve pending, uncertain and failed states and appropriate live-region semantics. Badges are not a replacement for alerts.
+- **Empty states** communicate confirmed absence only; use a concise localised title, optional explanation, decorative icon and relevant permitted action. Do not show an empty state for denied access, errors, loading or uncertain results.
+
+Use the shared UI components and Theme Manager's existing public semantic vocabulary; do not introduce local palettes. Verify visual distinction, contrast, reflow and non-colour meaning in light/dark themes and representative containers. Adopt these patterns in existing artefacts as their presentation is revised, with targeted consumer verification; no simultaneous rewrite of accepted capabilities is mandated. Theme Manager's own redesign remains separate.
+
 ## Idealised public input contract
 
 These are conceptual inputs, **not claims about shipped function signatures**.

@@ -3,7 +3,8 @@
 **Status:** Accepted  
 **Amended:** 2026-11-25: reconcile with ADR-0004, ADR-0010 and ADR-0019.  
 **Amended:** 2026-11-25: ADR-0019 extends the 50-line integration ceiling to framework-independent capability consumers.  
-**Amended (owner-approved design):** 2026-12-06: apply minimal composition to optional Nuxt contributions irrespective of core classification.  
+**Amended (owner-approved design):** 2026-12-06: apply minimal composition to optional Nuxt contributions irrespective of core classification.
+**Amended (owner-approved direction):** 2026-12-07: make complete integration accounting and ownership verification explicit.  
 **Date:** 2026-10-24  
 **Revised:** 2026-10-25: screens follow the amended ADR-0009; every capability has a one-page host contract  
 **Accepted:** 2026-10-25, with the host contract's limit raised from 150 to 200 lines  
@@ -32,6 +33,8 @@ Composing a **Nuxt capability layer** into a Nuxt host takes:
 - no more than **50 lines** of host code for that capability, counted as every line outside the host's own screens, content and data files that names the capability.
 
 A framework-independent capability MUST offer one documented composition entry point using declared inputs, with no consumer-written stores, relays or adapters for its own rules. Its independent consumer example MUST meet the same 50-line capability-specific integration ceiling, report integration code size and require no Nitro plugin. Where that capability is integrated through a Nuxt adapter, the **same 50-line budget** applies to the complete capability-specific host integration, including its adapter setup. Any exception to the common ceiling requires a separate accepted decision. Where a non-capability artefact supplies optional Nuxt integration or reusable presentation under ADR-0009, apply the same 50-line artefact-specific ceiling and one documented composition operation to its Nuxt contribution. This does not impose artificial initialisation or a capability manifest on an independently consumed library.
+
+Measure the complete capability-specific integration, not just the composition call. Include dependency and layer declarations, configuration, registration, capability-specific wrappers, route and middleware wiring, client/HTTP adapters, store or lifecycle wiring, and any other host code required solely to consume the capability. The exclusion for genuine host-owned screens, content and data does not exclude reusable capability interaction logic embedded in those files. Count capability-specific portions of shared files and attribute any shared composition code without concealing required wiring. Report the paths, line-count method, total and any justified exclusions; generated lockfiles and independent test assertions are evidence rather than implementation, but required runtime setup is counted wherever it lives. Do not compress or relocate code to evade the ceiling. Exceeding it requires a separately accepted exception, not a passing fixture or a renamed file. Reuse genuinely common host providers; the limit is not a universal 50-line ceiling on an entire application.
 
 What the host passes is limited to: services in the shared shapes of decision 2, connections and secrets ([ADR-0002](ADR-0002-composition-supplied-persistence-and-capability-owned-schemas.md)), configuration values, and decisions that belong to the application, such as which document types it registers. Everything else has a default.
 
@@ -72,7 +75,7 @@ Where capabilities belong together, one package wires them once and returns the 
 
 ### 4. Proven, not promised
 
-Every **Nuxt capability layer** carries `examples/minimal-host`: a Nuxt application that composes it, and nothing else, within the 50-line budget. CI builds it, runs a smoke test and fails when its composition code exceeds the budget. A framework-independent capability instead carries a minimal independent consumer that proves its documented entry point, required inputs, contract sufficiency and failure behaviour, without pulling in Nuxt. CI also enforces its 50-line integration ceiling. If a Nuxt adapter is published, it also proves Nuxt composition within the 50-line budget. The platform test harness proves composed applications against the latest accepted development revisions. Acceptance results report the measured integration cost.
+Every **Nuxt capability layer** carries `examples/minimal-host`: a Nuxt application that composes it, and nothing else, within the 50-line budget. CI builds it, runs a smoke test and fails when its composition code exceeds the budget. A framework-independent capability instead carries a minimal independent consumer that proves its documented entry point, required inputs, contract sufficiency and failure behaviour, without pulling in Nuxt. CI also enforces its 50-line integration ceiling. If a Nuxt adapter is published, it also proves Nuxt composition within the 50-line budget. The platform test harness proves composed applications against the latest accepted development revisions. Acceptance results report the measured integration cost. Measure both the independent minimal consumer and the capability-specific wiring in affected actual host compositions. Prove that the standard optional presentation is usable without consumer-written reusable capability behaviour. A compatible upgrade must satisfy the independence evidence in ADR-0008; passing minimal-host CI alone is insufficient to establish operational integration in an actual host.
 
 ### 5. Screens
 

@@ -7,6 +7,7 @@
 **Amended:** 2026-10-25: a layer's core stays headless, but the layer may ship an optional presentation part for its own screens; kits become optional; existing layers retain their screens  
 **Amended:** 2026-11-13: capability responsibility is separate from implementation and deployment  
 **Amended (owner-approved design):** 2026-12-06: optional artefact-owned presentation is independent of core classification; standard Nuxt directory conventions and one package by default
+**Amended (owner-approved direction):** 2026-12-07: clarify source placement and reusable integration ownership; preserve headless independence
 
 > **In short:** a capability layer's core does the work and never depends on screens. A layer may also ship its own screens as an optional, separable part, drawn only with Theme Manager's vocabulary, which a host uses, overrides or switches off. Whoever composes it decides.
 
@@ -25,6 +26,8 @@ Every software artefact retains a **headless core** appropriate to its responsib
 ### Repository and consumption convention (6 December 2026)
 
 Artefacts supplying Nuxt integration or presentation MUST use the standard Nuxt `app/`, `server/` and `shared/` directory convention where applicable. Use only necessary directories. `app/` owns optional presentation and client interaction; `server/` owns server-only functional implementation and explicitly separated Nuxt integration, including protected endpoints where justified; `shared/` contains environment-independent, browser-safe contracts, types, schemas and utilities. Server-only SDKs, secrets and privileged operations MUST NOT enter `shared/` or client bundles. Framework-independent functional code MUST NOT import Nuxt-specific runtime APIs. A purely headless artefact requires no artificial Nuxt files or empty directories.
+
+For an artefact supplying a Nuxt contribution, place framework-independent server implementation in `server/` (for example `server/services/` and `server/adapters/`) and browser-safe independent code in `shared/`. Keep Nuxt-specific handlers, plugins, auto-imports and runtime aliases outside the independently compiled core's dependency graph. Use explicit imports and package exports for headless consumption; compile only the intended standalone entry points and their dependencies. A separate parallel `src/` tree is not the default and requires a documented architectural justification and compatibility evidence. Pure standalone libraries without a Nuxt contribution may use `src/`. Directory placement alone does not establish framework independence; ensure Nuxt discovery does not accidentally register or expose core implementation. Do not create duplicate implementations or relocate conforming code solely for cosmetic uniformity.
 
 Prefer one owning repository and one package with distinct public entry points: a framework-independent compiled headless export where applicable and an explicit optional Nuxt entry point (for example `./nuxt`). Framework and UI dependencies needed only by the optional contribution MUST remain optional for headless consumers. A separate package or repository requires a documented justification, not a difference in core classification. Preserve supported headless entry points and runtime compatibility. Independent Node.js acceptance MUST prove the headless entry points work without installing or loading Nuxt, Nitro or Vue; separate minimal Nuxt consumer acceptance MUST prove optional composition, security, accessibility and the documented disabled/absence mode. Follow the applicable responsibility standard and ADR-0012 composition limits; do not invent a universal service or manifest requirement.
 
@@ -61,6 +64,8 @@ Theme Manager is headless too. Its themes, tokens, contrast checks and preferenc
 | **`nuxt-layers/ui`** | Generic, fully styled components on Theme Manager's tokens, which layers' presentation parts, kits and applications may share. No component knows a capability. Nothing is required to move into it |
 | **Composition kits** | One journey across several capabilities, such as managing users; created when a second application needs it. No data or services of their own |
 | **Applications** | Compose capabilities and use, override or replace their screens; own everything specific to the product, and every screen no layer offers |
+
+Where a reusable standard GUI is supplied, the owning artefact also supplies its standard interaction logic, typed client and applicable protected HTTP integration. Hosts configure or compose these through public entry points; reusable capability-specific logic must not be copied into consuming applications as an adapter or wrapper. Application-specific journeys, branding, route placement, policy and trusted provider bindings remain host responsibilities. Optional replacement of the standard presentation does not transfer domain authority.
 
 Capability kits (`<capability>-ui`) are no longer required. One is created only if a capability's screens must be maintained separately from the capability, and the case is argued in the layer's contract.
 

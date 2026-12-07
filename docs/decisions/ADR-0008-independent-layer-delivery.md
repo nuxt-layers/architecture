@@ -4,6 +4,7 @@
 **Amended:** 2026-11-25: reconcile with ADR-0004, ADR-0010 and ADR-0019.  
 **Date:** 2026-10-11  
 **Amended:** 2026-10-31: operational experience supersedes release-based integration during active development
+**Amended (owner-approved direction):** 2026-12-07: require evidence of compatible upgrade independence.
 
 > **Summary:** until formal releases begin, each capability's latest accepted `master` is authoritative. Every change is integrated and tested across affected consumers, and incompatibilities are fixed forward.
 
@@ -23,6 +24,12 @@ During pre-release development:
 6. **Reproducible execution, not frozen development.** Dependency tooling may record commit resolutions internally and CI may use frozen lockfiles. These records must be refreshed as part of propagation and must not be treated as reasons to defer adopting the latest `master`.
 7. **Cost discipline.** Affected consumers, rather than every unrelated repository, are tested. Pull requests are not continuously polled or monitored by AI agents by default; merge-triggered automation may perform the required refresh and checks.
 8. **Security and design.** Design decisions remain subject to human acceptance, and security, quality and contract verification remain required throughout development.
+
+### Artefact upgrade independence
+
+An internal or otherwise backward-compatible artefact change MUST be consumable without changes to an existing consumer's application implementation. Preserve documented public contracts, behaviour, security guarantees and supported extension points. A normal compatible upgrade changes dependency selection/resolution and generated lockfiles where required; it may require rebuild, restart, migration execution and verification, not consumer-written replacement capability logic. Optional feature adoption, genuinely changed host-owned policy, or a deliberately changed public contract or mandatory prerequisite may require explicit consumer changes. Classify and justify those changes, assess affected consumers, and follow the existing approval and fix-forward rules; do not conceal a breaking contract change as a compatible upgrade.
+
+For a compatible change, verify a representative existing consumer against the proposed packaged revision using its unchanged application implementation and existing supported composition. Record the consumer baseline, dependency resolution, application-source diff (none), applicable migration and relevant checks. Tests may be extended separately without disguising a consumer implementation change. Verify final affected consumers against accepted master as required above. Where no previous compatible baseline exists, establish one through independent consumption and mark the upgrade comparison not yet applicable. If the available evidence cannot establish independence, report it as unverified rather than passing the gate. This requirement does not freeze development contracts or create a release lifecycle.
 
 When formal releases are approved, a separate accepted decision will define versioning, release compatibility, publishing and migration requirements.
 

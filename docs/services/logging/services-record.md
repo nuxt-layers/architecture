@@ -177,6 +177,7 @@ Operational issues appear on Overview or Delivery rather than needing a seventh 
 | Input / condition | Expected behaviour and authoritative output |
 |---|---|
 | Trusted producer submits safe diagnostic | Validated/sanitised accepted or refused intake result; Logging owns that receipt, not source business result |
+| Actual composed application and artefact lifecycle, dependency and operation failures | Source-owned, policy-selected technical diagnostics appear through authorised queries, including trusted system/background production before sign-in or without a human session; safe correlation, time quality, retention and missing-source coverage are visible. Exercise real source paths rather than only direct intake fixtures; separate technical diagnostics from metrics and Audit evidence under the Security Standard. |
 | Unsafe/oversize/untrusted payload | Reject or safely sanitise under allowed schema; never emit prohibited values to sink, UI or error |
 | Authorisation missing, caller probes another tenant or privileged export | Deny protected read/command before disclosure; Authorisation decides, Logging enforces |
 | Local sink full or remote exporter down | Bound work and retries, report drops/backlog/uncertainty and degraded health; no invented persisted receipt |

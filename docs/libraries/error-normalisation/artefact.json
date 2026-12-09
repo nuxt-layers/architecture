@@ -23,12 +23,12 @@
     {
       "id": "normalise-error",
       "type": "service",
-      "description": "Return a versioned safe result from explicit source definitions and context."
+      "description": "Return a versioned safe result, including sanitisation and separately authorised message parameters, from explicit source codes, definitions and context."
     },
     {
       "id": "sanitise-error",
       "type": "service",
-      "description": "Produce distinct bounded public and diagnostic views under approved disclosure rules."
+      "description": "Produce distinct bounded public and diagnostic views as part of normalisation; retain compatible legacy calls."
     },
     {
       "id": "prepare-message-reference",
@@ -38,12 +38,12 @@
     {
       "id": "preserve-correlation",
       "type": "service",
-      "description": "Retain only approved opaque correlation and cause references."
+      "description": "Retain opaque diagnostic correlation and cause references under separate disclosure choices."
     },
     {
       "id": "format-standard-error",
       "type": "service",
-      "description": "Produce framework-neutral standard error data, including optional safe HTTP Problem Details."
+      "description": "Build bounded RFC 9457 Problem Details from approved public fields and trusted response facts without sending HTTP responses."
     }
   ],
   "requires": [],

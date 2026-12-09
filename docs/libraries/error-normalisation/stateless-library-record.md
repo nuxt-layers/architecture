@@ -64,11 +64,11 @@ The caller uses the public package. Each call returns its result at once. There 
 | Preserve correlation | Help relate an error to its source work. | Check and include only approved opaque references in the intended view. |
 | Format standard errors | Avoid repeated response formatting in callers. | Build safe, framework-neutral error data from the authorised public view and explicit caller inputs. Support optional RFC 9457 output without owning HTTP transport. |
 
-The list shows what the library must do. It need not offer one call for each task. Keep the set of calls small. Keep old calls working until a new contract version allows their removal. Callers must not repeat the checks or build the same error shapes.
+Normalisation includes sanitisation. One call must return both safe views. Keep the set of calls small. Keep old calls working until a new contract version allows their removal. Callers must not repeat the checks or build the same error shapes.
 
 ### Inputs and trust
 
-The source sends a code, its list of rules, known facts and choices about what to show. Old calls may still pass the raw error. Do not read it. Do not read its fields, follow its causes or parse text from a provider. The source picks the code where it knows what the error means. The library owns the shared rules for mapping codes. The source adapter knows the provider.
+The preferred call takes a code, its list of rules, known facts and choices about what to show. It does not take a raw error. Old calls may still pass the raw error. Do not read it. Do not read its fields, follow its causes or parse text from a provider. The source picks the code where it knows what the error means. The library owns the shared rules for mapping codes. The source adapter knows the provider.
 
 The caller must supply plain, trusted data for its rules and facts. The library must not change these inputs. Keep secrets and personal data out of codes, keys, parameters and references. A value can have the right shape and still be unsafe to share.
 
@@ -84,15 +84,23 @@ Keep the diagnostic view apart from the public view. Show only the approved deta
 
 Only trusted source code may use the full result. Send only the approved public view to a client. A message reference can hold approved values and a field hint. It does not contain translated text.
 
+The source may supply message parameters as part of its facts. Check the whole list. If one entry is invalid, omit the list. Each view needs its own approval to include the list. Never take values from raw errors. Allow only bounded safe tokens, integers and booleans.
+
+Correlation and cause each need their own disclosure choice. Neither may appear in the public view. Preserve the old combined approval only for legacy calls; an explicit denial must take precedence.
+
 ### Retry advice and safe fallback
 
-Do not assume a retry is safe just because a call timed out, threw an error or returned a status. A provider or payment timeout must preserve uncertainty when the effect is not known. Say yes only if the source confirms it is safe and the known outcome allows it. The rules below apply. Failure alone does not prove it is safe to try again. If in doubt, use conditional or unknown. The source alone decides if it should retry, check or undo the work.
+Do not assume a retry is safe just because a call timed out, threw an error or returned a status. A provider or payment timeout must preserve uncertainty when the effect is not known. Say yes only if the definition permits it, the source confirms it is safe and the outcome is rejected, failed or not committed. Otherwise reduce yes to conditional. Preserve no and unknown. The rules below apply. Failure alone does not prove it is safe to try again. If in doubt, use conditional or unknown. The source alone decides if it should retry, check or undo the work.
 
 | Outcome constraint |
 |---|
-| Committed, uncertain, timed out and unknown must never yield yes. |
+| Committed, cancelled, uncertain, timed out and unknown must never yield yes. |
 
-If a code is not known, a rule is not valid or a version is not supported, return a small generic unclassified result. Reject bad or large inputs without leaking data. If no rule allows a detail to be shared, hide it. Do not call the normaliser again to deal with its own failure.
+If a code is not known, a rule is not valid or a version is not supported, return a small generic unclassified result. Keep the state of the error lookup separate from the known outcome of the work. A missing code does not erase a known outcome. Reject bad or large inputs without leaking data. If no rule allows a detail to be shared, hide it. Do not call the normaliser again to deal with its own failure.
+
+### Standard HTTP error data
+
+A caller may ask for an RFC 9457 Problem Details object. The library uses only the approved public view and trusted response facts. The source chooses the HTTP error status and safe title. The type defaults to about:blank; a named type or instance must be an approved URI reference. The caller may supply safe detail text. Bound and check all these inputs. Do not copy raw errors, internal results or arbitrary extensions. Any included error data must be checked and limited to the public fields. On bad formatting inputs, return a generic problem with status 500 and no mapped details. The host sets the actual HTTP status and content type to match the result. The library does not send a response.
 
 ## Operating behaviour, performance and reliability
 
@@ -108,7 +116,7 @@ Set limits on the work done and the size of each result. State the limits in the
 
 Do not repeat work for no good reason. A checked list of rules may be used again if it cannot change. Do not add a shared store, hidden state or a need for outside code. Use the simplest way to keep work within the limits.
 
-Keep codes and their meaning stable. Detect versions that are not supported. The public contract defines all supported calls, inputs, results, limits, runtimes and compatibility rules. The library supports Node and browser use without a framework. A safe change inside the library must not force callers to change their code or data.
+Keep codes and their meaning stable. Detect versions that are not supported. The public contract defines all supported calls, inputs, results, limits, runtimes and compatibility rules. Keep the existing bounded catalogue, token and parameter checks. Changes to limits must preserve safe use and compatible callers. The library supports Node and browser use without a framework. A safe change inside the library must not force callers to change their code or data.
 
 ## Encapsulation and consumer integration
 

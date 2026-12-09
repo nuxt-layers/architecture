@@ -220,7 +220,19 @@ Optional external sinks, Configuration, Audit, Observability, Reporting, Search,
 
 Producers define their own diagnostic codes and coverage. Error Normalisation may supply a safe source-side projection; it does not call Logging.
 
-Apply [ADR-0012](../../decisions/ADR-0012-trivial-composition.md): one public composition call and at most 50 lines of complete Logging-specific host integration. No host-side Logging business logic, database implementation, API wrappers, lifecycle orchestration or reusable presentation components.
+### Host configuration and initialisation
+
+1. Install `@nuxt-layers/logging`.
+2. Declare Logging in the host configuration, including API and optional GUI enablement.
+3. Supply the required connections, trusted providers and approved configuration values.
+4. Initialise Logging through one documented public composition call.
+5. Consume Logging through its public interfaces.
+
+Logging validates configuration and dependency readiness, constructs its services and stores, manages schema migrations and recovery, registers its public task handlers and shuts down its own services. The host binds infrastructure and execution providers without duplicating these responsibilities.
+
+Apply [ADR-0012](../../decisions/ADR-0012-trivial-composition.md): one public composition call and at most 50 lines of complete Logging-specific host integration (steps 1–4). Ordinary invocation of public interfaces in step 5 is consumption, not composition; required integration wiring, adapters and reusable capability-specific interaction logic remain within the budget. Apply the governing ADR when measuring compliance; clarification of its consumption exclusion is subject to separate adoption.
+
+The root `CONTRACT.md` specifies the configuration properties, provider bindings, composition signature and a complete working integration example.
 
 Use the standard Nuxt `app/`, `server/` and `shared/` structure. Keep the compiled core independent of Nuxt and Vue ([ADR-0009](../../decisions/ADR-0009-headless-capability-layers.md), [ADR-0019](../../decisions/ADR-0019-framework-independent-software-architecture.md)).
 

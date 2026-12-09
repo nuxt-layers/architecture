@@ -25,7 +25,7 @@ Keep intake, storage and delivery outcomes and times distinct.
 
 | Stage | Required behaviour |
 |---|---|
-| Intake | Authenticate the producer, validate the envelope, apply approved rules and minimise data before storage or delivery. |
+| Intake | Verify trusted producer context and access, validate the envelope, apply approved rules and minimise data before storage or delivery. |
 | Persistence | Save permitted records in the required durable store. Report failure or uncertainty; never fall back silently to memory. |
 | Delivery | Use a bounded local sink and optional external sinks. Record attempts, acknowledgements, refusals and uncertain writes. |
 | Recovery | Retry only when safe. Reconcile uncertain writes against provider evidence. Use durable request identity where needed. |
@@ -95,17 +95,19 @@ Publish significant Logging-owned policy, security, export, retention, restricti
 
 Provide native CSV and JSON export of owned diagnostic data without Reporting. Require separate export authority, approved purpose, field-level disclosure, applicable holds and risk-appropriate durable Audit accountability before release. Include scope, filters, limits, provenance, freshness and snapshot consistency. Refuse oversized requests or mark partial results. Prevent CSV formula injection.
 
-## 4. Security and privacy
+## 4. Access Control and Data Protection
 
 Apply the [Security](../../standards/security-standard.md), [Privacy](../../standards/privacy-standard.md) and [Identity and Access](../../standards/identity-and-access-standard.md) standards.
 
-### Access
+### Access control
 
-- Authenticate producers independently of human sessions, including system and background tasks.
-- Enforce role-based, resource-scoped access on the server for every protected page, query and command. Deny missing or failed decisions. Check access before lookup and recheck before disclosure or protected changes.
-- Under [ADR-0017](../../decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md), a parent tenant's user may read a child's logs only with the required role and an explicit, current grant. Child authority grants no upward or sibling access. Other tenant roles require separate authority. Platform administration grants no blanket access.
-- Restrict infrastructure logs to explicitly authorised host operators. Preserve installation, infrastructure, tenant and group isolation throughout storage, queries, delivery, backups and disposal.
-- Require risk-appropriate assurance, independent approval and attributable evidence for privileged operations. Read access confers no export or deletion rights.
+- Consume trusted producer and caller context from host-supplied security providers. Request resource-specific access decisions from Authorisation; deny missing or failed decisions.
+- Enforce these decisions on the server for every protected page, query and command. Check before lookup and recheck before disclosure or protected changes.
+- Enforce the authorised tenant scope, including explicit descendant read grants under [ADR-0017](../../decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md). Child authority grants no upward or sibling access. Independent grants in other tenants remain separate decisions.
+- Restrict infrastructure logs to explicitly authorised host operators. Preserve installation, infrastructure, tenant and group isolation in storage, queries, delivery, backups and disposal.
+- Require evidence of applicable assurance, independent approval and authority for privileged operations. Read access confers no export or deletion rights.
+
+Logging does not authenticate identities, maintain tenant hierarchies, assign roles or issue access grants.
 
 ### Data protection
 
@@ -135,7 +137,7 @@ Apply [ADR-0012](../../decisions/ADR-0012-trivial-composition.md): one public co
 
 Use the standard Nuxt `app/`, `server/` and `shared/` structure. Keep the compiled core independent of Nuxt and Vue ([ADR-0009](../../decisions/ADR-0009-headless-capability-layers.md), [ADR-0019](../../decisions/ADR-0019-framework-independent-software-architecture.md)).
 
-## 6. Optional administration workspace (LOG-07)
+## 6. Optional Graphical User Interface (GUI) (LOG-07)
 
 | Screen | Default route | Function |
 |---|---|---|

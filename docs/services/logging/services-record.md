@@ -1,393 +1,407 @@
 # Logging — Service Record
 
-**Artefact classification:** Technical service (CLS-09, approved 24 November 2026). **Prior governing/review classification:** Foundation capability (conceptually approved; governing catalogue still lists a candidate).  
-**Conceptual status:** Complete and owner-approved, 21 November 2026. **Implementation status:** Unverified; no published root `CONTRACT.md` found. **Merge status:** Draft PR #88; no merge approval.  
-**Governance checked:** `nuxt-layers/architecture-rules/master` at `d7f7c2ee051244b8c81325f5ff1267568d99aab1`. **Blueprint master checked:** `df7df2762569e04e4a3e9d2e6773695e4e5ed080`. **Original review bases:** governing `b920ce0d8b361de000a6739a16123dbdc56df7a7`; blueprint `6dac83a03da8704f7945ee1bc894f2248300445a`.  
-**Authority:** Accepted ADRs and normative governing documents take priority. This blueprint is a conceptual specification, not a claim of a shipped API, security assurance, certification, or legal compliance. Superseded drafts and individual reciprocal discussions are preserved in Git history, not repeated here.
+**Summary:** Logging records technical diagnostics and tracks their delivery. It helps authorised users identify faults and assess service health.
 
+## 1. Purpose and ownership (LOG-01, LOG-03)
 
-**Todo producer (23 November 2026; conceptual reciprocity):** [Todo](../../compositions/todo/compositions-record.md#error-normalisation-logging-audit-and-reporting--conceptual-public-interfaces-23-november-2026) submits minimal sanitised native collection/link/promotion operation diagnostics, safe code, latency, trusted scope and opaque correlation through Logging's public diagnostic intake. Logging returns accepted/rejected/throttled/unavailable/uncertain intake and authorised sink/health projections, **not** Todo work completion or independent Audit custody. No raw checklist text, secrets or restricted linked Task details in normal technical logs; ordinary Logging failure cannot undo a committed Todo mutation.
+Logging owns:
 
-**Checkout reciprocal interface (24 November 2026; detailed Checkout-side interface owner-approved; CHK-07/09 approved):** [Checkout conceptual contract](../../capabilities/checkout/capability-record.md#error-normalisation-logging-audit-and-reporting--public-exchanges). Checkout supplies sanitised technical operation, latency, dependency failure, safe code and recovery diagnostics with trusted scope and opaque correlation. Logging returns its independent intake status, authorised diagnostics and sink/health status, not transaction success or Audit custody. Routine failure does not undo checkout or trigger payment retry. No raw payment credentials, secrets or unnecessary personal data. No shipped integration asserted.
+- Diagnostic records, intake, processing, routing, delivery, lifecycle rules and archive export and import.
+- Data schemas, repositories, migrations and transactions.
+- Initialisation, readiness, recovery and shutdown.
+- Configuration schema, validation and application.
+- Public contracts, required operation permissions and reusable provider adapters.
+- Optional GUI, typed client, interaction logic, message catalogue, translations and state.
 
+All interactions use documented public interfaces or declared host-supplied ports. Neither Logging nor another artefact may access the other's private code, database schemas or internal state. Prohibit circular runtime and bootstrap dependencies; reciprocal public cooperation must not create recursive processing or mandatory mutual initialisation. The host supplies trusted resources, providers and application policy, not Logging-specific implementation.
 
-## Purpose and boundary
+Routine diagnostics must not make business operations wait for Logging persistence, remote communication, sink delivery or recovery. Logging failure or saturation must not block or undo an otherwise permitted business operation. Mandatory security and Audit controls retain their own independent guarantees.
 
-**Theme Manager advisory reciprocity (23 November 2026; [Theme Manager PR #142](../../presentation/theme-manager/presentation-record.md)):** Theme Manager may submit minimised theme validation, storage, fallback and management diagnostics through Logging's public intake, with safe code, operation, severity and opaque correlation rather than private theme contents or credentials. Logging returns its own accepted/rejected/uncertain receipt, permitted diagnostics and health, never proof that the theme state committed. Ordinary logging failure does not undo an authorised theme change; no current integration is asserted. 
-
-
-Logging is the common, secure way for Nuxt Layers capabilities and hosts to record **technical diagnostics**. It accepts small, structured events, validates and sanitises them, attaches trusted context, routes them to bounded sinks, exposes permitted records and reports delivery failures. The headless core runs without a mandatory GUI or remote diagnostic destination, but requires the declared data-layer services. Its administration GUI is optional. Apply [ADR-0012 DEP-01–08](../../decisions/ADR-0012-trivial-composition.md#mandatory-dependencies-and-provider-neutrality-29-november-2026).
-
-Logging owns **its accepted sanitised diagnostic records, processing rules, delivery/retention state, access-controlled diagnostic queries and technical health**. The producer remains authoritative for the operation that caused a diagnostic.
-
-Logging **does not own**:
-- **Audit's** accountable event intake, evidential integrity, investigation/review or Audit receipts;
-- **Observability's** metric histories, distributed traces, health alert decisions or alerting;
-- **Reporting's** report definitions, derived analysis or report publication;
-- source business facts, permissions, Identity membership, credentials, domain outboxes, external provider accounts, or host infrastructure.
-
-A log receipt is never proof that a business transaction succeeded, an Audit record was accepted, or a remote sink stored the record. Logging can be implemented as a framework-independent service with an optional Nuxt adapter; the capability boundary does not require a new deployment or repository.
-
-## Native service and lifecycle
-
-Logging provides a versioned, typed diagnostic envelope; trusted producer validation; allowlist-first sanitisation; source/severity/category and rate controls; safe correlation; bounded local collection; provider-neutral routing; scoped reading; retention and protected export; and loss/degradation reporting.
-
-**Lifecycle:** submitted → trusted-context and shape validation → sanitisation and classification → rejected or **accepted for processing** → buffered → persisted in the required durable store (or explicitly failed/uncertain) → delivered, retrying, dropped, exhausted or uncertain → expired, erased or legally restricted. Receipt, persistence and destination delivery are separate facts with separate times. A sink timeout after a possible write is **uncertain**, not definitely failed or delivered.
-
-Native operational mode requires a **host-supplied conforming durable data layer**, a bounded local sink and trusted clock/context services. Logging owns diagnostic persistence, delivery and lifecycle state, and the schemas/migrations or equivalent store semantics. The host binds scoped resources through Logging's declared ports; the provider and hosting environment are replaceable within the accepted contract boundary. Integrated development uses the provisioned PostgreSQL backend through the appropriate Logging-owned adapter; other conforming implementations require compatibility evidence. External SaaS destinations, collectors, search engines and the GUI remain optional. If required persistence, a safe sink or processing capacity is unavailable, fail affected operations safely and report unavailable or uncertain rather than pretending to accept. Isolated test fixtures are not operational modes. Ordinary diagnostic failure does not undo valid business operations. Critical security/Audit conditions remain enforceable independently by the producing owner and Audit. Finite queues, bounded retries, drop counters, safe shutdown and non-recursive emergency health reporting prevent the logger from causing unbounded work or self-amplifying failures.
-
-## Search — reciprocal conceptual contract (23 November 2026)
-
-**Search reciprocal (23 November 2026; Search PR #132; owner-approved Search-side contract):** Search submits bounded structured ingestion/query/provider/rebuild diagnostics, safe codes, severity and trusted opaque correlation, without raw query strings, private snippets, credentials or indexed documents by default. Logging answers its own accepted/rejected/throttled/unavailable/uncertain receipt, controlled reads and sink health. A log receipt never proves index application or Audit custody; Logging outage does not ordinarily undo Search operations. No implemented adapter asserted.
-
-## Approved idealised public input contract
-
-These are **business-level surfaces**, not actual exported function names, routes or provider types. Every input is validated at its trust boundary.
-
-| Input | Source and supplied information | Validation and failure rule |
-|---|---|---|
-| **Submit diagnostic** | Trusted server producer supplies versioned event code/category/severity, safe structured attributes, source/operation, occurrence time, opaque correlation and purpose | Authenticate producer; validate schema, size, purpose, sensitivity, rate and source scope. Reject unsafe/invalid input with a safe reason. A browser may submit only through a separately enabled, protected, throttled host adapter |
-| **Trusted execution context** | Host and IAM Integration supply authenticated service/caller, server-resolved tenant/group, authorised scopes and applicable assurance; Clock supplies receipt-time semantics and source quality | Untrusted tenant or actor labels confer no access; missing trusted context is unknown or rejected as appropriate. Protected operations fail closed when Authorisation cannot decide |
-| **Set effective logging policy** | Authorised operator and Configuration supply approved classification, levels, routes, sampling, minimisation, retention, scope, revision and effective time; Privacy/Legal Compliance qualify constraints | Validate against mandatory floors; deny weaker or contradictory instructions; do not assume an unverified legal basis or preservation right |
-| **Sink delivery result** | Host-composed local or optional external sink reports bounded attempt, target, successful acknowledgement, refusal, timeout and provider status | Verify source and receipt meaning; preserve uncertain delivery; never convert attempted delivery to confirmed storage |
-| **Query/request diagnostics** | Authorised reader specifies permitted tenant/source, bounded date range, severity, event code and correlation | Authorise **before** lookup, enforce isolation in the query, reject unbounded or disallowed filtering and disclose neither another tenant's records nor counts |
-| **Export, retention or recovery command** | Specifically authorised operator/rights workflow supplies scope, decision, applicable retention/hold context, idempotency/revision where needed | Distinguish accepted request from completed deletion/export; refuse unsafe erasure, legal-hold conflict and stale/unknown permissions |
-
-**Task diagnostic producer reciprocity (TASK-01–14 owner-approved concept, 23 November 2026):** Task sends only authenticated, minimised source codes, correlation, task operation/latency and sanitised validation, persistence, dependency, attachment-scan and optional provider failures through Logging's **Submit diagnostic** public input. Logging returns accepted/rejected/throttled/unavailable/uncertain intake and scoped sink-health/read data via its **public output**; it neither records authoritative Task completion/evidence nor acts as Audit custody. Raw notes, file bytes, secrets and personal data are not general diagnostic payload. Task independently normalises errors through a pure library; the library does not invoke Logging. Routine Logging outage does not alter a committed Task lifecycle transition.
-
-**Time & Attendance conceptual producer (TA-01–TA-06 owner-approved; PR #143):** Time & Attendance uses Logging's existing `Submit diagnostic` input for minimised, authenticated error/operation codes, provider import/reconciliation failures, latency, correlation, safe source/receipt time and technical context. Logging's public output returns intake accepted/rejected/throttled/unavailable/uncertain and authorised diagnostic/health views. It must not receive full worker timesheets, punch trails, biometric/location evidence or salaries by default; it cannot confirm work, approval or Audit custody. Routine Logging outage does not reverse a committed time correction. This is conceptual alignment, not an implemented adapter.
-
-## Approved idealised public output contract
-
-**Shopping Basket reciprocal (SB-01–SB-08 approved concept, 23 November 2026):** [Shopping Basket](../../capabilities/shopping-basket/capability-record.md#5-error-normalisation-logging-audit-and-reporting) sends trusted, bounded diagnostics for basket read/mutation validation, storage, guest claim/merge error, expiry, checkout reconciliation and outbox delivery, with versioned source code, classification, latency and opaque correlation. Logging returns accepted/rejected/throttled/unavailable/uncertain intake, permitted technical reads and sink backlog/delivery health. Raw guest proof, personal shopping line content, card details or profile fields must not enter general logs. A Logging receipt is **not** a successful Basket commit or Audit custody; routine Logging outages do not roll back a committed Basket operation. Exact published integration remains unverified.
-
-| Output | Consumer and guarantee | Must not imply |
-|---|---|---|
-| **Diagnostic submission result** | Producer receives accepted, rejected, throttled, unavailable or uncertain; safe code and optional opaque intake receipt | Business success, persistence, remote delivery or Audit custody |
-| **Sanitised diagnostic read model** | Authorised support/operations receive scoped, paginated records, source and receipt timestamps, origin, correlation, applied policy/schema version, classification and freshness/completeness warnings | Access to raw payloads, protected source facts or other tenants |
-| **Delivery and health read model** | Producer, host and Observability receive sink ready/degraded/unknown state, retry/backlog age, drops, loss and qualified coverage | Zero loss, complete collection, healthy business process or valid Audit evidence |
-| **Effective policy read model** | Authorised administrators receive approved routing/retention/classification and effective revision, without secrets | Permission to weaken mandatory security/legal floors |
-| **Export and lifecycle result** | Authorised requester, Privacy or Legal Compliance receives scoped export and completed/pending/blocked/uncertain deletion, retention, restriction or retry outcome | Compliance certification, confirmed provider deletion without evidence or unrestricted evidence-grade export |
-| **Committed Logging lifecycle events** | Approved host-composed Audit/Observability consumers receive relevant config/security change, protected export, retention, sink degradation and recovery facts with provenance | Domain business events; routine debug lines are not Audit submissions |
-
-### Interaction guarantees
-
-- **Commands** validate permission, version and intent; support safe idempotency where meaningful; expose accepted, completed, refused and uncertain outcomes.
-- **Queries** enforce scope at source, provide bounded pagination and state their freshness, omissions and unknowns.
-- **Events** concern Logging-owned committed changes and use its own transactional outbox when reliable cross-capability delivery is required. Consumers tolerate duplicate, late and reordered delivery. Exactly-once distributed delivery is **not promised**.
-- **Shared context** is composed from public ports, not a mandated universal request object: trusted tenant/owner scope, source/actor, assurance, correlation/causation, time quality, sensitivity/purpose, policy and schema version, provider evidence, and qualified lifecycle state.
-- **Compatibility** requires stable versioned event codes, result categories, semantic fields and error codes; breaking meaning/schema changes require a published contract revision.
-- Protected records, operations and exports enforce server-side resource-aware Authorisation via IAM Integration. Host administrator status and parent-tenant relationships never automatically permit customer-data access.
-
-## Manufacturing reciprocal public contract — 21 November 2026
-
-**Status:** Owner-approved division of diagnostic, accountable and analytical authority; planned direction of Manufacturing's independent public integration, not a new shipped adapter or permission to merge this review. See [Manufacturing's canonical contract](../../capabilities/manufacturing/capability-record.md). Manufacturing remains the source of work orders, production operations, resource assignments, approved production dispositions, materials **requests** and production-cost/yield evidence; it does not own Quality's test finding, Inventory's committed movement, Facility's network or Accounting's journal. Per-tenant/project/resource authorisation, safe omission and provenance apply to each recipient independently.
-
-**Logging receives from Manufacturing:** bounded, structured technical diagnostics such as invalid input, scanner/offline synchronisation errors, equipment adapter timeouts, failed solver execution, production-API latency and provider failures. Include safe event code, severity, source, operation, occurrence time, opaque work-order/correlation reference (only if authorised), tenant context from a trusted host and minimal sanitised fields. Do **not** log customer engineering drawings, recipes, health/personal data, raw credentials, measurements or privileged authorisation context by default.
-
-**Logging supplies back:** accepted/rejected/throttled/unavailable/uncertain diagnostic intake result, qualified sink health, backlog/drop warnings, scoped diagnostic queries and technical incident correlation. Logging does **not** confirm a production transaction, make stock/quality state authoritative or replace Audit. Ordinary logger outage must not silently reverse valid production activity or create false success; critical security/evidence requirements are enforced separately by source owners/Audit. Logging's own policy and lifecycle changes are Logging-owned events.
-
-## Persistence architecture — reciprocal technical diagnostic boundary (22 November 2026)
-
-**Status: owner-approved Persistence-side design; Logging's own owner-approved conceptual contract remains authoritative and its implementation unverified.** Each data owner or trusted Infrastructure producer—not a shared Persistence layer—may submit bounded, structured, sanitised database connection, migration, query, pool, recovery or provider errors to Logging's authorised diagnostic intake, with source/code/severity, server-trusted tenant context and opaque correlation. Logging returns its own accepted/rejected/throttled/unavailable/uncertain intake result, scoped diagnostic reads and qualified sink delivery/health, never transaction commitment, Audit evidence receipt or Reporting completeness. The producer must not leak raw SQL bindings, credentials, protected row contents or full provider failures. Logging failure normally does not undo committed business state; any separately mandated critical Audit guarantee remains source enforced. See [approved Persistence exchange](../../architecture/persistence.md#error-normalisation-logging-audit-and-reporting).
-
-**Publisher reciprocal contract (22 November 2026; Publisher-side approved):** Publisher offers bounded diagnostic submissions for technical scheduling, persistence, outbox relay and external-delivery faults (safe code, severity, site scope, operation/time and opaque correlation; never full document content). Logging returns independent accepted/rejected/throttled/uncertain intake, scoped diagnostic read and sink/retention/loss health; it never attests publication, evidence custody or external delivery. Routine logging failure must not undo a committed publication; required security/Audit control remains source-enforced. [Publisher canonical conceptual contract](../../capabilities/publisher/capability-record.md). This does not change Logging's separate conceptual approval or assert a shipped cross-capability adapter.
-
-**Page Builder (PB-18/21 approved):** [Page Builder](../../presentation/page-builder/presentation-record.md) sends selected technical registration/template/render/hydration/dependency errors, safe code/severity/time/correlation and minimal component version; Logging returns independent intake and authorised diagnostic references/query results. Exclude raw templates, bindings, drafts, credentials and protected personal/source data; routine author corrections are not logs. Logging does not establish Publisher success or Audit custody.
-
-## Cooperating capabilities and reciprocal public interfaces
-
-**SEO reciprocal producer (draft PR #133, 23 November 2026):** [SEO's proposed public contract](../seo/services-record.md#seo-error-diagnostics-accountable-evidence-and-analytical-reporting--public-contract) submits bounded, sanitised technical events for sitemap/robots generation, metadata validation, source-revision invalidation, retry/latency and optional provider timeouts, with server-trusted site/tenant, error category, operation, occurrence time and correlation. Logging returns its existing accepted/rejected/throttled/unknown intake receipt, permitted diagnostic query and sink/drop/backlog health. It never claims SEO policies committed, a crawler indexed a URL or accountable Audit acceptance; ordinary Logging loss cannot undo a committed SEO change. No private metadata, domain secrets or cross-tenant enumeration is allowed.
-
-
-**Profile reciprocal input/output (owner-approved Profile conceptual direction, 22 November 2026):** Logging accepts only Profile's bounded technical error codes, operation latency, degraded port/relay status and opaque permitted context; it returns sanitised intake status and authorised health/diagnostics. It never receives personal attributes, decrypted exports, contact or verification secrets, never certifies Profile mutation success or supplies Audit custody. [Profile canonical contract](../../capabilities/profile/capability-record.md#error-normalisation-logging-audit-and-reporting--approved-public-boundaries).
-
-
-**The direction below describes information exchange, not automatic build-time dependencies.** Host composition and public ports preserve an acyclic dependency graph. The listed adjacent capabilities remain authoritative for their own records and policies.
-
-| Capability or group | Logging receives | Logging supplies and separation |
-|---|---|---|
-| **IAM Integration; Identity; Authentication; Authorisation** | Trusted resolved caller, tenant/group and access decision/assurance; sanitised access/authentication failure categories | Safe failure/correlation and intake/delivery outcomes; no credentials or permission authority. IAM Integration composes IAM boundaries |
-| **Clock** | Canonical time semantics, server receipt clock and quality/uncertainty | Timestamp anomalies, safe timing diagnostics; not authoritative UTC synchronisation |
-| **Configuration** | Approved, versioned scoped settings | Applied/denied settings and operational failures; Logging enforces its own safe policy floors |
-| **Privacy; Legal Compliance** | Applicable purpose, rights, retention, disclosure, hold and jurisdiction constraints, with source/effective version. Privacy additionally submits bounded diagnostics for consent validation, rights workflow retries, custodian timeouts and provider failures via Logging's public intake, after caller-side Error Normalisation and allowlist sanitisation where useful | Logging returns its own accepted/rejected/throttled/unavailable/uncertain intake, diagnostic reference, sink/drop/health and scoped lifecycle/erasure status. This cannot prove a Privacy decision, an Audit submission or a custodian's deletion; legal applicability remains with the specialist owner |
-| **Infrastructure / host** | Sink/store, capacity, secrets, region, lifecycle and recovery mechanisms | Sink/queue/retention status; deployment/provider control stays with the host |
-| **Audit** | Optional sanitised Audit pipeline faults and approved correlations | Logging-owned significant administrative changes through independent evidence-qualified event flow; **Audit owns receipt, custody, verification and completeness**; no bulk promotion of debug lines |
-| **Observability** | Optional trace reference and alert/health context | Qualified sink health, lag/loss and correlation; **Observability owns metrics, traces, alerts and their history** |
-| **Reporting; Search** | Authorised bounded query/aggregate specification and disclosure scope | Sanitised records/aggregates, provenance, freshness and gaps; **Reporting owns derived reports**, Search derived indexes |
-| **Integrations / external sinks** | Provider adapter, routing status, receipt and transfer constraints | Sanitised delivery attempts/failures, retries and reconciliation; remote delivery not business success |
-| **Message Queue; Scheduler; Workflow** | Optional durable relay, scheduled retention or orchestrated operations via public ports | Technical retries, execution faults and state; native Logging requires none of these |
-| **Domain producers (including Facility)** | Structured, permitted technical errors, timing, severity, correlation, and source context. Facility submits safe plan-import/topology/routing/provider error codes without confidential geometry | Intake results, scoped diagnostics and delivery/health outcomes; originating Facility layout/closure decisions, Audit obligations and outbox remain Facility-owned |
-
-**Localisation:** emits only bounded, sanitised provider/translation-processing diagnostics via an optional host port; Logging supplies intake/delivery/retention status but never takes translation job state, source text, review authority or Audit evidence. Translation completion does not depend on an ordinary log receipt. This Localisation-side boundary was approved on 21 November 2026 and reconciled with current master.
-
-**Representative domain-specific boundaries:** Asset and Inventory send validation/concurrency or storage failures but not private asset histories/stock payloads; Billing and Invoice send rate, provider, numbering and reconciliation codes but not financial documents, bank details or payment instruments; Booking/Events send contention/time/provider errors but not guest/attendance details; Caching sends hit/miss/expiry/invalidation failures but no keys or cached values; Comments Engine, Content Security and Content Editor send safe pipeline failures but not comments, submissions, drafts or reporter identities; Course/Training/Credentials send processing/issuance errors but not learner evidence; Export sends rendering failures without document content; Federation/Help/Integrations send safe connection/sync faults without peer secrets or support text; Job and Recruitment send revision/provider faults but not confidential pay, CVs or protected characteristics. Existing approvals in these capabilities apply to **their** decisions; unmerged reciprocal proposals are not automatically endorsed.
-
-**Absence:** Producers may function without the optional Logging port; Logging operates without Audit, Observability, Reporting, remote sinks and business-domain packages. Mandatory security evidence must still meet the originating owner's Audit obligations regardless of diagnostic-sink availability. If an optional integration fails, expose its specific degraded/unknown state rather than creating a dependency cycle or substituting another capability's data.
-
-## Security, privacy, configuration and provider governance
-
-**Mandatory platform controls:** OWASP ASVS 5.0 Level 2 minimum (relevant Level 3 for privileged operations), WCAG 2.2 AA for optional UI, accepted ADR-0012 one-call Nuxt composition with at most 50 lines of capability-specific host code if a Nuxt adapter is supplied, ADR-0016 directional dependencies, ADR-0017 tenant separation, ADR-0018 immutable policy floors, governing Security §16 storage/isolation and Privacy storage-register rules.
-
-- **Never log** passwords, credential verifiers, bearer/session tokens, passkeys, recovery codes, API secrets, private signing keys or payment instruments. Exclude raw request/response bodies, query strings, documents, free-text submissions, URLs containing secrets, personal identifiers and private policy predicates by default. IP/device identifiers are personal data when identifiable; permit only where necessary, lawful and bounded.
-- **Allowlist-first structured fields**, safe error codes, output encoding, anti-log-forging protection, payload/rate limits and protection against high-cardinality/cost amplification are applied before any external sink. A failed redaction is a restricted incident, not an invitation to preserve the unsafe line.
-- **Tenant isolation** applies to collection, persistence, indexes, read/aggregate/export, backup, and erasure; implement server-side Authorisation before retrieval, plus store containment as appropriate. Privileged access, settings and destructive operations require risk-appropriate assurance and independently attributable Audit evidence.
-- **Governed retention** varies by data purpose and classification, with minimised defaults, approved scope, versions/effective dates, data-region controls, verified deletion where possible, backup expiry, preservation holds and transparent uncertainty. A legal hold is not a licence to retain unrelated data forever.
-- **Provider neutrality:** host supplies credentials, stores and local bounded sink; external collectors, cloud platforms, SIEM and analytics indexes are optional, with approved data transfers, residency, withdrawal and reconciliation. Keep logging usable locally without paid services.
-- **Reliability and recovery:** finite queues and retry windows, safe degradation, observable loss, restart/replay handling, no silent acceptance on failure, separate emergency health channel to avoid recursive logging. Technical delivery is not an Audit receipt.
-- **Future implementation evidence:** root `CONTRACT.md`, `STORAGE-REGISTER.md`, threat model/control register, store isolation and region mapping, privacy/retention decisions, redaction/secret-canary tests, replay/fault/clock tests, minimal consumer and UI acceptance must be supplied before operational claims.
-
-## Standards and open-source implementation guidance
-
-The following are **design references**, not separate certifications or new external obligations. Use whichever verified control matches the deployed risk and jurisdiction.
-
-| Scope | Guidance and intended role | Status for Logging |
-|---|---|---|
-| Application security | OWASP ASVS 5.0; OWASP Logging Cheat Sheet; NIST CSF 2.0 and SP 800-53 AU family | ASVS floor is governing; others support security design/control mapping |
-| Security event management | ISO/IEC 27001:2022 and 27002:2022 controls 8.15 (logging), 8.16 (monitoring) and 8.17 (clock synchronisation); NIST SP 800-92; UK NCSC logging guidance/CAF | Recommended complementary control references, not certification |
-| Privacy and regulatory context | UK GDPR, Data Protection Act 2018, ICO storage-limitation guidance, ISO/IEC 27701; PCI DSS Requirement 10 only where relevant | Applicable law/contract is mandatory when qualified; specific technical mapping is risk/jurisdiction-dependent |
-| Structured interoperability | OpenTelemetry Logs Data Model and stable semantic conventions; W3C Trace Context; IETF RFC 3339, optional RFC 5424/5425 syslog | Recommended data/correlation guidance; no mandatory collector or proprietary protocol |
-| Presentation | WCAG 2.2 AA, BCP 47 and CLDR/ECMA-402 with Theme Manager/Clock | Governing accessibility and internationalisation baseline |
-
-**Candidate tools — not approved implementation dependencies:** Pino (MIT) for Node.js structured logging; stable OpenTelemetry JavaScript interfaces/SDK and Collector (Apache 2.0); Fluent Bit (Apache 2.0) for optional container collection; PostgreSQL (PostgreSQL Licence) for optional durable local history. Winston (MIT) is an alternative logger; ClickHouse and OpenSearch (Apache 2.0) are optional scale-driven stores, **not** baseline infrastructure. Select versions only after checking current source availability, entire runtime/transitive licence graph, active maintenance, complete free self-hosted functionality and compatibility. Do not make a feature dependent on a proprietary paid edition or restricted source release.
-
-## Optional GUI and host integration — approved
-
-**Presentation is optional; headless operation is fully supported.** The owner approved the six-screen design on 21 November 2026, including the sidebar-to-capability-dashboard pattern.
-
-The `nuxt-layers-test/application-test-template` `master` README documents a public homepage `/` without admin sidebar, an `/admin` test dashboard with collapsible responsive sidebar, and a `/theme-manager` capability entry. Theme Manager's root `CONTRACT.md` documents its management presentation and semantic styling. These demonstrate a **composition pattern**, not an existing Logging route. The host owns navigation, top bar, Appearance menu and route exposure; Logging owns optional capability screens drawing on its own **public** queries/commands and Theme Manager's tokens. No alternative theme or unauthorised test-mode production access.
-
-| Screen (illustrative host-remappable route) | Purpose and public contract used |
+| Responsibility outside Logging | Owner |
 |---|---|
-| **Overview** `/logging` | Scoped volume/severity, recent errors, sink health, backlog, drops and uncertainty via `readPipelineHealth` / `readDeliveryState` |
-| **Diagnostic explorer** `/logging/records` | Bounded filter/pagination and safe correlation navigation via `readDiagnostics` |
-| **Record detail** `/logging/records/:id` | Sanitised source/receipt/delivery/provenance/attributes, using scoped diagnostic read; may be a responsive detail panel within Explorer |
-| **Delivery and sinks** `/logging/delivery` | Read provider status, retry, loss and unknown states; permitted bounded retry through public command |
-| **Settings and retention** `/logging/settings` | View/effectively change approved filtering, sink routes, policy versions and retention; no browser credentials |
-| **Exports and data management** `/logging/data-management` | Protected scoped export, erasure, restrictions and holds with completed/pending/blocked/unknown status |
+| User and artefact identities, tenant hierarchy and registration | Identity; host composition |
+| Trusted caller and producer identity | Authentication |
+| Roles, grants and resource access decisions | Authorisation |
+| Source operation, diagnostic data, associations, minimisation and applicable data-handling policy selection | Contributing artefact |
+| Approved settings and policy revisions | Configuration and responsible policy owners |
+| Applicable privacy, legal and preservation requirements | Privacy and Legal Compliance |
+| Accountable evidence and custody | Audit |
+| Metric histories, traces and alerts | Observability |
+| Derived reports and indexes | Reporting and Search |
+| Infrastructure, credentials, deployment and database backup/restoration | Host and Infrastructure |
 
-Operational issues appear on Overview or Delivery rather than needing a seventh page. Sidebar → Logging → Overview, then contextual drill-down is the default route. The host may hide or replace optional pages without disabling core Logging.
+## 2. Diagnostic lifecycle (LOG-02, LOG-05, LOG-06)
 
-**Roles:** tenant-scoped diagnostic reader; restricted support/operator; deployment administrator for sinks/policy; privacy/compliance officer for qualified rights operations. Infrastructure-origin management and infrastructure log views are restricted to explicitly authorised host super-administrators under INF-02. Being a platform administrator does **not** imply customer diagnostic access. Exceptional cross-tenant access requires explicit scoped, expiring, attributable Authorisation and assurance. Every protected operation rechecks access server-side, regardless of hidden links.
+Keep intake, storage and delivery outcomes and times distinct.
 
-**Presentation baseline:** WCAG 2.2 AA, keyboard and mobile overlay/focus support, visible focus, non-colour severity/health indicators, meaningful empty/loading/degraded/unknown states, accessible paginated tables, Theme Manager semantic tokens, BCP 47 localisation and Clock formatting. Do not display secrets, raw request content or another owner's data. Privileged exports/changes require confirmation and separate Audit accountability. The template's unauthenticated local Theme Manager test mode is **never** a production permission pattern.
-
-## Conceptual acceptance scenarios
-
-| Input / condition | Expected behaviour and authoritative output |
+| Stage | Required behaviour |
 |---|---|
-| Trusted producer submits safe diagnostic | Validated/sanitised accepted or refused intake result; Logging owns that receipt, not source business result |
-| Actual composed application and artefact lifecycle, dependency and operation failures | Source-owned, policy-selected technical diagnostics appear through authorised queries, including trusted system/background production before sign-in or without a human session; safe correlation, time quality, retention and missing-source coverage are visible. Exercise real source paths rather than only direct intake fixtures; separate technical diagnostics from metrics and Audit evidence under the Security Standard. |
-| Unsafe/oversize/untrusted payload | Reject or safely sanitise under allowed schema; never emit prohibited values to sink, UI or error |
-| Authorisation missing, caller probes another tenant or privileged export | Deny protected read/command before disclosure; Authorisation decides, Logging enforces |
-| Local sink full or remote exporter down | Bound work and retries, report drops/backlog/uncertainty and degraded health; no invented persisted receipt |
-| Replayed or reordered submissions / provider timeout after possible delivery | Idempotency/deduplication or explicit duplicate treatment; delivery remains uncertain until qualified proof |
-| Logging works, Audit fails (or reverse) | Independently visible statuses; neither success proves the other |
-| Clock source degraded | Preserve provenance and distinguish occurrence, receipt and delivery times, with quality warning |
-| Retention expiry, rights erasure, unresolved legal hold | Apply approved scope and return completed, pending, blocked or unknown, with compliant audit-worthy changes separately recorded |
-| Privileged setting change or cross-tenant attempt | Server decision, step-up where required, bounded effect and independent attributable evidence |
-| Local test host sidebar/navigation and mobile display | Logging dashboard from sidebar; home and Theme Manager Appearance preserved; accessibility and unauthorised direct-route refusal verified |
-| GUI disabled / optional integrations missing | Headless native diagnostic contract continues with mandatory data services available; documented optional absence and failure semantics |
-| Required store missing, incompatible or failing | Refuse affected operations safely; no silent ephemeral fallback or fabricated query/receipt; preserve source-operation independence |
-| Real-provider persistence and restart | Verify diagnostic records, lifecycle and delivery state survive restart subject to retention; exercise authorised GUI query/command journeys against the same store |
-| Request to log credentials, write Audit evidence, reverse billing or certify regulatory compliance | Explicit unsupported/refused result; no transfer of domain authority |
+| Intake | Offer a bounded non-blocking submission path for routine diagnostics. Validate the source-prepared diagnostic, trusted producer context, Authorisation decision and policy references before admission. Defer expensive checks off the business request path; pending submissions are not admitted records. |
+| Persistence | Persist permitted records asynchronously in bounded batches with their applied policy, revision and provenance. Commit before confirming durable storage. Report failure or uncertainty; never substitute memory for durable storage. |
+| Delivery | Route only to currently permitted destinations. Isolate bounded asynchronous delivery to the local and optional external sinks; one slow or failed destination must not stall persistence or other destinations. Record attempts, acknowledgements, refusals and uncertain writes. |
+| Recovery | Automatically reconcile interrupted and abandoned work during initialisation and normal operation. Retry only when safe, using durable request identity and qualified provider evidence. Recover without duplicating committed effects. |
+| Retention | Identify eligible records using applicable retention policy. Obtain current preservation authority before disposal. Execute permitted expiry, restriction or erasure and record the outcome. |
+| Archive import | Validate an authorised archive against current scope, integrity, disclosure, retention and preservation requirements. Preserve original provenance and record the import separately. |
 
-## Decisions, completeness and remaining work
+### Capacity and workload isolation
 
-**Owner-approved conceptual decisions (21 November 2026):**
-- **LOG-01:** Distinct Foundation diagnostic capability; packaging/deployment independently chosen.
-- **LOG-02:** Bounded local native sink; external destinations optional.
-- **LOG-03:** Strict Logging / Audit / Observability separation; Reporting owns analysis.
-- **LOG-04:** Versioned typed, sanitised, trusted diagnostic intake.
-- **LOG-05:** Finite best-effort normal delivery, transparent loss and separate mandatory Audit guarantees.
-- **LOG-06:** Purpose-based minimised retention, tenant/privacy/legal constraints and policy provenance.
-- **LOG-07:** Headless core and optional restricted GUI; **six-screen/sidebar design subsequently approved**.
-- **LOG-08:** Scoped public query/export and Logging-owned committed lifecycle notifications, not general business event bus.
+Apply configurable finite limits to payloads, batch size and age, queue capacity, concurrent work, storage, connection use, retries, timeouts and shutdown. Enforce producer and tenant quotas and fair admission and processing; use approved source-side filtering and severity priorities without overriding mandatory controls. On saturation, return explicit backpressure or refusal within a bounded time; never block the source, silently discard work or create unbounded retries. Report loss, throttling, backlog age, coverage gaps and degraded or unknown health through an independent, bounded emergency health path. Logging and its dependencies must not recursively submit diagnostics arising from failure of the same diagnostic processing chain; propagate a recursion guard across participating interfaces and suppress recursive submission without concealing degraded health.
 
-**Further owner-approved refinements:** IAM Integration façade with server Authorisation and no blanket platform-admin access; accepted ≠ delivered and visible unknown/loss; conservative purpose/class-based retention and independent Audit-relevant events; independent, acyclic Logging/Audit/Reporting cooperation.
+Use bounded database batches, scope-aware indexes and partitioning where justified by volume and retention. Reserve processing and database capacity for intake independently of queries, summaries, archive operations, retention and destination delivery. Bound query cost, page sizes and execution time; process large exports and imports asynchronously without starving interactive access or persistence.
 
-**Conceptual outcome:** **Complete for owner-approved blueprint design.** Purpose, authority, native service, six input and six output surfaces, command/query/event semantics, cross-capability directions and absence, security/privacy/policy, provider neutrality, standards, GUI and conceptual acceptance are covered. No outstanding *conceptual* policy decision is asserted. Any new architectural choice arising during implementation must return for separate approval.
+Support horizontal scaling with scoped uniqueness, idempotency, exclusive work claims and atomic revision-checked state transitions. Fence stale workers; prevent competing delivery attempts for the same record and destination, and conflicting restriction, preservation, retention and erasure operations. Revalidate current preservation authority at disposal; coordinate concurrent changes or block disposal where a safe decision cannot be established. Reconcile uncertain external effects before retry. Preserve committed records and lifecycle state across restart; handle reordered events without promising exactly-once distributed delivery.
+
+## 3. Public interfaces (LOG-04, LOG-08)
+
+Provide one typed, framework-independent service contract for trusted server consumers, with transport-independent diagnostic semantics, scope, permissions and outcomes.
+
+| Consumer location | Preferred interface |
+|---|---|
+| Co-located artefacts | Direct typed service invocation through the supplied public service; no internal HTTP round trip |
+| Distributed artefacts | Optional Message Queue intake through a Logging-owned adapter for asynchronous delivery; authenticated HTTP for remote calls requiring request/response |
+| Browser GUI and authorised external consumers | Protected HTTP API |
+
+The composition root selects a conforming transport adapter without changes to source diagnostic logic. All transports converge on the same intake and policy rules. The default co-located deployment requires no message broker, remote Logging service or HTTP listener for diagnostic submission.
+
+### Diagnostic input (DiagnosticInput)
+
+Required unless marked optional.
+
+| Field | Type | Contents |
+|---|---|---|
+| version | integer | Envelope version, initially 1 |
+| eventId | opaque ID | Source-generated event identity for safe resubmission |
+| code | code | Stable source-owned diagnostic code |
+| severity | enum | debug, info, warn, error, fatal |
+| occurrenceTime | UTC timestamp | Time of the source event |
+| context | object | Required operation code; optional process and execution IDs |
+| references | ResourceReference[] (optional) | Associated resources |
+| correlationId | opaque ID (optional) | Links related diagnostics across sources |
+| category | code | Approved technical category |
+| classification | code | Approved data classification |
+| purpose | code | Approved processing purpose |
+| retention | PolicyReference + UTC expiry | Retention policy and requested expiry |
+| disclosure | PolicyReference + destination ID[] | Disclosure policy and permitted destinations |
+| preservation | PolicyReference | Applicable preservation policy |
+| attributes | map of number or boolean (optional) | Approved diagnostic fields |
+
+A ResourceReference contains ownerArtefact, resourceType, resourceId and relation (subject, related or cause). These are opaque public identifiers, not embedded business data or access grants. Validate their scope and disclosure through the applicable source policy. Reject unverified or disallowed references.
+
+A PolicyReference contains a policy ID and revision. All codes, IDs, lists, maps, dates and numeric values have documented finite limits and validation rules. Reject unknown fields, non-finite numbers, invalid timestamps and unapproved attribute keys.
 
-**Not implementation-ready or merged:** No verified `nuxt-layers/logging` repository or root published `CONTRACT.md`; exact TypeScript signatures, schema/error registry, store inventory/retention schedules, provider/licence selections, threat model, tests and host integration are future engineering and acceptance. **PR #88 requires final current-master verification, repository checks and an authorised protected squash merge.** No implementation repositories or tests have been modified/run during this conceptual review.
+The producer prepares minimised data and selects approved policies before intake. Logging verifies these against trusted producer context and applicable policy. Missing, conflicting or unverified required policy prevents admission. Metadata cannot widen approved permissions, destinations or retention.
 
+### Stored diagnostic (LoggingRecord)
 
-## Location reciprocity — 20 November 2026 (Location-side approved; counterpart boundaries independently governed)
+Logging creates the record from the validated input and trusted context. Original diagnostic content and provenance are immutable after admission except for authorised data-protection transformations and disposal. Protect against unauthorised alteration with authenticated integrity protection and verify integrity before use; restrict suspect records and report discrepancies. Record lifecycle transitions separately, retaining only lawful evidence of transformations and disposal.
 
-[Location conceptual public contract](../../capabilities/location/capability-record.md) defines approved conceptual versioned, tenant-authorised place references, geometry, accuracy, provenance and lifecycle queries/events, with no implied resource rights. **Logging** remains authoritative for its own domain decisions and records; any placement, routing, eligibility, attendance, report, evidential or diagnostic conclusion must use Logging's own published contract and its actual authoritative sources, not treat proximity or a coordinate as proof. Logging receives redacted technical errors, provider failures and correlation IDs; it is not the authoritative record of place mutations, precise personal coordinates or access decisions. No direct private schema access or implied hard package dependency. This note does not complete or approve the independent Logging review.
+| Field | Type | Authority and contents |
+|---|---|---|
+| id | opaque ID | Logging-generated record identity |
+| recordVersion | integer | Logging record schema version, initially 1 |
+| diagnostic | DiagnosticInput | Validated source event, context, associations and submitted policies |
+| origin | object | Verified artefact ID, producer principal ID and principal kind |
+| scope | object | Trusted installation and security domain; tenant and owning group IDs where applicable |
+| receiptTime | UTC timestamp | Logging receipt time |
+| timeQuality | enum | verified, degraded or unknown, supplied by trusted Clock |
+| appliedPolicy | object | Verified policy references, effective purpose, classification, destinations and expiry at intake |
+| persistence | object | Stored state and UTC commit time |
+| delivery | DeliveryAttempt[] | Destination-specific attempts and outcomes |
+| lifecycle | object | active, restricted, expired or erased; effective state time, current applicable policy references and preservation outcome |
+| lifecycleEvents | opaque ID[] and bounded permitted event projections | References to committed Logging lifecycle facts and safe chronological state-change summaries with time, outcome and coverage |
+| importProvenance | object (optional) | Archive ID, original installation and record ID, import operation ID, importing principal, UTC import time and integrity verification result |
 
+DeliveryAttempt contains destinationId, attempt number, UTC attempt time, outcome (pending, delivered, refused, exhausted or uncertain), optional acknowledgement time and safe provider evidence reference. Retain bounded history and explicit coverage. Record visibility and policy apply to these projections too.
 
-## Logistics public contract reciprocity — 21 November 2026 (PR #89)
+A durable record has a committed persistence state; an unconfirmed write is not returned as a stored record. Expiry and erasure remove the diagnostic payload and associations as required. Retain only independently permitted lifecycle evidence and minimal deduplication markers. No credential, authentication token or private provider response enters a record.
 
-**Primary direction: Logistics → Logging.** Logistics submits sanitised technical diagnostics through Logging's public intake. Logging returns submission receipt and permitted health/diagnostic queries, not control of Logistics state. **Owner-approved Logistics-side conceptual exchange; not a separate approval of this capability's own contract and not an implemented API.** Logistics provides sanitised technical diagnostics for solver failures, dispatch scheduling, carrier adapter errors, transport retries and operational correlation; Logging returns intake status, safe query and sink-health information. Do not pass delivery addresses, signatures, credentials or raw tracking payloads. Logging acceptance never proves business dispatch, shipment delivery or Audit custody; routine logging outage does not undo Logistics commits. Logging's own independently approved conceptual public contract controls diagnostics and sanitisation. See [Logistics canonical record](../../capabilities/logistics/capability-record.md#cooperating-capability-boundaries). Preserve public-contract isolation and independent source ownership.
+### Common API values
 
-## Quality reciprocal contract — 21 November 2026 (Quality draft PR #109)
+| Value | Required contents |
+|---|---|
+| Scope | Requested security domain, tenant/group where applicable, and source artefact (except source discovery). Values select resources; trusted context and Authorisation determine access. |
+| RecordQuery | Scope, UTC from/to, bounded page size; optional cursor, severity, code, category, operation, reference, correlationId and live/imported origin filters |
+| Page | Permitted items, next cursor or end, observation time, coverage and omissions |
+| Receipt | Intake status (pending, accepted, rejected, throttled, unavailable, uncertain), durability (unconfirmed or committed), safe code, eventId and record ID when known; retry guidance for temporary refusal |
+| Command | Request ID, scope, operation-specific inputs, applicable expected revision and independent approval reference where required |
+| Operation | Operation ID, request ID, scope, action, status, safe code, relevant times and authorised result or evidence reference; retention returns counts and next cursor; import returns accepted, duplicate, refused and uncertain counts with safe reasons |
+| OperationQuery | Scope, bounded UTC from/to, page size and optional cursor, action and status filters |
+| Policy | Permitted effective and inherited configuration values, approved rules, policy references, revisions, limits, provenance, authority, editability and activation requirements/status |
+| Health | Scoped counts, loss, backlog age, sink health, observation time, time quality and coverage |
 
-**Quality → Logging (optional diagnostics):** Quality submits bounded, sanitised technical event codes, severity, operation/correlation, measurement-import or laboratory-adapter faults and retry/validation errors through Logging's approved intake contract. Logging returns accepted/rejected/throttled/unavailable/uncertain status, permitted scoped diagnostics and qualified sink-health/loss information. Logging owns diagnostic processing/delivery, **never** Quality's inspection, non-conformance or CAPA facts. No raw sensitive designs, test reports or unredacted person/customer records. A diagnostic receipt neither certifies a quality result nor replaces Audit evidence; an ordinary log outage cannot make a failed mandatory inspection pass. **Status:** Quality QTY-06/07 and these reciprocal interface details owner-approved on 21 November 2026, not evidence of an implemented adapter.
+Cursors bind to the authorised scope and filters. IDs and request IDs are scoped and opaque. Repeat the same event or command ID with the same content to obtain its known outcome; reject conflicting reuse. Pending means bounded hand-off, not validated admission or durable storage; accepted means validated admission, with durability confirmed only by commit. Volatile pending work may be lost on interruption; expose this limitation and account for detectable losses and unknown coverage. Uncertain writes remain uncertain until qualified reconciliation. Provide a bounded submission mode and an explicit durable-confirmation mode for callers requiring it; routine business paths use the former and do not wait for remote acknowledgement.
 
-## Cross-capability interface — Mailer operational diagnostics
+### Primary typed service and transport mapping
 
-**Status:** Mailer-side conceptual contract approved 21 November 2026 (MLR-01–MLR-10; Mailer PR #90); Logging's own published implementation contract is not asserted. [Mailer](../mailer/services-record.md) supplies sanitised, typed provider SMTP/API errors, timeouts, throttling, retry causes, callback-verification failures, queue lag and latency, with tenant-scoped opaque dispatch/correlation references. Logging receives only needed, classified diagnostics and owns severity, technical log storage, permitted retention, sink-routing and acceptance/failure/availability results. Logging never owns Mailer's dispatch/attempt record or source event/outbox; it does not provide Audit custody or Reporting's derived business metrics. Exclude message bodies, recipient addresses unless strictly necessary and authorised, raw headers, attachments, credentials and tokens. Normal diagnostic outages should not reverse an already committed mail state; critical security-evidence duties remain separately governed by Audit.
+Expose a framework-independent TypeScript `LoggingService` through composition. Logging supplies a caller-bound service or trusted per-call context binding; source artefacts receive the interface, not the implementation. Bind producer identity to verified server context, never caller-supplied diagnostic fields. Bind changing user and resource scope per invocation; a shared service instance must not capture another caller's authority.
 
-## Marketplace — reciprocal diagnostic public contract (22 November 2026)
+`submit(input: DiagnosticInput): Receipt` is synchronous and performs bounded local hand-off only, including when the selected adapter uses remote transport. It neither waits for network, policy resolution or persistence nor claims admission before validation. Reject invalid local input or unavailable capacity safely; qualify pending work by the selected hand-off guarantee. Transport adapters own bounded background work, retry and shutdown, not the source artefact.
 
-**Approved Marketplace-side conceptual direction; Logging's independent contract and implementation remain separate.** [Marketplace's canonical cooperation specification](../../capabilities/marketplace/capability-record.md#logging-audit-and-reporting--three-different-public-exchanges) supplies only bounded, redacted technical codes, operation/correlation IDs, duration, retry, invalid-input, revision-conflict, provider-unknown and outbox-lag signals through Logging's public diagnostic intake. Logging supplies sink acceptance/availability and diagnostic reference, and owns log storage/retention; it neither changes listing state nor establishes accountable Audit proof. Never copy seller evidence dossiers, secrets, raw enquiry content or financial records. Source operation success/unknown is decided by Marketplace, regardless of Logging health.
+`submitDurable(input: DiagnosticInput): Promise<Receipt>` waits for a qualified durable outcome within the documented deadline, never sink delivery. All other operations return promises of their declared outputs (export content may be a bounded stream). Expected failures have typed safe outcomes; provider exceptions do not escape into routine diagnostic callers.
 
-## Media reciprocal input/output contract — 21 November 2026
+The table defines the typed operation names, ordered inputs, outputs, permissions and optional HTTP mapping. Scope and command inputs use the shared types above; the root `CONTRACT.md` defines exact exported signatures, context binding, supporting types, deadlines and error codes. HTTP paths are relative to `/api/logging`. `getAccess` is presentation-only; other operations are headless.
 
-**Status:** Media owner-approved conceptual cooperation, not a verified published implementation contract for either capability. **Media ↔ Logging (approved Media design, 21 November 2026):** Media sends bounded structured diagnostics (upload/parser errors, sanitisation and preview failures, Storage/outbox/scheduler health, retries and latency) with permitted correlation, tenant and opaque resource references. No file contents, signed URLs, raw sensitive metadata or unnecessary personal data. Logging supplies sink acceptance/failure and technical diagnostic availability, not authoritative Media lifecycle facts or audit receipts. Logging outages must not change Media's authorisation, safety or processing decision; Media emits significant accountable changes separately through its own durable outbox to Audit. Logging's own complete contract remains unverified. [Media contract](../../capabilities/media/capability-record.md#public-contract-interaction--logging-audit-and-reporting).
+| Typed operation | HTTP method and path | Permission | Input → Output |
+|---|---|---|---|
+| submit | POST /records (handoff) | logging.submit | DiagnosticInput → Receipt |
+| submitDurable | POST /records (durable) | logging.submit | DiagnosticInput → Receipt with committed durability or qualified non-commit outcome |
+| getReceipt | GET /receipts/:eventId | logging.submit (own submissions) | Scope, event ID → permitted Receipt or safe unknown outcome |
+| queryRecords | GET /records | logging.read | RecordQuery → Page of permitted LoggingRecord projections |
+| getRecord | GET /records/:id | logging.read | Scope, record ID → permitted LoggingRecord projection or safe refusal |
+| getSummary | GET /summary | logging.read | Scope and bounded filters → diagnostic counts, severity distribution, coverage |
+| getHealth | GET /health | logging.health.read | Scope, bounded observation range → Health |
+| getSinks | GET /sinks | logging.delivery.read | Scope, bounded page size/cursor → bounded page of destination status |
+| queryDelivery | GET /delivery | logging.delivery.read | RecordQuery, optional destination filter → Page of record IDs and delivery projections |
+| getPolicy | GET /policy | logging.policy.read | Scope → Policy |
+| updatePolicy | PUT /policy | logging.policy.change | Command, approved policy change and expected revision → Operation |
+| retryDelivery | POST /delivery/retry | logging.delivery.retry | Command, record and destination IDs → Operation |
+| reconcileDelivery | POST /delivery/reconcile | logging.delivery.reconcile | Command, record and destination IDs → Operation |
+| exportRecords | POST /exports | logging.export | Command, RecordQuery, format (CSV/JSON/archive), purpose → Operation |
+| getExport | GET /exports/:id | logging.export | Scope, export ID → authorised export content and coverage |
+| importArchive | POST /imports | logging.import | Command, bounded archive stream, purpose → Operation with import ID |
+| getImport | GET /imports/:id | logging.import.read | Scope, import ID → authorised import status, counts and safe validation results |
+| runRetention | POST /retention/run | logging.retention.run | Command, bounded batch size and optional cursor → Operation |
+| restrictRecord | POST /records/:id/restrict | logging.restrict | Command, record ID → Operation |
+| eraseRecord | POST /records/:id/erase | logging.erase | Command, record ID → Operation |
+| applyProviderRights | POST /records/:id/provider-rights | logging.provider.rights | Command, record and destination IDs, restriction/erasure/recovery action → Operation |
+| queryOperations | GET /operations | logging.operations.read | OperationQuery → Page of permitted Operation projections |
+| getOperation | GET /operations/:id | logging.operations.read | Scope, operation ID → Operation |
+| getSources | GET /sources | logging.read | Requested installation/tenant/group scope, bounded page size/cursor → Page of permitted sources |
+| getAccess | GET /access | logging.presentation.read | Requested workspace scope → IAM-qualified screen, action and field visibility, applicable assurance requirements and observation time |
 
-### Qualification technical diagnostics — approved reciprocal contract (22 November 2026)
+Receipt lookup is limited to the verified originating producer within its authorised scope. It does not grant diagnostic read access. Resolve receipt identity by installation, scope, source and event ID. Retain bounded, policy-governed receipt status and deduplication evidence; an expired or lost pending receipt returns a qualified unknown outcome, not proof of rejection or permission to create a new event identity. Retry with the original event ID. HTTP intake explicitly selects handoff (default) or durable mode; HTTP authentication and network latency are outside the local synchronous hand-off guarantee.
 
-[Qualification](../../capabilities/qualification/capability-record.md#error-normalisation-logging-audit-and-reporting) sends bounded, sanitised technical codes, operation and severity, source/observed timestamps and opaque correlation for invalid inputs, unavailable issuer registries, remote award retries, reconciliation failures and operational latency; not raw marks, personal evidence, credentials or protected source payloads. Logging returns accepted/rejected/throttled/unknown intake, authorised diagnostic queries and sink health/coverage. Its acknowledgement does not mean Audit evidence custody, an award was issued or an external issuer decided; routine Logging unavailability never reverses committed Qualification decisions. This is a public contract relationship, not implementation or private-schema access.
+Export operations return an export ID when ready. A scoped, time-limited export retrieval requires a fresh export decision, disclosure and preservation checks; expired or withdrawn exports are unavailable. Export storage follows the applicable retention and protection rules.
 
-**Temporal Gateway — approved TG-01–TG-05 reciprocal boundary (23 November 2026):** The gateway/host supplies Logging's published diagnostic intake with minimal, sanitised Temporal connection/worker/provider error, operation and attempt correlation, severity, known/unknown disposition and safe tenant scope. Logging validates and owns diagnostic records, retention, sinks, permitted queries and intake/delivery health, returning accepted/rejected/uncertain diagnostic receipt and authorised lookup only. A log does not prove business success, Audit custody or reporting completeness. Logging outage does not rewrite provider or business status. [Temporal Gateway conceptual contract](../../adapters/temporal-gateway/adapters-record.md). No verified runtime adapter or package import is asserted.
+Queries use stable pagination and return only authorised fields, counts and references. Record queries use documented deterministic ordering with stable tie-breakers; supported sort options must be bounded and bind to the cursor. Lifecycle history is a bounded authorised record projection. Operation history and status require both the operation-read grant and authority over the underlying operation or its permitted result; filter before pagination and disclosure. Commands return completed, pending, refused, blocked, unavailable or uncertain outcomes as appropriate. Provider completion requires evidence. Define stable, versioned, transport-independent typed error codes and retry dispositions for invalid input, permanent refusal, throttling, temporary unavailability, conflicts, integrity failure and uncertain outcomes. Preserve their meaning across adapters and supported versions; include bounded retry guidance where safe. Missing and inaccessible resources must not reveal confidential existence.
 
-## Error Normalisation reciprocal boundary — 22 November 2026
+HTTP uses 200 for successful reads and completed commands, 202 for accepted or pending work, 400 for invalid input, 401 for missing authentication, 403 for denied scope/action, 404 for unavailable resources where existence is protected, 409 for conflicts or blocked commands, 429 for throttling and 503 for unavailable dependencies. Return uncertain outcomes explicitly; never map them to confirmed success.
 
-**Status:** Approved conceptual integration guidance, not a new Logging implementation, package dependency or change to Logging's completed review. [Error Normalisation canonical library record](../../libraries/error-normalisation/stateless-library-record.md).
+The host may disable the HTTP API and separately enable remote service intake (off by default). Remote HTTP requires verified producer identity and scope, including trustworthy delegated context where applicable. Browser sessions cannot assert producer identity; any browser intake uses a protected, rate-limited host producer.
 
-A producing capability may use the pure `error-normalisation` library locally to supply Logging's existing diagnostic intake with a **sanitised**, versioned source-owned error code, category, qualified severity, operation and permitted opaque correlation. Logging validates this submission under its own access, minimisation, receipt, sink, retention and scope policies; its receipt states **diagnostic acceptance only**. Logging returns to the producing capability accepted/rejected/throttled/unavailable/uncertain intake, authorised diagnostic records and qualified delivery/health state. The library does not call Logging, own stored logs or need Logging to work. Logging does not classify business outcomes, decide retries or prove Audit evidence or Reporting completeness.
+### Optional Message Queue intake
 
+Logging owns the queue adapter, which implements asynchronous submission through the public intake contract with verified producer identity, scope, envelope version and original event ID. A transport acknowledgement is not a Logging receipt. Acknowledge queued consumption only after a qualified durable outcome or terminal disposition under the queue contract. Apply bounded retry, quarantine and recovery without duplicating admission or weakening current permissions and policy. Use an authorised request/response interface for receipt retrieval and durable confirmation where supported; do not emulate query or administration operations through the queue. A queue-only intake adapter must declare unsupported operations explicitly; composition supplies a conforming request/response adapter when the consumer requires them.
 
-## Message Queue — approved reciprocal public contract (22 November 2026)
+### Lifecycle events
 
-**Owner-approved Message Queue concept (MQ-01–10); no claim of implemented interfaces or new approval of this neighbouring capability.** MQ sends minimised technical fault codes, attempt/correlation IDs, retry/provider/worker diagnostics to Logging's public intake. Logging returns log-specific receipt, scoped diagnostic access and sink/loss status; it does not own source custody, transport outcome or Audit evidence. Routine Logging failure does not lose a durable message. Public directional host-composed ports avoid private data coupling. [Message Queue canonical record](../message-queue/services-record.md). This current note supersedes any older MQ-specific proposal status in this record.
+Publish significant Logging-owned policy, security, export, import, retention, restriction, erasure and sink health changes. Use a transactional outbox when reliable delivery is required. Expose scoped public event relay under logging.events.relay and task handlers under the corresponding operation permissions. The relay returns bounded committed events and accepts qualified acknowledgements; neither relay nor scheduler reads private stores.
 
+### Export and archive import
 
-## Reciprocal Membership public interface — 22 November 2026 (draft PR #93)
+Provide native CSV and JSON exports and a versioned, portable diagnostic archive without Reporting. Require separate export authority, approved purpose, field-level disclosure, applicable holds and risk-appropriate durable Audit accountability before release. Include scope, filters, limits, provenance, freshness and snapshot consistency. Refuse oversized requests or mark partial results. Prevent CSV formula injection.
 
-**Status:** Membership conceptual decisions MEM-01–MEM-10 and implementation-library selection owner-approved; logging's independent contract/implementation status unchanged. [Membership's public contract and cross-cutting boundary](../../capabilities/membership/capability-record.md#error-handling-logging-audit-and-reporting--public-contract-boundary). Membership emits purpose-limited structured technical diagnostics (sanitised error category/message key, correlation, retry/outbox/provider failures, latency and operational health). Logging returns sink/diagnostic status where exposed and never owns participation changes, business decisions or Audit evidence. Its outage cannot change committed Membership outcomes or suppress necessary evidential capture. Error Normalisation supplies stable safe error classifications, not a logging sink. Secrets, raw eligibility documents, payment details and identifiable beneficiary records are not logged. This is a public contract relationship, not a direct required package import, private-store access or completed implementation.
+An archive contains an archive ID, schema version, originating installation, authorised scope, export time, coverage, original record identities, diagnostic data, timestamps, references, policy provenance and permitted delivery and lifecycle history. A manifest binds the contents and identifies the integrity and authenticity protection. Apply approved encryption, trusted signer verification and key handling appropriate to the classification. A disclosure-limited archive must identify omissions; it cannot claim complete reconstruction.
 
+Import only the supported archive format, not analytical CSV or arbitrary JSON. Authenticate the caller and verify import authority, archive origin, signature, integrity, schema, limits and permitted destination scope before committing records. Stage and validate bounded data without executing archive content or following embedded links. Enforce compressed and expanded size, entry count, nesting depth and processing limits; reject path traversal, unsafe entry types and resource-exhaustion attempts. Reject corrupt or untrusted archives before committing affected records. Do not silently remap identities, tenants or groups between installations; any mapping requires verified authority. Apply current retention, disclosure, restriction, erasure and preservation decisions, including changes since export. Refuse or hold records when those decisions cannot be verified. Never resurrect erased records or reset retention through import.
 
-## Reciprocal conceptual contract — Metadata (22 November 2026)
+Preserve original identities and provenance, record the importing principal and operation separately, distinguish imported records in queries, and deduplicate by original installation, record identity and source event identity. Refuse conflicting duplicates. Imports are not live intake and must not trigger ordinary sink delivery. Record qualified outcomes, including partial or refused imports, and independently accountable import evidence. Delete temporary archive material under approved retention and protection rules.
 
-**Status:** Metadata owner-approved conceptual direction in draft PR #95, not a published implementation adapter or a completed review of this cooperating capability. [Metadata public contract](../../capabilities/metadata/capability-record.md).
+Imported diagnostics may support authorised reporting and Audit assessment through public queries and exports. They do not become independent Audit evidence or prove original business outcomes. Operational database backup and restoration remain Infrastructure responsibilities.
 
-Metadata submits only bounded, structured technical diagnostics for taxonomy/assignment/ontology validation faults, reasoning timeouts, AGE/PostgreSQL availability, provider or query faults and safe correlation references. Logging's public diagnostic intake returns accepted/rejected/throttled/unavailable/uncertain and sink health/delivery status; none confirms a Metadata change, ontology truth or Audit receipt. No raw restricted terms/axioms, SQL/Cypher or detailed personal records. Metadata retains core operation during ordinary Logging failure and handles mandatory evidence separately through Audit. All edges use public contracts/host composition; no direct private-storage access or mutual package import.
+## 4. Roles, Permissions and Data Protection
 
+Apply the [Security](../../standards/security-standard.md), [Privacy](../../standards/privacy-standard.md) and [Identity and Access](../../standards/identity-and-access-standard.md) standards.
 
-## Notifications reciprocal integration — 22 November 2026
+### Roles and permissions
 
-**Notifications reciprocal public-contract integration (22 November 2026; Notifications-side concept approved):** Notifications may submit minimised, source-classified template, provider, timeout, callback, queue/attempt or retry diagnostics with opaque tenant/correlation context. Logging returns a qualified accepted/rejected/throttled/unavailable/unknown diagnostic receipt and protected diagnostic/health queries. Logging owns its records, not notice status, provider dispatch, recipient inbox or Audit evidence; avoid message bodies, addresses, secrets and raw callbacks. Normalised errors are input data, not automatic writes. Diagnostics failure cannot falsely reverse a committed notification.
+Logging declares the action permissions in the interface table to Authorisation's permission catalogue. IAM registers human and non-human principals, verifies their identity and manages scoped roles and grants. Installation alone grants no permission.
 
-## Moderation — approved current reciprocal contract (PR #96)
+| Role profile | Permissions needed |
+|---|---|
+| Contributing artefact | logging.submit for its registered source, permitted scope and own submission receipts |
+| Diagnostic consumer (human or service) | logging.read; logging.health.read and logging.delivery.read only as needed |
+| Workspace user | logging.presentation.read plus the permissions for each visible operation |
+| Delivery operator (human or service) | logging.delivery.read, logging.delivery.retry and/or logging.delivery.reconcile as assigned |
+| Policy operator | logging.policy.read and logging.policy.change |
+| Data management operator (human or service) | Individual grants for logging.export, logging.import, logging.import.read, logging.retention.run, logging.restrict, logging.erase and logging.provider.rights |
+| Operation-status consumer | logging.operations.read plus authority to view the underlying operation or its permitted result |
+| Lifecycle relay service | logging.events.relay for permitted lifecycle events |
 
-**Moderation-side concept approved; not an implemented adapter or an independent approval of this capability.** Moderation supplies only bounded, sanitised technical diagnostic codes, correlation, latency and degraded adapter outcomes; Logging returns its own intake and delivery state. Logging records neither case truth nor evidential Audit custody; routine logging loss does not undo a valid case decision. [Canonical Moderation specification](../../capabilities/moderation/capability-record.md). Public versioned, scoped ports preserve source ownership and acyclic package dependencies.
+These profiles guide IAM role composition; they are not Logging-owned roles or automatic bundles. A service principal needs no human session or GUI permission. Scheduled and background operations use least-privilege execution identities or qualified delegated authority, never an implicit administrator identity. Bind delegation to the original principal, permitted purpose, scope and validity period; execution identities must not widen delegated authority. Event relay and other public headless tasks require the corresponding scoped action grant.
 
-**Cross-service error and analysis clarification (OBS-01–OBS-10 approved, 22 November 2026):** Producing capabilities may first use the pure [Error Normalisation library](../../libraries/error-normalisation/stateless-library-record.md); Logging receives only their separately authorised sanitised diagnostic submissions and returns intake/sink status, not a business outcome. Its qualified sink drop/lag/availability and correlation read port may feed [Observability](../observability/services-record.md) for health/alert evaluation. Audit still needs independently authorised source events and retains evidence custody, while Reporting uses permitted metrics/diagnostic extracts and source facts to produce derived reports. No direct normaliser-to-Logging invocation, mandatory Observability subscription or implicit promotion of log counts into complete business/evidential outcomes.
+At each intake, query, command and protected page, request Authorisation for the trusted actor, action, resource and context. Proceed only on explicit permission. Check the requested scope before lookup; resolve resource metadata within that scope and obtain the resource decision before disclosure or change. Revalidate current authority and delegation before protected effects, including retries and recovery after restart. IAM decisions and policy resolutions may use bounded, scope- and revision-aware caches only under the owning provider's freshness and revocation guarantees; missing, stale or uncertain authority fails closed. Resolve receipt and operation status, export retrieval and source discovery against their underlying scope. Protected writes need applicable assurance and independent approval; no read grant implies mutation or export.
 
-## Reciprocal interface — Observability review (22 November 2026)
+Apply [ADR-0017](../../decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md): explicit descendant read grants only; no upward or sibling access by implication. Independent roles in other tenants require separate decisions. Preserve installation, infrastructure, tenant and group isolation. Infrastructure logs require explicit operator authority.
 
-**Status: OBS-01–OBS-10 owner-approved on 22 November 2026; no new Logging approval or implemented adapter asserted.** Logging owns sanitised technical records, delivery receipts and sink health. Its public status port can provide scoped backlog, lag, drops, delivery failures and safe correlation to [Observability](../observability/services-record.md), which computes operational histories, traces and alerts without owning logs. Health is not proof of delivery or Audit receipt; permissions, provenance, freshness and tenant isolation apply.
+### Data protection
 
-## Office composition reciprocal contract — 22 November 2026
+- Never log credentials, secrets, session tokens, private keys or payment instruments. Exclude raw requests, responses, documents, free text, private policy data and personal identifiers by default.
+- Allow personal data only where necessary, lawful and expressly governed. Numeric and boolean attributes must not encode forbidden data.
+- Validate source-prepared diagnostics against Logging's schema and allowlists. Apply contract-defined sanitisation, safe encoding, anti-forgery controls, payload and rate limits. Reject unsafe input; treat failed redaction as a restricted incident.
+- Retain the intake policy references, revisions and provenance. Apply subsequent authoritative policy changes and current preservation decisions, including legal holds, data-region constraints and backup expiry. Block disposal if preservation authority is unknown. Distinguish local deletion or restriction from confirmed provider action.
+- Apply [Security Standard §8](../../standards/security-standard.md#8-secrets-and-cryptography) and the cryptographic agility principles in [ADR-0020](../../decisions/ADR-0020-cryptographic-agility-and-long-term-security.md). Use the public contract of [Cryptographic](../../libraries/cryptographic/stateless-library-record.md) (`@nuxt-layers/cryptographic`) for application-level encryption, integrity, signatures and key-envelope operations. Protect confidential diagnostics, staging, exports, backups and remote transport in transit and at rest according to classification. Use reviewed authenticated encryption (AES-256-GCM initial profile), safe nonce management, envelope encryption and scoped keys. Adopt standardised lattice-based post-quantum protection from initial release: ML-KEM (FIPS 203) for applicable key establishment or recipient key encapsulation and ML-DSA (FIPS 204) for archive authenticity and applicable long-lived signatures; use reviewed hybrid profiles where appropriate. Do not invent protocols, silently downgrade or claim post-quantum protection for unsupported transports. Block operations requiring unavailable mandatory protection. Perform cryptographic processing outside routine business request paths.
+- Logging owns protection purpose, key references and data lifecycle; trusted key providers own key custody and cryptographic key operations within their declared boundary. Version algorithms, envelopes and key identifiers. Support controlled rotation, rewrapping or re-encryption, historical verification, revocation and compromise recovery without exposing key material. Preserve authorised historical readability and legal holds; retire keys only when permitted and recovery dependencies are resolved. Do not retain data or keys beyond lawful requirements.
+- Settings must not weaken mandatory security or legal rules ([ADR-0018](../../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md)).
 
-**Status:** Office conceptual direction approved; documented in Office PR #112, not a published adapter or runtime API. The Office host may supply minimal structured panel-loading, configuration-adapter or provider error diagnostics, with approved codes, trusted scope/correlation and sanitised projections from Error Normalisation. Logging supplies bounded intake/health status and permitted diagnosis; never office state, completed business outcomes, Audit proof or authorisation. Source capabilities remain producers of their own service diagnostics. Optional Logging outage must be shown or reconciled under the applicable Logging/source policy, not silently described as an Office business failure. See [Office canonical contract](../../compositions/office/compositions-record.md).
+## 5. Dependencies and composition
 
-### Organisation Console — approved diagnostic consumer/producer boundary (22 November 2026)
+Declare dependencies by operating mode under [ADR-0012](../../decisions/ADR-0012-trivial-composition.md). Mandatory contracts may be fulfilled by conforming host-supplied providers; they do not imply direct package imports. Conditional contracts are mandatory for the affected operation or enabled feature.
 
-**Status:** Approved conceptual cooperation in Organisation Console PR #114; no adapter implementation asserted. The trusted host/server may send minimal sanitised console load, hydration, adapter and context-switch diagnostics with authenticated producer, scoped actor/tenant context and opaque correlation. Browser messages require a protected, throttled host adapter. Logging returns accepted/rejected/throttled/unavailable/uncertain intake status, scoped diagnostic reads and qualified delivery health; a receipt is not business completion, durable Audit evidence or guaranteed delivery. Only authorised operators can view diagnostics. Logging failure must not normally prevent safe console display or a valid domain transaction; mandatory evidence checks remain with the responsible domain/Audit. See [console contract](../../presentation/organisation-console/presentation-record.md#error-normalisation-diagnostics-accountability-and-reporting--approved-cooperation).
+| Dependency or authority | Required public contract and purpose | Applicability | Unavailable behaviour |
+|---|---|---|---|
+| Identity | Verified principal, producer registration and scope standing | Mandatory | Refuse admission and protected access |
+| Authentication | Trusted caller and producer assertions | Mandatory | Refuse unauthenticated operations |
+| Authorisation | Scoped access decisions and current delegation | Mandatory | Fail closed |
+| Clock | Trusted UTC and time quality | Mandatory | Report unavailable or degraded quality; refuse effects requiring verified time |
+| Infrastructure | Scoped PostgreSQL-compatible pool, bounded approved local sink and trusted key-provider operations | Mandatory | Block affected operations; report persistence or protection failure |
+| Cryptographic | Application-level authenticated encryption, signatures and key envelopes | Mandatory direct library dependency | Block operations requiring unavailable protection |
+| Privacy | Approved processing, disclosure and retention constraints | Mandatory where applicable | Refuse processing or disclosure without verified applicable authority |
+| Legal Compliance | Applicable legal constraints and preservation decisions | Mandatory where applicable | Block affected processing or disposal if authority is uncertain |
+| Audit | Independent accountable evidence intake and qualified receipt | Mandatory for independently accountable operations | Block protected effect or release where required evidence is unavailable |
+| Configuration | Approved effective settings, revisions and change requests | Optional provider | Use approved host-supplied settings through the same contract; refuse unauthorised changes |
+| Message Queue | Authenticated asynchronous hand-off and qualified acknowledgement | Optional distributed intake | Direct or configured HTTP intake remains available; report queue failure without silent transport downgrade |
+| Scheduler | Registration and invocation of public task handlers | Optional execution provider | Logging retains its bounded local execution or explicitly reports unavailable scheduled processing |
+| Workflow | Qualified approval outcomes for applicable protected operations | Optional orchestration provider | Use conforming approval authority; block operations requiring missing approval |
+| Observability | Safe operational signal intake | Optional | Retain independent health reporting |
+| External sinks | Approved destination delivery, acknowledgement and reconciliation | Optional per destination | Isolate failure and report delivery outcome |
+| UI Library | Public components and interaction primitives | Mandatory when GUI enabled | GUI unavailable; headless service unaffected |
+| Theme Manager | Effective theme and semantic tokens | Mandatory when GUI enabled | GUI unavailable; headless service unaffected |
 
-## Order reciprocity — approved Order-side public input/output (22 November 2026)
+PostgreSQL is the initial operational backend. Support single-process deployment with its supplied pool and bounded local sink, and independently scalable replicas and workers through conforming providers. Infrastructure replacement within published compatibility boundaries must not change producer logic or diagnostic semantics. No distributed infrastructure is required for the minimum deployment.
 
-[Order's approved conceptual contract](../../capabilities/order/capability-record.md#error-diagnostics-accountability-and-analytics--approved-reciprocal-contract) submits strictly allowlisted, structured **technical** diagnostics for invalid inputs, access denials where permitted, revision conflicts, provider timeouts, outbox lag and recovery, with safe error code/severity, operation, trusted scope and opaque order/correlation references. **Logging returns** accepted/rejected/pending or uncertain diagnostic intake, qualified delivery/loss/lag/health and authorised bounded diagnostic reads. No raw order lines, buyer data, payment information, tokens or free text by default. Logging owns sanitised diagnostic records, **not Order acceptance, Audit evidence or Reporting totals**. Its outage is operational degradation, not proof of order failure and not a basis for silently rewriting a committed order. This note does not claim an implemented interface or supersede Logging's independent conceptual approvals.
+Reporting, Search and authorised Audit consumers use Logging's public queries, exports or qualified events; they are not core dependencies. Producers own diagnostic codes and coverage. Error Normalisation may supply a safe source-side projection; it does not call Logging. Logging owns its direct Cryptographic integration and all reusable provider adapters.
 
-## Policy Map reciprocal public-contract boundary — 22 November 2026
+### Configuration model
 
-**Status:** owner-authorised conceptual integration in [Policy Map's approved classification and contract](../../capabilities/legal-compliance/capability-record.md#policy-and-control-map); no independently implemented Policy Map service or new runtime dependency. The read-only mapping function belongs to **Legal Compliance** and reuses each participant's public interfaces.
+Logging owns its versioned configuration schemas, defaults, validation, compatibility and application. The following settings have explicit scopes and authorities; narrower overrides are permitted only by approved policy.
 
-- **Error Normalisation (stateless library):** Legal Compliance provides source-owned errors, versioned definitions, trusted opaque correlation and a disclosure profile; the pure library returns safe codes, categories, message keys and *advisory* retry characteristics. It owns no write, transport, log, audit, report, timer or business outcome.
-- **Logging:** Legal Compliance emits minimised technical diagnostics (failure code, source availability, latency, correlation) through Logging's public intake. Logging returns accepted/rejected/throttled/unavailable or uncertain diagnostic status and authorised diagnostic/health queries. Technical receipts never prove policy compliance, committed business state or Audit custody.
-- **Audit:** Legal Compliance and source owners supply attributable, risk-selected events for meaningful mapping/obligation decisions, revisions and significant access/security actions, under Audit intake rules. Audit supplies independent accepted/pending/rejected/uncertain custody, integrity and authorised evidence references. Policy Map exposes permitted references, not duplicated audit records; a mapped control is not proof of effectiveness.
-- **Reporting:** Legal Compliance supplies authorised scoped mapping/coverage/gap snapshots with sources, revision, effective/as-of time, incompleteness and disclosure constraints. Reporting returns governed report definitions, execution state, derived aggregates/trends and exports with provenance and freshness; it does not create legal or control truth. No percentage of mapped controls automatically measures percentage legal compliance.
+| Area | Configurable properties | Scope | Authority |
+|---|---|---|---|
+| Intake | Enabled sources and categories, severity thresholds, payload and rate limits, quotas and admission priorities | Installation, tenant, source | Approved operational policy |
+| Persistence | Storage capacity and thresholds, batch size, flush interval and connection budget | Installation, deployment | Infrastructure capacity and approved operational policy |
+| Delivery | Enabled destinations, routing, concurrency, retry policy, timeouts and circuit-breaking thresholds | Installation, tenant, source, destination | Approved operational and disclosure policy |
+| Retention | Approved policy references, periods, processing frequency and batch limits | Installation, tenant, classification, category | Privacy and Legal Compliance constraints; approved operational policy |
+| Archive | Permitted formats, import/export limits, protection profiles and temporary storage expiry | Installation, tenant, classification | Approved disclosure, retention and security policy |
+| Presentation | Enablement, route placement, navigation, localisation and wording overrides | Host application | Host presentation policy; IAM controls access |
+| Operations | Worker allocation, recovery intervals, health thresholds, queue budgets and shutdown limits | Installation, deployment | Infrastructure capacity and approved operational policy |
+| Cryptographic protection | Approved profiles, scoped key-provider references, rotation intervals and migration requirements | Installation, security domain, tenant, classification | Security policy, trusted key authority and Cryptographic-supported profiles |
 
-**Failure and privacy:** source/query errors are classified without inventing outcomes; unknown/unavailable evidence remains explicit. Permission checks precede reading source records, links, aggregates and exports. Each consumer enforces its own tenant/sensitivity and retention policy. No direct private imports, new Policy Map outbox or package dependency follows from conceptual cooperation; none of these relationships is verified as a shipped interface.
+Configuration supplies approved values, revisions and distribution when composed; otherwise the host supplies approved values through the same contract. IAM determines authority to view or change settings. Logging's policy change operation requests and applies authorised revisions through the responsible policy owner's public contract, not an independent competing policy store. Infrastructure supplies resources and connections; the host owns composition and presentation choices.
 
-## Organisation Model — reciprocal conceptual diagnostic interface (22 November 2026)
+Validate candidate revisions, scope, compatibility, dependencies and effective override precedence before activation. Apply approved changes atomically within their scope; distinguish dynamic changes from those requiring restart or migration. Retain the last valid revision only while still authorised, current and safe. Reject invalid updates without disrupting unaffected operations; missing or invalid mandatory settings block affected operations. No default or override may weaken mandatory security, privacy, disclosure or preservation requirements. Report effective revision, activation status and safe failure reasons.
 
-**Owner-approved source-side direction; not an implemented adapter.** [Organisation Model](../../architecture/organisation-model.md) sends permitted minimised technical faults (schema validation, dependency failures, version conflict, publication latency and uncertain recovery) with Model-owned stable code, severity, correlation and vetted tenant/operation context, optionally projected through Error Normalisation. Logging returns intake status (accepted/rejected/throttled/unavailable/uncertain), technical sink/delivery status and authorised diagnostic reads. Raw schemas, credentials and identifiable private payloads are excluded by default. The source owns whether a definition actually committed; a Logging receipt is never an Audit evidence receipt or Reporting metric fact. Normal operations survive optional Logging outages; mandatory separate Audit controls still apply. No direct package dependency implied.
-# Payment Gateway reciprocal public contract (approved conceptual integration, 22 November 2026)
+### Host configuration and initialisation
 
-[Payment Gateway](../payment-gateway/services-record.md) submits only **redacted technical diagnostic events**—provider connectivity, rejected webhook verification, timeout, reconciliation processing errors—with source code/severity, safe structured fields, operation correlation, source/observation time and trusted tenant context. Logging returns accepted/rejected/throttled/unavailable/uncertain intake, receipt where available, source-scoped authorised diagnostic query and sink health/loss signals. Logging owns diagnostic retention and delivery, **not** payment authorisation, capture, refund, provider truth or independently verified Audit evidence. A log receipt is never evidence of payment success. Its failure does not convert a confirmed payment into an unsuccessful payment; mandatory security/evidence capture is handled under the owning controls. No raw card data, credentials, provider secrets or unnecessary payer information. Source payment errors may first use [Error Normalisation](../../libraries/error-normalisation/stateless-library-record.md#conceptual-public-contract-inputs-and-outputs) for safe code projections, without requiring Logging to invoke the library.
+1. Install `@nuxt-layers/logging`.
+2. Declare Logging in the host configuration, including API and optional GUI enablement.
+3. Supply the required connections, trusted providers and approved configuration values.
+4. Initialise Logging through one documented public composition call.
+5. Consume Logging through its public interfaces.
 
+Logging validates configuration and dependency readiness, constructs its services and stores, manages schema migrations and recovery, registers its public task handlers and shuts down its own services. The host binds infrastructure and execution providers without duplicating these responsibilities.
 
-##
+All upgrades must remain backwards compatible with earlier published consumer contracts and supported persisted records, queues and archives. Preserve operation signatures, meanings, permissions and error semantics; add compatible extensions and explicit version negotiation. Use resumable, non-destructive schema migrations compatible with mixed-version deployment and safe rollback or recovery. Validate compatibility before activation, reject unknown unsupported versions safely and retain authorised historical decoding and verification. Security or legal requirements override unsafe legacy behaviour; any unavoidable incompatibility requires a separate accepted architectural decision, never a silent breaking change.
 
-## Process — reciprocal conceptual public contract (22 November 2026)
+Apply [ADR-0012 §1](../../decisions/ADR-0012-trivial-composition.md#1-a-composition-budget): one public composition call and at most 50 lines of complete Logging-specific composition (steps 1–4). Ordinary public-interface consumption (step 5) is excluded; required integration wiring and reusable capability-specific interaction logic count wherever they reside.
 
-**Status:** Process-side owner-approved conceptual alignment in draft PR #121; neighbouring implementation/public API not asserted. See [canonical Process contract](../../capabilities/process/capability-record.md). Process submits bounded technical diagnostics (source event/code, stage/operation reference, severity, latency, opaque correlation, minimised fields) via Logging's trusted public intake and receives a qualified accepted/rejected/throttled/unavailable/uncertain receipt and delivery/health data. Process maintains its own business truth and Audit obligations. Logging absence does not invalidate a committed process decision; a diagnostic receipt is not Audit custody or domain success. This does not complete or replace the neighbouring review, and contract information flow does not imply a direct package-import edge.
+The root `CONTRACT.md` specifies configuration property names, types, defaults, ranges, scopes, override precedence and restart requirements, provider bindings, composition signature, transport selection, receipt and durability guarantees, capacity limits and a complete working minimal integration example.
 
-## Product public-contract reciprocal relationship
+Maintain one authoritative, versioned implementation definition for each public schema, operation, permission, configuration setting and error code, aligned with this conceptual design and governing standards. Derive TypeScript types, runtime validation, permission registration, transport mappings, machine-readable API documentation and the corresponding parts of `CONTRACT.md` from those definitions wherever practical; verify consistency where generation is impractical. Publish consumer-facing definitions through public package exports and compatible interface documentation. Documentation must explain semantics, limits and composition without duplicating independently maintained normative definitions.
 
-**Product approved conceptual reciprocity (22 November 2026; Product PR #122):** Product supplies bounded, minimised technical diagnostics (catalogue validation, eBOM cycles, revision conflicts, importer/provider faults, performance) with trusted source/scope and opaque correlation, not engineering drawings, secrets or unredacted supplier payloads. Logging returns qualified intake status, authorised diagnostics and sink/backlog/drop health, never a Product commit or Audit receipt. Ordinary Logging outage does not reverse a valid Product transaction; independently mandatory security/evidence controls remain effective. Product's own published codes and outcomes remain authoritative; Logging's independent contract approval is unchanged.
+Use the standard Nuxt `app/`, `server/` and `shared/` structure. Keep the compiled core independent of Nuxt and Vue ([ADR-0009](../../decisions/ADR-0009-headless-capability-layers.md), [ADR-0019](../../decisions/ADR-0019-framework-independent-software-architecture.md)).
 
-## Pricing technical-diagnostic reciprocity — approved conceptual direction (22 November 2026)
+## 6. Optional Graphical User Interface (GUI) (LOG-07)
 
-[Pricing](../../capabilities/pricing/capability-record.md#errors-diagnostics-accountable-evidence-and-analytics) supplies trusted, minimised price/quote/promotion operation codes, technical severity, attempts, correlation, coarse revision and safe diagnostics. Logging validates/sanitises, returns accepted/rejected/uncertain intake receipt plus delivery/health and scoped diagnostic reads. It never establishes that a tariff was published, a coupon redeemed, or an Audit record stored. Logging outage ordinarily cannot undo a valid price operation; no secret tariff logic or private customer price data in logs. This note does not change Logging's independently approved contract.
+### Embeddable presentation
 
-## Project reciprocal public diagnostics — 22 November 2026
+Under [ADR-0009](../../decisions/ADR-0009-headless-capability-layers.md), publish the complete Logging workspace and each of its six screens as independently consumable public Vue components through the optional Nuxt presentation entry point. A host may render the workspace, render a single screen in an existing page or panel, or use the supplied default routes. Default pages compose the same public screen components; do not maintain a second implementation. Allow default page registration to be disabled independently of component availability, and disable the entire presentation part independently of the headless service and explicitly enabled API.
 
-**Status:** owner-approved Project conceptual interface, not independent Logging contract adoption or implemented integration. [Project contract](../../capabilities/project/capability-record.md#error-normalisation-operational-logging-accountable-audit-and-reporting). Project submits minimised operation/error code, severity, correlation, latency, provider and reconciliation diagnostics (including baseline conflicts and failed graph validation); Logging returns qualified intake receipt, diagnostic reference and sink/coverage health through its public ports. No raw charter, budgets, personnel, credentials or protected evidence. Logging retains operational log authority but never commits a Project change, certifies milestone acceptance or substitutes for Audit; routine sink failure does not undo Project decisions.
+Once Logging is composed, ordinary component invocation must be sufficient to render a functioning screen. Logging owns its typed client, data loading, permission checks, screen state, validation, commands, navigation intent, error handling and cleanup. The host supplies its existing authenticated context, permitted scope, effective theme and locale through documented composition inputs; screen inputs select context but never confer authority. Use documented component inputs and emitted navigation or selection events, with configurable destination resolution, so embedded screens do not assume the default route hierarchy or take over the host router, layout, global navigation, theme or application shell. Resolve cross-screen navigation within the host's configured placement; when a destination is not available, omit or disable its link without disabling unrelated functions. Preserve accessibility, focus, container reflow and equivalent authorised functionality when embedded; support independent instances without leaking state or authority between scopes, and cancel instance-owned work on removal. No iframe, separate application, consumer-written Logging wrapper, store or API adapter is required.
 
+Document public component entry points, inputs, emitted events, context and navigation configuration, page registration, disabling and minimal workspace and single-screen composition examples in root `CONTRACT.md`. Ordinary component invocation is consumption, not composition, under ADR-0012; required host wiring still counts towards the 50-line ceiling.
 
-## Search review — reciprocal conceptual interface (23 November 2026; draft PR #132)
+### Common workspace behaviour
 
-**Status: Proposed Search-side specification, not an implemented or independently approved adapter.** [Search conceptual contract](../search/services-record.md) defines a replaceable, tenant- and scope-filtered derived index. The originating capability retains authoritative resource and disclosure decisions; Search accepts only minimised revisioned projections, permission/withdrawal evidence and scoped reconciliation, and returns candidate references, qualified freshness/coverage and index-application receipts rather than source finality. All sensitive snippets, suggestions, counts, facets, vector results and caches require visibility-safe query-time filtering; source action/detail requests must be reauthorised. Interfaces are host-composed and directional, with no circular package import. Existing approved decisions remain unchanged; differences must be reconciled before PR #132 merges.
+Design intuitive, visually appealing and readily understandable screens: purpose, information hierarchy, available actions and navigation must be visually evident without reliance on colour or icons alone. Use a responsive operational workspace with consistent icon-led, labelled section navigation, clear headings, semantic status indicators, grouped filters and controls, and accessible record views. Prioritise task completion, legibility, discoverability and predictable interactions across devices and input methods; avoid unnecessary complexity. Use UI Library components and Theme Manager's semantic tokens under the [Presentation Standard](../../standards/presentation-standard.md), including conformance to the latest published [W3C WCAG Recommendation](https://www.w3.org/WAI/standards-guidelines/wcag/) at Level AA (currently WCAG 2.2), keyboard and touch operation, assistive technology, localised messages and formatting, light/dark modes and container-aware reflow. Review the published standard at release; adopt successor requirements through the governing Presentation Standard, never treat a working draft as a conformance standard. Preserve equivalent authorised functionality at desktop, tablet and mobile widths. The host controls route placement, navigation and branding and may disable the workspace without disabling the core.
 
-## Reporting reciprocal conceptual interface — 23 November 2026
+All data and commands use the public HTTP mappings in Section 3 through Logging's typed client. IAM determines effective access through `getAccess`; Logging exposes permission-addressable navigation, routes, panels, fields and controls. The host uses the access result for its navigation entry. Re-evaluate on scope or session change and revocation; unavailable decisions fail closed, clear previously visible protected state and cancel obsolete requests. Direct navigation and each API operation remain server-authorised. A workspace grant alone exposes no diagnostic data. Open the first permitted screen if Overview is unavailable; omit navigation and refuse access if none is permitted.
 
-**Status:** Proposed in Reporting draft PR #129; not an implemented public API or approval of Reporting's full independent review. See [Reporting canonical conceptual contract](../../capabilities/reporting/capability-record.md).
+Each screen presents its permitted scope, observation time, coverage and freshness where applicable. Use bounded server-side queries, stable cursor pagination, debounced filters and bounded refresh; cancel superseded requests and do not fetch hidden data. Preserve permitted filter context on navigation without putting sensitive data in URLs. Distinguish loading, empty, partial, stale, restricted, unavailable, degraded and unknown results; never present missing data as zero or success. Show actionable localised errors and retry only where safe.
 
-Reporting sends scrubbed technical execution, query-budget, source timeout, export/render, provider, retry and distribution diagnostics with stable normalised code, correlation and latency; never raw report rows, candidate/personal records, report tokens or credentials. Logging returns its own qualified acceptance and sink health only. Reporting can use authorised diagnostic aggregates with explicit denominators/coverage, but log lines never establish completed business transactions, disclosure permissions or evidence custody; Logging failures cannot silently reclassify run success.
+Protected commands show target scope, purpose, consequences, applicable preservation constraints, required assurance and approval before submission. Use explicit confirmation for consequential changes, stable request identity and revision checks. Show pending, completed, refused, blocked, unavailable and uncertain outcomes; track authorised results with bounded refresh and allow safe reconciliation rather than blind resubmission. Recheck access before displaying results or downloading data.
 
-## Reviews reciprocal diagnostics interface (23 November 2026)
+### Screen definitions
 
-**Status:** REV-X01 Reviews-side conceptual relationship owner-approved on 23 November 2026 in draft PR #130; not an implemented Logging adapter or independent capability reapproval. [Reviews](../../capabilities/reviews/capability-record.md#error-normalisation-diagnostics-accountable-evidence-and-analytics--conceptual-public-contract) submits only trusted, minimised technical operation/error category/severity, latency, safe correlation and processing/provider/review-code failures. Never log redeemable codes, raw review text, receipts, personal identifiers or secrets. Logging returns qualified intake, permitted diagnostics and sink health/lag/drop status, not review commit, verified purchase or Audit evidence. Routine diagnostic unavailability does not roll back an already committed review; critical evidence requirements are separately enforced via Audit.
+The following routes are defaults under the protected administration namespace. All screens require `logging.presentation.read` plus the applicable operation permissions in Section 3; the permission column identifies the additional grants. Partial grants expose only the relevant permitted panels and actions.
 
-## Scheduler reciprocal conceptual interface — 23 November 2026
+#### Overview — `/admin/logging`
 
-**Scheduler SCH-01–08 and the four-way Error Normalisation/Logging/Audit/Reporting input-output relationships explicitly owner-approved (23 November 2026); published runtime adapter not verified.** Scheduler supplies source-owned, safe structured execution diagnostics (operation, failure category, severity, tenant-scoped registration/occurrence/attempt references, trace/correlation, delay/lease/retry/provider uncertainty) after pure Error Normalisation returns safe code/messageKey and advisory classification. Logging accepts technical diagnostic intake and returns qualified intake/reference/health status, not proof of task completion, domain effect, Audit custody or notification delivery. Logging outage may not fabricate a successful run; required operational issue remains visible in Scheduler. Logger must not receive secrets/raw task payload by default. [Scheduler public ports](../scheduler/services-record.md#error-normalisation-logging-audit-and-reporting).
+| Aspect | Requirement |
+|---|---|
+| Purpose | Assess operational diagnostic health and identify issues requiring investigation. |
+| Presentation | Scoped diagnostic totals and severity distribution, recent errors and fatal diagnostics, intake loss and throttling, backlog age, destination health and observation coverage. Use summary indicators, an accessible severity chart or equivalent table, and recent-record links. Distinguish diagnostic severity from service health. |
+| Interaction and behaviour | Select permitted source and bounded time range, refresh or use bounded automatic refresh, and drill down to the explorer or delivery screen with applicable filters. Disable unavailable drill-downs. |
+| Public operations | `getSources`, `getSummary`, `queryRecords`, `getHealth`, `getSinks`. |
+| Permissions | `logging.read` for diagnostic totals, sources and recent records; `logging.health.read` for health; `logging.delivery.read` for destination information. |
 
-## Shop composition reciprocal diagnostic boundary — 23 November 2026
+#### Diagnostic explorer — `/admin/logging/records`
 
-**Shop-side approved conceptual recommendation; Logging's independent public contract remains authoritative.** [Shop](../../compositions/shop/compositions-record.md#4-error-normalisation-logging-audit-and-reporting) supplies only server-approved, allowlisted technical codes, severity, operation, time, tenant/channel scope, opaque correlation and safe failure/latency classifications for storefront, Basket and checkout orchestration. No raw basket/order details, payment credentials, provider exceptions, customer profile, session tokens or private seller records. Logging returns its own accepted/rejected/throttled/unavailable/uncertain intake, authorised diagnostic reads and qualified sink/drop/health; it never confirms an Order, payment, Audit evidence or Reporting completeness. Error Normalisation is an optional pure producer-side projection, not a logging source of business truth. Ordinary diagnostics outage must not reverse committed domain results. No runtime adapter is claimed.
+| Aspect | Requirement |
+|---|---|
+| Purpose | Find and compare relevant diagnostic records within authorised scope. |
+| Presentation | Paginated records with permitted occurrence time, severity, source, code, category, operation, live/imported origin and qualified lifecycle and delivery state. Provide a readable table or equivalent responsive record layout. |
+| Interaction and behaviour | Structured search by supported code, operation, reference and correlation ID; filters for source, date range, severity, category and origin. Use supported stable server-side ordering and cursor navigation. Open detail and follow permitted correlation and resource references without exposing inaccessible associations. |
+| Public operations | `getSources`, `queryRecords`, `getRecord`. |
+| Permissions | `logging.read`; delivery and policy details require their corresponding read permissions where applicable. |
 
-## `site-hosting` reciprocal interface — 23 November 2026 (SH-01–SH-06 owner-approved concept; integration unverified; PR #135)
+#### Record detail — `/admin/logging/records/:id`
 
-Site Hosting is authoritative for verified hostname claim, binding and trusted request resolution. Logging receives sanitised structured diagnostics for verification attempts, DNS/provider errors, ingress rejection, route reconciliation and correlation; it does not establish binding state, Audit acceptance or TLS readiness. Avoid challenge secrets, raw credentials and personal identifiers in routine logs; preserve explicit unknown/degraded states. [Proposed Site Hosting contract](../site-hosting/services-record.md).
+| Aspect | Requirement |
+|---|---|
+| Purpose | Understand a diagnostic's origin, meaning, handling and qualified outcome. |
+| Presentation | Permitted structured diagnostic fields, producer provenance, references, occurrence/receipt/commit times and time quality, policy references, persistence, destination attempts, lifecycle and import provenance. Use labelled detail groups and chronological permitted lifecycle and delivery history; identify gaps and transformations. |
+| Interaction and behaviour | Return to the preserved explorer context, navigate to related permitted records, inspect destination and policy projections, and open applicable data-management or delivery actions with the record selected. Restricted or erased content is not reconstructed. |
+| Public operations | `getRecord`, `queryRecords`, `queryDelivery`, `getPolicy`; lifecycle history through the permitted record projection. |
+| Permissions | `logging.read`; `logging.delivery.read` and `logging.policy.read` for protected delivery and policy projections; relevant command grants for linked actions. |
 
-### `site-hosting` diagnostic exchange — 23 November 2026 (Site Hosting-side owner-approved; implementation unverified)
+#### Delivery and sinks — `/admin/logging/delivery`
 
-`site-hosting` supplies server-trusted, tenant/site-scoped, sanitised structured diagnostics for DNS lookup/verification failures, trusted-ingress rejections, proxy/TLS provider uncertainty and reconciliation, with stable code, severity, operation, timestamp and opaque correlation. Logging returns accepted/rejected/throttled/uncertain intake, scoped diagnostic queries, sink health and loss indicators; it does not validate domain control, prove committed routing, accept Audit custody or provide business reporting truth. Sensitive challenges, credentials, raw forwarding headers, private domain-claim associations and another tenant's data must not leak. Routine Logging outages do not reverse committed site bindings. [Site Hosting's conceptual contract](../site-hosting/services-record.md#error-normalisation-logging-audit-and-reporting).
+| Aspect | Requirement |
+|---|---|
+| Purpose | Diagnose destination failures and manage safe delivery recovery. |
+| Presentation | Permitted destination status, backlog, attempts, acknowledgement evidence, failure and uncertainty codes, retry eligibility and observation coverage. Distinguish stored diagnostics from delivered diagnostics. |
+| Interaction and behaviour | Filter by permitted destination, source, time range and supported record filters; inspect individual attempts and follow permitted record links. Request retry only when eligible; reconcile uncertain effects before retry. Show operation status and qualified provider outcomes; never imply successful delivery from command acceptance. |
+| Public operations | `getSinks`, `queryDelivery`, `getHealth` where authorised, `getRecord`, `retryDelivery`, `reconcileDelivery`, `getOperation`. |
+| Permissions | `logging.delivery.read`; `logging.health.read` for health queries; `logging.read` for record links; `logging.delivery.retry`, `logging.delivery.reconcile` for commands; `logging.operations.read` and underlying authority for command status. |
 
-### Storage — approved public diagnostic boundary (23 November 2026)
+#### Settings — `/admin/logging/settings`
 
-Logging may **receive** only sanitised Storage technical diagnostics: bounded error and severity codes, latency, provider failures, quota/admission/reconciliation failures, authorised source/tenant context, operation time and opaque correlation. No file bytes, signed URLs, object keys, provider credentials or raw exception stacks. Logging **returns** qualified accepted/rejected/throttled/unavailable/uncertain intake, scoped diagnostic queries and sink readiness/drop evidence; neither an accepted log nor an error-normalised message proves that a Storage write, deletion or Audit evidence capture completed. Storage continues its core operation if optional logging is unavailable, except separately defined security escalation. Use the host-composed public Logging contract, not a direct mandatory import. [Storage contract](../storage/services-record.md).
+| Aspect | Requirement |
+|---|---|
+| Purpose | Understand and request authorised changes to effective Logging settings. |
+| Presentation | The eight configuration areas in Section 5, permitted effective and inherited values, scope, authority, revision, constraints and activation status. Distinguish read-only settings, dynamic changes and restart/migration requirements. Never display secrets or private key material. |
+| Interaction and behaviour | Select permitted configuration scope, edit eligible values, validate against published configuration definitions, review changes and submit with expected revision and required approval. Reflect responsible policy-owner outcomes, validation failures and conflicts; retain the current effective revision until activation is confirmed. Host-owned settings are read-only or managed through the host's authorised configuration surface. |
+| Public operations | `getPolicy`, `updatePolicy`, `getOperation`. |
+| Permissions | `logging.policy.read`; `logging.policy.change` for eligible changes; `logging.operations.read` and underlying authority for command status. |
 
-**Storage optional GUI (STO-01):** An authorised Storage operator may consume Logging's scoped diagnostic query/read model and sink-health status for failed transfers/reconciliation; the host must obtain separate Logging access permission. Render sanitised technical records only, not raw URLs/keys or evidence claims. Storage owns the dashboard and its custody results, not Logging.
+#### Data management — `/admin/logging/data-management`
 
-### Subscription reciprocal public diagnostics — 23 November 2026
+| Aspect | Requirement |
+|---|---|
+| Purpose | Perform governed data portability and lifecycle operations. |
+| Presentation | Permitted export criteria and formats, archive selection and validation results, import counts and provenance, retention and preservation status, restriction and erasure outcomes, provider-rights actions and scoped operation history. |
+| Interaction and behaviour | Request bounded exports by permitted scope, query and purpose; monitor readiness and retrieve authorised content before expiry. Submit supported archives through bounded upload with purpose and required approval; show validation and import outcomes, duplicates and refusals. Inspect permitted records and applicable preservation constraints before restriction, erasure or provider-rights commands. Run bounded retention batches and follow authorised command progress. Do not treat an accepted command as completed disposal or import. |
+| Public operations | `queryRecords`, `getRecord`, `getPolicy`, `exportRecords`, `getExport`, `importArchive`, `getImport`, `runRetention`, `restrictRecord`, `eraseRecord`, `applyProviderRights`, `queryOperations`, `getOperation`. |
+| Permissions | At least one applicable data-management permission; expose each operation only with its Section 3 grant. `logging.read` and `logging.policy.read` govern record and policy projections. `logging.operations.read` and underlying authority govern operation history and status. |
 
-**Subscription-side refinement (23 November 2026, PR #137; owner-approved Subscription integration direction, not a change to Logging's separate approved contract):** Subscription sends trusted, allowlisted technical operation, renewal/reconciliation and provider-failure diagnostics with stable source-owned code, severity, opaque correlation, time and scope. Logging returns qualified intake receipt and delivery/health/read projections, not confirmation that a subscription committed, entitlement exists, or Audit accepted evidence. A log outage does not normally roll back a committed subscription; exclude raw agreement terms, payment credentials and personal data. [Subscription public exchange](../../capabilities/subscription/capability-record.md#error-normalisation-logging-audit-and-reporting--public-contract-interactions).
+## 7. Acceptance criteria
 
-### Training conceptual contract alignment — 23 November 2026 (PR #145)
+| Outcome | Acceptance condition |
+|---|---|
+| Safe intake | Actual source operations, including background tasks, submit minimised diagnostics with applicable policy references. Invalid data, forged associations, denied producers and unverified policy are refused. Repeated event IDs return the known outcome without duplicate admission. |
+| Persistence and delivery | Real PostgreSQL state survives restart. Missing stores, full capacity, sink failure, degraded clocks and uncertain writes have bounded, truthful outcomes. |
+| Performance and scale | Establish deployment-specific sustained and burst event rates, producer hand-off latency, business-request latency impact, query latency, backlog recovery, resource budgets and permitted loss before acceptance. Demonstrate bounded non-blocking intake during provider failure and saturation, fair tenant allocation, isolated workloads and safe concurrent replicas against real providers. Report measured limits and failure behaviour; make no unqualified throughput claims. |
+| Deployment portability | The minimum deployment uses direct typed intake without HTTP or a broker. Distributed HTTP and optional queue adapters preserve the contract, security, idempotency and qualified receipt semantics without changes to producer diagnostic logic. Prove bounded synchronous hand-off, durable confirmation and scoped receipt recovery; verify equivalent authorised outcomes across supported transports. |
+| Isolation | Unauthenticated, denied, revoked, upward and sibling access fails. Explicit descendant grants permit only scoped reads. |
+| Protected operations | Policy, export, import, retention, holds, erasure, retry and reconciliation require applicable authority. Subsequent holds block disposal despite earlier intake expiry. Preserve policy provenance and evidence. |
+| Archive portability | Authorised archive round-trip preserves original provenance and qualified coverage. Reject tampering, unauthorised scope, conflicting duplicates and erased-record resurrection. Imported records remain distinguishable, obey current policy and do not trigger live delivery. |
+| Integrity and compatibility | Detect tampering; prove controlled key rotation and historical verification, recovery of interrupted work, concurrent lifecycle conflict handling and backwards-compatible upgrades with earlier consumers and supported records and archives. |
+| Configuration | Approved revisions activate atomically within scope; invalid, unauthorised or incompatible changes cannot replace valid settings or weaken mandatory controls. Verify effective settings, override precedence and safe dynamic or restart-required activation. |
+| Independence | Headless operation requires no Nuxt or Vue. Optional integration failures have explicit outcomes. |
+| Public interface completeness | Every declared public operation is functional, correctly authorised and consistent with its documented inputs, outputs and failure semantics across supported interfaces. |
+| Composition | All Logging-owned implementation remains within its artefact repository. The host supplies declared resources, providers and application policy within the 50-line composition ceiling. An independent consumer integrates and operates Logging using only its root CONTRACT.md. |
+| Contract consistency | Public schemas, operations, permissions, configuration and errors have single authoritative implementation definitions. Verify generated or checked documentation, validation and transport mappings against those definitions; reject contract drift and undeclared dependencies before release. |
+| GUI | All six screen specifications and authorised workflows work through the public HTTP mappings against real persistence. Verify responsive layout, accessible interactions, localised semantic states, bounded queries, qualified command outcomes and manual visual/usability approval under the Presentation Standard. Demonstrate intuitive navigation, obvious information and action semantics, visual quality and equivalent task completion across representative devices; establish WCAG conformance through automated and manual accessibility evaluation, not automated checks alone. IAM grants and revocation govern navigation, screens, fields and actions; direct routes and API calls cannot bypass decisions. Demonstrate both default routes and direct embedding of the workspace and each individual screen in an existing host layout using only documented public components and configuration, with no consumer-written reusable Logging interaction logic. Verify host-controlled navigation, isolated instance state, cleanup and permission parity; disabling pages must not disable embedded components, and disabling presentation must leave the headless service unchanged. Headless consumers retain equivalent service operations without GUI access. |
 
-**Status: reciprocal proposal; Training decisions TRAIN-01–08 owner-approved, implementation unverified.** **Training → Logging:** Training publishes bounded operational diagnostics (safe event code, severity, correlation, latency/retry and source status), never raw learner work, grades, accommodations or private transcript. Logging health or acknowledgement is separate from Audit custody and cannot itself confirm or invalidate Training's domain result. See [Training's canonical conceptual contract](../../capabilities/training/capability-record.md). This note does not complete or supersede the neighbouring capability review.
-
-## UI reciprocal presentation contract — 23 November 2026 (draft PR #146)
-
-**Status:** UI-side owner-approved conceptual direction; no implementation integration or independent change to this counterpart's previously approved public contract. [UI contractual boundaries](../../presentation/ui/presentation-record.md#error-normalisation-logging-audit-and-reporting--reciprocal-public-interfaces-23-november-2026).
-
-**UI diagnostic producer:** UI/host may supply bounded sanitised component/render/SSR/hydration fault codes, severity and trusted opaque correlation through Logging's published diagnostic intake. Logging returns accepted/rejected/throttled/unavailable/uncertain intake and scoped health. No raw user input, credentials or protected data; a log receipt never attests business success or Audit custody, and routine Logging failure does not block an otherwise valid user action.
-
-## User presentation reciprocal public boundary — 23 November 2026
-
-**Status: User-side owner-approved conceptual cooperation, not a new implemented API or independent approval of this capability's unfinished work.** [User conceptual presentation](../../presentation/user/presentation-record.md#5-error-diagnostics-audit-and-reporting-contracts) owns only transient group-scoped administrative UI. It may submit a minimised, sanitised **presentation-only diagnostic** (technical code, route/action class, safe time and opaque correlation) and receive intake/diagnostic status; authoritative IAM operations send their own logs. Logging receipts do not prove a domain change or Audit evidence. Missing, denied or uncertain outcomes are explicit; preserve tenant/purpose disclosure controls and acyclic public-port composition. Reciprocal design is proposed for this neighbour until its own contract is reconciled; no mandatory package import.
-
-## Warehouse reciprocal interface — 23 November 2026 (PR #149)
-
-**Warehouse (owner-approved Warehouse-side conceptual design, 23 November 2026; draft PR #149):** Warehouse submits authorised, sanitised handling/scan/provider technical diagnostics, severity and opaque correlation through Logging's public intake; Logging returns its own intake/delivery status and protected diagnostic views. Logging neither owns work completion nor Audit custody. Ordinary logging unavailability does not reverse a committed Warehouse operation; no live integration is asserted.
-
-## Installation security domains (29 November 2026)
-
-Apply [Installation Architecture](../../architecture/installation-architecture.md). Keep diagnostic visibility scoped to infrastructure, installation or tenant context; do not substitute logs for Audit or expose credentials. These are conceptual conformance requirements, not claims of implemented interfaces.
+Satisfy all applicable acceptance criteria in the independent consumer before integration into the application test template or any consuming application. Exercise only documented public interfaces against conforming operational providers. Keep test fakes isolated from operational acceptance and reject them outside test mode. Use proportionate, non-duplicative verification focused on demonstrating the required functional, architectural, security and operational outcomes.

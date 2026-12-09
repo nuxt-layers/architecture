@@ -1,6 +1,6 @@
 # Artefact catalogue
 
-The approved conceptual inventory covers 93 software artefacts across six kinds. The [architecture index](architecture-index.json) is the machine-readable discovery view; the linked canonical records define intended boundaries. Neither catalogue nor index asserts implementation readiness. Accepted ADRs and standards take precedence.
+The approved conceptual inventory covers 94 software artefacts across six kinds. The [architecture index](architecture-index.json) is the machine-readable discovery view; the linked canonical records define intended boundaries. Neither catalogue nor index asserts implementation readiness. Accepted ADRs and standards take precedence.
 
 ## Canonical inventory
 
@@ -25,6 +25,7 @@ The approved conceptual inventory covers 93 software artefacts across six kinds.
 | `content-security` | service | platform | [Design](services/content-security/services-record.md) | [Descriptor](services/content-security/artefact.json) |
 | `course` | capability | domain | [Design](capabilities/course/capability-record.md) | [Descriptor](capabilities/course/artefact.json) |
 | `credentials` | capability | domain | [Design](capabilities/credentials/capability-record.md) | [Descriptor](capabilities/credentials/artefact.json) |
+| `cryptographic` | library | foundation | [Design](libraries/cryptographic/stateless-library-record.md) | [Descriptor](libraries/cryptographic/artefact.json) |
 | `employment` | capability | domain | [Design](capabilities/employment/capability-record.md) | [Descriptor](capabilities/employment/artefact.json) |
 | `enrolment` | capability | domain | [Design](capabilities/enrolment/capability-record.md) | [Descriptor](capabilities/enrolment/artefact.json) |
 | `error-normalisation` | library | technical | [Design](libraries/error-normalisation/stateless-library-record.md) | [Descriptor](libraries/error-normalisation/artefact.json) |

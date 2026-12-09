@@ -39,7 +39,7 @@ Keep intake, storage and delivery outcomes and times distinct.
 | Intake | Offer a bounded non-blocking submission path for routine diagnostics. Validate the source-prepared diagnostic, trusted producer context, Authorisation decision and policy references before admission. Defer expensive checks off the business request path; pending submissions are not admitted records. |
 | Persistence | Persist permitted records asynchronously in bounded batches with their applied policy, revision and provenance. Commit before confirming durable storage. Report failure or uncertainty; never substitute memory for durable storage. |
 | Delivery | Route only to currently permitted destinations. Isolate bounded asynchronous delivery to the local and optional external sinks; one slow or failed destination must not stall persistence or other destinations. Record attempts, acknowledgements, refusals and uncertain writes. |
-| Recovery | Retry only when safe. Reconcile uncertain writes against provider evidence. Use durable request identity where needed. |
+| Recovery | Automatically reconcile interrupted and abandoned work during initialisation and normal operation. Retry only when safe, using durable request identity and qualified provider evidence. Recover without duplicating committed effects. |
 | Retention | Identify eligible records using applicable retention policy. Obtain current preservation authority before disposal. Execute permitted expiry, restriction or erasure and record the outcome. |
 | Archive import | Validate an authorised archive against current scope, integrity, disclosure, retention and preservation requirements. Preserve original provenance and record the import separately. |
 
@@ -49,7 +49,7 @@ Apply configurable finite limits to payloads, batch size and age, queue capacity
 
 Use bounded database batches, scope-aware indexes and partitioning where justified by volume and retention. Reserve processing and database capacity for intake independently of queries, summaries, archive operations, retention and destination delivery. Bound query cost, page sizes and execution time; process large exports and imports asynchronously without starving interactive access or persistence.
 
-Support horizontal scaling with coordinated work ownership, scoped idempotency, atomic state transitions and safe recovery of abandoned work. Preserve committed records and relevant lifecycle state across restart. Handle duplicates and reordered events explicitly; do not promise exactly-once distributed delivery.
+Support horizontal scaling with scoped uniqueness, idempotency, exclusive work claims and atomic revision-checked state transitions. Fence stale workers; prevent competing delivery attempts for the same record and destination, and conflicting restriction, preservation, retention and erasure operations. Revalidate current preservation authority at disposal; coordinate concurrent changes or block disposal where a safe decision cannot be established. Reconcile uncertain external effects before retry. Preserve committed records and lifecycle state across restart; handle reordered events without promising exactly-once distributed delivery.
 
 ## 3. Public interfaces (LOG-04, LOG-08)
 
@@ -93,7 +93,7 @@ The producer prepares minimised data and selects approved policies before intake
 
 ### Stored diagnostic (LoggingRecord)
 
-Logging creates the record from the validated input and trusted context. Preserve its original diagnostic and policy provenance; lifecycle updates do not rewrite the source event.
+Logging creates the record from the validated input and trusted context. Original diagnostic content and provenance are immutable after admission except for authorised data-protection transformations and disposal. Protect against unauthorised alteration with authenticated integrity protection and verify integrity before use; restrict suspect records and report discrepancies. Record lifecycle transitions separately, retaining only lawful evidence of transformations and disposal.
 
 | Field | Type | Authority and contents |
 |---|---|---|
@@ -171,7 +171,7 @@ Receipt lookup is limited to the verified originating producer within its author
 
 Export operations return an export ID when ready. A scoped, time-limited export retrieval requires a fresh export decision, disclosure and preservation checks; expired or withdrawn exports are unavailable. Export storage follows the applicable retention and protection rules.
 
-Queries use stable pagination and return only authorised fields, counts and references. Commands return completed, pending, refused, blocked, unavailable or uncertain outcomes as appropriate. Provider completion requires evidence. All failures return safe codes; missing and inaccessible resources must not reveal confidential existence.
+Queries use stable pagination and return only authorised fields, counts and references. Commands return completed, pending, refused, blocked, unavailable or uncertain outcomes as appropriate. Provider completion requires evidence. Define stable, versioned, transport-independent typed error codes and retry dispositions for invalid input, permanent refusal, throttling, temporary unavailability, conflicts, integrity failure and uncertain outcomes. Preserve their meaning across adapters and supported versions; include bounded retry guidance where safe. Missing and inaccessible resources must not reveal confidential existence.
 
 HTTP uses 200 for successful reads and completed commands, 202 for accepted or pending work, 400 for invalid input, 401 for missing authentication, 403 for denied scope/action, 404 for unavailable resources where existence is protected, 409 for conflicts or blocked commands, 429 for throttling and 503 for unavailable dependencies. Return uncertain outcomes explicitly; never map them to confirmed success.
 
@@ -228,6 +228,8 @@ Apply [ADR-0017](../../decisions/ADR-0017-tenant-hierarchy-and-accountable-digit
 - Allow personal data only where necessary, lawful and expressly governed. Numeric and boolean attributes must not encode forbidden data.
 - Validate source-prepared diagnostics against Logging's schema and allowlists. Apply contract-defined sanitisation, safe encoding, anti-forgery controls, payload and rate limits. Reject unsafe input; treat failed redaction as a restricted incident.
 - Retain the intake policy references, revisions and provenance. Apply subsequent authoritative policy changes and current preservation decisions, including legal holds, data-region constraints and backup expiry. Block disposal if preservation authority is unknown. Distinguish local deletion or restriction from confirmed provider action.
+- Apply [Security Standard §8](../../standards/security-standard.md#8-secrets-and-cryptography) and the cryptographic agility principles in [ADR-0020](../../decisions/ADR-0020-cryptographic-agility-and-long-term-security.md). Protect confidential diagnostics, staging, exports, backups and remote transport in transit and at rest according to classification. Use reviewed authenticated encryption (AES-256-GCM initial profile), safe nonce management, envelope encryption and scoped keys. Adopt standardised lattice-based post-quantum protection from initial release: ML-KEM (FIPS 203) for applicable key establishment or recipient key encapsulation and ML-DSA (FIPS 204) for archive authenticity and applicable long-lived signatures; use reviewed hybrid profiles where appropriate. Do not invent protocols, silently downgrade or claim post-quantum protection for unsupported transports. Block operations requiring unavailable mandatory protection. Perform cryptographic processing outside routine business request paths.
+- Logging owns protection purpose, key references and data lifecycle; trusted key providers own key custody and cryptographic key operations within their declared boundary. Version algorithms, envelopes and key identifiers. Support controlled rotation, rewrapping or re-encryption, historical verification, revocation and compromise recovery without exposing key material. Preserve authorised historical readability and legal holds; retire keys only when permitted and recovery dependencies are resolved. Do not retain data or keys beyond lawful requirements.
 - Settings must not weaken mandatory security or legal rules ([ADR-0018](../../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md)).
 
 ## 5. Dependencies and composition
@@ -239,6 +241,7 @@ Apply [ADR-0017](../../decisions/ADR-0017-tenant-hierarchy-and-accountable-digit
 | Trusted security context | Verified user/service principals, producer-to-artefact binding and resource access decisions |
 | Clock | Trusted UTC time and time quality |
 | Policy | Trusted resolution of approved policy references, revisions, current restrictions and preservation decisions as required |
+| Cryptographic protection | Scoped trusted key-provider operations and approved cryptographic profiles; no host-written cryptography |
 
 PostgreSQL is the initial operational backend. Support a single-process deployment with its supplied pool and bounded local sink, and independently scalable service replicas and worker capacity through conforming providers. Scaling or replacing infrastructure within published compatibility boundaries must not require changes to producer logic or diagnostic semantics. Do not require distributed infrastructure in the minimum deployment.
 
@@ -255,6 +258,8 @@ Producers define their own diagnostic codes and coverage. Error Normalisation ma
 5. Consume Logging through its public interfaces.
 
 Logging validates configuration and dependency readiness, constructs its services and stores, manages schema migrations and recovery, registers its public task handlers and shuts down its own services. The host binds infrastructure and execution providers without duplicating these responsibilities.
+
+All upgrades must remain backwards compatible with earlier published consumer contracts and supported persisted records, queues and archives. Preserve operation signatures, meanings, permissions and error semantics; add compatible extensions and explicit version negotiation. Use resumable, non-destructive schema migrations compatible with mixed-version deployment and safe rollback or recovery. Validate compatibility before activation, reject unknown unsupported versions safely and retain authorised historical decoding and verification. Security or legal requirements override unsafe legacy behaviour; any unavoidable incompatibility requires a separate accepted architectural decision, never a silent breaking change.
 
 Apply [ADR-0012 §1](../../decisions/ADR-0012-trivial-composition.md#1-a-composition-budget): one public composition call and at most 50 lines of complete Logging-specific composition (steps 1–4). Ordinary public-interface consumption (step 5) is excluded; required integration wiring and reusable capability-specific interaction logic count wherever they reside.
 
@@ -301,6 +306,7 @@ Use UI Library components and Theme Manager's semantic tokens. Meet the [Present
 | Isolation | Unauthenticated, denied, revoked, upward and sibling access fails. Explicit descendant grants permit only scoped reads. |
 | Protected operations | Policy, export, import, retention, holds, erasure, retry and reconciliation require applicable authority. Subsequent holds block disposal despite earlier intake expiry. Preserve policy provenance and evidence. |
 | Archive portability | Authorised archive round-trip preserves original provenance and qualified coverage. Reject tampering, unauthorised scope, conflicting duplicates and erased-record resurrection. Imported records remain distinguishable, obey current policy and do not trigger live delivery. |
+| Integrity and compatibility | Detect tampering; prove controlled key rotation and historical verification, recovery of interrupted work, concurrent lifecycle conflict handling and backwards-compatible upgrades with earlier consumers and supported records and archives. |
 | Independence | Headless operation requires no Nuxt or Vue. Optional integration failures have explicit outcomes. |
 | Composition | Complete host attribution meets the 50-line ceiling. The root CONTRACT.md alone is sufficient to compose and use Logging. |
 | GUI | All six screens and controls work through protected public endpoints against real persistence. IAM grants and revocation govern navigation, screens, fields and actions; direct routes and API calls cannot bypass decisions. A registered service principal can submit without a human session; independently granted consumers can query, export, import and retrieve permitted results without GUI access. |

@@ -4,7 +4,16 @@
 
 ## 1. Purpose and ownership (LOG-01, LOG-03)
 
-Logging owns its diagnostic schema, required operation permissions, intake validation, records, storage, routing, delivery, lifecycle execution, governed diagnostic archive export and import, API and optional GUI.
+Logging owns:
+
+- Diagnostic records, intake, processing, routing, delivery, lifecycle rules and archive export and import.
+- Data schemas, repositories, migrations and transactions.
+- Initialisation, readiness, recovery and shutdown.
+- Configuration schema, validation and application.
+- Public contracts, required operation permissions and reusable provider adapters.
+- Optional GUI, typed client, interaction logic, message catalogue, translations and state.
+
+All consumers interact exclusively through documented public interfaces. The host supplies trusted resources, providers and application policy, not Logging-specific implementation.
 
 A log receipt proves neither business success nor Audit custody. Routine Logging failure must not undo a committed business operation or weaken mandatory security or Audit controls.
 
@@ -205,13 +214,13 @@ Apply [ADR-0017](../../decisions/ADR-0017-tenant-hierarchy-and-accountable-digit
 | Clock | Trusted UTC time and time quality |
 | Policy | Trusted resolution of approved policy references, revisions, current restrictions and preservation decisions as required |
 
-Logging constructs its own store and service, owns its schema and migrations, and manages its lifecycle. PostgreSQL is the initial operational backend.
+PostgreSQL is the initial operational backend.
 
 Optional external sinks, Configuration, Audit, Observability, Reporting, Search, Message Queue, Scheduler and Workflow connect through public ports. Report the effect of missing or failed integrations. Block protected operations that lack required approval, preservation, Audit or provider evidence.
 
 Producers define their own diagnostic codes and coverage. Error Normalisation may supply a safe source-side projection; it does not call Logging.
 
-Apply [ADR-0012](../../decisions/ADR-0012-trivial-composition.md): one public composition call and at most 50 lines of complete Logging-specific host integration. The host supplies resources and its own policy, not Logging stores, migrations, lifecycle logic, API wrappers or reusable GUI state.
+Apply [ADR-0012](../../decisions/ADR-0012-trivial-composition.md): one public composition call and at most 50 lines of complete Logging-specific host integration. No host-side Logging business logic, database implementation, API wrappers, lifecycle orchestration or reusable presentation components.
 
 Use the standard Nuxt `app/`, `server/` and `shared/` structure. Keep the compiled core independent of Nuxt and Vue ([ADR-0009](../../decisions/ADR-0009-headless-capability-layers.md), [ADR-0019](../../decisions/ADR-0019-framework-independent-software-architecture.md)).
 
@@ -226,7 +235,7 @@ Use the standard Nuxt `app/`, `server/` and `shared/` structure. Keep the compil
 | Settings | /logging/settings | Effective rules, policy changes and retention settings |
 | Data management | /logging/data-management | Export, archive import and validation, import status, restriction, erasure, retention and command status |
 
-Logging owns its screens, typed API client, message catalogue, translations and all reusable UI state. Screens use the public HTTP API.
+Screens use the public HTTP API.
 
 IAM determines effective access; Logging exposes permission-addressable navigation, routes, panels, fields and controls. The host uses the workspace access result to show or hide its Logging navigation entry. Logging uses that result to compose the permitted screens and functions. Re-evaluate on scope or session change and revocation; unavailable decisions fail closed. Direct navigation and every API operation remain server-authorised.
 

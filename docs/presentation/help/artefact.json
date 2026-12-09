@@ -89,6 +89,11 @@
       "id": "help-document-type",
       "type": "data",
       "description": "Reusable supplementary Publisher document type."
+    },
+    {
+      "id": "help-active-context",
+      "type": "service",
+      "description": "Register, update and release view-scoped contexts and resolve the global Help action."
     }
   ],
   "requires": [
@@ -100,15 +105,17 @@
     },
     {
       "id": "ui",
-      "optional": false,
+      "optional": true,
       "rationale": "Shared controls and safe tree rendering",
-      "scope": "Standard GUI"
+      "scope": "Required when GUI is enabled",
+      "absenceMode": "Headless core remains available; standard GUI is disabled and cannot be accepted without this prerequisite."
     },
     {
       "id": "theme-manager",
-      "optional": false,
+      "optional": true,
       "rationale": "Effective theme and semantic tokens",
-      "scope": "GUI only"
+      "scope": "Required when GUI is enabled",
+      "absenceMode": "Headless core remains available; standard GUI is disabled and cannot be accepted without this prerequisite."
     },
     {
       "id": "authorisation",
@@ -171,6 +178,13 @@
       "rationale": "Optional source translation workflow",
       "scope": "Translation coordination",
       "absenceMode": "Use approved bundled language variants."
+    },
+    {
+      "id": "audit",
+      "optional": true,
+      "rationale": "Accountable evidence for applicable privileged Help operations",
+      "scope": "Privileged operations requiring evidence",
+      "absenceMode": "Refuse affected operations when evidence is mandatory; public help remains available."
     }
   ],
   "relationships": [
@@ -233,6 +247,11 @@
       "target": "localisation",
       "type": "interface-consumption",
       "rationale": "Optional source translation workflow"
+    },
+    {
+      "target": "audit",
+      "type": "interface-consumption",
+      "rationale": "Required evidence through the public Audit intake where applicable."
     }
   ],
   "governingDecisions": [

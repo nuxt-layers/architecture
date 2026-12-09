@@ -104,7 +104,7 @@ Set limits on the work done and the size of each result. State the limits in the
 
 | Required bounds and hostile inputs |
 |---|
-| Catalogues, codes, strings, message parameters and references; no getters, proxies, cyclic objects, nested causes, AggregateError traversal, unsafe coercion, prototype traversal or unbounded serialisation. |
+| Catalogues, codes, strings, message parameters and references; Never inspect raw errors, including proxies, cyclic objects, nested causes and AggregateError values. Do not execute getters, perform unsafe coercion, traverse prototypes or serialise without bounds. Trusted policy must be plain data; proxies are outside that trust boundary. |
 
 Do not repeat work for no good reason. A checked list of rules may be used again if it cannot change. Do not add a shared store, hidden state or a need for outside code. Use the simplest way to keep work within the limits.
 
@@ -112,7 +112,7 @@ Keep codes and their meaning stable. Detect versions that are not supported. Sta
 
 ## Encapsulation and consumer integration
 
-Install the package and use the calls named in its public contract. Give it the source code, rules and trusted facts. Use only the view that the source has approved. There is no need to set up a Nuxt module, plugin, service or store. Ship built JavaScript and type files. Callers must not need to build the library.
+Install the package and use the calls named in its public contract. Give it the source's error code, rules and trusted facts. Use only the view that the source has approved. There is no need to set up a Nuxt module, plugin, service or store. Ship built JavaScript and type files. Callers must not need to build the library.
 
 Keep all shared error rules and tasks in the library. The source keeps its own rules, provider knowledge and rights to make decisions. The host owns its framework and app rules. A host must not copy library rules into its own code. The same calls must work on their own and in a real app.
 
@@ -168,7 +168,7 @@ Apply the governing [Architecture Standard](../../standards/architecture-standar
 
 ## GUI and test presentation (advisory)
 
-There is no need for a GUI. The library owns no screens, routes, dashboards or incident cases. A service that tracks incidents is outside this design.
+There is no need for a GUI. The library owns no screens, routes, dashboards or incident cases. A service that tracks incidents is outside this design. A separate incident-management capability remains deferred until the Observability design establishes a distinct durable case lifecycle.
 
 Callers show errors through UI and Localisation. Follow the [Presentation Standard](../../standards/presentation-standard.md) and applicable [WCAG requirements](../../../RESOURCES.md#w3c-wcag-22). A test screen may show safe results from public calls. It is not a product feature and the library does not need it.
 

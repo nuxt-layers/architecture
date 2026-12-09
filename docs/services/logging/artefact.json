@@ -132,7 +132,28 @@
       "id": "clock",
       "interface": "current-time",
       "optional": false,
-      "rationale": "Trusted UTC and time quality.",
+      "rationale": "Current UTC instants through Clock, with quality and provenance from the trusted host time source.",
+      "scope": "Core operations"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "rationale": "Compare instants and calculate retention thresholds and qualified diagnostic durations.",
+      "scope": "Core operations"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-formatting",
+      "optional": false,
+      "rationale": "Convert, format and serialise canonical times using explicit effective locale, zone and format.",
+      "scope": "Presentation and interchange"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "rationale": "Validate canonical occurrence, expiry and query instants and supported interchange values.",
       "scope": "Core operations"
     },
     {
@@ -242,6 +263,24 @@
       "type": "interface-consumption",
       "interface": "current-time",
       "rationale": "Declared public provider contract under the applicability and absence rules in Section 5."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "temporal-arithmetic",
+      "rationale": "Compare instants and calculate retention thresholds and qualified diagnostic durations."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "temporal-formatting",
+      "rationale": "Convert, format and serialise canonical times using explicit effective locale, zone and format."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "temporal-validation",
+      "rationale": "Validate canonical occurrence, expiry and query instants and supported interchange values."
     },
     {
       "target": "configuration",

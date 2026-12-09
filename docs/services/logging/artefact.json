@@ -120,7 +120,7 @@
       "id": "authorisation",
       "interface": "access-decision",
       "optional": false,
-      "rationale": "Scoped decisions and current delegation.",
+      "rationale": "Authoritative scoped access decisions and delegation; Logging declares permissions and enforces supplied decisions without implementing permission evaluation.",
       "scope": "Core intake and protected access"
     },
     {
@@ -159,7 +159,7 @@
     {
       "id": "message-queue",
       "optional": true,
-      "rationale": "Asynchronous authenticated transport and acknowledgement.",
+      "rationale": "Optional committed source-owned outbox transport, custody, acknowledgement, retry, quarantine and transport recovery through the Message Queue public contract; no duplicate transport implementation.",
       "scope": "Distributed intake",
       "absenceMode": "Direct or configured HTTP remains available; report queue failure."
     },
@@ -224,7 +224,7 @@
       "target": "authorisation",
       "type": "interface-consumption",
       "interface": "access-decision",
-      "rationale": "Declared public provider contract under the applicability and absence rules in Section 5."
+      "rationale": "Consume authoritative access decisions through the public contract and enforce them within Logging."
     },
     {
       "target": "clock",
@@ -262,7 +262,7 @@
     {
       "target": "message-queue",
       "type": "interface-consumption",
-      "rationale": "Declared public provider contract under the applicability and absence rules in Section 5."
+      "rationale": "Thin public-contract integration for committed source-owned outbox messages; Message Queue retains transport ownership."
     },
     {
       "target": "observability",

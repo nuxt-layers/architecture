@@ -130,34 +130,44 @@ A durable record has a committed persistence state; an unconfirmed write is not 
 
 Cursors bind to the authorised scope and filters. IDs and request IDs are scoped and opaque. Repeat the same event or command ID with the same content to obtain its known outcome; reject conflicting reuse. Pending means bounded hand-off, not validated admission or durable storage; accepted means validated admission, with durability confirmed only by commit. Volatile pending work may be lost on interruption; expose this limitation and account for detectable losses and unknown coverage. Uncertain writes remain uncertain until qualified reconciliation. Provide a bounded submission mode and an explicit durable-confirmation mode for callers requiring it; routine business paths use the former and do not wait for remote acknowledgement.
 
-### HTTP API
+### Primary typed service and transport mapping
 
-Base path: `/api/logging`. Each operation is also available through the typed headless service, except GUI access which is needed only for presentation.
+Expose a framework-independent TypeScript `LoggingService` through composition. Logging supplies a caller-bound service or trusted per-call context binding; source artefacts receive the interface, not the implementation. Bind producer identity to verified server context, never caller-supplied diagnostic fields. Bind changing user and resource scope per invocation; a shared service instance must not capture another caller's authority.
 
-| Method and path | Permission | Input → Output |
-|---|---|---|
-| POST /records | logging.submit | DiagnosticInput → Receipt |
-| GET /records | logging.read | RecordQuery → Page of permitted LoggingRecord projections |
-| GET /records/:id | logging.read | Scope, record ID → permitted LoggingRecord projection or safe refusal |
-| GET /summary | logging.read | Scope and bounded filters → diagnostic counts, severity distribution, coverage |
-| GET /health | logging.health.read | Scope, bounded observation range → Health |
-| GET /sinks | logging.delivery.read | Scope → bounded page of destination status |
-| GET /delivery | logging.delivery.read | RecordQuery, optional destination filter → Page of record IDs and delivery projections |
-| GET /policy | logging.policy.read | Scope → Policy |
-| PUT /policy | logging.policy.change | Command, approved policy change and expected revision → Operation |
-| POST /delivery/retry | logging.delivery.retry | Command, record and destination IDs → Operation |
-| POST /delivery/reconcile | logging.delivery.reconcile | Command, record and destination IDs → Operation |
-| POST /exports | logging.export | Command, RecordQuery, format (CSV/JSON/archive), purpose → Operation |
-| GET /exports/:id | logging.export | Scope, export ID → authorised export content and coverage |
-| POST /imports | logging.import | Command, bounded archive stream, purpose → Operation with import ID |
-| GET /imports/:id | logging.import.read | Scope, import ID → authorised import status, counts and safe validation results |
-| POST /retention/run | logging.retention.run | Command, bounded batch size and optional cursor → Operation |
-| POST /records/:id/restrict | logging.restrict | Command, record ID → Operation |
-| POST /records/:id/erase | logging.erase | Command, record ID → Operation |
-| POST /records/:id/provider-rights | logging.provider.rights | Command, record and destination IDs, restriction/erasure/recovery action → Operation |
-| GET /operations/:id | logging.operations.read | Scope, operation ID → Operation |
-| GET /sources | logging.read | Requested installation/tenant/group scope, bounded page size/cursor → Page of permitted sources |
-| GET /access | logging.presentation.read | Requested workspace scope → IAM-qualified screen, action and field visibility, applicable assurance requirements and observation time |
+`submit(input: DiagnosticInput): Receipt` is synchronous and performs bounded local hand-off only, including when the selected adapter uses remote transport. It neither waits for network, policy resolution or persistence nor claims admission before validation. Reject invalid local input or unavailable capacity safely; qualify pending work by the selected hand-off guarantee. Transport adapters own bounded background work, retry and shutdown, not the source artefact.
+
+`submitDurable(input: DiagnosticInput): Promise<Receipt>` waits for a qualified durable outcome within the documented deadline, never sink delivery. All other operations return promises of their declared outputs (export content may be a bounded stream). Expected failures have typed safe outcomes; provider exceptions do not escape into routine diagnostic callers.
+
+The table defines the typed operation names, ordered inputs, outputs, permissions and optional HTTP mapping. Scope and command inputs use the shared types above; the root `CONTRACT.md` defines exact exported signatures, context binding, supporting types, deadlines and error codes. HTTP paths are relative to `/api/logging`. `getAccess` is presentation-only; other operations are headless.
+
+| Typed operation | HTTP method and path | Permission | Input → Output |
+|---|---|---|---|
+| submit | POST /records (handoff) | logging.submit | DiagnosticInput → Receipt |
+| submitDurable | POST /records (durable) | logging.submit | DiagnosticInput → Receipt with committed durability or qualified non-commit outcome |
+| getReceipt | GET /receipts/:eventId | logging.submit (own submissions) | Scope, event ID → permitted Receipt or safe unknown outcome |
+| queryRecords | GET /records | logging.read | RecordQuery → Page of permitted LoggingRecord projections |
+| getRecord | GET /records/:id | logging.read | Scope, record ID → permitted LoggingRecord projection or safe refusal |
+| getSummary | GET /summary | logging.read | Scope and bounded filters → diagnostic counts, severity distribution, coverage |
+| getHealth | GET /health | logging.health.read | Scope, bounded observation range → Health |
+| getSinks | GET /sinks | logging.delivery.read | Scope, bounded page size/cursor → bounded page of destination status |
+| queryDelivery | GET /delivery | logging.delivery.read | RecordQuery, optional destination filter → Page of record IDs and delivery projections |
+| getPolicy | GET /policy | logging.policy.read | Scope → Policy |
+| updatePolicy | PUT /policy | logging.policy.change | Command, approved policy change and expected revision → Operation |
+| retryDelivery | POST /delivery/retry | logging.delivery.retry | Command, record and destination IDs → Operation |
+| reconcileDelivery | POST /delivery/reconcile | logging.delivery.reconcile | Command, record and destination IDs → Operation |
+| exportRecords | POST /exports | logging.export | Command, RecordQuery, format (CSV/JSON/archive), purpose → Operation |
+| getExport | GET /exports/:id | logging.export | Scope, export ID → authorised export content and coverage |
+| importArchive | POST /imports | logging.import | Command, bounded archive stream, purpose → Operation with import ID |
+| getImport | GET /imports/:id | logging.import.read | Scope, import ID → authorised import status, counts and safe validation results |
+| runRetention | POST /retention/run | logging.retention.run | Command, bounded batch size and optional cursor → Operation |
+| restrictRecord | POST /records/:id/restrict | logging.restrict | Command, record ID → Operation |
+| eraseRecord | POST /records/:id/erase | logging.erase | Command, record ID → Operation |
+| applyProviderRights | POST /records/:id/provider-rights | logging.provider.rights | Command, record and destination IDs, restriction/erasure/recovery action → Operation |
+| getOperation | GET /operations/:id | logging.operations.read | Scope, operation ID → Operation |
+| getSources | GET /sources | logging.read | Requested installation/tenant/group scope, bounded page size/cursor → Page of permitted sources |
+| getAccess | GET /access | logging.presentation.read | Requested workspace scope → IAM-qualified screen, action and field visibility, applicable assurance requirements and observation time |
+
+Receipt lookup is limited to the verified originating producer within its authorised scope. It does not grant diagnostic read access. Resolve receipt identity by installation, scope, source and event ID. Retain bounded, policy-governed receipt status and deduplication evidence; an expired or lost pending receipt returns a qualified unknown outcome, not proof of rejection or permission to create a new event identity. Retry with the original event ID. HTTP intake explicitly selects handoff (default) or durable mode; HTTP authentication and network latency are outside the local synchronous hand-off guarantee.
 
 Export operations return an export ID when ready. A scoped, time-limited export retrieval requires a fresh export decision, disclosure and preservation checks; expired or withdrawn exports are unavailable. Export storage follows the applicable retention and protection rules.
 
@@ -165,7 +175,11 @@ Queries use stable pagination and return only authorised fields, counts and refe
 
 HTTP uses 200 for successful reads and completed commands, 202 for accepted or pending work, 400 for invalid input, 401 for missing authentication, 403 for denied scope/action, 404 for unavailable resources where existence is protected, 409 for conflicts or blocked commands, 429 for throttling and 503 for unavailable dependencies. Return uncertain outcomes explicitly; never map them to confirmed success.
 
-The host may disable the HTTP API and separately enable remote service intake (off by default). Remote HTTP and queued submissions require verified producer identity and scope, including trustworthy delegated context where applicable. A transport acknowledgement is not a Logging receipt; acknowledge queued consumption only after a qualified durable outcome or terminal disposition under the queue contract. Browser sessions cannot assert producer identity; any browser intake uses a protected, rate-limited host producer.
+The host may disable the HTTP API and separately enable remote service intake (off by default). Remote HTTP requires verified producer identity and scope, including trustworthy delegated context where applicable. Browser sessions cannot assert producer identity; any browser intake uses a protected, rate-limited host producer.
+
+### Optional Message Queue intake
+
+Logging owns the queue adapter, which implements asynchronous submission through the public intake contract with verified producer identity, scope, envelope version and original event ID. A transport acknowledgement is not a Logging receipt. Acknowledge queued consumption only after a qualified durable outcome or terminal disposition under the queue contract. Apply bounded retry, quarantine and recovery without duplicating admission or weakening current permissions and policy. Use an authorised request/response interface for receipt retrieval and durable confirmation where supported; do not emulate query or administration operations through the queue. A queue-only intake adapter must declare unsupported operations explicitly; composition supplies a conforming request/response adapter when the consumer requires them.
 
 ### Lifecycle events
 
@@ -189,11 +203,11 @@ Apply the [Security](../../standards/security-standard.md), [Privacy](../../stan
 
 ### Roles and permissions
 
-Logging declares the action permissions in the API table to Authorisation's permission catalogue. IAM registers human and non-human principals, verifies their identity and manages scoped roles and grants. Installation alone grants no permission.
+Logging declares the action permissions in the interface table to Authorisation's permission catalogue. IAM registers human and non-human principals, verifies their identity and manages scoped roles and grants. Installation alone grants no permission.
 
 | Role profile | Permissions needed |
 |---|---|
-| Contributing artefact | logging.submit for its registered source and permitted scope |
+| Contributing artefact | logging.submit for its registered source, permitted scope and own submission receipts |
 | Diagnostic consumer (human or service) | logging.read; logging.health.read and logging.delivery.read only as needed |
 | Workspace user | logging.presentation.read plus the permissions for each visible operation |
 | Delivery operator (human or service) | logging.delivery.read, logging.delivery.retry and/or logging.delivery.reconcile as assigned |
@@ -204,7 +218,7 @@ Logging declares the action permissions in the API table to Authorisation's perm
 
 These profiles guide IAM role composition; they are not Logging-owned roles or automatic bundles. A service principal needs no human session or GUI permission. A scheduled invocation uses its own authorised principal or a qualified delegated context, never an implicit administrator identity. Event relay and other public headless tasks require the corresponding scoped action grant.
 
-At each intake, query, command and protected page, request Authorisation for the trusted actor, action, resource and context. Proceed only on explicit permission. Check the requested scope before lookup; resolve resource metadata within that scope and obtain the resource decision before disclosure or change. Recheck before protected effects. IAM decisions and policy resolutions may use bounded, scope- and revision-aware caches only under the owning provider's freshness and revocation guarantees; missing, stale or uncertain authority fails closed. Resolve operation status, export retrieval and source discovery against their underlying scope. Protected writes need applicable assurance and independent approval; no read grant implies mutation or export.
+At each intake, query, command and protected page, request Authorisation for the trusted actor, action, resource and context. Proceed only on explicit permission. Check the requested scope before lookup; resolve resource metadata within that scope and obtain the resource decision before disclosure or change. Recheck before protected effects. IAM decisions and policy resolutions may use bounded, scope- and revision-aware caches only under the owning provider's freshness and revocation guarantees; missing, stale or uncertain authority fails closed. Resolve receipt and operation status, export retrieval and source discovery against their underlying scope. Protected writes need applicable assurance and independent approval; no read grant implies mutation or export.
 
 Apply [ADR-0017](../../decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md): explicit descendant read grants only; no upward or sibling access by implication. Independent roles in other tenants require separate decisions. Preserve installation, infrastructure, tenant and group isolation. Infrastructure logs require explicit operator authority.
 
@@ -283,7 +297,7 @@ Use UI Library components and Theme Manager's semantic tokens. Meet the [Present
 | Safe intake | Actual source operations, including background tasks, submit minimised diagnostics with applicable policy references. Invalid data, forged associations, denied producers and unverified policy are refused. Repeated event IDs return the known outcome without duplicate admission. |
 | Persistence and delivery | Real PostgreSQL state survives restart. Missing stores, full capacity, sink failure, degraded clocks and uncertain writes have bounded, truthful outcomes. |
 | Performance and scale | Establish deployment-specific sustained and burst event rates, producer hand-off latency, business-request latency impact, query latency, backlog recovery, resource budgets and permitted loss before acceptance. Demonstrate bounded non-blocking intake during provider failure and saturation, fair tenant allocation, isolated workloads and safe concurrent replicas against real providers. Report measured limits and failure behaviour; make no unqualified throughput claims. |
-| Deployment portability | The minimum deployment uses direct typed intake without HTTP or a broker. Distributed HTTP and optional queue adapters preserve the contract, security, idempotency and qualified receipt semantics without changes to producer diagnostic logic. |
+| Deployment portability | The minimum deployment uses direct typed intake without HTTP or a broker. Distributed HTTP and optional queue adapters preserve the contract, security, idempotency and qualified receipt semantics without changes to producer diagnostic logic. Prove bounded synchronous hand-off, durable confirmation and scoped receipt recovery; verify equivalent authorised outcomes across supported transports. |
 | Isolation | Unauthenticated, denied, revoked, upward and sibling access fails. Explicit descendant grants permit only scoped reads. |
 | Protected operations | Policy, export, import, retention, holds, erasure, retry and reconciliation require applicable authority. Subsequent holds block disposal despite earlier intake expiry. Preserve policy provenance and evidence. |
 | Archive portability | Authorised archive round-trip preserves original provenance and qualified coverage. Reject tampering, unauthorised scope, conflicting duplicates and erased-record resurrection. Imported records remain distinguishable, obey current policy and do not trigger live delivery. |
@@ -291,4 +305,4 @@ Use UI Library components and Theme Manager's semantic tokens. Meet the [Present
 | Composition | Complete host attribution meets the 50-line ceiling. The root CONTRACT.md alone is sufficient to compose and use Logging. |
 | GUI | All six screens and controls work through protected public endpoints against real persistence. IAM grants and revocation govern navigation, screens, fields and actions; direct routes and API calls cannot bypass decisions. A registered service principal can submit without a human session; independently granted consumers can query, export, import and retrieve permitted results without GUI access. |
 
-After composition, the independent test host exercises Logging only through its public API and GUI. Keep test fakes isolated and reject them outside test mode. Complete independent acceptance before integration into the application test template.
+After composition, the independent test host exercises Logging only through its public typed service, enabled transport interfaces and GUI. Keep test fakes isolated and reject them outside test mode. Complete independent acceptance before integration into the application test template.

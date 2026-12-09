@@ -15,7 +15,7 @@ Logging owns:
 
 All consumers interact exclusively through documented public interfaces. The host supplies trusted resources, providers and application policy, not Logging-specific implementation.
 
-A log receipt proves neither business success nor Audit custody. Routine Logging failure must not undo a committed business operation or weaken mandatory security or Audit controls.
+Routine diagnostics must not make business operations wait for Logging persistence, remote communication, sink delivery or recovery. Logging failure or saturation must not block or undo an otherwise permitted business operation. Mandatory security and Audit controls retain their own independent guarantees.
 
 | Responsibility outside Logging | Owner |
 |---|---|
@@ -36,20 +36,32 @@ Keep intake, storage and delivery outcomes and times distinct.
 
 | Stage | Required behaviour |
 |---|---|
-| Intake | Obtain trusted producer context and an Authorisation decision for each submission. Validate the source-prepared diagnostic and verify its policy references before admission. |
-| Persistence | Save permitted records with their applied policy, revision and provenance. Report failure or uncertainty; never fall back silently to memory. |
-| Delivery | Route only to currently permitted destinations. Use a bounded local sink and optional external sinks. Record attempts, acknowledgements, refusals and uncertain writes. |
+| Intake | Offer a bounded non-blocking submission path for routine diagnostics. Validate the source-prepared diagnostic, trusted producer context, Authorisation decision and policy references before admission. Defer expensive checks off the business request path; pending submissions are not admitted records. |
+| Persistence | Persist permitted records asynchronously in bounded batches with their applied policy, revision and provenance. Commit before confirming durable storage. Report failure or uncertainty; never substitute memory for durable storage. |
+| Delivery | Route only to currently permitted destinations. Isolate bounded asynchronous delivery to the local and optional external sinks; one slow or failed destination must not stall persistence or other destinations. Record attempts, acknowledgements, refusals and uncertain writes. |
 | Recovery | Retry only when safe. Reconcile uncertain writes against provider evidence. Use durable request identity where needed. |
 | Retention | Identify eligible records using applicable retention policy. Obtain current preservation authority before disposal. Execute permitted expiry, restriction or erasure and record the outcome. |
 | Archive import | Validate an authorised archive against current scope, integrity, disclosure, retention and preservation requirements. Preserve original provenance and record the import separately. |
 
-Bound queues, concurrent work, storage, retries and shutdown time. Report loss, backlog age, gaps and degraded or unknown health through a non-recursive emergency health path when needed.
+### Capacity and workload isolation
 
-Preserve records and relevant lifecycle state across restart. Handle duplicates and reordered events explicitly; do not promise exactly-once distributed delivery.
+Apply configurable finite limits to payloads, batch size and age, queue capacity, concurrent work, storage, connection use, retries, timeouts and shutdown. Enforce producer and tenant quotas and fair admission and processing; use approved source-side filtering and severity priorities without overriding mandatory controls. On saturation, return explicit backpressure or refusal within a bounded time; never block the source, silently discard work or create unbounded retries. Report loss, throttling, backlog age, coverage gaps and degraded or unknown health through a non-recursive emergency health path.
+
+Use bounded database batches, scope-aware indexes and partitioning where justified by volume and retention. Reserve processing and database capacity for intake independently of queries, summaries, archive operations, retention and destination delivery. Bound query cost, page sizes and execution time; process large exports and imports asynchronously without starving interactive access or persistence.
+
+Support horizontal scaling with coordinated work ownership, scoped idempotency, atomic state transitions and safe recovery of abandoned work. Preserve committed records and relevant lifecycle state across restart. Handle duplicates and reordered events explicitly; do not promise exactly-once distributed delivery.
 
 ## 3. Public interfaces (LOG-04, LOG-08)
 
-Provide a typed, framework-independent service for trusted server consumers. The optional Nuxt HTTP API uses the same service and rules.
+Provide one typed, framework-independent service contract for trusted server consumers, with transport-independent diagnostic semantics, scope, permissions and outcomes.
+
+| Consumer location | Preferred interface |
+|---|---|
+| Co-located artefacts | Direct typed service invocation through the supplied public service; no internal HTTP round trip |
+| Distributed artefacts | Optional Message Queue intake through a Logging-owned adapter for asynchronous delivery; authenticated HTTP for remote calls requiring request/response |
+| Browser GUI and authorised external consumers | Protected HTTP API |
+
+The composition root selects a conforming transport adapter without changes to source diagnostic logic. All transports converge on the same intake and policy rules. The default co-located deployment requires no message broker, remote Logging service or HTTP listener for diagnostic submission.
 
 ### Diagnostic input (DiagnosticInput)
 
@@ -110,13 +122,13 @@ A durable record has a committed persistence state; an unconfirmed write is not 
 | Scope | Requested security domain, tenant/group where applicable, and source artefact (except source discovery). Values select resources; trusted context and Authorisation determine access. |
 | RecordQuery | Scope, UTC from/to, bounded page size; optional cursor, severity, code, category, operation, reference, correlationId and live/imported origin filters |
 | Page | Permitted items, next cursor or end, observation time, coverage and omissions |
-| Receipt | Intake status (accepted, rejected, throttled, unavailable, uncertain), safe code, eventId and record ID when known |
+| Receipt | Intake status (pending, accepted, rejected, throttled, unavailable, uncertain), durability (unconfirmed or committed), safe code, eventId and record ID when known; retry guidance for temporary refusal |
 | Command | Request ID, scope, operation-specific inputs, applicable expected revision and independent approval reference where required |
 | Operation | Operation ID, request ID, scope, action, status, safe code, relevant times and authorised result or evidence reference; retention returns counts and next cursor; import returns accepted, duplicate, refused and uncertain counts with safe reasons |
 | Policy | Effective approved rules, policy references, revisions, limits and provenance |
 | Health | Scoped counts, loss, backlog age, sink health, observation time, time quality and coverage |
 
-Cursors bind to the authorised scope and filters. IDs and request IDs are scoped and opaque. Repeat the same event or command ID with the same content to obtain its known outcome; reject conflicting reuse. Uncertain writes remain uncertain until qualified reconciliation.
+Cursors bind to the authorised scope and filters. IDs and request IDs are scoped and opaque. Repeat the same event or command ID with the same content to obtain its known outcome; reject conflicting reuse. Pending means bounded hand-off, not validated admission or durable storage; accepted means validated admission, with durability confirmed only by commit. Volatile pending work may be lost on interruption; expose this limitation and account for detectable losses and unknown coverage. Uncertain writes remain uncertain until qualified reconciliation. Provide a bounded submission mode and an explicit durable-confirmation mode for callers requiring it; routine business paths use the former and do not wait for remote acknowledgement.
 
 ### HTTP API
 
@@ -153,7 +165,7 @@ Queries use stable pagination and return only authorised fields, counts and refe
 
 HTTP uses 200 for successful reads and completed commands, 202 for accepted or pending work, 400 for invalid input, 401 for missing authentication, 403 for denied scope/action, 404 for unavailable resources where existence is protected, 409 for conflicts or blocked commands, 429 for throttling and 503 for unavailable dependencies. Return uncertain outcomes explicitly; never map them to confirmed success.
 
-The host may disable the HTTP API and separately enable remote service intake (off by default). A registered server artefact uses the headless service without HTTP or a verified service assertion over HTTP. Browser sessions cannot assert producer identity; any browser intake uses a protected, rate-limited host producer.
+The host may disable the HTTP API and separately enable remote service intake (off by default). Remote HTTP and queued submissions require verified producer identity and scope, including trustworthy delegated context where applicable. A transport acknowledgement is not a Logging receipt; acknowledge queued consumption only after a qualified durable outcome or terminal disposition under the queue contract. Browser sessions cannot assert producer identity; any browser intake uses a protected, rate-limited host producer.
 
 ### Lifecycle events
 
@@ -192,7 +204,7 @@ Logging declares the action permissions in the API table to Authorisation's perm
 
 These profiles guide IAM role composition; they are not Logging-owned roles or automatic bundles. A service principal needs no human session or GUI permission. A scheduled invocation uses its own authorised principal or a qualified delegated context, never an implicit administrator identity. Event relay and other public headless tasks require the corresponding scoped action grant.
 
-At each intake, query, command and protected page, request Authorisation for the trusted actor, action, resource and context. Proceed only on explicit permission. Check the requested scope before lookup; resolve resource metadata within that scope and obtain the resource decision before disclosure or change. Recheck before protected effects. Resolve operation status, export retrieval and source discovery against their underlying scope. Protected writes need applicable assurance and independent approval; no read grant implies mutation or export.
+At each intake, query, command and protected page, request Authorisation for the trusted actor, action, resource and context. Proceed only on explicit permission. Check the requested scope before lookup; resolve resource metadata within that scope and obtain the resource decision before disclosure or change. Recheck before protected effects. IAM decisions and policy resolutions may use bounded, scope- and revision-aware caches only under the owning provider's freshness and revocation guarantees; missing, stale or uncertain authority fails closed. Resolve operation status, export retrieval and source discovery against their underlying scope. Protected writes need applicable assurance and independent approval; no read grant implies mutation or export.
 
 Apply [ADR-0017](../../decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md): explicit descendant read grants only; no upward or sibling access by implication. Independent roles in other tenants require separate decisions. Preserve installation, infrastructure, tenant and group isolation. Infrastructure logs require explicit operator authority.
 
@@ -214,7 +226,7 @@ Apply [ADR-0017](../../decisions/ADR-0017-tenant-hierarchy-and-accountable-digit
 | Clock | Trusted UTC time and time quality |
 | Policy | Trusted resolution of approved policy references, revisions, current restrictions and preservation decisions as required |
 
-PostgreSQL is the initial operational backend.
+PostgreSQL is the initial operational backend. Support a single-process deployment with its supplied pool and bounded local sink, and independently scalable service replicas and worker capacity through conforming providers. Scaling or replacing infrastructure within published compatibility boundaries must not require changes to producer logic or diagnostic semantics. Do not require distributed infrastructure in the minimum deployment.
 
 Optional external sinks, Configuration, Audit, Observability, Reporting, Search, Message Queue, Scheduler and Workflow connect through public ports. Report the effect of missing or failed integrations. Block protected operations that lack required approval, preservation, Audit or provider evidence.
 
@@ -232,7 +244,7 @@ Logging validates configuration and dependency readiness, constructs its service
 
 Apply [ADR-0012 §1](../../decisions/ADR-0012-trivial-composition.md#1-a-composition-budget): one public composition call and at most 50 lines of complete Logging-specific composition (steps 1–4). Ordinary public-interface consumption (step 5) is excluded; required integration wiring and reusable capability-specific interaction logic count wherever they reside.
 
-The root `CONTRACT.md` specifies the configuration properties, provider bindings, composition signature and a complete working integration example.
+The root `CONTRACT.md` specifies configuration properties, provider bindings, composition signature, transport selection, receipt and durability guarantees, capacity limits and a complete working minimal integration example.
 
 Use the standard Nuxt `app/`, `server/` and `shared/` structure. Keep the compiled core independent of Nuxt and Vue ([ADR-0009](../../decisions/ADR-0009-headless-capability-layers.md), [ADR-0019](../../decisions/ADR-0019-framework-independent-software-architecture.md)).
 
@@ -270,6 +282,8 @@ Use UI Library components and Theme Manager's semantic tokens. Meet the [Present
 |---|---|
 | Safe intake | Actual source operations, including background tasks, submit minimised diagnostics with applicable policy references. Invalid data, forged associations, denied producers and unverified policy are refused. Repeated event IDs return the known outcome without duplicate admission. |
 | Persistence and delivery | Real PostgreSQL state survives restart. Missing stores, full capacity, sink failure, degraded clocks and uncertain writes have bounded, truthful outcomes. |
+| Performance and scale | Establish deployment-specific sustained and burst event rates, producer hand-off latency, business-request latency impact, query latency, backlog recovery, resource budgets and permitted loss before acceptance. Demonstrate bounded non-blocking intake during provider failure and saturation, fair tenant allocation, isolated workloads and safe concurrent replicas against real providers. Report measured limits and failure behaviour; make no unqualified throughput claims. |
+| Deployment portability | The minimum deployment uses direct typed intake without HTTP or a broker. Distributed HTTP and optional queue adapters preserve the contract, security, idempotency and qualified receipt semantics without changes to producer diagnostic logic. |
 | Isolation | Unauthenticated, denied, revoked, upward and sibling access fails. Explicit descendant grants permit only scoped reads. |
 | Protected operations | Policy, export, import, retention, holds, erasure, retry and reconciliation require applicable authority. Subsequent holds block disposal despite earlier intake expiry. Preserve policy provenance and evidence. |
 | Archive portability | Authorised archive round-trip preserves original provenance and qualified coverage. Reject tampering, unauthorised scope, conflicting duplicates and erased-record resurrection. Imported records remain distinguishable, obey current policy and do not trigger live delivery. |

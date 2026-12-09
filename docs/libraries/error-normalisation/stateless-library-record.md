@@ -18,7 +18,7 @@ The library does not retry work, undo changes, send messages or create logs, aud
 
 ## Information model
 
-A catalogue is a list of error rules from one source. It has a schema version, source name and mapping revision. Each rule links an input code to a stable code, category, message key and retry hint. It may name a severity and a field too.
+A catalogue is a list of error rules from one source. It has a schema version, source name and mapping revision. Each rule links an input code to a stable code, category, message key and retry hint. It may name a severity, a field and a correction message key too.
 
 | Information | Meaning |
 |---|---|
@@ -28,6 +28,7 @@ A catalogue is a list of error rules from one source. It has a schema version, s
 | Message key | A reference to text that the caller may translate. |
 | Severity | Optional indication of importance: info, warning, error or critical. |
 | Field | Optional safe reference to a field that needs attention. |
+| Correction message key | Optional reference to a known, source-approved way to correct the error. |
 | Outcome | What the source knows about the work. |
 | Retry hint | Advice only: yes, no, conditional or unknown. |
 | Correlation and cause | Optional opaque references supplied by the source. They do not grant access. |
@@ -59,7 +60,7 @@ The caller uses the public package. Each call returns its result at once. There 
 | Classify | Give the caller a common error type. | Use the resolved definition and trusted context; return category, optional severity, outcome and qualified retry advice. |
 | Normalise | Give callers a common result. | Use the selected code and catalogue; return a versioned result with resolution and separate public and diagnostic views. |
 | Sanitise and project | Keep private data out of each view. | Apply approved disclosure rules to known fields. Use a generic result when disclosure is not allowed. Do not copy raw errors. |
-| Prepare message references | Help the caller show useful text. | Check the key, optional field and approved parameters. Omit invalid parameters and references. Return a safe reference, or a generic key when invalid. |
+| Prepare message references | Help the caller show useful text. | Check the key, optional field, correction message key and approved parameters. Omit invalid parameters and references. Return a safe reference, or a generic key when invalid. |
 | Qualify retry advice | Avoid unsafe assumptions about retry. | Use the definition and explicit source facts. Never grant permission to retry. |
 | Preserve correlation | Help relate an error to its source work. | Check and include only approved opaque references in the intended view. |
 | Format standard errors | Avoid repeated response formatting in callers. | Build safe, framework-neutral error data from the authorised public view and explicit caller inputs. Support optional RFC 9457 output without owning HTTP transport. |
@@ -74,7 +75,7 @@ The caller must supply plain, trusted data for its rules and facts. The library 
 
 ### Results and disclosure
 
-The public view hides details by default. An approved rule may show the mapped code, error type, message key and retry hint. Each field or message parameter needs approval too. The source may use the same result for forbidden and not found. This helps hide the fact that a private item exists.
+The public view hides details by default. An approved rule may show the mapped code, error type, message key and retry hint. Each field, correction message key or message parameter needs approval too. The source may use the same result for forbidden and not found. This helps hide the fact that a private item exists.
 
 Keep the diagnostic view apart from the public view. Show only the approved details listed below. Use the known outcome, or unknown if no valid one was supplied. Hide all mapped and identifying details by default.
 
@@ -82,7 +83,7 @@ Keep the diagnostic view apart from the public view. Show only the approved deta
 |---|
 | Mapped code, category, source, mapping revision, severity, message key and retry hint; supplied outcome; separately approved correlation and cause references. |
 
-Only trusted source code may use the full result. Send only the approved public view to a client. A message reference can hold approved values and a field hint. It does not contain translated text.
+Only trusted source code may use the full result. Send only the approved public view to a client. A message reference can hold approved values, a field hint and a correction message key. It does not contain translated text. Preserve a known correction only when the source supplies it and permits its disclosure. Never invent a correction or reveal details that would weaken security or privacy.
 
 The source may supply message parameters as part of its facts. Check the whole list. If one entry is invalid, omit the list. Each view needs its own approval to include the list. Never take values from raw errors. Allow only bounded safe tokens, integers and booleans.
 
@@ -120,40 +121,13 @@ Keep codes and their meaning stable. Detect versions that are not supported. The
 
 ## Encapsulation and consumer integration
 
-Install the package and use its documented root exports. Give it the source's error code, rules and trusted facts. Use only the view that the source has approved. There is no need to set up a Nuxt module, plugin, service or store. Ship built JavaScript and type files. Callers must not need to build the library.
+The package's root `CONTRACT.md` must be sufficient for independent use. Install the package and use its documented root exports. Give it the source's error code, rules and trusted facts. Use only the view that the source has approved. There is no need to set up a Nuxt module, plugin, service or store. Ship built JavaScript and type files. Callers must not need to build the library.
 
 Keep all shared error rules and tasks in the library. The source keeps its own rules, provider knowledge and rights to make decisions. The host owns its framework and app rules. A host must not copy library rules into its own code. The same calls must work on their own and in a real app.
 
 The capability-specific 50-line ceiling in [ADR-0012](../../decisions/ADR-0012-trivial-composition.md) does not require artificial setup for this headless library.
 
-### Cooperating public contracts
-
-All results go back to the caller. The library does not send them on. Other artefacts may use source-approved information through their own public contracts.
-
-| Recipient | Source-owned use |
-|---|---|
-| Logging | Minimised diagnostic details; Logging owns its intake and delivery status. |
-| Audit | Separately authorised accountable evidence; Audit owns its receipt and verification. A log receipt is not an audit receipt. |
-| Reporting | Authoritative source facts and qualified outcomes, not counts of normaliser calls alone. |
-| Observability | Safe metric and trace attributes; Observability owns health and alert decisions. |
-| UI and Localisation | Safe keys, fields and parameters for accessible, translated messages. |
-| Notifications | Approved notice content; Notifications owns delivery evidence. |
-| Workflow, Scheduler and Message Queue | Advice to help the source decide recovery; each owns its own execution or transport facts. |
-
-If another service fails, the library must still work. The source must still meet its audit duties and deny access when required. Other artefacts may help the source make a choice. The library does not call them.
-
-The same rules apply to all sources. An error does not prove that work took effect or that it did not. A queue error does not prove who holds a message. A notice error does not prove it was received. A payment timeout does not prove rollback. A search error does not prove that an index changed. Keep these facts in the source contract. Storage can use its own codes if this library is not present. Site Hosting must tell its own error types apart without exposing private facts.
-
-| Site Hosting distinctions |
-|---|
-| Transfer rejection, DNS timeout, binding conflict and unconfirmed TLS must remain distinct without exposing a claimant or secret. |
-
-### Reciprocal design references
-
-These sources own their codes, facts and rules. The links show how they may work with the library. They do not imply a required package import.
-
-[temporal-gateway](../../adapters/temporal-gateway/adapters-record.md), [organisation-model](../../architecture/organisation-model.md), [persistence](../../architecture/persistence.md), [checkout](../../capabilities/checkout/capability-record.md), [legal-compliance](../../capabilities/legal-compliance/capability-record.md), [order](../../capabilities/order/capability-record.md), [pricing](../../capabilities/pricing/capability-record.md), [privacy](../../capabilities/privacy/capability-record.md), [process](../../capabilities/process/capability-record.md), [product](../../capabilities/product/capability-record.md), [profile](../../capabilities/profile/capability-record.md), [project](../../capabilities/project/capability-record.md), [publisher](../../capabilities/publisher/capability-record.md), [qualification](../../capabilities/qualification/capability-record.md), [reviews](../../capabilities/reviews/capability-record.md), [shopping-basket](../../capabilities/shopping-basket/capability-record.md), [subscription](../../capabilities/subscription/capability-record.md), [task](../../capabilities/task/capability-record.md), [time-attendance](../../capabilities/time-attendance/capability-record.md), [warehouse](../../capabilities/warehouse/capability-record.md), [office](../../compositions/office/compositions-record.md), [shop](../../compositions/shop/compositions-record.md), [todo](../../compositions/todo/compositions-record.md), [organisation-console](../../presentation/organisation-console/presentation-record.md), [page-builder](../../presentation/page-builder/presentation-record.md), [theme-manager](../../presentation/theme-manager/presentation-record.md), [ui](../../presentation/ui/presentation-record.md), [user](../../presentation/user/presentation-record.md), [message-queue](../../services/message-queue/services-record.md), [notifications](../../services/notifications/services-record.md), [payment-gateway](../../services/payment-gateway/services-record.md), [scheduler](../../services/scheduler/services-record.md), [search](../../services/search/services-record.md), [seo](../../services/seo/services-record.md), [site-hosting](../../services/site-hosting/services-record.md), [storage](../../services/storage/services-record.md)
-
+All results go back to the caller. The library has no knowledge of its consumers and does not send results to other systems. The caller decides how to use each approved view and retains responsibility for its own records, actions and obligations.
 
 ## Security, privacy and correctness
 
@@ -165,4 +139,4 @@ The caller checks access and tenant scope. The library must not make up who acte
 
 Every implementation must comply with the accepted architectural decisions and all applicable requirements of the [Architecture](../../standards/architecture-standard.md), [Engineering](../../standards/engineering-standard.md), [Security](../../standards/security-standard.md), [Privacy](../../standards/privacy-standard.md), [Composition](../../standards/composition-standard.md) and [TypeScript Package](../../standards/typescript-package-standard.md) Standards. Shared requirements of the [Capability Standard](../../standards/capability-standard.md) apply where relevant to a stateless library.
 
-HTTP Problem Details must conform to [RFC 9457](../../../RESOURCES.md#rfc-9457) and [RFC 9110](../../../RESOURCES.md#rfc-9110). Apply the relevant error-handling controls in [OWASP ASVS V16](../../../RESOURCES.md#owasp-asvs-500-v16), including the applicable assurance level under the Security Standard. Consumers must follow the [Presentation Standard](../../standards/presentation-standard.md), [WCAG](../../../RESOURCES.md#wcag-22) and applicable [OpenTelemetry error conventions](../../../RESOURCES.md#opentelemetry-error-recording) when presenting errors or submitting telemetry. Other applicable external standards and guidance are maintained in [RESOURCES.md](../../../RESOURCES.md).
+HTTP Problem Details must conform to [RFC 9457](../../../RESOURCES.md#rfc-9457) and [RFC 9110](../../../RESOURCES.md#rfc-9110). Apply the relevant error-handling controls in [OWASP ASVS V16](../../../RESOURCES.md#owasp-asvs-500-v16), including the applicable assurance level under the Security Standard. Consumers must follow the [Presentation Standard](../../standards/presentation-standard.md) and [WCAG 2.2](../../../RESOURCES.md#wcag-22), including the applicable Level A and AA requirements for error identification (3.3.1), error suggestion (3.3.3), error prevention (3.3.4) and status messages (4.1.3). The library provides safe message and field references, approved parameters and known correction references to support accessible error handling. Consumers own accessible text, announcements and safeguards for submissions. Any telemetry consumer must follow the applicable [OpenTelemetry error conventions](../../../RESOURCES.md#opentelemetry-error-recording). Other applicable external standards and guidance are maintained in [RESOURCES.md](../../../RESOURCES.md).

@@ -124,7 +124,7 @@ Install the package and use its documented root exports. Give it the source's er
 
 Keep all shared error rules and tasks in the library. The source keeps its own rules, provider knowledge and rights to make decisions. The host owns its framework and app rules. A host must not copy library rules into its own code. The same calls must work on their own and in a real app.
 
-Apply the [TypeScript Package Standard](../../standards/typescript-package-standard.md), [Composition Standard](../../standards/composition-standard.md) and [ADR-0012](../../decisions/ADR-0012-trivial-composition.md). The capability-specific 50-line ceiling does not require artificial setup for this headless library.
+The capability-specific 50-line ceiling in [ADR-0012](../../decisions/ADR-0012-trivial-composition.md) does not require artificial setup for this headless library.
 
 ### Cooperating public contracts
 
@@ -161,15 +161,8 @@ Never copy raw error text, stacks, provider data, secrets or private data into a
 
 The caller checks access and tenant scope. The library must not make up who acted, when, what took place or who has rights. It does not store personal data or look up secrets. The source may give it a time. The library does not tell the time.
 
-## Standards and compliance guidance
+## Governing standards
 
-Apply the governing [Architecture Standard](../../standards/architecture-standard.md), [Engineering Standard](../../standards/engineering-standard.md), [Security Standard](../../standards/security-standard.md) and [Privacy Standard](../../standards/privacy-standard.md). Apply the Capability Standard only where its shared requirements are relevant; this library is not a capability. Consumers present accessible, localised errors in line with the [Presentation Standard](../../standards/presentation-standard.md) and applicable [WCAG requirements](../../../RESOURCES.md#w3c-wcag-22).
+Every implementation must comply with the accepted architectural decisions and all applicable requirements of the [Architecture](../../standards/architecture-standard.md), [Engineering](../../standards/engineering-standard.md), [Security](../../standards/security-standard.md), [Privacy](../../standards/privacy-standard.md), [Composition](../../standards/composition-standard.md) and [TypeScript Package](../../standards/typescript-package-standard.md) Standards. Shared requirements of the [Capability Standard](../../standards/capability-standard.md) apply where relevant to a stateless library.
 
-| Reference | Application |
-|---|---|
-| [RFC 9457](../../../RESOURCES.md#rfc-9457-3) and [RFC 9110](../../../RESOURCES.md#rfc-9110) | Safe optional HTTP Problem Details and correct status semantics. |
-| [OWASP ASVS 5.0](../../../RESOURCES.md#owasp-asvs-50-ch-16) | Secure error handling and minimal diagnostics; Level 2 baseline and applicable Level 3 controls for critical uses. |
-| [OpenTelemetry error conventions](../../../RESOURCES.md#opentelemetry-error-conventions) | Safe caller-owned error attributes; no library telemetry. |
-| [ISO/IEC 25010:2023](../../../RESOURCES.md#isoiec-250102023) and [ISO/IEC 29100:2024](../../../RESOURCES.md#isoiec-291002024) | Reliability, testability and privacy. |
-| [ECMA-262](../../../RESOURCES.md#ecma-262) | JavaScript error semantics. |
-| [NCSC secure design](../../../RESOURCES.md#uk-ncsc-secure-design), [ICO data protection by design](../../../RESOURCES.md#ico) and [UK Software Security Code of Practice](../../../RESOURCES.md#uk-software-security-code-of-practice) | Secure and private design; guidance where applicable, not proof of certification. |
+HTTP Problem Details must conform to [RFC 9457](../../../RESOURCES.md#rfc-9457) and [RFC 9110](../../../RESOURCES.md#rfc-9110). Apply the relevant error-handling controls in [OWASP ASVS V16](../../../RESOURCES.md#owasp-asvs-500-v16), including the applicable assurance level under the Security Standard. Consumers must follow the [Presentation Standard](../../standards/presentation-standard.md), [WCAG](../../../RESOURCES.md#wcag-22) and applicable [OpenTelemetry error conventions](../../../RESOURCES.md#opentelemetry-error-recording) when presenting errors or submitting telemetry. Other applicable external standards and guidance are maintained in [RESOURCES.md](../../../RESOURCES.md).

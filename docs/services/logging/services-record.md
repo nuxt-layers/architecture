@@ -249,6 +249,25 @@ Optional external sinks, Configuration, Audit, Observability, Reporting, Search,
 
 Producers define their own diagnostic codes and coverage. Error Normalisation may supply a safe source-side projection; it does not call Logging.
 
+### Configuration model
+
+Logging owns its versioned configuration schemas, defaults, validation, compatibility and application. The following settings have explicit scopes and authorities; narrower overrides are permitted only by approved policy.
+
+| Area | Configurable properties | Scope | Authority |
+|---|---|---|---|
+| Intake | Enabled sources and categories, severity thresholds, payload and rate limits, quotas and admission priorities | Installation, tenant, source | Approved operational policy |
+| Persistence | Storage capacity and thresholds, batch size, flush interval and connection budget | Installation, deployment | Infrastructure capacity and approved operational policy |
+| Delivery | Enabled destinations, routing, concurrency, retry policy, timeouts and circuit-breaking thresholds | Installation, tenant, source, destination | Approved operational and disclosure policy |
+| Retention | Approved policy references, periods, processing frequency and batch limits | Installation, tenant, classification, category | Privacy and Legal Compliance constraints; approved operational policy |
+| Archive | Permitted formats, import/export limits, protection profiles and temporary storage expiry | Installation, tenant, classification | Approved disclosure, retention and security policy |
+| Presentation | Enablement, route placement, navigation, localisation and wording overrides | Host application | Host presentation policy; IAM controls access |
+| Operations | Worker allocation, recovery intervals, health thresholds, queue budgets and shutdown limits | Installation, deployment | Infrastructure capacity and approved operational policy |
+| Cryptographic protection | Approved profiles, scoped key-provider references, rotation intervals and migration requirements | Installation, security domain, tenant, classification | Security policy, trusted key authority and Cryptographic-supported profiles |
+
+Configuration supplies approved values, revisions and distribution when composed; otherwise the host supplies approved values through the same contract. IAM determines authority to view or change settings. Logging's policy change operation requests and applies authorised revisions through the responsible policy owner's public contract, not an independent competing policy store. Infrastructure supplies resources and connections; the host owns composition and presentation choices.
+
+Validate candidate revisions, scope, compatibility, dependencies and effective override precedence before activation. Apply approved changes atomically within their scope; distinguish dynamic changes from those requiring restart or migration. Retain the last valid revision only while still authorised, current and safe. Reject invalid updates without disrupting unaffected operations; missing or invalid mandatory settings block affected operations. No default or override may weaken mandatory security, privacy, disclosure or preservation requirements. Report effective revision, activation status and safe failure reasons.
+
 ### Host configuration and initialisation
 
 1. Install `@nuxt-layers/logging`.
@@ -263,7 +282,7 @@ All upgrades must remain backwards compatible with earlier published consumer co
 
 Apply [ADR-0012 §1](../../decisions/ADR-0012-trivial-composition.md#1-a-composition-budget): one public composition call and at most 50 lines of complete Logging-specific composition (steps 1–4). Ordinary public-interface consumption (step 5) is excluded; required integration wiring and reusable capability-specific interaction logic count wherever they reside.
 
-The root `CONTRACT.md` specifies configuration properties, provider bindings, composition signature, transport selection, receipt and durability guarantees, capacity limits and a complete working minimal integration example.
+The root `CONTRACT.md` specifies configuration property names, types, defaults, ranges, scopes, override precedence and restart requirements, provider bindings, composition signature, transport selection, receipt and durability guarantees, capacity limits and a complete working minimal integration example.
 
 Use the standard Nuxt `app/`, `server/` and `shared/` structure. Keep the compiled core independent of Nuxt and Vue ([ADR-0009](../../decisions/ADR-0009-headless-capability-layers.md), [ADR-0019](../../decisions/ADR-0019-framework-independent-software-architecture.md)).
 
@@ -307,6 +326,7 @@ Use UI Library components and Theme Manager's semantic tokens. Meet the [Present
 | Protected operations | Policy, export, import, retention, holds, erasure, retry and reconciliation require applicable authority. Subsequent holds block disposal despite earlier intake expiry. Preserve policy provenance and evidence. |
 | Archive portability | Authorised archive round-trip preserves original provenance and qualified coverage. Reject tampering, unauthorised scope, conflicting duplicates and erased-record resurrection. Imported records remain distinguishable, obey current policy and do not trigger live delivery. |
 | Integrity and compatibility | Detect tampering; prove controlled key rotation and historical verification, recovery of interrupted work, concurrent lifecycle conflict handling and backwards-compatible upgrades with earlier consumers and supported records and archives. |
+| Configuration | Approved revisions activate atomically within scope; invalid, unauthorised or incompatible changes cannot replace valid settings or weaken mandatory controls. Verify effective settings, override precedence and safe dynamic or restart-required activation. |
 | Independence | Headless operation requires no Nuxt or Vue. Optional integration failures have explicit outcomes. |
 | Composition | Complete host attribution meets the 50-line ceiling. The root CONTRACT.md alone is sufficient to compose and use Logging. |
 | GUI | All six screens and controls work through protected public endpoints against real persistence. IAM grants and revocation govern navigation, screens, fields and actions; direct routes and API calls cannot bypass decisions. A registered service principal can submit without a human session; independently granted consumers can query, export, import and retrieve permitted results without GUI access. |

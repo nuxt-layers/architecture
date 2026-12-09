@@ -121,7 +121,7 @@ Keep codes and their meaning stable. Detect versions that are not supported. The
 
 ## Encapsulation and consumer integration
 
-The package's root `CONTRACT.md` must be sufficient for independent use. Install the package and use its documented root exports. Give it the source's error code, rules and trusted facts. Use only the view that the source has approved. There is no need to set up a Nuxt module, plugin, service or store. Ship built JavaScript and type files. Callers must not need to build the library.
+The package's root `CONTRACT.md` must be sufficient for independent use. Install the package and use its documented root exports. Give it the source's error code, rules and trusted facts. Use only the view that the source has approved. There is no need to set up a Nuxt module, plugin, service or store. The library must be written entirely in TypeScript. TypeScript is the authoritative source for all library logic and public types. Publish compiled package exports and generated TypeScript declarations. Callers must not need to build the library.
 
 Keep all shared error rules and tasks in the library. The source keeps its own rules, provider knowledge and rights to make decisions. The host owns its framework and app rules. A host must not copy library rules into its own code. The same calls must work on their own and in a real app.
 

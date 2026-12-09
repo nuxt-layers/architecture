@@ -230,7 +230,7 @@ Producers define their own diagnostic codes and coverage. Error Normalisation ma
 
 Logging validates configuration and dependency readiness, constructs its services and stores, manages schema migrations and recovery, registers its public task handlers and shuts down its own services. The host binds infrastructure and execution providers without duplicating these responsibilities.
 
-Apply [ADR-0012](../../decisions/ADR-0012-trivial-composition.md): one public composition call and at most 50 lines of complete Logging-specific host integration (steps 1–4). Ordinary invocation of public interfaces in step 5 is consumption, not composition; required integration wiring, adapters and reusable capability-specific interaction logic remain within the budget. Apply the governing ADR when measuring compliance; clarification of its consumption exclusion is subject to separate adoption.
+Apply [ADR-0012 §1](../../decisions/ADR-0012-trivial-composition.md#1-a-composition-budget): one public composition call and at most 50 lines of complete Logging-specific composition (steps 1–4). Ordinary public-interface consumption (step 5) is excluded; required integration wiring and reusable capability-specific interaction logic count wherever they reside.
 
 The root `CONTRACT.md` specifies the configuration properties, provider bindings, composition signature and a complete working integration example.
 

@@ -4,7 +4,7 @@
 
 ## 1. Purpose and ownership (LOG-01, LOG-03)
 
-Logging owns its diagnostic schema, required operation permissions, intake validation, records, storage, routing, delivery, lifecycle execution, API and optional GUI.
+Logging owns its diagnostic schema, required operation permissions, intake validation, records, storage, routing, delivery, lifecycle execution, governed diagnostic archive export and import, API and optional GUI.
 
 A log receipt proves neither business success nor Audit custody. Routine Logging failure must not undo a committed business operation or weaken mandatory security or Audit controls.
 
@@ -19,7 +19,7 @@ A log receipt proves neither business success nor Audit custody. Routine Logging
 | Accountable evidence and custody | Audit |
 | Metric histories, traces and alerts | Observability |
 | Derived reports and indexes | Reporting and Search |
-| Infrastructure, credentials and deployment | Host and Infrastructure |
+| Infrastructure, credentials, deployment and database backup/restoration | Host and Infrastructure |
 
 ## 2. Diagnostic lifecycle (LOG-02, LOG-05, LOG-06)
 
@@ -32,6 +32,7 @@ Keep intake, storage and delivery outcomes and times distinct.
 | Delivery | Route only to currently permitted destinations. Use a bounded local sink and optional external sinks. Record attempts, acknowledgements, refusals and uncertain writes. |
 | Recovery | Retry only when safe. Reconcile uncertain writes against provider evidence. Use durable request identity where needed. |
 | Retention | Identify eligible records using applicable retention policy. Obtain current preservation authority before disposal. Execute permitted expiry, restriction or erasure and record the outcome. |
+| Archive import | Validate an authorised archive against current scope, integrity, disclosure, retention and preservation requirements. Preserve original provenance and record the import separately. |
 
 Bound queues, concurrent work, storage, retries and shutdown time. Report loss, backlog age, gaps and degraded or unknown health through a non-recursive emergency health path when needed.
 
@@ -87,6 +88,7 @@ Logging creates the record from the validated input and trusted context. Preserv
 | delivery | DeliveryAttempt[] | Destination-specific attempts and outcomes |
 | lifecycle | object | active, restricted, expired or erased; effective state time, current applicable policy references and preservation outcome |
 | lifecycleEvents | opaque ID[] | References to committed Logging lifecycle facts |
+| importProvenance | object (optional) | Archive ID, original installation and record ID, import operation ID, importing principal, UTC import time and integrity verification result |
 
 DeliveryAttempt contains destinationId, attempt number, UTC attempt time, outcome (pending, delivered, refused, exhausted or uncertain), optional acknowledgement time and safe provider evidence reference. Retain bounded history and explicit coverage. Record visibility and policy apply to these projections too.
 
@@ -97,11 +99,11 @@ A durable record has a committed persistence state; an unconfirmed write is not 
 | Value | Required contents |
 |---|---|
 | Scope | Requested security domain, tenant/group where applicable, and source artefact (except source discovery). Values select resources; trusted context and Authorisation determine access. |
-| RecordQuery | Scope, UTC from/to, bounded page size; optional cursor, severity, code, category, operation, reference and correlationId filters |
+| RecordQuery | Scope, UTC from/to, bounded page size; optional cursor, severity, code, category, operation, reference, correlationId and live/imported origin filters |
 | Page | Permitted items, next cursor or end, observation time, coverage and omissions |
 | Receipt | Intake status (accepted, rejected, throttled, unavailable, uncertain), safe code, eventId and record ID when known |
 | Command | Request ID, scope, operation-specific inputs, applicable expected revision and independent approval reference where required |
-| Operation | Operation ID, request ID, scope, action, status, safe code, relevant times and authorised result or evidence reference; retention returns counts and next cursor |
+| Operation | Operation ID, request ID, scope, action, status, safe code, relevant times and authorised result or evidence reference; retention returns counts and next cursor; import returns accepted, duplicate, refused and uncertain counts with safe reasons |
 | Policy | Effective approved rules, policy references, revisions, limits and provenance |
 | Health | Scoped counts, loss, backlog age, sink health, observation time, time quality and coverage |
 
@@ -124,15 +126,17 @@ Base path: `/api/logging`. Each operation is also available through the typed he
 | PUT /policy | logging.policy.change | Command, approved policy change and expected revision → Operation |
 | POST /delivery/retry | logging.delivery.retry | Command, record and destination IDs → Operation |
 | POST /delivery/reconcile | logging.delivery.reconcile | Command, record and destination IDs → Operation |
-| POST /exports | logging.export | Command, RecordQuery, format (CSV/JSON), purpose → Operation |
+| POST /exports | logging.export | Command, RecordQuery, format (CSV/JSON/archive), purpose → Operation |
 | GET /exports/:id | logging.export | Scope, export ID → authorised export content and coverage |
+| POST /imports | logging.import | Command, bounded archive stream, purpose → Operation with import ID |
+| GET /imports/:id | logging.import.read | Scope, import ID → authorised import status, counts and safe validation results |
 | POST /retention/run | logging.retention.run | Command, bounded batch size and optional cursor → Operation |
 | POST /records/:id/restrict | logging.restrict | Command, record ID → Operation |
 | POST /records/:id/erase | logging.erase | Command, record ID → Operation |
 | POST /records/:id/provider-rights | logging.provider.rights | Command, record and destination IDs, restriction/erasure/recovery action → Operation |
 | GET /operations/:id | logging.operations.read | Scope, operation ID → Operation |
 | GET /sources | logging.read | Requested installation/tenant/group scope, bounded page size/cursor → Page of permitted sources |
-| GET /access | logging.presentation.read | Requested workspace scope → access result |
+| GET /access | logging.presentation.read | Requested workspace scope → IAM-qualified screen, action and field visibility, applicable assurance requirements and observation time |
 
 Export operations return an export ID when ready. A scoped, time-limited export retrieval requires a fresh export decision, disclosure and preservation checks; expired or withdrawn exports are unavailable. Export storage follows the applicable retention and protection rules.
 
@@ -144,11 +148,19 @@ The host may disable the HTTP API and separately enable remote service intake (o
 
 ### Lifecycle events
 
-Publish significant Logging-owned policy, security, export, retention, restriction, erasure and sink health changes. Use a transactional outbox when reliable delivery is required. Expose scoped public event relay under logging.events.relay and task handlers under the corresponding operation permissions. The relay returns bounded committed events and accepts qualified acknowledgements; neither relay nor scheduler reads private stores.
+Publish significant Logging-owned policy, security, export, import, retention, restriction, erasure and sink health changes. Use a transactional outbox when reliable delivery is required. Expose scoped public event relay under logging.events.relay and task handlers under the corresponding operation permissions. The relay returns bounded committed events and accepts qualified acknowledgements; neither relay nor scheduler reads private stores.
 
-### Export
+### Export and archive import
 
-Provide native CSV and JSON export of owned diagnostic data without Reporting. Require separate export authority, approved purpose, field-level disclosure, applicable holds and risk-appropriate durable Audit accountability before release. Include scope, filters, limits, provenance, freshness and snapshot consistency. Refuse oversized requests or mark partial results. Prevent CSV formula injection.
+Provide native CSV and JSON exports and a versioned, portable diagnostic archive without Reporting. Require separate export authority, approved purpose, field-level disclosure, applicable holds and risk-appropriate durable Audit accountability before release. Include scope, filters, limits, provenance, freshness and snapshot consistency. Refuse oversized requests or mark partial results. Prevent CSV formula injection.
+
+An archive contains an archive ID, schema version, originating installation, authorised scope, export time, coverage, original record identities, diagnostic data, timestamps, references, policy provenance and permitted delivery and lifecycle history. A manifest binds the contents and identifies the integrity and authenticity protection. Apply approved encryption, trusted signer verification and key handling appropriate to the classification. A disclosure-limited archive must identify omissions; it cannot claim complete reconstruction.
+
+Import only the supported archive format, not analytical CSV or arbitrary JSON. Authenticate the caller and verify import authority, archive origin, signature, integrity, schema, limits and permitted destination scope before committing records. Stage and validate bounded data without executing archive content or following embedded links. Reject corrupt or untrusted archives. Do not silently remap identities, tenants or groups between installations; any mapping requires verified authority. Apply current retention, disclosure, restriction, erasure and preservation decisions, including changes since export. Refuse or hold records when those decisions cannot be verified. Never resurrect erased records or reset retention through import.
+
+Preserve original identities and provenance, record the importing principal and operation separately, distinguish imported records in queries, and deduplicate by original installation, record identity and source event identity. Refuse conflicting duplicates. Imports are not live intake and must not trigger ordinary sink delivery. Record qualified outcomes, including partial or refused imports, and independently accountable import evidence. Delete temporary archive material under approved retention and protection rules.
+
+Imported diagnostics may support authorised reporting and Audit assessment through public queries and exports. They do not become independent Audit evidence or prove original business outcomes. Operational database backup and restoration remain Infrastructure responsibilities.
 
 ## 4. Roles, Permissions and Data Protection
 
@@ -165,7 +177,7 @@ Logging declares the action permissions in the API table to Authorisation's perm
 | Workspace user | logging.presentation.read plus the permissions for each visible operation |
 | Delivery operator (human or service) | logging.delivery.read, logging.delivery.retry and/or logging.delivery.reconcile as assigned |
 | Policy operator | logging.policy.read and logging.policy.change |
-| Data management operator (human or service) | Individual grants for logging.export, logging.retention.run, logging.restrict, logging.erase and logging.provider.rights |
+| Data management operator (human or service) | Individual grants for logging.export, logging.import, logging.import.read, logging.retention.run, logging.restrict, logging.erase and logging.provider.rights |
 | Operation-status consumer | logging.operations.read plus authority to view the underlying operation or its permitted result |
 | Lifecycle relay service | logging.events.relay for permitted lifecycle events |
 
@@ -208,13 +220,26 @@ Use the standard Nuxt `app/`, `server/` and `shared/` structure. Keep the compil
 | Screen | Default route | Function |
 |---|---|---|
 | Overview | /logging | Severity, recent errors, health, loss and backlog |
-| Diagnostic explorer | /logging/records | Search, filter, page and follow references and correlations |
-| Record detail | /logging/records/:id | Safe fields, source, context, references, timestamps, policy and delivery |
+| Diagnostic explorer | /logging/records | Search, filter, page and follow references and correlations; distinguish live and imported records |
+| Record detail | /logging/records/:id | Safe fields, source, context, references, timestamps, policy, delivery and import provenance |
 | Delivery and sinks | /logging/delivery | Destination health, attempts, retry and reconciliation |
 | Settings | /logging/settings | Effective rules, policy changes and retention settings |
-| Data management | /logging/data-management | Export, restriction, erasure, retention and command status |
+| Data management | /logging/data-management | Export, archive import and validation, import status, restriction, erasure, retention and command status |
 
 Logging owns its screens, typed API client, message catalogue, translations and all reusable UI state. Screens use the public HTTP API.
+
+IAM determines effective access; Logging exposes permission-addressable navigation, routes, panels, fields and controls. The host uses the workspace access result to show or hide its Logging navigation entry. Logging uses that result to compose the permitted screens and functions. Re-evaluate on scope or session change and revocation; unavailable decisions fail closed. Direct navigation and every API operation remain server-authorised.
+
+| GUI surface | Required permission in addition to logging.presentation.read |
+|---|---|
+| Overview | logging.read for diagnostic totals and recent records; logging.health.read for health indicators; logging.delivery.read for destination information |
+| Explorer and record detail | logging.read |
+| Delivery and sinks | logging.delivery.read; logging.delivery.retry and logging.delivery.reconcile for their respective actions |
+| Settings | logging.policy.read; logging.policy.change for editing |
+| Data management | At least one applicable data-management permission; show each export, import, status, retention, restriction, erasure and provider-rights control only with its corresponding permission from Section 3 |
+| Command status | logging.operations.read and authority over the underlying operation |
+
+A workspace grant alone exposes no diagnostic data. Where Overview is unavailable, open the first authorised screen; where none is available, omit navigation and refuse direct access.
 
 Use UI Library components and Theme Manager's semantic tokens. Meet the [Presentation Standard](../../standards/presentation-standard.md), including accessibility, responsive layout and light/dark modes. The host controls route placement, navigation and branding, and may disable the workspace without disabling the core.
 
@@ -225,9 +250,10 @@ Use UI Library components and Theme Manager's semantic tokens. Meet the [Present
 | Safe intake | Actual source operations, including background tasks, submit minimised diagnostics with applicable policy references. Invalid data, forged associations, denied producers and unverified policy are refused. Repeated event IDs return the known outcome without duplicate admission. |
 | Persistence and delivery | Real PostgreSQL state survives restart. Missing stores, full capacity, sink failure, degraded clocks and uncertain writes have bounded, truthful outcomes. |
 | Isolation | Unauthenticated, denied, revoked, upward and sibling access fails. Explicit descendant grants permit only scoped reads. |
-| Protected operations | Policy, export, retention, holds, erasure, retry and reconciliation require applicable authority. Subsequent holds block disposal despite earlier intake expiry. Preserve policy provenance and evidence. |
+| Protected operations | Policy, export, import, retention, holds, erasure, retry and reconciliation require applicable authority. Subsequent holds block disposal despite earlier intake expiry. Preserve policy provenance and evidence. |
+| Archive portability | Authorised archive round-trip preserves original provenance and qualified coverage. Reject tampering, unauthorised scope, conflicting duplicates and erased-record resurrection. Imported records remain distinguishable, obey current policy and do not trigger live delivery. |
 | Independence | Headless operation requires no Nuxt or Vue. Optional integration failures have explicit outcomes. |
 | Composition | Complete host attribution meets the 50-line ceiling. The root CONTRACT.md alone is sufficient to compose and use Logging. |
-| GUI | All six screens and controls work through protected public endpoints against real persistence. A registered service principal can submit without a human session; independently granted consumers can query, retrieve exports and command results without GUI access. |
+| GUI | All six screens and controls work through protected public endpoints against real persistence. IAM grants and revocation govern navigation, screens, fields and actions; direct routes and API calls cannot bypass decisions. A registered service principal can submit without a human session; independently granted consumers can query, export, import and retrieve permitted results without GUI access. |
 
 After composition, the independent test host exercises Logging only through its public API and GUI. Keep test fakes isolated and reject them outside test mode. Complete independent acceptance before integration into the application test template.

@@ -80,6 +80,7 @@ Required unless marked optional.
 | code | code | Stable source-owned diagnostic code |
 | severity | enum | debug, info, warn, error, fatal |
 | occurrenceTime | UTC timestamp | Time of the source event |
+| occurrenceTimeEvidence | TimeEvidence (optional) | Source-supplied quality and provenance; not an assertion of Logging-observed time |
 | context | object | Required operation code; optional process and execution IDs |
 | references | ResourceReference[] (optional) | Associated resources |
 | correlationId | opaque ID (optional) | Links related diagnostics across sources |
@@ -97,6 +98,12 @@ A PolicyReference contains a policy ID and revision. All codes, IDs, lists, maps
 
 The producer prepares minimised data and selects approved policies before diagnostic submission. Logging verifies these against trusted producer context and applicable policy. Missing, conflicting or unverified required policy prevents diagnostic acceptance. Metadata cannot widen approved permissions, destinations or retention.
 
+### Timestamp quality and provenance
+
+A `TimeEvidence` value contains a quality (`verified`, `degraded` or `unknown`), provenance kind (contributing source, trusted host time source or external provider), opaque source reference when known, and optional permitted qualification evidence reference. A `TimeObservation` contains a canonical UTC instant when available and its TimeEvidence; if no instant is available, quality is unknown and the absence is explicit. Quality describes the particular reading, not the record as a whole. A verified source timestamp requires evidence of source trust, not merely successful Clock validation. Do not store credentials, private provider responses or sensitive infrastructure identifiers in provenance.
+
+Associate each Logging-owned observation with its own time evidence at the point it is obtained: receipt, acceptance, commit, delivery attempt, acknowledgement, lifecycle transition, operation start and completion, import, export and query/health observation. Preserve original source and imported timestamp evidence separately from new observations. Provider-reported event time is distinct from the time Logging observes the provider response. Unknown evidence does not invalidate a syntactically valid occurrence timestamp, but cannot support effects requiring verified time. A required lifecycle instant must be established before confirming a transition that depends on it. Use a missing observation only for qualified pending, unavailable or incomplete results, not as a fabricated committed timestamp. Expose permitted quality and provenance in queries and archives, including explicit omissions. Maintain existing published timestamp representations through compatible extensions where applicable.
+
 ### Stored diagnostic record (LoggingRecord)
 
 Logging creates the record from the validated input and trusted context. Original diagnostic content and provenance are immutable after acceptance except for authorised data-protection transformations and disposal. Protect against unauthorised alteration with authenticated integrity protection and verify integrity before use; restrict suspect records and report discrepancies. Record lifecycle transitions separately, retaining only lawful evidence of transformations and disposal.
@@ -108,16 +115,16 @@ Logging creates the record from the validated input and trusted context. Origina
 | diagnostic | DiagnosticInput | Validated source event, context, associations and submitted policies |
 | origin | object | Verified artefact ID, producer principal ID and principal kind |
 | scope | object | Trusted installation and security domain; tenant and owning group IDs where applicable |
-| receiptTime | UTC timestamp | Logging receipt time |
-| timeQuality | enum | verified, degraded or unknown, based on trusted host time-source evidence associated with the Clock reading |
+| receiptTime | TimeObservation | Logging receipt time and its individual quality/provenance |
+| acceptanceTime | TimeObservation | Logging diagnostic acceptance time and its individual quality/provenance |
 | appliedPolicy | object | Verified policy references, effective purpose, classification, destinations and expiry at diagnostic submission |
-| persistence | object | Stored state and UTC commit time |
+| persistence | object | Stored state and commit TimeObservation |
 | delivery | DeliveryAttempt[] | Destination-specific attempts and outcomes |
-| lifecycle | object | active, restricted, expired or erased; effective state time, current applicable policy references and preservation outcome |
-| lifecycleEvents | opaque ID[] and bounded permitted event projections | References to committed Logging lifecycle facts and safe chronological state-change summaries with time, outcome and coverage |
-| importProvenance | object (optional) | Archive ID, original installation and record ID, import operation ID, importing principal, UTC import time and integrity verification result |
+| lifecycle | object | active, restricted, expired or erased; effective state TimeObservation, current applicable policy references and preservation outcome |
+| lifecycleEvents | opaque ID[] and bounded permitted event projections | References to committed Logging lifecycle facts and safe chronological state-change summaries with TimeObservation, outcome and coverage |
+| importProvenance | object (optional) | Archive ID, original installation and record ID, import operation ID, importing principal, import TimeObservation and integrity verification result |
 
-DeliveryAttempt contains destinationId, attempt number, UTC attempt time, outcome (pending, delivered, refused, exhausted or uncertain), optional acknowledgement time and safe provider evidence reference. Retain bounded history and explicit coverage. Record visibility and policy apply to these projections too.
+DeliveryAttempt contains destinationId, attempt number, attempt TimeObservation, outcome (pending, delivered, refused, exhausted or uncertain), optional acknowledgement TimeObservation and safe provider evidence reference. Preserve any separately supplied provider-reported instant and its provenance without treating it as Logging-observed time. Retain bounded history and explicit coverage. Record visibility and policy apply to these projections too.
 
 A durable record has a committed persistence state; an unconfirmed write is not returned as a stored record. Expiry and erasure remove the diagnostic payload and associations as required. Retain only independently permitted lifecycle evidence and minimal deduplication markers. No credential, authentication token or private provider response enters a record.
 
@@ -127,13 +134,13 @@ A durable record has a committed persistence state; an unconfirmed write is not 
 |---|---|
 | Scope | Requested installation and security domain, tenant/group where applicable, and optional source selector (one or a bounded set of artefacts). Submission binds the verified originating source. Queries without a source selector cover only explicitly authorised sources within the requested scope; omission never grants wider access. Values select resources; trusted context and Authorisation determine access. |
 | RecordQuery | Scope, UTC from/to, bounded page size; optional cursor, severity, code, category, operation, reference, correlationId and live/imported origin filters |
-| Page | Permitted items, next cursor or end, observation time, coverage and omissions |
-| Receipt | Diagnostic submission status (pending, accepted, rejected, throttled, unavailable, uncertain), durability (unconfirmed or committed), safe code, eventId and record ID when known; retry guidance for temporary refusal |
+| Page | Permitted items, next cursor or end, observation TimeObservation, coverage and omissions |
+| Receipt | Diagnostic submission status (pending, accepted, rejected, throttled, unavailable, uncertain), durability (unconfirmed or committed), safe code, eventId and record ID when known; available receipt and acceptance TimeObservations; retry guidance for temporary refusal |
 | Command | Request ID, scope, operation-specific inputs, applicable expected revision and independent approval reference where required |
-| Operation | Operation ID, request ID, scope, action, status, safe code, relevant times and authorised result or evidence reference; retention returns counts and next cursor; import returns accepted, duplicate, refused and uncertain counts with safe reasons |
+| Operation | Operation ID, request ID, scope, action, status, safe code, applicable start, completion and other lifecycle TimeObservations and authorised result or evidence reference; retention returns counts and next cursor; import returns accepted, duplicate, refused and uncertain counts with safe reasons |
 | OperationQuery | Scope, bounded UTC from/to, page size and optional cursor, action and status filters |
 | Policy | Permitted effective and inherited configuration values, approved rules, policy references, revisions, limits, provenance, authority, editability and activation requirements/status |
-| Health | Scoped counts, loss, backlog age, destination health, observation time, time quality and coverage |
+| Health | Scoped counts, loss, backlog age, destination health, observation TimeObservation and coverage |
 
 Cursors bind to the authorised scope and filters. IDs and request IDs are scoped and opaque. Repeat the same event or command ID with the same content to obtain its known outcome; reject conflicting reuse. Pending means bounded hand-off, not diagnostic acceptance or durable storage; accepted means the diagnostic has passed validation and satisfies applicable requirements, with durability confirmed only by commit. Volatile pending work may be lost on interruption; expose this limitation and account for detectable losses and unknown coverage. Uncertain writes remain uncertain until qualified reconciliation. Provide a bounded submission mode and an explicit durable-confirmation mode for callers requiring it; routine business paths use the former and do not wait for remote acknowledgement.
 
@@ -253,15 +260,49 @@ Message Queue owns transport custody, routing, acknowledgement, redelivery, retr
 
 Logging owns its source-side diagnostic outbox, checkpoint and thin public-contract integration, not another queue implementation. Message Queue and other dependencies on the active diagnostic processing path must have a configured direct or HTTP diagnostic submission path that does not depend on the failing provider. Cryptographic returns safe typed outcomes without depending on Logging; no recursive diagnostic path or mandatory mutual initialisation. Diagnostic producers remain independent of transport selection. Receipt retrieval, durable confirmation, queries and administration use a conforming authorised request/response interface; declare operations unsupported by asynchronous diagnostic submission explicitly.
 
-### Lifecycle events
+### Lifecycle events and public relay
 
-Publish significant Logging-owned policy, security, export, import, retention, restriction, erasure and destination health changes. Use a transactional outbox when reliable delivery is required. Expose scoped public event relay under logging.events.relay and task handlers under the corresponding operation permissions. The relay returns bounded committed events and accepts qualified acknowledgements; neither relay nor scheduler reads private stores.
+Publish committed Logging-owned changes only, using a transactional outbox when reliable delivery is required. A lifecycle event contains schema version, stable event ID, source namespace `logging`, event type, trusted scope, permitted resource or operation reference and revision, transition TimeObservation, qualified outcome, applicable policy reference, optional opaque correlation/causation and a minimal approved payload or reference. The event states the committed Logging fact, not the original business outcome, Audit acceptance or transport success.
+
+| Event family | Meaning |
+|---|---|
+| Policy | An approved Logging settings revision was activated, rejected or blocked; state the actual recorded disposition. |
+| Security | A Logging-owned restriction, integrity or protection incident/outcome was recorded; no raw secret or security evidence payload. |
+| Export and import | A qualified archive operation status changed; distinguish ready, completed, refused and uncertain outcomes. |
+| Retention, restriction and erasure | A qualified lifecycle operation changed state; confirm disposal only from committed evidence. |
+| Destination health | An observed destination health state changed with its freshness, coverage and qualification. |
+
+The following headless relay operations describe the logical public contract. Use the compatible Message Queue claim/acknowledgement contract where composed; exact signatures and supported versions belong in root CONTRACT.md.
+
+| Operation | Permission | Input | Output and meaning |
+|---|---|---|---|
+| Claim committed events | logging.events.relay | Authorised scope, registered relay identity, bounded batch limit, recoverable checkpoint and claim request ID | Bounded committed event envelopes, scoped claim token, checkpoint, claim validity and qualified coverage/status; a claim is not custody transfer. |
+| Acknowledge event custody | logging.events.relay | Scope, relay identity, claim token, event IDs, qualified durable custody evidence and request ID | Per-event confirmed, refused or uncertain checkpoint outcome; release only items with proven custody under the applicable contract. |
+| Reconcile relay claim | logging.events.relay | Scope, relay identity, event or claim reference and permitted custody evidence | Qualified known or uncertain custody/checkpoint state and safe next action; no duplicate confirmed effects. |
+
+Bind claims and checkpoints to authorised scope and consumer identity. Validate current access and disclosure before claim and acknowledgement; preserve recoverability of unconfirmed items. Repeated acknowledgements are idempotent, conflicting or stale tokens are refused, and unknown custody remains unknown pending reconciliation. Message Queue owns transport custody, attempts and redelivery; Logging owns only its committed facts and source-side checkpoints. Neither relay nor transport accesses private stores.
+
+### Scheduled operations
+
+Logging exposes named task handlers through the documented ADR-0012 scheduled-work port (`tasks`), with approved recurrence and scope configured through the responsible authority. Scheduler or a conforming execution provider determines due time and dispatches registered handlers. Logging owns execution eligibility, effects, idempotency and qualified results, not a separate scheduling service.
+
+A handler receives its registered name, registration identity/revision, trusted execution identity and scope, stable occurrence ID, distinct attempt ID, planned and actual execution TimeObservations, deadline, applicable source revision and optional opaque correlation. Use the provider's compatible public invocation shape; exact types and mapping belong in root CONTRACT.md. A trigger or worker acknowledgement is not permission or evidence of Logging completion.
+
+| Handler purpose | Required permission | Bounded input and result |
+|---|---|---|
+| Retention processing | logging.retention.run | Approved scope and batch/cursor limits; return qualified Operation, counts and continuation where permitted. |
+| Delivery retry and reconciliation | logging.delivery.retry or logging.delivery.reconcile, respectively | Approved destination/record scope and batch limits; return per-work qualified outcomes and remaining work, preserving uncertainty until reconciled. |
+| Diagnostic processing recovery | logging.recovery.run | Approved scope and batch limits; return recovered, pending, refused or uncertain work counts and continuation. Revalidate original operation authority before protected effects. |
+| Temporary archive cleanup | logging.retention.run | Approved scope, expiry and batch limits; return qualified disposal outcomes and continuation, subject to current preservation constraints. |
+| Cryptographic rotation and migration | logging.protection.rotate | Approved scope, protection profile, key references, revision and batch limits; return qualified migration outcomes, remaining work and evidence references. Key custody and approval remain with their owners. |
+
+Declare the two task-specific permissions in Authorisation; they do not grant general diagnostic access, arbitrary key operations or authority to bypass the underlying operation's requirements. Handler results use Operation semantics and safe error codes, with source-owned evidence and applicable TimeObservations. Derive stable work identity from the scoped registration, occurrence and affected work; repeated attempts must not duplicate effects. Enforce current permissions, policy, preservation, approval and delegation at execution, respect bounded deadlines and return qualified pending or uncertain results rather than claiming success. Startup recovery and bounded local processing retain their existing semantics; scheduled processing requires a conforming execution provider. No scheduler reads private stores.
 
 ### Export and archive import
 
 Provide native CSV and JSON exports and a versioned, portable diagnostic archive without Reporting. Require separate export authority, approved purpose, field-level disclosure, applicable holds and risk-appropriate durable Audit accountability before release. Include scope, filters, limits, provenance, freshness and snapshot consistency. Refuse oversized requests or mark partial results. Prevent CSV formula injection.
 
-An archive contains an archive ID, schema version, originating installation, authorised scope, export time, coverage, original record identities, diagnostic data, timestamps, references, policy provenance and permitted delivery and lifecycle history. A manifest binds the contents and identifies the integrity and authenticity protection. Apply approved encryption, trusted signer verification and key handling appropriate to the classification. A disclosure-limited archive must identify omissions; it cannot claim complete reconstruction.
+An archive contains an archive ID, schema version, originating installation, authorised scope, export TimeObservation, coverage, original record identities, diagnostic data, timestamps, references, policy provenance and permitted delivery and lifecycle history. A manifest binds the contents and identifies the integrity and authenticity protection. Apply approved encryption, trusted signer verification and key handling appropriate to the classification. A disclosure-limited archive must identify omissions; it cannot claim complete reconstruction.
 
 Import only the supported archive format, not analytical CSV or arbitrary JSON. Consume the trusted caller assertion from Authentication and enforce the import decision from Authorisation; verify archive origin, signature, integrity, schema, limits and permitted destination scope before committing records. Stage and validate bounded data without executing archive content or following embedded links. Enforce compressed and expanded size, entry count, nesting depth and processing limits; reject path traversal, unsafe entry types and resource-exhaustion attempts. Reject corrupt or untrusted archives before committing affected records. Do not silently remap identities, tenants or groups between installations; any mapping requires verified authority. Apply current retention, disclosure, restriction, erasure and preservation decisions, including changes since export. Refuse or hold records when those decisions cannot be verified. Never resurrect erased records or reset retention through import.
 
@@ -275,7 +316,7 @@ Apply the [Security](../../standards/security-standard.md), [Privacy](../../stan
 
 ### Roles and permissions
 
-Logging declares the action permissions in the interface table to Authorisation's permission catalogue and enforces the decisions it receives. Identity owns principal registration and standing; Authentication verifies caller and producer identity; Authorisation owns permission policy, roles, grants and access decisions. Logging does not implement authentication, role management, permission evaluation or independent access decisions. Installation alone grants no permission.
+Logging declares the action permissions in the interface, relay and scheduled-operation tables to Authorisation's permission catalogue and enforces the decisions it receives. Identity owns principal registration and standing; Authentication verifies caller and producer identity; Authorisation owns permission policy, roles, grants and access decisions. Logging does not implement authentication, role management, permission evaluation or independent access decisions. Installation alone grants no permission.
 
 | Role profile | Permissions needed |
 |---|---|
@@ -287,6 +328,7 @@ Logging declares the action permissions in the interface table to Authorisation'
 | Data management operator (human or service) | Individual grants for logging.export, logging.import, logging.import.read, logging.retention.run, logging.restrict, logging.erase and logging.provider.rights |
 | Operation-status consumer | logging.operations.read plus authority to view the underlying operation or its permitted result |
 | Lifecycle relay service | logging.events.relay for permitted lifecycle events |
+| Scheduled execution service | Applicable task-specific grants in the Scheduled operations table, limited to its registered scope and work |
 
 These profiles guide IAM role composition; they are not Logging-owned roles or automatic bundles. A service principal needs no human session or GUI permission. Scheduled and background operations use least-privilege execution identities or qualified delegated authority, never an implicit administrator identity. Bind delegation to the original principal, permitted purpose, scope and validity period; execution identities must not widen delegated authority. Event relay and other public headless tasks require the corresponding scoped action grant.
 
@@ -306,7 +348,7 @@ Apply [ADR-0017](../../decisions/ADR-0017-tenant-hierarchy-and-accountable-digit
 
 ## 5. Dependencies and composition
 
-Declare dependencies by operating mode under [ADR-0012](../../decisions/ADR-0012-trivial-composition.md). Mandatory contracts may be fulfilled by conforming host-supplied providers; they do not imply direct package imports. Conditional contracts are mandatory for the affected operation or enabled feature.
+Declare dependencies by operating mode under [ADR-0012](../../decisions/ADR-0012-trivial-composition.md). Mandatory contracts may be fulfilled by conforming host-supplied providers; they do not imply direct package imports. Conditional contracts are mandatory for the affected operation or enabled feature. In the conceptual descriptor, optional means the core can operate without that provider; it does not waive mandatory policy, evidence, protection or presentation requirements for affected operations. Host applications with presentation must compose Theme Manager under ADR-0009.
 
 | Dependency or authority | Required public contract and purpose | Applicability | Unavailable behaviour |
 |---|---|---|---|
@@ -319,12 +361,12 @@ Declare dependencies by operating mode under [ADR-0012](../../decisions/ADR-0012
 | Error Normalisation | Pure validation, classification and safe public/technical error projections | Mandatory direct library dependency for Logging error handling | Return bounded safe unclassified outcome on normalisation failure; no recursive processing |
 | Privacy | Approved processing, disclosure and retention constraints | Mandatory where applicable | Refuse processing or disclosure without verified applicable authority |
 | Legal Compliance | Applicable legal constraints and preservation decisions | Mandatory where applicable | Block affected processing or disposal if authority is uncertain |
-| Audit | Independent accountable evidence diagnostic submission and qualified receipt | Mandatory for independently accountable operations | Block protected effect or release where required evidence is unavailable |
+| Audit | Independent accountable evidence submission and qualified receipt | Mandatory for independently accountable operations | Block protected effect or release where required evidence is unavailable |
 | Configuration | Approved effective settings, revisions and change requests | Optional provider | Use approved host-supplied settings through the same contract; refuse unauthorised changes |
 | Message Queue | Committed source-owned outbox transport, qualified custody and consumer acknowledgement | Optional distributed diagnostic submission | Direct or configured HTTP diagnostic submission remains available; report queue failure without silent transport downgrade |
 | Scheduler | Registration and invocation of public task handlers | Optional execution provider | Scheduled processing unavailable unless another conforming execution provider is configured; bounded local processing and startup recovery remain available |
 | Workflow | Qualified approval outcomes for applicable protected operations | Optional orchestration provider | Use conforming approval authority; block operations requiring missing approval; no Logging-owned approval engine |
-| Observability | Safe operational signal diagnostic submission | Optional | Retain independent health reporting |
+| Observability | Safe operational telemetry signal submission | Optional | Retain independent health reporting |
 | External destinations | Approved destination delivery, acknowledgement and reconciliation | Optional per destination | Isolate failure and report delivery outcome |
 | UI Library | Public components and interaction primitives | Mandatory when GUI enabled | GUI unavailable; headless service unaffected |
 | Theme Manager | Effective theme and semantic tokens | Mandatory when GUI enabled | GUI unavailable; headless service unaffected |
@@ -348,7 +390,7 @@ Logging owns its versioned configuration schemas, defaults, validation, compatib
 | Operations | Worker allocation, diagnostic processing recovery intervals, health thresholds, local diagnostic hand-off and configured outbox budgets, shutdown limits | Installation, deployment | Infrastructure capacity and approved operational policy |
 | Cryptographic protection | Approved profiles, scoped key-provider references, rotation intervals and migration requirements | Installation, security domain, tenant, classification | Security policy, trusted key authority and Cryptographic-supported profiles |
 
-Configuration owns approved values, revisions and distribution when composed; otherwise the host supplies approved values through the same contract. Logging's policy operation submits change requests to the responsible authority and applies approved effective revisions; it does not maintain a competing configuration registry, approval workflow or policy authority. Authorisation determines permission to view or change settings; Logging enforces its decisions. Logging's policy change operation requests and applies authorised revisions through the responsible policy owner's public contract, not an independent competing policy store. Infrastructure supplies resources and connections; the host owns composition and presentation choices.
+Configuration owns approved values, revisions and distribution when composed; otherwise the host supplies approved values through the same contract. Logging's policy operation submits change requests to the responsible authority and applies approved effective revisions; it does not maintain a competing configuration registry, approval workflow or policy authority. Authorisation determines permission to view or change settings; Logging enforces its decisions. Infrastructure supplies resources and connections; the host owns composition and presentation choices.
 
 Validate candidate revisions, scope, compatibility, dependencies and effective override precedence before activation. Apply approved changes atomically within their scope; distinguish dynamic changes from those requiring restart or migration. Retain the last valid revision only while still authorised, current and safe. Reject invalid updates without disrupting unaffected operations; missing or invalid mandatory settings block affected operations. No default or override may weaken mandatory security, privacy, disclosure or preservation requirements. Report effective revision, activation status and safe failure reasons.
 
@@ -462,7 +504,7 @@ The following routes are defaults under the protected administration namespace. 
 |---|---|
 | Safe diagnostic submission | Actual source operations, including background tasks, submit minimised diagnostics with applicable policy references. Invalid data, forged associations, denied producers and unverified policy are refused. Repeated event IDs return the known outcome without duplicate acceptance. |
 | Persistence and delivery | Real PostgreSQL state survives restart. Missing stores, full capacity, destination failure, degraded clocks and uncertain writes have bounded, truthful outcomes. |
-| Temporal semantics | Demonstrate consumption of Clock for occurrence validation, lifecycle instants, retention comparisons, query ranges, durations and presentation/interchange. Preserve source time, distinct lifecycle observations and time-source qualification; reject invalid temporal values, report degraded or unavailable time and block affected protected effects without fabricated timestamps or blocking routine business operations. |
+| Temporal semantics | Demonstrate consumption of Clock for occurrence validation, lifecycle instants, retention comparisons, query ranges, durations and presentation/interchange. Preserve source time, individual lifecycle observations with their own time-source quality and provenance, and distinct provider-reported times; reject invalid temporal values, report degraded or unavailable time and block affected protected effects without fabricated timestamps or blocking routine business operations. |
 | Performance and scale | Establish deployment-specific sustained and burst event rates, producer hand-off latency, business-request latency impact, query latency, backlog recovery, resource budgets and permitted loss before acceptance. Demonstrate bounded non-blocking diagnostic submission during provider failure and saturation, fair tenant allocation, isolated workloads and safe concurrent replicas against real providers. Report measured limits and failure behaviour; make no unqualified throughput claims. |
 | Deployment portability | The minimum deployment uses direct typed diagnostic submission without HTTP or a broker. Distributed HTTP and optional public Message Queue integration preserve the contract, security, idempotency and qualified receipt semantics without changes to producer diagnostic logic. Verify Logging-owned asynchronous source-outbox commitment, recoverable custody transfer, bounded pending loss and distinct diagnostic confirmation where Message Queue is used; no source business wait or consumer-written outbox. Transport custody and recovery remain Message Queue responsibilities. Verify independent submission for Message Queue's own diagnostics without recursive dependency. Prove bounded synchronous hand-off, durable confirmation and scoped receipt recovery; verify equivalent authorised outcomes across supported transports. |
 | Isolation | Consume trusted identity assertions and Authorisation decisions through public contracts; no local access-decision implementation. Unauthenticated, denied, revoked, upward and sibling access fails. Explicit descendant grants permit only scoped reads. Cross-source results, aggregates and purpose-specific source discovery disclose only sources and fields permitted by Authorisation. |
@@ -470,7 +512,8 @@ The following routes are defaults under the protected administration namespace. 
 | Archive portability | Authorised archive round-trip preserves original provenance and qualified coverage. Reject tampering, unauthorised scope, conflicting duplicates and erased-record resurrection. Imported records remain distinguishable, obey current policy and do not trigger live delivery. |
 | Integrity and compatibility | Detect tampering; prove controlled key rotation and historical verification, recovery of interrupted work, concurrent lifecycle conflict handling and backwards-compatible upgrades with earlier consumers and supported records and archives. |
 | Configuration | Approved revisions activate atomically within scope; invalid, unauthorised or incompatible changes cannot replace valid settings or weaken mandatory controls. Verify effective settings, override precedence and safe dynamic or restart-required activation. |
-| Independence | Headless operation requires no Nuxt or Vue. Optional integration failures have explicit outcomes. |
+| Independence | Headless operation requires no Nuxt or Vue. Optional integration failures have explicit outcomes; absent conditional providers block affected functions without weakening required authority or enabling unstyled presentation. |
+| Lifecycle relay and scheduled execution | Verify committed event meaning, scoped claim/acknowledgement and custody reconciliation, stable checkpoints, idempotent handler occurrences, current authority at execution, bounded work and qualified outcomes through documented public contracts. Neither transport acknowledgement nor scheduled invocation proves a diagnostic effect. |
 | Public interface completeness | Every declared public operation is functional, correctly authorised and consistent with its documented inputs, outputs and failure semantics across supported interfaces. |
 | Composition | All Logging-owned implementation remains within its artefact repository. The host supplies declared resources, providers and application policy within the 50-line composition ceiling. An independent consumer integrates and operates Logging using only its root CONTRACT.md. |
 | Contract consistency | Public schemas, operations, permissions, configuration and errors have single authoritative implementation definitions. Verify the versioned Logging error catalogue against Error Normalisation, including safe projections, source provenance, uncertain outcomes and non-recursive failure handling. Verify generated or checked documentation, validation and transport mappings against those definitions; reject contract drift and undeclared dependencies before release. |

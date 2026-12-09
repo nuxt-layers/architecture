@@ -58,12 +58,12 @@
     {
       "id": "event-relay",
       "type": "service",
-      "description": "Scoped lifecycle event relay and acknowledgements."
+      "description": "Scoped committed lifecycle event claims, durable custody acknowledgement and checkpoint reconciliation."
     },
     {
       "id": "lifecycle-events",
       "type": "event",
-      "description": "Committed Logging lifecycle facts."
+      "description": "Versioned committed Logging-owned lifecycle facts with scoped references, qualified outcomes and individual time provenance."
     },
     {
       "id": "lifecycle-management",
@@ -103,16 +103,17 @@
     {
       "id": "task-handlers",
       "type": "service",
-      "description": "Public authorised scheduled work."
+      "description": "Named authorised bounded scheduled handlers for retention, delivery recovery, diagnostic recovery, archive cleanup and protection migration; qualified idempotent outcomes."
     }
   ],
   "requires": [
     {
       "id": "audit",
       "interface": "evidence-intake",
-      "optional": false,
+      "optional": true,
       "rationale": "Independent accountable evidence and qualified receipt.",
-      "scope": "Operations requiring independent accountability"
+      "scope": "Operations requiring independent accountability",
+      "absenceMode": "Core diagnostics may continue where independent accountability is not required; block protected effects or release requiring unavailable Audit evidence."
     },
     {
       "id": "authentication",
@@ -184,9 +185,10 @@
     {
       "id": "legal-compliance",
       "interface": "qualified-constraint",
-      "optional": false,
+      "optional": true,
       "rationale": "Applicable legal constraints and preservation decisions.",
-      "scope": "Where legal or preservation authority is required"
+      "scope": "Where legal or preservation authority is required",
+      "absenceMode": "Block affected processing or disposal when applicable legal or preservation authority cannot be verified; unaffected operations may continue only where applicability is established."
     },
     {
       "id": "message-queue",
@@ -205,9 +207,10 @@
     },
     {
       "id": "privacy",
-      "optional": false,
+      "optional": true,
       "rationale": "Applicable processing, disclosure and retention constraints.",
-      "scope": "Where privacy requirements apply"
+      "scope": "Where privacy requirements apply",
+      "absenceMode": "Block processing or disclosure requiring unavailable applicable Privacy authority; unaffected operations may continue only where applicability is established."
     },
     {
       "id": "scheduler",
@@ -219,16 +222,18 @@
     {
       "id": "theme-manager",
       "interface": "effective-theme",
-      "optional": false,
+      "optional": true,
       "rationale": "Mandatory effective theme for host application presentation, supplied through its public contract; headless Logging remains independent.",
-      "scope": "GUI enabled"
+      "scope": "GUI enabled",
+      "absenceMode": "Headless Logging remains available; host application presentation must not be enabled without the effective theme required by ADR-0009."
     },
     {
       "id": "ui",
       "interface": "component-library",
-      "optional": false,
+      "optional": true,
       "rationale": "Reusable public components.",
-      "scope": "GUI enabled"
+      "scope": "GUI enabled",
+      "absenceMode": "Headless Logging remains available; disable Logging presentation when the required public UI components are unavailable."
     },
     {
       "id": "workflow",

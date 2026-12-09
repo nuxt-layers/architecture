@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "logging",
   "name": "Logging",
-  "description": "Accepts sanitised structured technical diagnostics, routes to sinks, exposes scoped records and delivery health; not Audit custody.",
+  "description": "Owns the non-blocking technical diagnostic lifecycle, durable persistence, governed delivery and recovery, scoped queries, retention and protected archive portability, with optional embeddable administration; not Audit custody.",
   "kind": "service",
   "subtype": "service",
   "classification": "foundation",
@@ -13,7 +13,7 @@
     {
       "id": "administration-workspace",
       "type": "presentation",
-      "description": "Optional Logging-owned administration screens."
+      "description": "Optional embeddable administration workspace and six independently consumable screens, also available through configurable default routes."
     },
     {
       "id": "archive-management",
@@ -33,12 +33,12 @@
     {
       "id": "diagnostic-intake",
       "type": "service",
-      "description": "diagnostic intake within the stated ownership boundary."
+      "description": "Bounded non-blocking diagnostic hand-off and explicit durable confirmation."
     },
     {
       "id": "diagnostic-query",
       "type": "service",
-      "description": "diagnostic query within the stated ownership boundary."
+      "description": "Scoped diagnostic record queries, detail and permitted lifecycle history."
     },
     {
       "id": "diagnostic-receipt",
@@ -73,7 +73,7 @@
     {
       "id": "operation-status",
       "type": "query",
-      "description": "Authorised operation outcomes."
+      "description": "Authorised operation history queries and individual qualified command outcomes."
     },
     {
       "id": "policy-management",
@@ -88,7 +88,7 @@
     {
       "id": "sink-status",
       "type": "service",
-      "description": "sink status within the stated ownership boundary."
+      "description": "Permitted destination status, health and observation coverage."
     },
     {
       "id": "source-discovery",
@@ -311,11 +311,25 @@
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0008",
+    "ADR-0009",
     "ADR-0012",
     "ADR-0016",
+    "ADR-0017",
+    "ADR-0018",
     "ADR-0019",
     "ADR-0020"
   ],
   "unresolvedRelationships": [],
-  "presentation": "optional"
+  "presentation": "optional",
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "standalone",
+    "worker"
+  ]
 }

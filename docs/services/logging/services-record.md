@@ -228,12 +228,12 @@ Use the standard Nuxt `app/`, `server/` and `shared/` structure. Keep the compil
 
 | Screen | Default route | Function |
 |---|---|---|
-| Overview | /logging | Severity, recent errors, health, loss and backlog |
-| Diagnostic explorer | /logging/records | Search, filter, page and follow references and correlations; distinguish live and imported records |
-| Record detail | /logging/records/:id | Safe fields, source, context, references, timestamps, policy, delivery and import provenance |
-| Delivery and sinks | /logging/delivery | Destination health, attempts, retry and reconciliation |
-| Settings | /logging/settings | Effective rules, policy changes and retention settings |
-| Data management | /logging/data-management | Export, archive import and validation, import status, restriction, erasure, retention and command status |
+| Overview | /admin/logging | Severity, recent errors, health, loss and backlog |
+| Diagnostic explorer | /admin/logging/records | Search, filter, page and follow references and correlations; distinguish live and imported records |
+| Record detail | /admin/logging/records/:id | Safe fields, source, context, references, timestamps, policy, delivery and import provenance |
+| Delivery and sinks | /admin/logging/delivery | Destination health, attempts, retry and reconciliation |
+| Settings | /admin/logging/settings | Effective rules, policy changes and retention settings |
+| Data management | /admin/logging/data-management | Export, archive import and validation, import status, restriction, erasure, retention and command status |
 
 Screens use the public HTTP API.
 

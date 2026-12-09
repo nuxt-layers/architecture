@@ -26,7 +26,13 @@
       "description": "sink status within the stated ownership boundary."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "cryptographic",
+      "optional": false,
+      "rationale": "Application-level encryption, authenticated integrity, archive signatures and versioned key envelopes."
+    }
+  ],
   "relationships": [
     {
       "target": "error-normalisation",
@@ -47,13 +53,19 @@
       "target": "privacy",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "cryptographic",
+      "type": "interface-consumption",
+      "rationale": "Consume the foundational library's documented public contract directly; Logging retains protection purpose and lifecycle authority."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0019",
+    "ADR-0020"
   ],
   "unresolvedRelationships": []
 }

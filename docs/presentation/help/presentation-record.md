@@ -197,7 +197,7 @@ Publish a complete root CONTRACT.md at implementation. Provide one composition o
 
 UI owns generic slots and lifecycle markers. A marker carries a stable context key. It carries no content, selector, permission or user data. Use the public UI marker and slot, or the same neutral data contract in other hosts. Help installs its provider once and draws the optional control. With no provider the marker does nothing and no control appears. The source screen still works.
 
-UI never imports Help, finds topics or calls the Help server. Sources need not import Help. Help uses Rich Text and Error Normalisation in the core. Its Nuxt layer uses UI and Theme Manager. No reverse dependency, shared private store, mandatory event bus, host adapter or per-screen host wiring is allowed.
+UI never imports Help, finds topics or calls the Help server. Sources need not import Help. A conceptual reference to optional Help presentation (such as Logging's contextual-help requirement) is not a package import. The shared UI slot supplies the binding. Help uses Rich Text and Error Normalisation in the core. Its Nuxt layer uses UI and Theme Manager. No reverse dependency, shared private store, mandatory event bus, host adapter or per-screen host wiring is allowed.
 
 A context interface registers a key with its parent and scope, updates it and releases it at the end. It can resolve the active context and offer an open-help action. Keep this state per view, not in a shared server singleton. Headless callers pass keys directly. Any new UI primitive must be part of UI's public contract and pass acceptance before use.
 
@@ -343,7 +343,7 @@ Show status for each function. Do not mark a missing required provider as health
 
 ### Errors
 
-Help owns the meaning of its errors. Use Error Normalisation with stable codes and message keys. Approve correction links at the source.
+Help owns the meaning of its errors. Use Error Normalisation with stable codes and message keys. Approve correction links at the source. Select the input code and supply the versioned catalogue, known outcome and separate disclosure choices. Do not pass raw errors for the library to interpret. Approve correlation, cause, field, correction key and message values independently. Keep private causes out of public views.
 
 | Code | Category | Meaning and correction |
 |---|---|---|
@@ -359,15 +359,15 @@ Normal absence and approved fallback are result states, not faults. Mask refused
 
 ### Logs, evidence and reports
 
-Send safe, bounded codes, provider state and correlation to Logging when selected. A log failure cannot change a valid lookup. Use these levels under its contract.
+Send safe, bounded codes, provider state and correlation to Logging when selected. A log failure cannot change a valid lookup. Use Logging's record severity levels below. These differ from Error Normalisation severity.
 
 | Level | Use |
 |---|---|
-| Debug | Routine technical detail |
-| Info | Corpus goes live or recovers |
-| Warning | Optional gaps or degraded providers |
-| Error | Bad required files, failed work or missing required providers |
-| Critical | Confirmed severe security or availability incident only |
+| debug | Routine technical detail |
+| info | Corpus goes live or recovers |
+| warn | Optional gaps or degraded providers |
+| error | Bad required files, failed work or missing required providers |
+| fatal | Confirmed severe security or availability incident only |
 
 Limit repeated reports. Do not log normal no-match queries, raw queries or protected keys. Use Clock's public time contract when time is needed. Distinguish qualified time from missing time. Reporting may receive scoped total quality counts, not a personal click trail.
 

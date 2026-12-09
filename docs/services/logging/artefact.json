@@ -61,6 +61,16 @@
       "description": "Scoped committed lifecycle event claims, durable custody acknowledgement and checkpoint reconciliation."
     },
     {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Version-compatible native Logging help topics, metadata, context references and language variants for Help presentation."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Version-compatible namespaced interface message catalogues and translations, including accessible wording and error message references."
+    },
+    {
       "id": "lifecycle-events",
       "type": "event",
       "description": "Versioned committed Logging-owned lifecycle facts with scoped references, qualified outcomes and individual time provenance."
@@ -174,6 +184,14 @@
       "optional": false,
       "rationale": "Consume pure error definition validation, classification and sanitised projections for Logging-owned failures; Logging retains outcome and retry authority.",
       "scope": "Logging error handling"
+    },
+    {
+      "id": "help",
+      "interface": "contextual-help",
+      "optional": true,
+      "rationale": "Consume composed Help presentation for Logging-owned contextual references; no Logging help engine.",
+      "scope": "Optional contextual help presentation",
+      "absenceMode": "Omit unavailable help affordances; Logging screens and operations remain usable."
     },
     {
       "id": "identity",
@@ -303,6 +321,12 @@
       "rationale": "Consume the library's pure public error-normalisation contract; preserve source-owned error definitions and qualified outcomes."
     },
     {
+      "target": "help",
+      "type": "interface-consumption",
+      "interface": "contextual-help",
+      "rationale": "Logging contributes native resources and consumes Help's public presentation boundary when enabled."
+    },
+    {
       "target": "identity",
       "type": "interface-consumption",
       "interface": "standing-query",
@@ -369,6 +393,7 @@
     "ADR-0002",
     "ADR-0008",
     "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
     "ADR-0017",

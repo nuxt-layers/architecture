@@ -11,7 +11,8 @@ Logging owns:
 - Initialisation, readiness, recovery and shutdown.
 - Configuration schema, validation and application.
 - Public contracts, declarations of required operation permissions and thin integrations with public provider contracts.
-- Optional GUI, typed client, interaction logic, message catalogue, translations and state.
+- Optional GUI, typed client, interaction logic and state.
+- Native user help, stable help context identifiers, interface message catalogues, translations and version-compatible resource contributions.
 
 All interactions use documented public interfaces or declared host-supplied ports. Neither Logging nor another artefact may access the other's private code, database schemas or internal state. Prohibit circular runtime and bootstrap dependencies; reciprocal public cooperation must not create recursive processing or mandatory mutual initialisation. The host supplies trusted resources, providers and application policy, not Logging-specific implementation.
 
@@ -34,6 +35,8 @@ Routine diagnostics must not make business operations wait for Logging persisten
 | Accountable evidence and custody | Audit |
 | Metric histories, traces and alerts | Observability |
 | Derived reports and indexes | Reporting and Search |
+| Help discovery, validation, resolution, navigation and presentation | Help |
+| Effective locale and approved fallback policy | Host application, using the applicable preference contracts |
 | Infrastructure, credentials, deployment and database backup/restoration | Host and Infrastructure |
 
 ## 2. Diagnostic lifecycle (LOG-02, LOG-05, LOG-06)
@@ -370,6 +373,7 @@ Declare dependencies by operating mode under [ADR-0012](../../decisions/ADR-0012
 | External destinations | Approved destination delivery, acknowledgement and reconciliation | Optional per destination | Isolate failure and report delivery outcome |
 | UI Library | Public components and interaction primitives | Mandatory when GUI enabled | GUI unavailable; headless service unaffected |
 | Theme Manager | Effective theme and semantic tokens | Mandatory when GUI enabled | GUI unavailable; headless service unaffected |
+| Help | Public contextual help presentation for Logging-owned help references | Optional presentation integration | Omit unavailable help affordances; all Logging operations and screens remain usable |
 
 PostgreSQL is the initial operational backend. Support single-process deployment with its supplied pool and bounded local destination, and independently scalable replicas and workers through conforming providers. Infrastructure replacement within published compatibility boundaries must not change producer logic or diagnostic semantics. No distributed infrastructure is required for the minimum deployment.
 
@@ -434,6 +438,26 @@ Each screen presents its permitted scope, observation time, coverage and freshne
 
 Protected commands show target scope, purpose, consequences, applicable preservation constraints, required assurance and approval before submission. Use explicit confirmation for consequential changes, stable request identity and revision checks. Show pending, completed, refused, blocked, unavailable and uncertain outcomes; track authorised results with bounded refresh and allow safe reconciliation rather than blind resubmission. Recheck access before displaying results or downloading data.
 
+### Help and internationalisation resources
+
+Apply [ADR-0011](../../decisions/ADR-0011-content-rich-text-help-and-internationalisation.md), particularly sections 6 and 8–11, and the Presentation Standard. Logging owns the meaning, accuracy, stable identifiers, wording, translations and release compatibility of its native resources. Maintain the following separate directories in the Logging repository.
+
+| Directory | Owned content |
+|---|---|
+| `/docs/` | Developer and maintainer documentation; not live user help. |
+| `/help/` | Native user help, language variants and descriptive metadata only. |
+| `/i18n/` | Interface message catalogues and translations for the Logging presentation part. |
+
+Publish the applicable resources with the artefact release through documented public contribution interfaces. The consuming build discovers them from explicitly composed artefacts under ADR-0011. Root `CONTRACT.md` documents the contribution entry points, resource schemas, namespace, version compatibility, context and message identifiers, and minimal composition example. No consumer-written resource copying, per-topic or per-message registration, or additional resource database is required.
+
+**Help.** Logging supplies user help explaining its own screens, fields, actions, states, errors and workflows. Each topic has a stable `logging.*` context identifier independent of route placement and language, descriptive metadata, a compatible release range, language tag and applicable visibility requirements. Supply complete initial help in `en-GB`; translations preserve topic identity and meaning. Include task instructions, interpretation of qualified outcomes, limitations, prerequisites and safe corrective actions without revealing protected information. Use the applicable ADR-0011 content profile for formatted help. Expose only eligible resources and context references under the corresponding screen, field or action permissions.
+
+[Help](../../presentation/help/presentation-record.md) alone supplies reusable help discovery, validation, resolution, navigation and presentation. Logging supplies content and context references, not a help engine, viewer, renderer, index, search, mapping registry or independent help preferences. Default routes and embedded components expose the same context identifiers and use the composed Help public presentation interface where available. The host controls placement and enablement of Help. Help resolves compatible content using the host's effective locale and approved fallback policy, identifies the actual language, and enforces current server-side access for restricted topics. Logging must not expose restricted help through client bundles or public metadata. Without Help, omit unavailable help affordances and retain equivalent Logging functionality. Native Logging help does not require Publisher; independently managed supplementary publications are outside Logging's ownership.
+
+**Internationalisation.** All Logging-owned human-readable interface wording must resolve through its namespaced message catalogue rather than be hard-coded in Vue templates, presentation logic or domain logic. Publish a complete initial `en-GB` catalogue and allow additional BCP 47 language variants without changing component or domain logic. Shared UI primitives retain ownership of their own wording. Keep stable domain codes, identifiers and source diagnostic facts distinct from display text; localise approved labels and message references, not the underlying values. Include navigation, headings, descriptions, field labels, hints, placeholders, tooltips, filters, table headings, chart labels, actions, confirmations, validation, errors, corrections, empty/loading/partial/stale/unavailable states, status and severity labels, accessible names, instructions and assistive-technology announcements. Map all Logging error definitions to stable message keys and approved parameters and correction references where applicable. Do not construct translated sentences by concatenating fragments or expose raw provider error text.
+
+Use the effective host locale and approved deterministic fallback policy. Validate message keys, parameter contracts, translation coverage and explicit host overrides under ADR-0011; reject ambiguous keys and unauthorised namespace collisions. Use Clock for temporal presentation and governing locale-aware formatting rules for numbers, plurals, lists and sorting. Support language and direction metadata, right-to-left layout and text expansion in default and embedded screens. Existing approved translations resolve locally through the composed presentation resources without runtime Localisation, Help or Publisher dependencies. Localisation may assist translation production and review; Logging retains adoption and release authority. Help and interface translation remain independent.
+
 ### Screen definitions
 
 The following routes are defaults under the protected administration namespace. All screens require `logging.presentation.read` plus the applicable operation permissions in Section 3; the permission column identifies the additional grants. Partial grants expose only the relevant permitted panels and actions.
@@ -447,6 +471,8 @@ The following routes are defaults under the protected administration namespace. 
 | Interaction and behaviour | Select permitted source and bounded time range, refresh or use bounded automatic refresh, and drill down to the explorer or delivery screen with applicable filters. Disable unavailable drill-downs. |
 | Public operations | `getSources`, `getSummary`, `queryRecords`, `getHealth`, `getSinks`. |
 | Permissions | `logging.read` for diagnostic totals and recent records; `logging.health.read` for health; `logging.delivery.read` for destination information. Source discovery uses the applicable panel's permission and purpose. |
+| Help resources | Context `logging.overview`; publish native topics for Severity versus health, diagnostic totals, loss and throttling, backlog, destination health, coverage and drill-down. Use stable subordinate context references for complex fields, actions and applicable errors. Help presents these resources. |
+| Internationalisation resources | Message namespace `logging.overview.*`; Navigation/title, summary indicators, severity chart and accessible equivalent, time/source filters, refresh and drill-down controls. Include all applicable common wording and accessible announcements. |
 
 #### Diagnostic explorer — `/admin/logging/records`
 
@@ -457,6 +483,8 @@ The following routes are defaults under the protected administration namespace. 
 | Interaction and behaviour | Structured search by supported code, operation, reference and correlation ID; filters for source, date range, severity, category and origin. Use supported stable server-side ordering and cursor navigation. Open detail and follow permitted correlation and resource references without exposing inaccessible associations. |
 | Public operations | `getSources`, `queryRecords`, `getRecord`. |
 | Permissions | `logging.read`; delivery and policy details require their corresponding read permissions where applicable. |
+| Help resources | Context `logging.explorer`; publish native topics for Search syntax and filters, scope, pagination, correlation, record origins and incomplete results. Use stable subordinate context references for complex fields, actions and applicable errors. Help presents these resources. |
+| Internationalisation resources | Message namespace `logging.explorer.*`; Navigation/title, filter labels and hints, column headings, sorting, pagination, record links and empty/partial results. Include all applicable common wording and accessible announcements. |
 
 #### Record detail — `/admin/logging/records/:id`
 
@@ -467,6 +495,8 @@ The following routes are defaults under the protected administration namespace. 
 | Interaction and behaviour | Return to the preserved explorer context, navigate to related permitted records, inspect destination and policy projections, and open applicable data-management or delivery actions with the record selected. Restricted or erased content is not reconstructed. |
 | Public operations | `getRecord`, `queryRecords`, `queryDelivery`, `getPolicy`; lifecycle history through the permitted record projection. |
 | Permissions | `logging.read`; `logging.delivery.read` and `logging.policy.read` for protected delivery and policy projections; relevant command grants for linked actions. |
+| Help resources | Context `logging.record`; publish native topics for Source and provider provenance, time evidence, persistence, lifecycle, correlation, protected fields and related records. Use stable subordinate context references for complex fields, actions and applicable errors. Help presents these resources. |
+| Internationalisation resources | Message namespace `logging.record.*`; Title, detail groups, field labels, time quality, lifecycle and delivery history, restricted/erased states and related-record actions. Include all applicable common wording and accessible announcements. |
 
 #### Delivery and destinations — `/admin/logging/delivery`
 
@@ -477,6 +507,8 @@ The following routes are defaults under the protected administration namespace. 
 | Interaction and behaviour | Filter by permitted destination, source, time range and supported record filters; inspect individual attempts and follow permitted record links. Request retry only when eligible; reconcile uncertain effects before retry. Show operation status and qualified provider outcomes; never imply successful delivery from command acceptance. |
 | Public operations | `getSinks`, `queryDelivery`, `getHealth` where authorised, `getRecord`, `retryDelivery`, `reconcileDelivery`, `getOperation`. |
 | Permissions | `logging.delivery.read`; `logging.health.read` for health queries; `logging.read` for record links; `logging.delivery.retry`, `logging.delivery.reconcile` for commands; `logging.operations.read` and underlying authority for command status. |
+| Help resources | Context `logging.delivery`; publish native topics for Destination states, acknowledgements, backlog, uncertainty, retry eligibility and reconciliation; explain effects of protected commands. Use stable subordinate context references for complex fields, actions and applicable errors. Help presents these resources. |
+| Internationalisation resources | Message namespace `logging.delivery.*`; Navigation/title, destination and attempt labels, filters, status and evidence labels, retry/reconciliation actions, confirmations and outcomes. Include all applicable common wording and accessible announcements. |
 
 #### Settings — `/admin/logging/settings`
 
@@ -487,6 +519,8 @@ The following routes are defaults under the protected administration namespace. 
 | Interaction and behaviour | Select permitted configuration scope, edit eligible values, validate against published configuration definitions, review changes and submit with expected revision and required approval. Reflect responsible policy-owner outcomes, validation failures and conflicts; retain the current effective revision until activation is confirmed. Host-owned settings are read-only or managed through the host's authorised configuration surface. |
 | Public operations | `getPolicy`, `updatePolicy`, `getOperation`. |
 | Permissions | `logging.policy.read`; `logging.policy.change` for eligible changes; `logging.operations.read` and underlying authority for command status. |
+| Help resources | Context `logging.settings`; publish native topics for All eight configuration areas, effective/inherited values, scope, authority, validation, revision conflict and activation/restart requirements. Use stable subordinate context references for complex fields, actions and applicable errors. Help presents these resources. |
+| Internationalisation resources | Message namespace `logging.settings.*`; Navigation/title, configuration groups, field labels and hints, constraints, validation, revision and activation labels, change review and confirmation. Include all applicable common wording and accessible announcements. |
 
 #### Data management — `/admin/logging/data-management`
 
@@ -497,6 +531,8 @@ The following routes are defaults under the protected administration namespace. 
 | Interaction and behaviour | Request bounded exports by permitted scope, query and purpose; monitor readiness and retrieve authorised content before expiry. Submit supported archives through bounded upload with purpose and required approval; show validation and import outcomes, duplicates and refusals. Inspect permitted records and applicable preservation constraints before restriction, erasure or provider-rights commands. Run bounded retention batches and follow authorised command progress. Do not treat an accepted command as completed disposal or import. |
 | Public operations | `queryRecords`, `getRecord`, `getPolicy`, `exportRecords`, `getExport`, `importArchive`, `getImport`, `runRetention`, `restrictRecord`, `eraseRecord`, `applyProviderRights`, `queryOperations`, `getOperation`. |
 | Permissions | At least one applicable data-management permission; expose each operation only with its Section 3 grant. `logging.read` and `logging.policy.read` govern record and policy projections. `logging.operations.read` and underlying authority govern operation history and status. |
+| Help resources | Context `logging.data-management`; publish native topics for Export/import, archive validation and provenance, retention, preservation, restriction, erasure, provider rights and operation history; explain irreversible effects and uncertainty. Use stable subordinate context references for complex fields, actions and applicable errors. Help presents these resources. |
+| Internationalisation resources | Message namespace `logging.data-management.*`; Navigation/title, export/import controls, formats, progress and counts, lifecycle actions, preservation warnings, confirmations and qualified outcomes. Include all applicable common wording and accessible announcements. |
 
 ## 7. Acceptance criteria
 
@@ -517,6 +553,8 @@ The following routes are defaults under the protected administration namespace. 
 | Public interface completeness | Every declared public operation is functional, correctly authorised and consistent with its documented inputs, outputs and failure semantics across supported interfaces. |
 | Composition | All Logging-owned implementation remains within its artefact repository. The host supplies declared resources, providers and application policy within the 50-line composition ceiling. An independent consumer integrates and operates Logging using only its root CONTRACT.md. |
 | Contract consistency | Public schemas, operations, permissions, configuration and errors have single authoritative implementation definitions. Verify the versioned Logging error catalogue against Error Normalisation, including safe projections, source provenance, uncertain outcomes and non-recursive failure handling. Verify generated or checked documentation, validation and transport mappings against those definitions; reject contract drift and undeclared dependencies before release. |
+| Help resources | Verify complete native help coverage for all six screens and their documented field/action/error contexts; validate stable identifiers, language variants, compatibility, safe content and visibility. Demonstrate resolution and presentation by composed Help for default and embedded screens, authorised fallback and no restricted resource leakage. Verify Logging remains usable without Help or Publisher and contains no duplicate help engine or viewer. |
+| Internationalisation resources | Verify complete initial interface catalogue, coverage of all six screens and all Logging-owned error message references, parameter/override validation, deterministic fallback, locale-aware formatting, accessible wording, text expansion and right-to-left behaviour. Demonstrate compatible additional locale resources without component changes, build discovery without per-resource host registration, and rendering approved wording without Help, Localisation or Publisher. |
 | GUI | All six screen specifications and authorised workflows work through the public HTTP mappings against real persistence. Verify responsive layout, accessible interactions, localised semantic states, bounded queries, qualified command outcomes and manual visual/usability approval under the Presentation Standard. Demonstrate intuitive navigation, obvious information and action semantics, visual quality and equivalent task completion across representative devices; establish WCAG conformance through automated and manual accessibility evaluation, not automated checks alone. IAM grants and revocation govern navigation, screens, fields and actions; direct routes and API calls cannot bypass decisions. Demonstrate both default routes and direct embedding of the workspace and each individual screen in an existing host layout using only documented public components and configuration, with no consumer-written reusable Logging interaction logic. Verify host-controlled navigation, isolated instance state, cleanup and permission parity; disabling pages must not disable embedded components, and disabling presentation must leave the headless service unchanged. Headless consumers retain equivalent service operations without GUI access. |
 
 Satisfy all applicable acceptance criteria in the independent consumer before integration into the application test template or any consuming application. Exercise only documented public interfaces against conforming operational providers. Keep test fakes isolated from operational acceptance and reject them outside test mode. Use proportionate, non-duplicative verification focused on demonstrating the required functional, architectural, security and operational outcomes.

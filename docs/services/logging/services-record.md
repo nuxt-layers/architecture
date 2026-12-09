@@ -37,7 +37,7 @@ Keep intake, storage and delivery outcomes and times distinct.
 
 | Stage | Required behaviour |
 |---|---|
-| Intake | Offer a bounded non-blocking submission path for routine diagnostics. Validate the source-prepared diagnostic and policy references, consume trusted identity assertions from Authentication and enforce access decisions from Authorisation before admission. Defer expensive checks off the business request path; pending submissions are not admitted records. |
+| Intake | Offer a bounded non-blocking submission path for routine diagnostics. Validate the source-prepared diagnostic and policy references, consume trusted identity assertions from Authentication and enforce access decisions from Authorisation before accepting diagnostics. Defer expensive checks off the business request path; pending submissions are not accepted records. |
 | Persistence | Persist permitted records asynchronously in bounded batches with their applied policy, revision and provenance. Commit before confirming durable storage. Report failure or uncertainty; never substitute memory for durable storage. |
 | Delivery | Route only to currently permitted destinations. Isolate bounded asynchronous delivery to the local and optional external sinks; one slow or failed destination must not stall persistence or other destinations. Record attempts, acknowledgements, refusals and uncertain writes. |
 | Recovery | Automatically reconcile interrupted and abandoned work during initialisation and normal operation. Retry only when safe, using durable request identity and qualified provider evidence. Recover without duplicating committed effects. |
@@ -46,7 +46,7 @@ Keep intake, storage and delivery outcomes and times distinct.
 
 ### Capacity and workload isolation
 
-Apply configurable finite limits to payloads, batch size and age, local diagnostic hand-off capacity, concurrent work, storage, connection use, retries, timeouts and shutdown. Enforce producer and tenant quotas and fair admission and processing; use approved source-side filtering and severity priorities without overriding mandatory controls. On saturation, return explicit backpressure or refusal within a bounded time; never block the source, silently discard work or create unbounded retries. Report loss, throttling, backlog age, coverage gaps and degraded or unknown health through an independent, bounded emergency health path. Logging and its dependencies must not recursively submit diagnostics arising from failure of the same diagnostic processing chain; propagate a recursion guard across participating interfaces and suppress recursive submission without concealing degraded health.
+Apply configurable finite limits to payloads, batch size and age, local diagnostic hand-off capacity, concurrent work, storage, connection use, retries, timeouts and shutdown. Enforce producer and tenant quotas and fair acceptance and processing; use approved source-side filtering and severity priorities without overriding mandatory controls. On saturation, return explicit backpressure or refusal within a bounded time; never block the source, silently discard work or create unbounded retries. Report loss, throttling, backlog age, coverage gaps and degraded or unknown health through an independent, bounded emergency health path. Logging and its dependencies must not recursively submit diagnostics arising from failure of the same diagnostic processing chain; propagate a recursion guard across participating interfaces and suppress recursive submission without concealing degraded health.
 
 Use bounded database batches, scope-aware indexes and partitioning where justified by volume and retention. Reserve processing and database capacity for intake independently of queries, summaries, archive operations, retention and destination delivery. Bound query cost, page sizes and execution time; process large exports and imports asynchronously without starving interactive access or persistence.
 
@@ -90,11 +90,11 @@ A ResourceReference contains ownerArtefact, resourceType, resourceId and relatio
 
 A PolicyReference contains a policy ID and revision. All codes, IDs, lists, maps, dates and numeric values have documented finite limits and validation rules. Reject unknown fields, non-finite numbers, invalid timestamps and unapproved attribute keys.
 
-The producer prepares minimised data and selects approved policies before intake. Logging verifies these against trusted producer context and applicable policy. Missing, conflicting or unverified required policy prevents admission. Metadata cannot widen approved permissions, destinations or retention.
+The producer prepares minimised data and selects approved policies before intake. Logging verifies these against trusted producer context and applicable policy. Missing, conflicting or unverified required policy prevents diagnostic acceptance. Metadata cannot widen approved permissions, destinations or retention.
 
 ### Stored diagnostic (LoggingRecord)
 
-Logging creates the record from the validated input and trusted context. Original diagnostic content and provenance are immutable after admission except for authorised data-protection transformations and disposal. Protect against unauthorised alteration with authenticated integrity protection and verify integrity before use; restrict suspect records and report discrepancies. Record lifecycle transitions separately, retaining only lawful evidence of transformations and disposal.
+Logging creates the record from the validated input and trusted context. Original diagnostic content and provenance are immutable after acceptance except for authorised data-protection transformations and disposal. Protect against unauthorised alteration with authenticated integrity protection and verify integrity before use; restrict suspect records and report discrepancies. Record lifecycle transitions separately, retaining only lawful evidence of transformations and disposal.
 
 | Field | Type | Authority and contents |
 |---|---|---|
@@ -130,13 +130,13 @@ A durable record has a committed persistence state; an unconfirmed write is not 
 | Policy | Permitted effective and inherited configuration values, approved rules, policy references, revisions, limits, provenance, authority, editability and activation requirements/status |
 | Health | Scoped counts, loss, backlog age, sink health, observation time, time quality and coverage |
 
-Cursors bind to the authorised scope and filters. IDs and request IDs are scoped and opaque. Repeat the same event or command ID with the same content to obtain its known outcome; reject conflicting reuse. Pending means bounded hand-off, not validated admission or durable storage; accepted means validated admission, with durability confirmed only by commit. Volatile pending work may be lost on interruption; expose this limitation and account for detectable losses and unknown coverage. Uncertain writes remain uncertain until qualified reconciliation. Provide a bounded submission mode and an explicit durable-confirmation mode for callers requiring it; routine business paths use the former and do not wait for remote acknowledgement.
+Cursors bind to the authorised scope and filters. IDs and request IDs are scoped and opaque. Repeat the same event or command ID with the same content to obtain its known outcome; reject conflicting reuse. Pending means bounded hand-off, not diagnostic acceptance or durable storage; accepted means the diagnostic has passed validation and satisfies applicable requirements, with durability confirmed only by commit. Volatile pending work may be lost on interruption; expose this limitation and account for detectable losses and unknown coverage. Uncertain writes remain uncertain until qualified reconciliation. Provide a bounded submission mode and an explicit durable-confirmation mode for callers requiring it; routine business paths use the former and do not wait for remote acknowledgement.
 
 ### Primary typed service and transport mapping
 
 Expose a framework-independent TypeScript `LoggingService` through composition. Logging supplies a caller-bound service or trusted per-call context binding; source artefacts receive the interface, not the implementation. Bind producer identity to verified server context, never caller-supplied diagnostic fields. Bind changing user and resource scope per invocation; a shared service instance must not capture another caller's authority.
 
-`submit(input: DiagnosticInput): Receipt` is synchronous and performs bounded local hand-off only, including when the selected adapter uses remote transport. It neither waits for network, policy resolution or persistence nor claims admission before validation. Reject invalid local input or unavailable capacity safely; qualify pending work by the selected hand-off guarantee. Logging owns bounded local diagnostic hand-off and its shutdown. Message Queue owns message transport retry and recovery when used; Logging's thin integration maps qualified provider outcomes without implementing transport mechanisms.
+`submit(input: DiagnosticInput): Receipt` is synchronous and performs bounded local hand-off only, including when the selected adapter uses remote transport. It neither waits for network, policy resolution or persistence nor claims acceptance before validation. Reject invalid local input or unavailable capacity safely; qualify pending work by the selected hand-off guarantee. Logging owns bounded local diagnostic hand-off and its shutdown. Message Queue owns message transport retry and recovery when used; Logging's thin integration maps qualified provider outcomes without implementing transport mechanisms.
 
 `submitDurable(input: DiagnosticInput): Promise<Receipt>` waits for a qualified durable outcome within the documented deadline, never sink delivery. All other operations return promises of their declared outputs (export content may be a bounded stream). Expected failures have typed safe outcomes; provider exceptions do not escape into routine diagnostic callers.
 
@@ -184,7 +184,7 @@ The host may disable the HTTP API and separately enable remote service intake (o
 
 Logging may consume [Message Queue](../message-queue/services-record.md) through its public contract for asynchronous diagnostic submission in distributed deployments. The supported Message Queue contract accepts committed source-owned outbox messages; do not assume direct non-outbox publication is supported. Preserve verified producer context, scope, envelope version and original event identity. Routine diagnostic submission remains bounded and non-blocking; where this transport cannot meet the contract, use an explicitly configured conforming alternative.
 
-Message Queue owns transport custody, routing, acknowledgement, redelivery, retry, quarantine and transport recovery. Logging owns diagnostic validation, admission, persistence, deduplication, diagnostic processing recovery and receipt generation. Consume identity assertions from Authentication and enforce decisions supplied by Authorisation through their public contracts. A transport acknowledgement is not a Logging receipt. Return the qualified durable diagnostic outcome or terminal disposition required by the Message Queue consumer contract; Message Queue manages the transport acknowledgement and subsequent disposition.
+Message Queue owns transport custody, routing, acknowledgement, redelivery, retry, quarantine and transport recovery. Logging owns diagnostic validation, acceptance, persistence, deduplication, diagnostic processing recovery and receipt generation. Consume identity assertions from Authentication and enforce decisions supplied by Authorisation through their public contracts. A transport acknowledgement is not a Logging receipt. Return the qualified durable diagnostic outcome or terminal disposition required by the Message Queue consumer contract; Message Queue manages the transport acknowledgement and subsequent disposition.
 
 Logging owns only the thin integration needed to consume the public Message Queue contract, not another queue implementation. Diagnostic producers remain independent of transport selection. Receipt retrieval, durable confirmation, queries and administration use a conforming authorised request/response interface; declare operations unsupported by asynchronous intake explicitly.
 
@@ -245,7 +245,7 @@ Declare dependencies by operating mode under [ADR-0012](../../decisions/ADR-0012
 
 | Dependency or authority | Required public contract and purpose | Applicability | Unavailable behaviour |
 |---|---|---|---|
-| Identity | Verified principal, producer registration and scope standing | Mandatory | Refuse admission and protected access |
+| Identity | Verified principal, producer registration and scope standing | Mandatory | Refuse diagnostic acceptance and protected access |
 | Authentication | Trusted caller and producer assertions | Mandatory | Refuse unauthenticated operations |
 | Authorisation | Scoped access decisions and current delegation | Mandatory | Fail closed |
 | Clock | Trusted UTC and time quality | Mandatory | Report unavailable or degraded quality; refuse effects requiring verified time |
@@ -273,7 +273,7 @@ Logging owns its versioned configuration schemas, defaults, validation, compatib
 
 | Area | Configurable properties | Scope | Authority |
 |---|---|---|---|
-| Intake | Enabled sources and categories, severity thresholds, payload and rate limits, quotas and admission priorities | Installation, tenant, source | Approved operational policy |
+| Intake | Enabled sources and categories, severity thresholds, payload and rate limits, quotas and acceptance priorities | Installation, tenant, source | Approved operational policy |
 | Persistence | Storage capacity and thresholds, batch size, flush interval and connection budget | Installation, deployment | Infrastructure capacity and approved operational policy |
 | Delivery | Enabled destinations, routing, concurrency, retry policy, timeouts and circuit-breaking thresholds | Installation, tenant, source, destination | Approved operational and disclosure policy |
 | Retention | Approved policy references, periods, processing frequency and batch limits | Installation, tenant, classification, category | Privacy and Legal Compliance constraints; approved operational policy |
@@ -394,7 +394,7 @@ The following routes are defaults under the protected administration namespace. 
 
 | Outcome | Acceptance condition |
 |---|---|
-| Safe intake | Actual source operations, including background tasks, submit minimised diagnostics with applicable policy references. Invalid data, forged associations, denied producers and unverified policy are refused. Repeated event IDs return the known outcome without duplicate admission. |
+| Safe intake | Actual source operations, including background tasks, submit minimised diagnostics with applicable policy references. Invalid data, forged associations, denied producers and unverified policy are refused. Repeated event IDs return the known outcome without duplicate acceptance. |
 | Persistence and delivery | Real PostgreSQL state survives restart. Missing stores, full capacity, sink failure, degraded clocks and uncertain writes have bounded, truthful outcomes. |
 | Performance and scale | Establish deployment-specific sustained and burst event rates, producer hand-off latency, business-request latency impact, query latency, backlog recovery, resource budgets and permitted loss before acceptance. Demonstrate bounded non-blocking intake during provider failure and saturation, fair tenant allocation, isolated workloads and safe concurrent replicas against real providers. Report measured limits and failure behaviour; make no unqualified throughput claims. |
 | Deployment portability | The minimum deployment uses direct typed intake without HTTP or a broker. Distributed HTTP and optional public Message Queue integration preserve the contract, security, idempotency and qualified receipt semantics without changes to producer diagnostic logic. Verify committed source-outbox hand-off where Message Queue is used; transport custody and recovery remain Message Queue responsibilities. Prove bounded synchronous hand-off, durable confirmation and scoped receipt recovery; verify equivalent authorised outcomes across supported transports. |

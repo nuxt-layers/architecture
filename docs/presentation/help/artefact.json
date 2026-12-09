@@ -94,6 +94,16 @@
       "id": "help-active-context",
       "type": "service",
       "description": "Register, update and release view-scoped contexts and resolve the global Help action."
+    },
+    {
+      "id": "help-index-projection",
+      "type": "query",
+      "description": "Authorised eligible help projection and revision or withdrawal facts for optional wider discovery."
+    },
+    {
+      "id": "help-resource-compiler",
+      "type": "service",
+      "description": "Framework-independent compiler of versioned public resource contributions into a safe derived corpus."
     }
   ],
   "requires": [
@@ -272,5 +282,5 @@
     "build-time",
     "in-process"
   ],
-  "presentation": "primary"
+  "presentation": "optional"
 }

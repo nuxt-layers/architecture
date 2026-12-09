@@ -51,6 +51,11 @@
       "description": "Permitted aggregate diagnostics and coverage."
     },
     {
+      "id": "error-definitions",
+      "type": "errors",
+      "description": "Versioned Logging-owned error catalogue, message references and qualified retry and disclosure mappings."
+    },
+    {
       "id": "event-relay",
       "type": "service",
       "description": "Scoped lifecycle event relay and acknowledgements."
@@ -141,6 +146,12 @@
       "id": "cryptographic",
       "optional": false,
       "rationale": "Application-level encryption, authenticated integrity, archive signatures and versioned key envelopes."
+    },
+    {
+      "id": "error-normalisation",
+      "optional": false,
+      "rationale": "Consume pure error definition validation, classification and sanitised projections for Logging-owned failures; Logging retains outcome and retry authority.",
+      "scope": "Logging error handling"
     },
     {
       "id": "identity",
@@ -244,8 +255,8 @@
     },
     {
       "target": "error-normalisation",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "type": "interface-consumption",
+      "rationale": "Consume the library's pure public error-normalisation contract; preserve source-owned error definitions and qualified outcomes."
     },
     {
       "target": "identity",

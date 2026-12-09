@@ -30,6 +30,8 @@
 10. Security, privacy, accessibility and internationalisation are designed in from the start, never added late.
 11. A capability declares what it provides and requires, with optional dependencies marked and behaviour without them documented. Nuxt layers retain `capability.json`; other packages document their contracts and exports pending adoption of the common artefact schema and compatibility migration (Capability Standard §4). Deliberate Nuxt extension edges are separately declared and tested under ADR-0016. Failures are documented codes; internal exceptions never cross a boundary.
 
+12. Every artefact owns only functionality arising from its stated purpose. Where another artefact already owns a required function, consume its public contract. The consumer owns only the integration, its own domain rules and application of the returned outcome, never a duplicate implementation of the provider's responsibility. Apply this to all six artefact kinds and verify it at conceptual and implementation acceptance.
+
 ## 3. Deployment
 
 The default is a modular monolith: capability separation is logical and contractual, not network distribution. A capability becomes a separate service only when operations, scale, security or ownership justify the cost of distribution.

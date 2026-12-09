@@ -8,6 +8,7 @@
 **Amended:** 2026-11-13: capability responsibility is separate from implementation and deployment  
 **Amended (owner-approved design):** 2026-12-06: optional artefact-owned presentation is independent of core classification; standard Nuxt directory conventions and one package by default
 **Amended (owner-approved direction):** 2026-12-07: clarify source placement and reusable integration ownership; preserve headless independence
+**Amended (owner-approved):** 2026-12-09: require Theme Manager for host application presentation; remove unstyled presentation mode
 
 > **In short:** a capability layer's core does the work and never depends on screens. A layer may also ship its own screens as an optional, separable part, drawn only with Theme Manager's vocabulary, which a host uses, overrides or switches off. Whoever composes it decides.
 
@@ -47,7 +48,7 @@ Prefer one owning repository and one package with distinct public entry points: 
 An artefact may ship pages and components for its own bounded responsibility, for one audience at a time (people themselves, tenant administrators or platform operators, never mixing self-service with administration). When it does:
 
 - **It is separable.** It depends only on the core's contract and typed client, never the reverse. The host can switch it off entirely (`<layer>: { presentation: false }`), keep the components without the pages, or move the pages.
-- **It is styled only with Theme Manager's vocabulary** (`SemanticPresentationTheme`): its class names, no styles, tokens or theme handling of its own, and no package dependency on Theme Manager. Without Theme Manager the screens work, unstyled.
+- **It is styled only with Theme Manager's vocabulary** (`SemanticPresentationTheme`): its class names, no competing styles, tokens or theme handling of its own. Every host application supplying a user interface MUST compose Theme Manager and provide its effective theme through the public presentation contract. An unstyled GUI is not a supported deployment mode. The host supplies this contract; individual screen packages need not import Theme Manager directly. The headless core remains independent of Theme Manager and all presentation dependencies.
 - **Its wording is a message catalogue** keyed by `messageKey`, in the layer's default locale, which the host overrides or translates in its own configuration. The keys are part of the contract.
 - **It is proved by the layer's tests,** including accessibility in light and dark mode, against Theme Manager's default theme.
 - **It takes other capabilities' data from the host,** such as a person's name, through a component the host can override; it never reaches another capability itself.

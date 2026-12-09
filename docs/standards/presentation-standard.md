@@ -10,6 +10,8 @@ Presentation quality, internationalisation, accessibility and semantic web suppo
 
 ## 2. Presentation system
 
+Every host application supplying a user interface MUST compose Theme Manager and supply its effective theme through its public contract. Do not enable or accept an unstyled presentation mode when that prerequisite is absent. Headless services remain independently consumable without Theme Manager.
+
 Reusable presentation capabilities MUST use a shared design system built from semantic design tokens. Applications MUST NOT rely on scattered hard-coded presentation values.
 
 Where applicable, the presentation system MUST support semantic colour roles; typography and font preferences; spacing, sizing, density and radius tokens; responsive layouts; light, dark and high-contrast modes; operating-system preferences; user-selectable presentation preferences; and persistence through an appropriate settings contract.

@@ -33,7 +33,7 @@
     {
       "id": "diagnostic-intake",
       "type": "service",
-      "description": "Bounded non-blocking diagnostic hand-off and explicit durable confirmation."
+      "description": "Bounded non-blocking diagnostic submission, explicit durable confirmation and optional source-owned outbox hand-off."
     },
     {
       "id": "diagnostic-query",
@@ -51,14 +51,19 @@
       "description": "Permitted aggregate diagnostics and coverage."
     },
     {
+      "id": "error-definitions",
+      "type": "errors",
+      "description": "Versioned Logging-owned error catalogue, message references and qualified retry and disclosure mappings."
+    },
+    {
       "id": "event-relay",
       "type": "service",
-      "description": "Scoped lifecycle event relay and acknowledgements."
+      "description": "Scoped committed lifecycle event claims, durable custody acknowledgement and checkpoint reconciliation."
     },
     {
       "id": "lifecycle-events",
       "type": "event",
-      "description": "Committed Logging lifecycle facts."
+      "description": "Versioned committed Logging-owned lifecycle facts with scoped references, qualified outcomes and individual time provenance."
     },
     {
       "id": "lifecycle-management",
@@ -93,21 +98,22 @@
     {
       "id": "source-discovery",
       "type": "query",
-      "description": "Permitted diagnostic sources."
+      "description": "Purpose-specific discovery of sources permitted by Authorisation for the requested operation."
     },
     {
       "id": "task-handlers",
       "type": "service",
-      "description": "Public authorised scheduled work."
+      "description": "Named authorised bounded scheduled handlers for retention, delivery recovery, diagnostic recovery, archive cleanup and protection migration; qualified idempotent outcomes."
     }
   ],
   "requires": [
     {
       "id": "audit",
       "interface": "evidence-intake",
-      "optional": false,
+      "optional": true,
       "rationale": "Independent accountable evidence and qualified receipt.",
-      "scope": "Operations requiring independent accountability"
+      "scope": "Operations requiring independent accountability",
+      "absenceMode": "Core diagnostics may continue where independent accountability is not required; block protected effects or release requiring unavailable Audit evidence."
     },
     {
       "id": "authentication",
@@ -120,14 +126,35 @@
       "id": "authorisation",
       "interface": "access-decision",
       "optional": false,
-      "rationale": "Scoped decisions and current delegation.",
+      "rationale": "Authoritative scoped access decisions and delegation; Logging declares permissions and enforces supplied decisions without implementing permission evaluation.",
       "scope": "Core intake and protected access"
     },
     {
       "id": "clock",
       "interface": "current-time",
       "optional": false,
-      "rationale": "Trusted UTC and time quality.",
+      "rationale": "Current UTC instants through Clock, with quality and provenance from the trusted host time source.",
+      "scope": "Core operations"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "rationale": "Compare instants and calculate retention thresholds and qualified diagnostic durations.",
+      "scope": "Core operations"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-formatting",
+      "optional": false,
+      "rationale": "Convert, format and serialise canonical times using explicit effective locale, zone and format.",
+      "scope": "Presentation and interchange"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "rationale": "Validate canonical occurrence, expiry and query instants and supported interchange values.",
       "scope": "Core operations"
     },
     {
@@ -143,6 +170,12 @@
       "rationale": "Application-level encryption, authenticated integrity, archive signatures and versioned key envelopes."
     },
     {
+      "id": "error-normalisation",
+      "optional": false,
+      "rationale": "Consume pure error definition validation, classification and sanitised projections for Logging-owned failures; Logging retains outcome and retry authority.",
+      "scope": "Logging error handling"
+    },
+    {
       "id": "identity",
       "interface": "standing-query",
       "optional": false,
@@ -152,14 +185,15 @@
     {
       "id": "legal-compliance",
       "interface": "qualified-constraint",
-      "optional": false,
+      "optional": true,
       "rationale": "Applicable legal constraints and preservation decisions.",
-      "scope": "Where legal or preservation authority is required"
+      "scope": "Where legal or preservation authority is required",
+      "absenceMode": "Block affected processing or disposal when applicable legal or preservation authority cannot be verified; unaffected operations may continue only where applicability is established."
     },
     {
       "id": "message-queue",
       "optional": true,
-      "rationale": "Asynchronous authenticated transport and acknowledgement.",
+      "rationale": "Optional transport for committed Logging-owned source-side diagnostic outbox items; Message Queue owns custody, acknowledgement, redelivery, retry, quarantine and transport recovery.",
       "scope": "Distributed intake",
       "absenceMode": "Direct or configured HTTP remains available; report queue failure."
     },
@@ -173,30 +207,33 @@
     },
     {
       "id": "privacy",
-      "optional": false,
+      "optional": true,
       "rationale": "Applicable processing, disclosure and retention constraints.",
-      "scope": "Where privacy requirements apply"
+      "scope": "Where privacy requirements apply",
+      "absenceMode": "Block processing or disclosure requiring unavailable applicable Privacy authority; unaffected operations may continue only where applicability is established."
     },
     {
       "id": "scheduler",
       "optional": true,
       "rationale": "Public task registration and invocation.",
       "scope": "External execution",
-      "absenceMode": "Bounded local execution or report scheduled processing unavailable."
+      "absenceMode": "Scheduled work unavailable unless a conforming execution provider is configured; bounded local processing and startup recovery remain available."
     },
     {
       "id": "theme-manager",
       "interface": "effective-theme",
-      "optional": false,
-      "rationale": "Effective theme and semantic tokens.",
-      "scope": "GUI enabled"
+      "optional": true,
+      "rationale": "Mandatory effective theme for host application presentation, supplied through its public contract; headless Logging remains independent.",
+      "scope": "GUI enabled",
+      "absenceMode": "Headless Logging remains available; host application presentation must not be enabled without the effective theme required by ADR-0009."
     },
     {
       "id": "ui",
       "interface": "component-library",
-      "optional": false,
+      "optional": true,
       "rationale": "Reusable public components.",
-      "scope": "GUI enabled"
+      "scope": "GUI enabled",
+      "absenceMode": "Headless Logging remains available; disable Logging presentation when the required public UI components are unavailable."
     },
     {
       "id": "workflow",
@@ -224,13 +261,31 @@
       "target": "authorisation",
       "type": "interface-consumption",
       "interface": "access-decision",
-      "rationale": "Declared public provider contract under the applicability and absence rules in Section 5."
+      "rationale": "Consume authoritative access decisions through the public contract and enforce them within Logging."
     },
     {
       "target": "clock",
       "type": "interface-consumption",
       "interface": "current-time",
       "rationale": "Declared public provider contract under the applicability and absence rules in Section 5."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "temporal-arithmetic",
+      "rationale": "Compare instants and calculate retention thresholds and qualified diagnostic durations."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "temporal-formatting",
+      "rationale": "Convert, format and serialise canonical times using explicit effective locale, zone and format."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "temporal-validation",
+      "rationale": "Validate canonical occurrence, expiry and query instants and supported interchange values."
     },
     {
       "target": "configuration",
@@ -244,8 +299,8 @@
     },
     {
       "target": "error-normalisation",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "type": "interface-consumption",
+      "rationale": "Consume the library's pure public error-normalisation contract; preserve source-owned error definitions and qualified outcomes."
     },
     {
       "target": "identity",
@@ -262,7 +317,7 @@
     {
       "target": "message-queue",
       "type": "interface-consumption",
-      "rationale": "Declared public provider contract under the applicability and absence rules in Section 5."
+      "rationale": "Public contract integration for Logging-owned committed source outbox items; Message Queue retains transport ownership and uses an independent diagnostic submission path."
     },
     {
       "target": "observability",

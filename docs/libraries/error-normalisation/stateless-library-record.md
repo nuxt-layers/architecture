@@ -6,7 +6,7 @@ Errors can take many forms. This library gives them a common shape. It helps cal
 
 A caller is the code that uses the library. A source is the owner of the work that failed. The source knows what the error means and what took place. It gives the library the facts it knows. The library checks those facts and returns a safe result.
 
-Error Normalisation is a stateless technical library. It runs in the same process as its caller. It owns no records, stores, services or screens.
+The library holds no state. It runs as part of the caller's code. It owns no records, stores, services or screens.
 
 | Library owns | Source or host owns |
 |---|---|
@@ -18,7 +18,7 @@ The library does not retry work, undo changes, send messages or create logs, aud
 
 ## Information model
 
-A catalogue is a set of error definitions owned by one source. It has a schema version, source name and mapping revision. Each definition maps an input code to a stable output code, category, message key and retry hint. It may also name a severity and a field.
+A catalogue is a list of error rules from one source. It has a schema version, source name and mapping revision. Each rule links an input code to a stable code, category, message key and retry hint. It may name a severity and a field too.
 
 | Information | Meaning |
 |---|---|
@@ -32,7 +32,9 @@ A catalogue is a set of error definitions owned by one source. It has a schema v
 | Retry hint | Advice only: yes, no, conditional or unknown. |
 | Correlation and cause | Optional opaque references supplied by the source. They do not grant access. |
 
-Categories are invalid, unauthenticated, forbidden, not found, conflict, throttled, unavailable, internal and unclassified. Use stable machine codes in the public contract.
+| Error categories |
+|---|
+| Invalid, unauthenticated, forbidden, not found, conflict, throttled, unavailable, internal, unclassified. |
 
 | Outcome | Meaning |
 |---|---|
@@ -49,7 +51,7 @@ A timeout or a status code cannot prove that a change took effect. Nor can it pr
 
 ## Conceptual public contract: inputs and outputs
 
-The library offers direct calls through its public package. Each call returns its result at once. The caller does not set up a service or start a job.
+The caller uses the public package. Each call returns its result at once. There is no need to set up a service or start a job.
 
 | Function | Why it exists | How it works and what it returns |
 |---|---|---|
@@ -62,45 +64,57 @@ The library offers direct calls through its public package. Each call returns it
 | Preserve correlation | Help relate an error to its source work. | Check and include only approved opaque references in the intended view. |
 | Format standard errors | Avoid repeated response formatting in callers. | Build safe, framework-neutral error data from the authorised public view and explicit caller inputs. Support optional RFC 9457 output without owning HTTP transport. |
 
-These are logical functions, not a demand for one export per row. The package must expose the fewest useful calls. Keep compatible public calls until a versioned change allows their removal. Do not require consumers to repeat library checks or formatting.
+The list shows what the library must do. It need not offer one call for each task. Keep the set of calls small. Keep old calls working until a new contract version allows their removal. Callers must not repeat the checks or build the same error shapes.
 
 ### Inputs and trust
 
-The source supplies a stable input code, its catalogue, the facts it knows and any disclosure choices. The raw error may be passed for compatibility, but the library must treat it as opaque. It must not read its properties, follow causes or parse arbitrary provider text. The source adapter selects the code at the point where it knows the provider or domain contract. A reusable, safe mapping operation belongs in the library; knowledge of a particular provider belongs to its adapter.
+The source sends a code, its list of rules, known facts and choices about what to show. Old calls may still pass the raw error. Do not read it. Do not read its fields, follow its causes or parse text from a provider. The source picks the code where it knows what the error means. The library owns the shared rules for mapping codes. The source adapter knows the provider.
 
-The catalogue, context and disclosure rules must be trusted plain data from the caller. They are read-only inputs. The caller must not put secrets or personal data into codes, keys, parameters or opaque references. A check of the shape of a value cannot prove that it is safe to disclose.
+The caller must supply plain, trusted data for its rules and facts. The library must not change these inputs. Keep secrets and personal data out of codes, keys, parameters and references. A value can have the right shape and still be unsafe to share.
 
 ### Results and disclosure
 
-The public view is generic by default. An approved rule may reveal the mapped code, category, message key and retry hint. A field or safe message parameter needs its own approval. The source may hide distinctions such as forbidden and not found to avoid revealing that a protected item exists.
+The public view hides details by default. An approved rule may show the mapped code, error type, message key and retry hint. Each field or message parameter needs approval too. The source may use the same result for forbidden and not found. This helps hide the fact that a private item exists.
 
-The diagnostic view is separate. It may contain the mapped code, category, source, mapping revision, severity, message key and retry hint when approved. It may carry the supplied outcome and, when separately approved, correlation or cause references. The outcome is unknown if the source has not supplied a valid one. The default must reveal no mapped or identifying details.
+Keep the diagnostic view apart from the public view. Show only the approved details listed below. Use the known outcome, or unknown if no valid one was supplied. Hide all mapped and identifying details by default.
 
-The complete result, including resolution and any matched definition, is for trusted source code. Send only the approved public view to an external client. A message reference may carry approved parameters and a field hint; it is not translated text.
+| Diagnostic fields |
+|---|
+| Mapped code, category, source, mapping revision, severity, message key and retry hint; supplied outcome; separately approved correlation and cause references. |
+
+Only trusted source code may use the full result. Send only the approved public view to a client. A message reference can hold approved values and a field hint. It does not contain translated text.
 
 ### Retry advice and safe fallback
 
-The library must never infer a safe retry from a timeout, a thrown value or an HTTP status. A yes hint needs explicit source confirmation of retry safety and a compatible known outcome. A committed, uncertain, timed-out or unknown outcome must never yield yes. A failed outcome alone does not prove that repeating the work is safe. Use conditional or unknown advice when facts are insufficient. The source alone decides whether to retry, reconcile or undo work.
+Do not assume a retry is safe just because a call timed out, threw an error or returned a status. Say yes only if the source confirms it is safe and the known outcome allows it. The rules below apply. Failure alone does not prove it is safe to try again. If in doubt, use conditional or unknown. The source alone decides if it should retry, check or undo the work.
 
-Unknown codes, invalid definitions and incompatible versions yield a bounded generic unclassified result. Reject malformed or oversized input to the relevant function without leaking data. Missing policy must not widen disclosure. Do not call the normaliser again to handle its own failure.
+| Outcome constraint |
+|---|
+| Committed, uncertain, timed out and unknown must never yield yes. |
+
+If a code is not known, a rule is not valid or a version is not supported, return a small generic result. Reject bad or large inputs without leaking data. If no rule allows a detail to be shared, hide it. Do not call the normaliser again to deal with its own failure.
 
 ## Operating behaviour, performance and reliability
 
-All functions must run synchronously. They return values, not promises. They must not start jobs, call services, read files, use a clock, mutate inputs or change shared state.
+All calls must be synchronous. They return values, not promises. Do not start jobs, call services, read files or use a clock. Do not change inputs or shared state.
 
-The same inputs must give the same result. Calls must be safe to use independently and must not affect one another. The library must not run caller callbacks or inspect raw exceptions, including proxies, cyclic objects, nested causes and AggregateError values.
+The same inputs must give the same result. One call must not affect the next. Do not run code passed in by a caller. Do not read any raw error, even when it has a complex form.
 
-Bound the amount of work and the size of each result. The public contract must state the limits for catalogues, codes, strings, message parameters and references. Reject values outside these limits. Avoid unsafe coercion, getters, prototype traversal and unbounded serialisation. Trusted policy data must be validated before use.
+Set limits on the work done and the size of each result. State the limits in the public contract. Reject values that fall outside them. Do not use unsafe ways to read or convert data. Check trusted rules before use.
 
-Avoid repeated work where it serves no purpose. A validated catalogue may be reused if it cannot change behind the library's back. Such a design must not add a mutable global registry, hidden state or an external dependency. Choose the simplest approach that meets the stated bounds.
+| Required bounds and hostile inputs |
+|---|
+| Catalogues, codes, strings, message parameters and references; no getters, proxies, cyclic objects, nested causes, AggregateError traversal, unsafe coercion, prototype traversal or unbounded serialisation. |
 
-Keep codes and schema versions stable. Detect unsupported versions. State the supported runtimes and compatibility rules in the public contract. A compatible internal change must not force callers to change their code or data.
+Do not repeat work for no good reason. A checked list of rules may be used again if it cannot change. Do not add a shared store, hidden state or a need for outside code. Use the simplest way to keep work within the limits.
+
+Keep codes and their meaning stable. Detect versions that are not supported. State where the code can run and which changes are safe in the public contract. A safe change inside the library must not force callers to change their code or data.
 
 ## Encapsulation and consumer integration
 
-Install the library and import its documented root exports. Supply the source's code, definitions and trusted facts. Use only the view approved for the intended audience. No Nuxt module, plugin, service, store or initialisation is needed. Ship compiled JavaScript and type declarations so callers need no package-specific build step.
+Install the package and use the calls named in its public contract. Give it the source code, rules and trusted facts. Use only the view that the source has approved. There is no need to set up a Nuxt module, plugin, service or store. Ship built JavaScript and type files. Callers must not need to build the library.
 
-Keep all reusable error checks, classification, safe projection, message preparation, retry qualification and standard formatting in the library. The source keeps its domain policy, provider knowledge and authority. The host keeps its framework response handling and application policy. A host must not implement library rules in a wrapper. The same public calls must work in an independent consumer and a real application.
+Keep all shared error rules and tasks in the library. The source keeps its own rules, provider knowledge and rights to make decisions. The host owns its framework and app rules. A host must not copy library rules into its own code. The same calls must work on their own and in a real app.
 
 Apply the [TypeScript Package Standard](../../standards/typescript-package-standard.md), [Composition Standard](../../standards/composition-standard.md) and [ADR-0012](../../decisions/ADR-0012-trivial-composition.md). The capability-specific 50-line ceiling does not require artificial setup for this headless library. Assess the actual integration and remove duplicated reusable logic.
 
@@ -118,22 +132,26 @@ All results go back to the caller. The library does not send them on. Other arte
 | Notifications | Approved notice content; Notifications owns delivery evidence. |
 | Workflow, Scheduler and Message Queue | Advice to help the source decide recovery; each owns its own execution or transport facts. |
 
-Failure of a downstream service must not stop local error handling. Mandatory audit duties and fail-closed rules remain with the source. Clock, Configuration, Privacy, Legal Compliance and Authorisation may inform source decisions, but the library calls none of them.
+If another service fails, the library must still work. The source must still meet its audit duties and deny access when required. Other artefacts may help the source make a choice. The library does not call them.
 
-The same public boundary applies to domain sources, infrastructure and adapters. A database or remote provider error cannot establish a commit result. A queue error cannot establish custody or acknowledgement. A notice error cannot prove receipt. A payment or order timeout cannot prove rollback. A search error cannot prove indexing. Each source must preserve such distinctions in its own contract. Storage may use its own documented error codes if this optional library is absent. Site Hosting must distinguish transfer rejection, DNS timeout, binding conflict and unconfirmed TLS without revealing a claimant or secret.
+The same rules apply to all sources. An error does not prove that work took effect or that it did not. A queue error does not prove who holds a message. A notice error does not prove it was received. A payment timeout does not prove rollback. A search error does not prove that an index changed. Keep these facts in the source contract. Storage can use its own codes if this library is not present. Site Hosting must tell its own error types apart without exposing private facts.
+
+| Site Hosting distinctions |
+|---|
+| Transfer rejection, DNS timeout, binding conflict and unconfirmed TLS must remain distinct without exposing a claimant or secret. |
 
 ### Reciprocal design references
 
-The following source records retain their own specific codes, outcomes and policies. These links describe conceptual cooperation, not mandatory imports or verified integrations.
+These sources own their codes, facts and rules. The links show how they may work with the library. They do not mean that a package import is required or that the code has been tested.
 
 [temporal-gateway](../../adapters/temporal-gateway/adapters-record.md), [organisation-model](../../architecture/organisation-model.md), [persistence](../../architecture/persistence.md), [checkout](../../capabilities/checkout/capability-record.md), [legal-compliance](../../capabilities/legal-compliance/capability-record.md), [order](../../capabilities/order/capability-record.md), [pricing](../../capabilities/pricing/capability-record.md), [privacy](../../capabilities/privacy/capability-record.md), [process](../../capabilities/process/capability-record.md), [product](../../capabilities/product/capability-record.md), [profile](../../capabilities/profile/capability-record.md), [project](../../capabilities/project/capability-record.md), [publisher](../../capabilities/publisher/capability-record.md), [qualification](../../capabilities/qualification/capability-record.md), [reviews](../../capabilities/reviews/capability-record.md), [shopping-basket](../../capabilities/shopping-basket/capability-record.md), [subscription](../../capabilities/subscription/capability-record.md), [task](../../capabilities/task/capability-record.md), [time-attendance](../../capabilities/time-attendance/capability-record.md), [warehouse](../../capabilities/warehouse/capability-record.md), [office](../../compositions/office/compositions-record.md), [shop](../../compositions/shop/compositions-record.md), [todo](../../compositions/todo/compositions-record.md), [organisation-console](../../presentation/organisation-console/presentation-record.md), [page-builder](../../presentation/page-builder/presentation-record.md), [theme-manager](../../presentation/theme-manager/presentation-record.md), [ui](../../presentation/ui/presentation-record.md), [user](../../presentation/user/presentation-record.md), [message-queue](../../services/message-queue/services-record.md), [notifications](../../services/notifications/services-record.md), [payment-gateway](../../services/payment-gateway/services-record.md), [scheduler](../../services/scheduler/services-record.md), [search](../../services/search/services-record.md), [seo](../../services/seo/services-record.md), [site-hosting](../../services/site-hosting/services-record.md), [storage](../../services/storage/services-record.md)
 
 
 ## Security, privacy and correctness
 
-Never copy exception messages, stacks, provider bodies, credentials or private payloads into a result. Do not reveal private resource existence by default. Check the audience before disclosing a mapped field, parameter or reference. A reference does not grant access or permit linkage across tenants.
+Never copy raw error text, stacks, provider data, secrets or private data into a result. Hide the fact that a private item exists by default. Check who may see each field, value or reference. A reference does not give access or grant the right to link data across tenants.
 
-The caller owns access checks and tenant scope. The library must not invent identity, time, outcome or authority. It owns no personal data store and performs no secret lookup. The source may supply time only as an explicit fact; the library is not a Clock authority.
+The caller checks access and tenant scope. The library must not make up who acted, when, what took place or who has rights. It does not store personal data or look up secrets. The source may give it a time. The library does not tell the time.
 
 ## Standards and compliance guidance
 
@@ -150,9 +168,13 @@ Apply the governing [Architecture Standard](../../standards/architecture-standar
 
 ## GUI and test presentation (advisory)
 
-No product GUI is required. The library owns no screens, routes, dashboards or incident cases. A separate incident management capability is outside this design.
+There is no need for a GUI. The library owns no screens, routes, dashboards or incident cases. A service that tracks incidents is outside this design.
 
-Consumers present errors through their own UI and Localisation contracts. Apply the [Presentation Standard](../../standards/presentation-standard.md) and applicable [WCAG requirements](../../../RESOURCES.md#w3c-wcag-22), including error identification, suggestions, status announcements and error prevention where relevant. A synthetic test workbench may use public calls to show safe results, but is not a product feature or a dependency.
+Callers show errors through UI and Localisation. Follow the [Presentation Standard](../../standards/presentation-standard.md) and applicable [WCAG requirements](../../../RESOURCES.md#w3c-wcag-22). A test screen may show safe results from public calls. It is not a product feature and the library does not need it.
+
+| Downstream accessibility |
+|---|
+| Error identification, suggestions, status announcements and error prevention where relevant. |
 
 ## Conceptual acceptance and remaining work
 

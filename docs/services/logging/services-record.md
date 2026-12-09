@@ -13,7 +13,7 @@ Logging owns:
 - Public contracts, required operation permissions and reusable provider adapters.
 - Optional GUI, typed client, interaction logic, message catalogue, translations and state.
 
-All consumers interact exclusively through documented public interfaces. The host supplies trusted resources, providers and application policy, not Logging-specific implementation.
+All interactions use documented public interfaces or declared host-supplied ports. Neither Logging nor another artefact may access the other's private code, database schemas or internal state. Prohibit circular runtime and bootstrap dependencies; reciprocal public cooperation must not create recursive processing or mandatory mutual initialisation. The host supplies trusted resources, providers and application policy, not Logging-specific implementation.
 
 Routine diagnostics must not make business operations wait for Logging persistence, remote communication, sink delivery or recovery. Logging failure or saturation must not block or undo an otherwise permitted business operation. Mandatory security and Audit controls retain their own independent guarantees.
 
@@ -234,20 +234,31 @@ Apply [ADR-0017](../../decisions/ADR-0017-tenant-hierarchy-and-accountable-digit
 
 ## 5. Dependencies and composition
 
-| Required input | Host supplies |
-|---|---|
-| Durable storage | Scoped PostgreSQL-compatible pool |
-| Local sink | Bounded, approved destination |
-| Trusted security context | Verified user/service principals, producer-to-artefact binding and resource access decisions |
-| Clock | Trusted UTC time and time quality |
-| Policy | Trusted resolution of approved policy references, revisions, current restrictions and preservation decisions as required |
-| Cryptographic protection | Scoped trusted key-provider operations and approved cryptographic profiles; Logging depends directly on `@nuxt-layers/cryptographic` and supplies its own integration |
+Declare dependencies by operating mode under [ADR-0012](../../decisions/ADR-0012-trivial-composition.md). Mandatory contracts may be fulfilled by conforming host-supplied providers; they do not imply direct package imports. Conditional contracts are mandatory for the affected operation or enabled feature.
 
-PostgreSQL is the initial operational backend. Support a single-process deployment with its supplied pool and bounded local sink, and independently scalable service replicas and worker capacity through conforming providers. Scaling or replacing infrastructure within published compatibility boundaries must not require changes to producer logic or diagnostic semantics. Do not require distributed infrastructure in the minimum deployment.
+| Dependency or authority | Required public contract and purpose | Applicability | Unavailable behaviour |
+|---|---|---|---|
+| Identity | Verified principal, producer registration and scope standing | Mandatory | Refuse admission and protected access |
+| Authentication | Trusted caller and producer assertions | Mandatory | Refuse unauthenticated operations |
+| Authorisation | Scoped access decisions and current delegation | Mandatory | Fail closed |
+| Clock | Trusted UTC and time quality | Mandatory | Report unavailable or degraded quality; refuse effects requiring verified time |
+| Infrastructure | Scoped PostgreSQL-compatible pool, bounded approved local sink and trusted key-provider operations | Mandatory | Block affected operations; report persistence or protection failure |
+| Cryptographic | Application-level authenticated encryption, signatures and key envelopes | Mandatory direct library dependency | Block operations requiring unavailable protection |
+| Privacy | Approved processing, disclosure and retention constraints | Mandatory where applicable | Refuse processing or disclosure without verified applicable authority |
+| Legal Compliance | Applicable legal constraints and preservation decisions | Mandatory where applicable | Block affected processing or disposal if authority is uncertain |
+| Audit | Independent accountable evidence intake and qualified receipt | Mandatory for independently accountable operations | Block protected effect or release where required evidence is unavailable |
+| Configuration | Approved effective settings, revisions and change requests | Optional provider | Use approved host-supplied settings through the same contract; refuse unauthorised changes |
+| Message Queue | Authenticated asynchronous hand-off and qualified acknowledgement | Optional distributed intake | Direct or configured HTTP intake remains available; report queue failure without silent transport downgrade |
+| Scheduler | Registration and invocation of public task handlers | Optional execution provider | Logging retains its bounded local execution or explicitly reports unavailable scheduled processing |
+| Workflow | Qualified approval outcomes for applicable protected operations | Optional orchestration provider | Use conforming approval authority; block operations requiring missing approval |
+| Observability | Safe operational signal intake | Optional | Retain independent health reporting |
+| External sinks | Approved destination delivery, acknowledgement and reconciliation | Optional per destination | Isolate failure and report delivery outcome |
+| UI Library | Public components and interaction primitives | Mandatory when GUI enabled | GUI unavailable; headless service unaffected |
+| Theme Manager | Effective theme and semantic tokens | Mandatory when GUI enabled | GUI unavailable; headless service unaffected |
 
-Optional external sinks, Configuration, Audit, Observability, Reporting, Search, Message Queue, Scheduler and Workflow connect through public ports. Report the effect of missing or failed integrations. Block protected operations that lack required approval, preservation, Audit or provider evidence.
+PostgreSQL is the initial operational backend. Support single-process deployment with its supplied pool and bounded local sink, and independently scalable replicas and workers through conforming providers. Infrastructure replacement within published compatibility boundaries must not change producer logic or diagnostic semantics. No distributed infrastructure is required for the minimum deployment.
 
-Producers define their own diagnostic codes and coverage. Error Normalisation may supply a safe source-side projection; it does not call Logging.
+Reporting, Search and authorised Audit consumers use Logging's public queries, exports or qualified events; they are not core dependencies. Producers own diagnostic codes and coverage. Error Normalisation may supply a safe source-side projection; it does not call Logging. Logging owns its direct Cryptographic integration and all reusable provider adapters.
 
 ### Configuration model
 
@@ -283,6 +294,8 @@ All upgrades must remain backwards compatible with earlier published consumer co
 Apply [ADR-0012 §1](../../decisions/ADR-0012-trivial-composition.md#1-a-composition-budget): one public composition call and at most 50 lines of complete Logging-specific composition (steps 1–4). Ordinary public-interface consumption (step 5) is excluded; required integration wiring and reusable capability-specific interaction logic count wherever they reside.
 
 The root `CONTRACT.md` specifies configuration property names, types, defaults, ranges, scopes, override precedence and restart requirements, provider bindings, composition signature, transport selection, receipt and durability guarantees, capacity limits and a complete working minimal integration example.
+
+Maintain one authoritative, versioned implementation definition for each public schema, operation, permission, configuration setting and error code, aligned with this conceptual design and governing standards. Derive TypeScript types, runtime validation, permission registration, transport mappings, machine-readable API documentation and the corresponding parts of `CONTRACT.md` from those definitions wherever practical; verify consistency where generation is impractical. Publish consumer-facing definitions through public package exports and compatible interface documentation. Documentation must explain semantics, limits and composition without duplicating independently maintained normative definitions.
 
 Use the standard Nuxt `app/`, `server/` and `shared/` structure. Keep the compiled core independent of Nuxt and Vue ([ADR-0009](../../decisions/ADR-0009-headless-capability-layers.md), [ADR-0019](../../decisions/ADR-0019-framework-independent-software-architecture.md)).
 
@@ -329,6 +342,7 @@ Use UI Library components and Theme Manager's semantic tokens. Meet the [Present
 | Configuration | Approved revisions activate atomically within scope; invalid, unauthorised or incompatible changes cannot replace valid settings or weaken mandatory controls. Verify effective settings, override precedence and safe dynamic or restart-required activation. |
 | Independence | Headless operation requires no Nuxt or Vue. Optional integration failures have explicit outcomes. |
 | Composition | Complete host attribution meets the 50-line ceiling. The root CONTRACT.md alone is sufficient to compose and use Logging. |
+| Contract consistency | Public schemas, operations, permissions, configuration and errors have single authoritative implementation definitions. Verify generated or checked documentation, validation and transport mappings against those definitions; reject contract drift and undeclared dependencies before release. |
 | GUI | All six screens and controls work through protected public endpoints against real persistence. IAM grants and revocation govern navigation, screens, fields and actions; direct routes and API calls cannot bypass decisions. A registered service principal can submit without a human session; independently granted consumers can query, export, import and retrieve permitted results without GUI access. |
 
 After composition, the independent test host exercises Logging only through its public typed service, enabled transport interfaces and GUI. Keep test fakes isolated and reject them outside test mode. Complete independent acceptance before integration into the application test template.

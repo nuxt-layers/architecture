@@ -1,12 +1,16 @@
 # Help
 
-## Purpose and ownership
+## 1. Purpose
 
-Help lets people learn how to use an application and find advice while they work. It brings together the help supplied by the parts of the application. People can browse, search or ask for help with the task in front of them.
+Help shows people how to use an app. It brings guides from the parts of the app into one place. People can search for a guide or ask for help with the task at hand.
 
-Help is a presentation artefact with a framework-independent TypeScript engine and a reusable Nuxt interface. It runs in the application, not as a separate service. It has no authoritative content store, publication workflow or durable mapping registry.
+A source is the artefact or app that owns a feature. Native help is the help that ships with that source. A topic is a short guide or article. A context is the task, screen or control that a person needs help with. Each has a stable key: a name that stays the same across releases and languages.
 
-[ADR-0011](../../decisions/ADR-0011-content-rich-text-help-and-internationalisation.md) governs content ownership and resource composition. The following boundaries apply.
+Help has no content store of its own. It does not publish articles or run business tasks. It does not grant rights, translate text, manage support tickets or use AI to answer questions. It does not track what each person reads.
+
+## 2. Ownership
+
+[ADR-0011](../../decisions/ADR-0011-content-rich-text-help-and-internationalisation.md) sets the rules for content and its use in apps.
 
 | Owner | Responsibility |
 |---|---|
@@ -21,13 +25,52 @@ Help is a presentation artefact with a framework-independent TypeScript engine a
 | Localisation | Optional translation workflow; the source approves its own translations |
 | UI, Theme Manager and Rich Text | Shared controls, effective theme and safe formatted content |
 
-Help does not perform business actions, infer rights, translate content automatically, manage tickets, generate AI answers or track individual reading habits. No source requires Help to run. No application needs Publisher, Search, a database, a queue or a scheduler merely to offer native help.
+A source can work without Help. Help can work without Publisher or Search. Native help needs no database, queue or scheduler. Each owner keeps its own rules, data and public contract.
 
-## Resource contract
+## 3. Architecture
 
-Each source places user help in its root `help/` directory. Its developer notes stay in `docs/`. Interface messages stay in `i18n/`. Help never reads developer notes as user help. The source ships help with its release and owns its review and correction.
+Help is one presentation artefact. It has three parts.
 
-A source exposes a versioned resource contribution through its public contract. The contribution identifies its namespace, installed release, schema version, default language, supported languages, context declarations and resource location. The resource layout is `help/<locale>/` with structured Markdown topics and a manifest of the source and contexts. The exact file schema and public export names belong to the implementation contract, not this design.
+| Part | Role |
+|---|---|
+| Compiler | Finds and checks help files. Builds a safe set of topics and links (the corpus). |
+| Help Engine | Finds the right topic. Checks its release, language and access. Provides browse and search. |
+| Help System | Shows the help to the user. Owns all Help screens and controls. |
+
+The compiler and engine use TypeScript and work without Nuxt. The Help System is an optional Nuxt layer. The host (the app that joins the parts) composes Help once. It does not need to write Help code.
+
+### Operating profiles
+
+| Profile | Required prerequisites | Safe absence |
+|---|---|---|
+| Disabled | None | No Help provider, routes, controls or resource processing |
+| Headless native | Valid source inventory and safe corpus, Rich Text, Error Normalisation, trusted release and effective locale policy | No Nuxt, UI, Theme Manager, Publisher, Search or Localisation required |
+| Graphical native | Headless prerequisites plus Nuxt, UI and effective Theme Manager contract | Missing graphical prerequisite disables the GUI; no unstyled mode |
+| Protected | Selected native profile plus trusted caller and scope, Authorisation and secure server resource delivery; Audit when evidence is mandatory | Deny affected reads or privileged operations; public help remains independently available |
+| Supplementary | Selected native profile plus Publisher's current publication and access contract; protected prerequisites for restricted articles | Native help remains available, supplementary status is unavailable |
+| Wider discovery | Selected native profile plus approved Search contract and source registration | Native search and direct navigation remain available |
+
+These modes can be used together. They are not separate services. Logging, Clock, Reporting, Content Editor and Localisation are optional. If a selected feature needs a port, it must fail safely when that port is missing.
+
+### Replaceable parts
+
+Keep the compiler, engine and Nuxt layer in one artefact. Give each a public entry point. The compiler reads the source files and makes a corpus in a common format. The engine reads that format through typed interfaces. It must not depend on a Nuxt database schema.
+
+Keep file readers, content tools, search methods and the data layout private. They can change without breaking the contract. The public contract keeps stable keys, safe trees, revisions, access rules and result states. A safe tree is the checked form of text that UI can draw without raw HTML.
+
+Give the file schema and public interfaces a version. Check and convert supported old schemas in the compiler. Reject unknown required versions with a clear error. New fields and topic types need stated defaults or a clear unsupported result. Never ignore new safety or access rules. Keep keys stable. A compatible upgrade must not need changes to the app's source code.
+
+Use clear, bounded extension points for new providers and views. Test each on its own. Do not add a general plugin system or run code from help files. Keep provider adapters inside Help, not in the host.
+
+Nuxt Content is a choice, not a rule. It may process files or adapt them to the corpus. It must pass the safe tree and private content checks. It must not set the engine's contract, data model or runtime needs. A different tool or a small custom tool is also valid. Nuxt i18n is a choice for app message assembly, not the Help core. Use TypeScript, the agreed toolchain and licence and supply chain checks. Do not add a second rich text renderer or require a hosted service.
+
+## 4. Help content
+
+### Files and keys
+
+A source ships its help with its release. Put user help in root `help/`, developer notes in `docs/` and screen messages in `i18n/`. Never use developer notes as live help. Keep Markdown topics in `help/<locale>/`. A manifest lists the source and its contexts. The source owns all reviews and fixes.
+
+The file declaration gives the source name, release, schema version, default language, supported languages, context list and file location. It uses the public contract. The exact file schema and export names belong to the build specification.
 
 | Information | Required meaning |
 |---|---|
@@ -40,13 +83,11 @@ A source exposes a versioned resource contribution through its public contract. 
 | Provenance | Source, release, resource revision and, for translations, the source revision reviewed |
 | Assets | Approved references, alt text or decorative intent, and safe links |
 
-A topic type is a concept, task, reference, troubleshooting guide, tutorial or glossary entry. Use short topics that can stand alone. A task gives its purpose, prerequisites, steps, expected result and relevant recovery advice. A warning states the risk before the step. A glossary defines terms in plain words. Do not use help as a substitute for labels, required instructions or error messages.
+Keys have a source prefix (namespace). A source states which topic goes with each context. It lists approved backup links in order. One topic can serve many contexts. Each context has at most one main topic for a given release and scope. An alias can keep an old key working, but cannot widen access. Do not reuse retired keys for a new purpose. Do not guess keys from routes or selectors.
 
-The source declares the approved context mappings and ordered fallback links. A topic can serve many contexts. One context has at most one applicable primary topic for a given release and scope. An explicit alias may preserve an old key; it must not widen access. Retire keys without reusing them for a different meaning. Never guess a key from a selector or a route.
+### Topic types and coverage
 
-### Topic rules and coverage
-
-All topics need the identity, language, title, summary, type, body, revision, access and release facts above. Each type also needs the following content.
+Each topic needs all the facts in the table above. It also needs the fields for its type.
 
 | Type | Required content |
 |---|---|
@@ -57,41 +98,75 @@ All topics need the identity, language, title, summary, type, body, revision, ac
 | Tutorial | Learning goal, prerequisites, worked steps and a way to check learning |
 | Glossary | Term, definition and any approved alternative terms |
 
-Sources supply an overview, getting started guide, guidance for each supported user task, explanations of non-obvious fields and actions, and help for errors that need more than the normal correction message. A source declares the contexts that need help, including privileged tasks. It may mark a context as not applicable with a reason. Required contexts must have approved topics in the default language. Sources review the actual steps against their release before shipping. Help checks coverage; it cannot certify that advice is true.
+Keep topics short enough to stand alone. Put warnings before the risky step. Use plain words for terms. Help must not replace labels, vital instructions or error messages.
 
-Categories form an ordered tree of stable keys with translated labels. A topic may appear in several categories but has one canonical ID. A topic may link to a shared explanation owned by another source. Resolve that link by ID, not by copying text. A required link must resolve in the selected release; optional links to absent sources may be omitted. Check cycles in category and fallback trees, and report orphan topics unless they are declared direct-link or context-only resources.
+Each source must supply:
 
-Sources own their images, diagrams and media rights. Distribute approved local assets with the release, or use an approved provider reference. Check type, size, path, links, access and language. Supply alt text, captions, transcripts and accessible text equivalents as applicable. Media must not autoplay or execute code. Use only media types permitted by the governing safe rendering contract; other media may be offered as safe authorised links, not arbitrary embeds. A translation uses the source revision it was reviewed against. A changed source revision invalidates it unless the owner explicitly reviews and confirms it still applies. Apply the same rule to translated asset text.
+- An overview and a guide to getting started.
+- A guide for each supported user task.
+- Help for fields and actions that are not clear on their own.
+- Help for errors that need more than the usual fix message.
+- A list of contexts that need help, including tasks that need special rights.
 
-### Contribution ownership and discovery
+A source may mark a context as not needed and say why. Each required context must have an approved topic in the default language. The source must check its steps against the release before it ships. Help checks for gaps; it cannot prove the advice is true.
 
-The Composition Standard owns the common resource declaration convention. It is a versioned data format, not a new runtime artefact or package that contributors must import. Each source publishes its declaration and resource location through its root public contract and package exports or equivalent public distribution manifest. Help owns the help-specific schema and its validation. A contributor may supply conforming data without linking Help.
+### Links, groups and media
 
-The host's composition machinery supplies the resolved contribution inventory. This is the same selection that determines which artefacts and versions the application uses. The Nuxt integration reads public declarations of selected layers and explicitly selected independent packages, including packages that have no Nuxt layer. Resolve resources relative to the resolved package instance, including linked and package-manager-managed installations. Do not scan private source, all dependencies, the working directory or node_modules for guessed paths. Transitive dependencies contribute only when the host composition explicitly selects their resource participation through documented composition metadata. Deduplicate the same source and release; reject conflicting active releases in the same namespace unless an approved public isolation scheme exists. No separate per-topic or per-source Help registration is required in host code.
+Groups form an ordered tree of stable keys. Each label can be translated. A topic can be in several groups but has one main ID. Link to a shared guide by its ID rather than copying it. A required link must work in the selected release. Omit optional links to absent sources. Check for loops in groups and backup links. Flag topics with no links unless they are meant for direct links or context help only.
 
-The framework-independent compiler accepts the same inventory as data through a public TypeScript interface and a bounded resource reader. It does not import Nuxt or assume its directory discovery rules. The Nuxt adapter obtains the inventory from the application build and calls the compiler. A non-Nuxt consumer supplies its existing composition inventory once. Resource readers resolve only declared roots and reject traversal, symlink escape and undeclared network access. The source declares help independently of its message catalogue. The common convention permits discovery of either resource kind without the other.
+The source owns its images, charts and media rights. Ship approved local files with the release or use an approved provider link. Check file type, size, path, links, access and language. Give images alt text or mark them as purely decorative. Supply captions, transcripts and text versions where needed. No media may play on its own or run code. Use only media that the safe content contract allows. Offer other media as safe links with access checks, not as embeds.
 
-The application composition owns selection and orchestration of internationalisation resources. Its reusable framework integration aggregates approved message catalogues, using the same public declaration convention. It is not a new capability or a responsibility of Help, UI, Configuration, Profile or Localisation. Source owners retain messages; host policy sets locale and override precedence; the chosen i18n library performs catalogue assembly and formatting. Localisation may produce translation candidates and hand them back to the source. Neither Help nor Localisation is required for ordinary multilingual rendering. Consumers must not write catalogue merging logic.
+A translation keeps its topic ID and the source revision it was checked against. A new source revision makes it stale unless the owner checks and approves it again. Apply the same rule to text in media.
 
-## Build and release
+## 5. How the app builds Help
 
-Help discovers only declared resources of composed artefacts and the host. Use the resolved package release, not a remote branch or arbitrary installed package. The host selects its parts; Help handles all reusable collection and processing. A contributor need not install Help or Nuxt Content.
+### Finding the files
 
-Check schema, provenance, namespace ownership, unique keys and variants, supported releases, language tags, required fields, safe resource paths, links, anchors, access declarations and fallback loops. Reject ambiguous mappings, unsafe content, stale required translations and invalid required references. Missing optional translations or cross-links to an absent optional source are reported and omitted safely. A declared required resource that is missing fails the Help build; an artefact with no help contribution is not an error.
+The Composition Standard owns the common file declaration rules. They define data, not a new package or service. Each source lists its files through its root public contract and public package exports or release manifest. Help owns the schema for help files and checks it. A source need not install Help or Nuxt Content.
 
-Use the governing Rich Text document profile. Validate Markdown before it enters the corpus; readers receive safe trees. Refuse arbitrary markup, executable components and unsafe links. Only approved assets enter the build. Do not fetch undeclared remote sources. Use the same validation for host and optional published content.
+The host selects the parts of the app and their releases once. Its build supplies that same list to Help. The Nuxt layer reads the public declarations of selected layers and independent packages. These packages need not contain a Nuxt layer.
 
-Create a derived registry and navigation and search data. Keep source identity, release and revision on each entry. The output is part of the host build; never copy or change source folders. Separate public and protected content before making client bundles or indexes. The package distribution boundary comes before the application build boundary. Publicly obtainable packages may contain only content approved for public distribution, even if the application chooses to restrict its display. A public package must not contain confidential instructions, restricted titles, assets or metadata on the assumption that server rendering will hide them. Genuinely confidential native help is distributed through an authorised private release channel or a host-supplied access-controlled resource provider; its public declaration contains no confidential identifiers or hints. Its compatibility and provenance remain source-owned. Use a server-only corpus and index, isolated from client output, static export, source maps, public package artefacts and public search. If an installation cannot guarantee that boundary, refuse the protected contribution. Static public-only deployments cannot offer confidential help. A new build replaces the active corpus as a whole. Failed validation must not activate a partial or stale mixed-release corpus. Rollback restores the matching application and corpus together. No database is required for this data.
+Read each file from the exact package instance in use, even when linked or managed by a package manager. Do not search private code, the working folder or node_modules for guessed paths. Do not scan all dependencies. A dependency of a selected part may supply help only if the host selects its resource use through the public composition data. Count the same source and release once. Reject two active releases with the same source prefix unless an approved scheme keeps them apart.
 
-### Corrections, withdrawal and specialisation
+The Nuxt adapter passes the list to the compiler. Other hosts pass their existing list once through the public TypeScript interface. The compiler reads files through a bounded reader. It does not use Nuxt's file rules. Stay inside declared roots. Reject path traversal, links that escape a root and undeclared network reads.
 
-Native corrections ship in a source-approved compatible release, including an authorised patch release when needed. The application rebuilds and activates matching resources atomically. Do not edit installed packages, hot-patch content in Help, or introduce a separate native editorial lifecycle. For urgent safety or legal issues, the host may suppress a declared source, topic or affected variant through trusted server policy until a corrected release is deployed. Suppression denies delivery and discovery; it does not change source content or authorise a different topic. Public material already distributed cannot be recalled by Help. Never promise erasure of public packages or copies outside the host's control. For confidential resources, invalidate derived caches and recheck current provider availability and access. A suppressed or withdrawn topic is never resurrected by rollback, fallback or a stale index; keep the current host safety policy outside the release-specific corpus.
+The host need not register each source or topic again. The same declaration rules work for help files and message files, either alone or together.
 
-Under ADR-0016, a host may add its own topics, categories, navigation labels and mappings for host-owned contexts. It may link approved native topics, filter their placement or suppress them. A host must not silently override source-owned instructions, context identities, access rules or compatibility claims. A source may publish an explicit extension point defining allowed supplementary mappings or presentation changes; validate scope, precedence and access at composition. A host-specific alternative remains a separate host-owned topic with visible provenance and an explicit source-approved mapping. Conflicting primary mappings fail validation. Host message overrides allowed by ADR-0011 do not imply authority to replace native articles. Publisher articles remain supplementary and independently owned.
+### Message files and language
 
-## Public contract
+App composition owns the choice and assembly of message files. Its reusable framework integration finds and checks the files. The chosen i18n tool joins them and formats messages. The host sets locale and override rules. Sources own their words. Localisation can help translate them, then hands the results back to the source for approval.
 
-The public contract is small and complete. The following names identify conceptual interfaces, not shipped API symbols.
+Help owns only its own screen messages. It does not join message files for other artefacts. UI, Configuration, Profile and Localisation do not own this task either. No new service is needed. Neither Help nor Localisation is needed to show approved text in more than one language. Hosts must not write their own message merging code.
+
+### Checks and safe output
+
+Check the file schema and source history (provenance). Check unique keys, source prefixes, versions, language tags and required fields. Check file paths, links, anchors, access rules and backup link loops. Reject unclear mappings, unsafe text, stale required translations and bad required links. Report missing optional translations and links to absent optional sources. A missing required file fails the build. It is not an error if a source offers no help at all.
+
+Use the Rich Text document profile. Check Markdown before use. Give readers safe trees. Reject raw HTML, code that can run and unsafe links. Use only approved assets. Do not fetch undeclared remote files. Check host and Publisher content in the same way.
+
+Build a list of topics and links, with search data. Keep the source, release and revision on each entry. Place the result in the app build, not in a source folder. Never copy or change source folders. The new build replaces the old corpus as a whole. Do not activate a part-built or mixed-release corpus after a failed check. A rollback restores the matching app and corpus. No database is needed.
+
+### Public and private files
+
+Check how a file ships before checking how the app shows it. Public packages may contain only data approved for public release. This includes titles, keys, media and metadata. Hiding text in a server view does not hide it from someone who can get the package.
+
+Ship truly private help through an approved private release channel or a protected resource provider set by the host. Keep private keys and hints out of public declarations. The source still owns the content, its history and its version rules.
+
+Build a server-only corpus and index for private files. Keep them out of client bundles, static exports, source maps, public packages and public search. Refuse protected files if the host cannot keep them safe. A static public-only app cannot offer private help.
+
+## 6. Content changes and host extensions
+
+Ship native fixes in an approved source release. Use a patch release when needed. Rebuild the matching app and corpus and switch to them as a whole. Do not edit installed files or patch articles inside Help. Do not add a new native publishing process.
+
+The host may block a source, topic or language for urgent safety or legal reasons. Use trusted server policy until a fix ships. This blocks reading and search; it does not change the text or approve another topic. Keep this policy outside the release's corpus. A rollback, backup link or stale index must not bring blocked or withdrawn help back. Clear private caches and check the provider and access again. Help cannot recall public copies already sent out or promise to erase copies beyond the host's control.
+
+Under ADR-0016 the host may add topics, groups, labels and links for its own contexts. It may link to, filter or block native help. It must not change a source's instructions, keys, access or release claims without authority.
+
+A source may define an extension point. It states which extra links or view changes are allowed. Check scope, order and access during composition. A host-specific guide has its own key and visible owner. A link to it from a source context needs that source's approval. Reject conflicting main links. The right to override interface messages under ADR-0011 does not include the right to rewrite a source's help.
+
+## 7. Public contract and integration
+
+The following are planned interfaces, not claims of shipped APIs.
 
 | Interface | Input and purpose | Result |
 |---|---|---|
@@ -104,78 +179,89 @@ The public contract is small and complete. The following names identify conceptu
 | Read coverage and status | Authorised diagnostic request | Scoped missing contexts, broken links, language coverage, active release and provider health |
 | Present Help | Public components and entry points | Help Centre, article, contextual panel, inline and guided help, and coverage view |
 
-A result states its source, topic ID, installed release, applicable version, content revision, requested and actual language, match type and safe navigation reference. Published results also carry Publisher identity and confirmed publication revision. Do not expose raw internal errors, private paths or hidden metadata.
-
-The host supplies trusted caller, tenant/site, assurance and feature facts and access decisions for protected help. Use the shared shapes in ADR-0012. Client keys and locale requests are hints, not proof of authority or installed versions. The host may select routes and disable presentation. Help owns the reusable bindings, query logic and controls. A source can declare a help key on its screen without a required Help import. An absent Help service leaves the screen fully usable and omits its optional controls.
-
-Publish a self-contained root CONTRACT.md during implementation. Provide a single composition operation and explicit public TypeScript entry points. The core runs without Nuxt, browser APIs or Theme Manager. The optional Nuxt contribution uses app, server and shared directories and meets the full 50-line composition ceiling. Ordinary public calls are consumption under ADR-0012. Hosts must not write Help-specific adapters, mapping rules or screens.
-
-### Optional context and presentation binding
-
-A source declares its context keys and target anchors through a small framework-neutral data contract. In Nuxt, use a documented shared UI context marker and optional Help slot or equivalent public binding that works with no Help provider. The marker carries a stable key, not content, a DOM selector, a permission or user data. Help supplies the provider and renders the optional control. Without it the marker is inert and the slot renders no Help control. Do not require source imports of Help, consumer adapters, a global event bus or per-screen host wiring. UI owns the generic marker/slot mechanism; Help owns its behaviour. Any necessary UI extension must be made through its public contract and accepted before integration.
-
-The public context interface registers a context with its parent and lifecycle scope, updates its active state, and releases it when the scope ends. It also exposes current context resolution and an optional open-help action. The provider manages this state per application view, not as a global server singleton. The headless engine accepts explicit keys and needs no view registration.
-
-### Dependency direction and operating profiles
-
-Dependencies flow from the selected composition to public interfaces, never from a source back to Help. Help consumes Rich Text and Error Normalisation as independent libraries. Its Nuxt presentation consumes UI and Theme Manager. UI exposes generic optional slots and local lifecycle markers; it never imports Help, resolves topics or queries Help's server. A source supplies stable keys using those existing UI primitives or equivalent declarative data. Help registers the optional provider once and owns its controls. No reverse runtime dependency, shared private store or mandatory event bus is allowed.
-
-| Profile | Required prerequisites | Safe absence |
+| Additional interface | Input | Result |
 |---|---|---|
-| Disabled | None | No Help provider, routes, controls or resource processing |
-| Headless native | Valid source inventory and safe corpus, Rich Text, Error Normalisation, trusted release and effective locale policy | No Nuxt, UI, Theme Manager, Publisher, Search or Localisation required |
-| Graphical native | Headless prerequisites plus Nuxt, UI and effective Theme Manager contract | Missing graphical prerequisite disables the GUI; no unstyled mode |
-| Protected | Selected native profile plus trusted caller and scope, Authorisation and secure server resource delivery; Audit when evidence is mandatory | Deny affected reads or privileged operations; public help remains independently available |
-| Supplementary | Selected native profile plus Publisher's current publication and access contract; protected prerequisites for restricted articles | Native help remains available, supplementary status is unavailable |
-| Wider discovery | Selected native profile plus approved Search contract and source registration | Native search and direct navigation remain available |
+| Active context | Key, parent, scope and lifecycle change | Register, update or release context; open Help or resolve the current key |
+| Compiler | Declared files, reader and schema version | Checked corpus or bounded findings |
+| Search projection | Trusted scope and eligible source facts | Approved index fields, revision, access and withdrawal facts |
+| Error definitions | Source-owned error facts | Stable code, safe message and approved correction reference |
+| Publisher document type | Help topic fields and rules | Reusable document type for the public Publisher registration contract |
 
-Optional Logging, Clock, Reporting, Content Editor and Localisation integrations do not create mandatory core dependencies. A selected feature with a mandatory port must fail closed if that port is missing. Hosts supply public ports or documented composition configuration only; all reusable bindings live in their owning artefact. The modes are cumulative, not separate deployments.
+A result names the source, topic, installed release, valid version, content revision, requested and actual language, match type and safe link. For a published article, include its Publisher ID and confirmed revision. Do not expose private paths, hidden facts or raw errors.
 
-## Help Engine
+The host supplies trusted facts about the caller, tenant, site, assurance, enabled features and installed release. It supplies access decisions for protected help. Use the shared shapes in ADR-0012. A key or language sent by a browser is not proof of rights or version.
+
+Publish a complete root CONTRACT.md at implementation. Provide one composition operation and public TypeScript entry points. The core runs without Nuxt, browser APIs or Theme Manager. The Nuxt layer uses app, server and shared folders. Meet the 50-line full composition ceiling in ADR-0012. Normal public calls count as use, not composition. The host chooses routes and may turn off the views. Help owns all reusable bindings, query code and controls. The host must not write Help adapters, maps or screens.
+
+### Optional controls and dependency direction
+
+UI owns generic slots and lifecycle markers. A marker carries a stable context key. It carries no content, selector, permission or user data. Use the public UI marker and slot, or the same neutral data contract in other hosts. Help installs its provider once and draws the optional control. With no provider the marker does nothing and no control appears. The source screen still works.
+
+UI never imports Help, finds topics or calls the Help server. Sources need not import Help. Help uses Rich Text and Error Normalisation in the core. Its Nuxt layer uses UI and Theme Manager. No reverse dependency, shared private store, mandatory event bus, host adapter or per-screen host wiring is allowed.
+
+A context interface registers a key with its parent and scope, updates it and releases it at the end. It can resolve the active context and offer an open-help action. Keep this state per view, not in a shared server singleton. Headless callers pass keys directly. Any new UI primitive must be part of UI's public contract and pass acceptance before use.
+
+## 8. Help Engine
 
 ### Active context
 
-A source declares application, artefact, workspace, screen, section, field, action, error and task keys as needed. Parent links are explicit; do not infer a hierarchy from dots in a key. Each active screen registers its scope. Focus or a source-declared active section updates the context. Navigation, unmount, session change and feature disablement release obsolete registrations.
+Sources can give keys to an app, artefact, workspace, screen, section, field, action, error or task. State the parent key. Do not infer parents from dots in a name. Each active screen registers its scope. Focus or a source-declared active section updates the state. Drop old keys on navigation, unmount, session change or feature disablement.
 
-An explicit Help control always requests its own key. A global Help action selects the active focused field, action or error context, then the deepest active section, screen, workspace, artefact or application context in that order. For equally specific active contexts use the most recent valid activation, then stable key order. Do not select a hidden, disabled or inactive target. Follow only source-approved fallback links; if no contextual topic is available, open the permitted Help Centre without revealing hidden context facts.
+A Help control asks for its own key. A global Help action first uses the focused field, action or error. Then it tries the deepest active section, screen, workspace, artefact or app, in that order. If two keys are at the same level, use the last valid activation, then key order. Ignore hidden, disabled or inactive targets. Use only approved backup links. If no topic fits, open the permitted Help Centre. Do not reveal hidden context facts.
 
-Cancel stale requests on navigation or locale change. A panel opened in follow-context mode refreshes to the new active context. A panel opened on an explicit article stays on that article until the user chooses another topic, subject to current access and release checks. Closing Help does not reset the source task. An optional host-configured keyboard shortcut invokes the global action; it must not override browser, OS or assistive technology shortcuts. Provide an ordinary labelled control as well.
+Cancel old requests on navigation or a language change. A panel that follows context updates to the new key. A panel opened on a chosen article stays there until the user changes it. Recheck its release and access. Closing Help must not reset the task.
 
+The host may set a key shortcut for global Help. It must not take over browser, OS or assistive tool shortcuts. Always give users a labelled control as well.
+
+### Finding the right topic
 
 For each request:
 
-1. Check input limits and trusted scope. Check that the feature is enabled and its source release is known.
-2. Resolve the stable key against the active registry. Select only mappings and topics compatible with the installed release and scope.
-3. Check source and topic access before disclosing any facts. A refusal or unknown protected access returns the same public absence as a missing topic.
-4. Try the exact context, then only its declared fallback links. Check access and compatibility at every step. Stop on refusal, ambiguity or a loop; never use fallback to reveal a hidden feature.
-5. Choose an approved current language variant using the host's effective locale and fallback policy. Return the actual language. Never choose a stale translation or an incompatible guide just to return a result.
-6. Return a safe topic or a clear result state. Direct links, related topics, search, previews and guided steps use the same checks.
+1. Check input limits and trusted scope. Check the feature is on and its release is known.
+2. Find the key in the active list. Use only links and topics that fit the release and scope.
+3. Check source and topic access before sharing facts. For protected help, unknown or refused access looks the same as a missing topic.
+4. Try the exact topic. Then follow only the approved backup links. Check access and version at each step. Stop on refusal, a clash or a loop. Do not reveal hidden features through fallback.
+5. Pick an approved current language using the host's locale and fallback rules. Give the actual language. Never use a stale translation or wrong-release guide just to give a result.
+6. Return a safe topic or clear state. Use the same checks for links, related topics, search, previews and guided steps.
 
-The result distinguishes exact, fallback, not documented, unsupported version, withdrawn and unavailable. Detailed reasons are visible only where authorised. A protected missing or refused topic is indistinguishable to an unauthorised caller. A malformed request is a safe validation error. No result proves a business action succeeded or grants permission.
+Return distinct states: exact, fallback (approved alternative), not documented, unsupported version, withdrawn or unavailable. Show details only when allowed. Hidden or refused help must look like missing help to those without rights. Return a safe error for a bad request. A result neither grants rights nor proves a task is done.
 
-Native help is tied to the installed release. A version selector may show only approved compatible variants; it cannot change the actual installed version. A translation shares its topic ID and records the revision it translates. A missing translation may fall back to an approved source language; mark that language on the article, including its language and direction in markup. If no valid variant exists, show a clear absence. Help owns its interface catalogue but not language preferences or aggregation of other artefacts' message catalogues. A locale change refreshes the view and cancels stale results. Internationalisation works without Help; Help can run in a single host-supplied language without a translation service.
+A version picker can show only approved versions that fit the installed source. It cannot change the installed version. If a translation is missing, use an approved source language when allowed. Mark the actual language and direction in the page. If no valid version exists, say so. Refresh the view on a locale change and cancel old results. Help can run in one host-supplied language with no translation service. Internationalisation works without Help.
 
-### Search and navigation
+### Search and browse
 
-Help provides native search of its own bounded corpus without needing the general Search artefact. This is a derived help-only lookup, not a general indexing service. Match titles, summaries, approved keywords and body text with locale-aware tokenisation and ranking. Exact keys and title matches rank ahead of weaker matches. Use stable tie-breaking, bounded pages and permitted source/category/type filters. Highlight matches safely. Do not search forbidden data, show hidden hit counts, offer hidden suggestions or expose snippets from restricted topics. Recheck access on retrieval.
+Search only the active help corpus. No other artefact is needed for native search. Use the title, summary, approved keywords and body text. Rank matches in this order:
 
-Rank exact key matches first, then exact title, title terms, approved keywords and synonyms, summary and body matches in that order. Within a match class, prefer the requested language and current permitted context, then stable topic ID. Context is a boost, not a hidden filter. Support application-wide, source and category scopes. Use language-aware case folding, tokenisation and stemming where supported; preserve scripts that need different segmentation. Apply bounded spelling tolerance only after exact and normal term matches; use approved synonyms and permitted vocabulary. Never send queries to an external spelling service by default. Suggest approved terms or categories on no matches, and allow clearing filters. Suggestions use the same access checks as results. Show the actual search language; never imply a translation exists when it does not.
+1. Exact key.
+2. Exact title.
+3. Words in the title.
+4. Approved keywords and synonyms.
+5. Words in the summary.
+6. Words in the body.
 
-Provide category browsing, contents and section links, related topics, and stable direct links even if search fails. An optional Search integration may discover wider authorised content or provide search candidates; recheck source visibility and compatibility. Report incomplete search truthfully. Do not present a failed search as zero matches.
+Within each rank, prefer the requested language and current permitted context, then use topic ID order. The context boosts rank but does not hide other results. Use language-aware case folding, word splitting and stemming where supported. Keep scripts that need other word rules intact. Allow bounded spelling tolerance only after exact and normal matches. Use approved terms and permitted words. Do not send queries to an outside spelling service by default.
 
-### Boundary with general Search
+Offer search across the app, by source or group. Filter by topic type. Use bounded pages and safe match highlights. State the actual search language. If no match is found, suggest approved terms or groups and allow filter clearing. Check access for all results and suggestions. Do not search forbidden data or reveal hidden titles, counts or snippets. Recheck access when a topic opens.
 
-Native Help lookup covers only its active, derived help corpus. It has no generic source registration, remote crawling, durable indexing service, independent record lifecycle or cross-domain ranking. Search owns those functions. For wider discovery, Help exposes an authorised projection of eligible topics with stable source, topic, release, revision, language, approved indexable fields, visibility and withdrawal/rebuild semantics. Source rights and access intent determine eligibility. The host selects the Search integration through the published contracts; Search may return candidates but Help rechecks the actual source and current scope before showing any result. Do not index protected help through a public projection. Search is never the authority for article text or permission. Native and wider discovery may be combined with explicit source labels and completeness state; wider failure does not impair native search.
+Keep group browsing, contents, section links, related topics and stable direct links working when search fails. Show a failed or partial search as such, not as zero results.
 
-### Supplementary publications
+### General Search
 
-Publisher is optional. When enabled, Help supplies a reusable help document type definition through Publisher's public registration interface. Publisher owns its articles, approval, revisions, access and addresses. Help accepts only approved help documents with compatible source and language metadata and explicit links to native topics where applicable. Distinguish supplementary guidance from native instructions; it cannot silently replace them.
+Help does not run a general index service. It does not crawl, register arbitrary data sources, keep a durable index, own a record lifecycle or rank across business domains. Search owns those tasks.
 
-Confirm current publication and access at read time, including for search candidates and direct links. Withdrawal or loss of access prevents subsequent disclosure. Optional change notifications may invalidate derived references but never prove permission. If Publisher is down, native help still works; show the supplementary provider as unavailable. Do not serve stale protected content. Authoring, history and publication use Content Editor and Publisher; Help provides links, not another editor.
+If the host selects wider discovery, Help supplies an approved projection: the stable source and topic IDs, release, revision, language, allowed fields, visibility and withdrawal and rebuild rules. Source rights and access set what can be indexed. Do not put protected help in a public projection. Search can return candidates. Help checks the real source, version and current scope before showing them. Search does not own the text or grant rights. Mark the sources and completeness if native and wider hits are shown together. A wider outage does not block native help.
 
-## Help System
+### Publisher
 
-The host chooses where Help appears. Help owns the reusable screens. Use shared UI controls and Theme Manager semantic tokens. There is no unthemed GUI mode. Follow the [Presentation Standard](../../standards/presentation-standard.md), including responsive layouts, light and dark modes, keyboard and touch use, and right-to-left languages.
+Publisher is optional. Help provides a reusable help document type through the Publisher public registration contract. Publisher owns each article, revision, approval, address, access and withdrawal. Content Editor supplies the normal editor and history tools. Help links to them and does not add another editor.
+
+Accept only approved articles with source, version and language facts that fit. Use explicit links to native topics where needed. Label this as extra guidance. It must not silently replace native instructions.
+
+Check current publication and access on each read, including search hits and direct links. Withdrawal or loss of rights blocks further reads. Change notices can clear old references but do not prove rights. If Publisher is down, native help still works. Show the extra source as unavailable. Never serve stale protected articles. Use a neutral read port for publication and access facts and a separate optional port for wider search candidates. Keep adapters inside Help.
+
+## 9. Help System
+
+The host chooses where Help appears, for example under /help. Help owns the screens and controls. Use UI and the effective theme from Theme Manager. No unthemed view is allowed. Follow the [Presentation Standard](../../standards/presentation-standard.md). Support narrow and wide views, light and dark modes, keyboard, touch and right-to-left text.
 
 | Screen or control | Purpose, information and behaviour |
 |---|---|
@@ -187,31 +273,47 @@ The host chooses where Help appears. Help owns the reusable screens. Use shared 
 | Guided assistance | User-controlled steps with prerequisites, current step, back, next, exit and full text alternative. Bind only to explicit stable source anchors. Missing or inaccessible targets stop or switch to the approved text guide. No automatic business actions, focus traps or claim of task success. Progress is transient. |
 | Coverage view | Authorised read-only inspection of active sources, unresolved contexts, broken references, language and compatibility coverage and provider state. Filter and navigate to the relevant source or optional Publisher editor. No native editing or persistent mapping changes. |
 
-Help may be placed under a host-selected route such as /help; topic and administration routes are likewise host decisions. The host owns workspace access and navigation; Help enforces resource access on every protected read. Disabled Help exposes no active routes or controls. Session loss, permission changes and navigation must clear protected views. Provide consistent help placement, accessible names, focus restoration, status announcements and equivalent authorised functionality at every supported width. Use Logging as the operational visual reference for the coverage view, without importing Logging's UI.
+The host sets workspace access and routes. Help checks protected reads. With Help off, show no live Help routes or controls. Clear protected views on sign-out, loss of rights or navigation. Use clear names, consistent placement, focus return and status announcements. Keep the same permitted functions at each supported width. Use Logging as the visual guide for the coverage view, without importing its UI.
 
-### Shared interaction
+### Shared controls
 
-Use a short inline disclosure for simple explanations, a non-modal popover for short contextual content, a side panel for longer help, a dialog when space requires it, and a full page for sustained reading. Help chooses a mode by content and available space; the user can open the full article or close the view. On wide layouts allow docking and resizing within safe bounds; on narrow layouts use the full available space. Keep the current topic, scroll target and search state across mode changes. Provide back and forward within the Help session and copy a stable permitted link without private query data. Print only authorised content with readable layout and actual language. Clear protected session state on sign-out or loss of access. Do not persist panel or reading history by default.
+Use a short inline disclosure for a simple note. Use a non-modal popover for brief help. Use a side panel for longer text, a dialog when space is tight and a full page for longer reading. Choose the mode by the space and content. Let users open the full article or close the view.
 
-Search supports keyboard selection, accessible announcements, cancellation and safe highlighting. Show a distinct loading, empty, partial or failed result. Return focus to the search field when a query is cleared; preserve the query and filters when returning from a result.
+On wide screens, allow safe docking and resizing. On small screens, use the space available. Keep the topic, scroll target and search state when modes change. Offer back and forward within the Help session. Copy a stable permitted link with no private query data. Print only permitted text in a clear layout with its actual language. Do not store panel or reading history by default.
 
-### Guided assistance
+Search supports keyboard choice, status announcements, cancellation and safe highlights. Distinguish loading, empty, partial and failed states. Return focus to the search box when the user clears it. Keep the query and filters when returning from a result.
 
-A tutorial is an article. A guided task adds a list of user-controlled steps. An interactive walkthrough can also point to source-declared anchors and observe explicit source state. Each guide declares a stable ID, release and language, prerequisites, ordered steps, optional conditions, text alternative, expected source state and next or exit links. Each step has a stable ID, instruction, optional anchor and a bounded wait for a declared state. Conditions use only approved typed source facts, never arbitrary expressions or private state inspection.
+### Guided help
 
-The user starts, pauses, resumes, moves back or next, or exits. Navigation between screens is a user action through an approved route. Do not click, submit, fill fields or grant rights on the user's behalf. Wait for the source to confirm a required state; if it cannot, offer the text guide or stop. Skip a conditional step only when its approved condition is known false. Missing, hidden or removed anchors must not block the source screen. Recheck access on each step. A completed guide means its instructions have been traversed, not that the business task succeeded. Progress lasts only for the active session and clears on sign-out, release change or exit.
+A tutorial is an article. A guided task adds steps that the user controls. A walkthrough may point to a declared screen anchor or wait for a state reported by the source.
 
-### Content quality
+Each guide needs a stable ID, release, language, prerequisites, steps in order, optional conditions, a text version, expected source state and next or exit links. Each step has a stable ID, instruction, optional anchor and a time limit for a state check. Use only typed facts approved by the source. Do not run expressions or inspect private state.
 
-The coverage view reports required contexts without topics, missing and stale translations, orphan topics, broken links, unsafe assets and incompatible resources. Separate required failures from optional gaps. The build fails on required failures; optional gaps remain visible to authorised maintainers. Sources own factual review, translation approval and fixes. Use plain language with a Flesch Reading Ease target of at least 70 for English explanatory prose, recording justified exceptions for specialist terms and using suitable language-specific measures for other locales. Help reports findings, not a claim of factual accuracy. Optional user feedback may be passed to a separately authorised host feedback facility with the topic ID and explicit consent where required; no raw reading history, mandatory storage or new feedback service.
+The user can start, pause, resume, go back, go next or exit. The user moves between screens through approved routes. Help must not click, submit, fill fields or grant rights. If a state is needed, wait for the source to confirm it. If it cannot, offer the text guide or stop. Skip a step only when its approved condition is known to be false. Missing or hidden anchors must not block the task. Check access at each step.
 
-## Security, privacy and failure
+Finishing a guide means the user went through its steps. It does not mean the business task worked. Do not trap focus. Keep progress only for the active session. Clear it on sign-out, release change or exit.
 
-Validate all untrusted requests and provider responses. Use least privilege, bounded input, safe output, controlled link targets and server-side authorisation. Keep protected bodies, titles, identifiers, counts, assets and indexes out of public bundles and source maps. Partition any derived cache by release, scope, locale and applicable access policy. Recheck current access before disclosure; do not rely on cached grants. Do not persist private browsing history or raw search terms.
+### Quality and feedback
 
-Help must not interrupt the task it describes. Provider timeouts and failed queries produce clear unavailable states; cancellation and newer requests suppress stale results. A missing topic leaves the source screen and its normal instructions intact. A failed search preserves browse and exact resolution. A failed theme prerequisite blocks the GUI, not the core.
+The read-only coverage view shows missing required topics, missing or stale translations, orphan topics, broken links, unsafe assets and wrong-release files. Distinguish required faults from optional gaps. Fail the build for required faults. Show optional gaps only to permitted maintainers. Owners review facts, approve translations and fix their files.
 
-The public contract declares limits and checks them before work starts. The following initial acceptance targets apply to native help. Measure on a documented reference host and corpus, with warm and cold results reported separately. These are design targets, not measured performance.
+Aim for Flesch Reading Ease of 70 or more for English prose. Record justified exceptions for specialist terms. Use suitable measures for other languages. Help reports findings, not proof of accuracy.
+
+A host may offer a separate approved feedback tool. Pass the topic ID with the user's consent where needed. Do not add a feedback store or track reading habits.
+
+## 10. Security, privacy and failure
+
+Check all requests and provider replies. Limit input and work. Give safe output and safe links. Use least privilege and server-side access checks. Keep private bodies, titles, keys, counts, media and indexes out of public bundles and source maps.
+
+Check current rights before each read. Never trust a cached grant. Separate cached results by release, scope, language and access policy. Clear them on changes to any of these or to publication. Set time and size limits. Rebuild from the real source after a fault. Never restore stale protected help. Do not store private reading history or raw search terms.
+
+Help must not disrupt the task. A slow or failed provider gives a clear unavailable state. Cancel old work and ignore late replies. A missing topic leaves the source screen and its normal guidance intact. A search fault leaves browse and exact lookup working. A missing theme stops the GUI, not the core.
+
+## 11. Operations
+
+### Limits and performance
+
+These are initial acceptance targets for native help, not measured results. Use a documented test host and corpus. Report warm and cold results apart.
 
 | Measure | Initial limit or target |
 |---|---|
@@ -226,13 +328,22 @@ The public contract declares limits and checks them before work starts. The foll
 | Runtime | At most 256 MiB additional memory for reference corpus; 32 concurrent queries per instance by default |
 | Provider reads | Default deadline 2 seconds; total request deadline 5 seconds, including optional providers |
 
-Publish limits and bounded host settings; reject invalid limits and excessive input. Do not silently truncate help. Document reference hardware, corpus size, concurrency and measurement method. Any revised acceptance target needs owner approval with evidence. Apply rate controls and cancellation without unbounded queues.
+Publish limits and bounded host settings in the contract. Reject bad limits and excess input. Do not cut off instructions to meet a limit. Record hardware, corpus size, concurrent requests and how results were measured. A change to a target needs owner approval and evidence. Limit request rates and cancel work; do not let queues grow without bounds.
 
-Readiness is disabled when Help is not selected, available when all selected required functions work, degraded when an optional provider or search fails, and unavailable when the native corpus or required trust checks cannot be used. Protected requests fail closed even if public help is available. Report per-function state; do not mark a missing required provider healthy. Cache only derived results within the current build and policy scope; evict on release, locale, scope, permission or publication changes, use bounded expiry and memory, and rebuild from authoritative resources after failure. Never restore stale protected content from a cache.
+### Readiness
 
-## Errors and operational information
+| State | Meaning |
+|---|---|
+| Disabled | Help is not selected. |
+| Available | All selected required functions work. |
+| Degraded | An optional provider or search fails. |
+| Unavailable | The native corpus or a required trust check cannot be used. |
 
-Help owns its error meanings. Use Error Normalisation with stable source codes and message keys; the source approves correction references. The following conceptual codes have distinct meanings.
+Show status for each function. Do not mark a missing required provider as healthy. Refuse protected requests when a required check fails, even if public help still works.
+
+### Errors
+
+Help owns the meaning of its errors. Use Error Normalisation with stable codes and message keys. Approve correction links at the source.
 
 | Code | Category | Meaning and correction |
 |---|---|---|
@@ -244,13 +355,39 @@ Help owns its error meanings. Use Error Normalisation with stable source codes a
 | help.limit-exceeded | throttled | Work exceeds a declared limit; narrow the request |
 | help.internal | internal | Unexpected fault; use the safe support reference if supplied |
 
-Normal absence and approved fallback are result states, not exceptions. Mask protected refusal and withdrawal as not-found where disclosure is not allowed. No raw error or private cause reaches the public view. Use approved localised wording and validated parameters; retry advice does not grant permission.
+Normal absence and approved fallback are result states, not faults. Mask refused or withdrawn help as not found when details are private. Never show raw errors or private causes. Use approved translated words and checked message values. Retry advice does not grant rights.
 
-Send bounded, redacted diagnostic codes, provider state and correlation to Logging where composed. Use debug for routine diagnostic detail, info for corpus activation and recovery, warning for optional coverage gaps or degraded providers, error for invalid required resources, failed operations or unavailable required providers, and critical only for confirmed severe security or availability incidents under the Logging contract. Rate-limit repeated reports. Do not log normal no-match queries or protected topic identifiers. A logging failure cannot change a valid lookup. Use Clock's public time contract if operational time is required; distinguish qualified time from unavailable time. Expose scoped aggregate quality counts to Reporting where enabled; no personal clickstream. Audit receives evidence for applicable accountable host or source administrative actions through the responsible owner. Help itself sends accountable evidence for privileged coverage access and security-sensitive Help access refusals where the governing Security Standard requires it, using trusted actor, scope, outcome, qualified time and correlation without article bodies or raw queries. Use the public Audit intake; distinguish accepted evidence from pending or failed delivery. When mandatory evidence cannot be supplied, refuse the affected privileged operation rather than claim it was recorded. Normal public reading is not an audited activity. Help has no durable mapping commands, outbox or publication events and does not duplicate Publisher audit records. Events or scheduled reconciliation are optional only for a justified provider integration; current source reads remain authoritative.
+### Logs, evidence and reports
 
-## Standards and acceptance
+Send safe, bounded codes, provider state and correlation to Logging when selected. A log failure cannot change a valid lookup. Use these levels under its contract.
 
-Apply the governing engineering, composition, security, privacy, TypeScript and Nuxt standards. Use ISO/IEC/IEEE 26514 for user information design, ISO/IEC/IEEE 26531 for content lifecycle, ISO/IEC/IEEE 26513 for content review, ISO 9241-110 for interaction and ISO 24495-1 for plain language. Use DITA topic principles without requiring XML. Apply WCAG 2.2 AA and additionally criterion 3.3.5 (context-sensitive help), BCP 47, CLDR and ECMA-402. Use WAI-ARIA guidance with native semantics first. Apply OWASP ASVS 5 and applicable privacy rules. These are design references, not a certification claim.
+| Level | Use |
+|---|---|
+| Debug | Routine technical detail |
+| Info | Corpus goes live or recovers |
+| Warning | Optional gaps or degraded providers |
+| Error | Bad required files, failed work or missing required providers |
+| Critical | Confirmed severe security or availability incident only |
+
+Limit repeated reports. Do not log normal no-match queries, raw queries or protected keys. Use Clock's public time contract when time is needed. Distinguish qualified time from missing time. Reporting may receive scoped total quality counts, not a personal click trail.
+
+Host and source owners send evidence of their own accountable actions to Audit. Help sends evidence for privileged coverage reads and sensitive access refusals when the Security Standard requires it. Use trusted actor, scope, outcome, qualified time and correlation. Never send article bodies or raw queries. Use the Audit public intake. Tell accepted evidence apart from pending or failed delivery. Refuse a privileged action if required evidence cannot be supplied. Normal public reading is not audited.
+
+Help has no durable map commands, outbox or publication events. Do not copy Publisher's audit records. Use events or scheduled checks only for a justified provider link. Always trust current source reads over change notices.
+
+## 12. Standards and acceptance
+
+Use the engineering, composition, security, privacy, TypeScript and Nuxt standards. Use the following design references; they do not certify compliance.
+
+| Reference | Use |
+|---|---|
+| ISO/IEC/IEEE 26514, 26531 and 26513 | Design, life cycle and review of user help |
+| ISO 9241-110 and ISO 24495-1 | Interaction and plain language |
+| DITA | Topic design; XML is not required |
+| WCAG 2.2 AA and criterion 3.3.5 | Access and context-sensitive help |
+| WAI-ARIA | Use native semantics first |
+| BCP 47, CLDR and ECMA-402 | Language and locale |
+| OWASP ASVS 5 and applicable privacy rules | Safe use and data protection |
 
 | Acceptance area | Required evidence |
 |---|---|
@@ -269,12 +406,4 @@ Apply the governing engineering, composition, security, privacy, TypeScript and 
 | Replaceability | Supported old schemas convert safely, unsupported safety fields fail closed, and an alternative processor supplies the same engine without framework dependencies. |
 | Independent integration | Public contract alone supports headless and Nuxt consumers; the full composition fits 50 lines. Independent acceptance precedes actual application integration and owner visual approval. |
 
-## Replaceable implementation boundaries
-
-Use one Help artefact with explicit public entry points for compilation, the independent engine and optional Nuxt integration. The compiler validates declared resources and produces a versioned, provider-neutral corpus. The engine consumes that corpus through its own typed interfaces, not a framework database schema. Safe trees, source identities, revisions, access decisions and result states are stable contract concepts. Keep the search algorithm, file readers, processor and storage layout private and replaceable. A provider-neutral supplementary read port exposes publication and access facts; an optional wider discovery port exposes candidates. Adapters translate these ports inside Help, not in consumer applications.
-
-Version the resource schema and public interfaces. Accept supported older schemas through explicit validation and conversion inside the compiler; reject unknown or incompatible required versions with a clear diagnostic. Add optional fields and topic types only with documented defaults or explicit unsupported behaviour. Never ignore unknown access or safety semantics. Stable identifiers and compatible upgrades must preserve consumers' source code. New provider types or presentation facilities use explicit, bounded public extensions and independent acceptance; no general plugin framework or runtime code execution from documents.
-
-Nuxt Content may be used only as a replaceable processor or adapter if it meets the safe-tree and confidential-resource rules. It must not define the independent engine's API, corpus semantics or runtime dependency. A custom processor or another library is equally valid. Nuxt i18n or equivalent belongs to application message composition, not the Help core. Demonstrate core compilation, resolution, search and protected access without Nuxt installed, then separately prove the Nuxt contribution and compatible upgrades.
-
-The implementation must use TypeScript. Nuxt Content and Nuxt i18n are candidates, not mandated dependencies. Select a solution only after proving package discovery, headless compatibility, safe-tree rendering, protected content isolation and the composition budget. Do not introduce a second rich-text renderer or a mandatory hosted provider. Use the accepted toolchain and review licences and supply-chain risks. 
+Prove the core builds and runs with no Nuxt installed. Check compilation, lookup, search and protected reads. Prove the Nuxt layer apart. Check that packages supply files on their own and that the app stays within its composition budget. Check the safe trees, private files, and compatible upgrades. Obtain owner visual approval in the actual host after independent acceptance. Choose a content tool only when it passes these checks.

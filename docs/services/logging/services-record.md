@@ -214,43 +214,43 @@ Logging owns its error meanings, observed operational outcomes and recovery deci
 
 The initial Logging error catalogue uses source namespace `logging` and definition version 1. Each definition has a stable code, category, meaning, applicable diagnostic severity, stable localisable message key, advisory retry characteristic and approved disclosure profile. The implementation publishes the authoritative versioned definitions and their mappings through its public contract; derive validation and documentation from those definitions. Severity and observed outcome must reflect the actual operation context, not an invented outcome. The following minimum codes define their conceptual meanings and default retry advice.
 
-| Category | Code | Meaning | Retry advice |
-|---|---|---|---|
-| Validation | `INVALID_DIAGNOSTIC` | Diagnostic fails its declared schema or bounds. | no |
-| Validation | `UNSUPPORTED_VERSION` | Input or interface version is unsupported. | no |
-| Validation | `INVALID_REFERENCE` | Resource association cannot be validated or permitted. | no |
-| Access | `ACCESS_DENIED` | Required access decision is negative. | no |
-| Access | `AUTHORITY_UNAVAILABLE` | Required trusted decision or assertion is unavailable. | conditional |
-| Configuration | `INVALID_CONFIGURATION` | Proposed settings fail validation. | no |
-| Configuration | `CONFIGURATION_CONFLICT` | Expected configuration revision differs from current revision. | conditional |
-| Configuration | `POLICY_UNAVAILABLE` | Required applicable policy cannot be resolved. | conditional |
-| Capacity | `RATE_LIMIT_EXCEEDED` | Applicable submission or operation rate limit reached. | conditional |
-| Capacity | `CAPACITY_EXCEEDED` | Bounded processing or storage capacity is unavailable. | conditional |
-| Persistence | `PERSISTENCE_UNAVAILABLE` | Required persistence provider is unavailable. | conditional |
-| Persistence | `PERSISTENCE_FAILED` | Persistence failure is established; no successful commit is asserted. | conditional |
-| Persistence | `PERSISTENCE_UNCERTAIN` | Commit outcome cannot be established. | unknown |
-| Delivery | `DESTINATION_UNAVAILABLE` | Configured diagnostic destination is unavailable. | conditional |
-| Delivery | `DELIVERY_REFUSED` | Destination or applicable policy refuses delivery. | no |
-| Delivery | `DELIVERY_EXHAUSTED` | Approved delivery retry budget is exhausted. | conditional |
-| Delivery | `DELIVERY_UNCERTAIN` | Destination effect cannot be established. | unknown |
-| Integrity | `INTEGRITY_FAILED` | Required integrity or authenticity verification fails. | no |
-| Integrity | `PROTECTION_UNAVAILABLE` | Required cryptographic protection cannot be established. | conditional |
-| Lifecycle | `PRESERVATION_REQUIRED` | Applicable preservation constraint prevents disposal. | no |
-| Lifecycle | `RETENTION_BLOCKED` | Required retention or disposal conditions are not satisfied. | conditional |
-| Lifecycle | `LIFECYCLE_CONFLICT` | Concurrent or incompatible lifecycle change prevents the requested effect. | conditional |
-| Archive | `INVALID_ARCHIVE` | Archive fails structural, safety or validation requirements. | no |
-| Archive | `ARCHIVE_INCOMPATIBLE` | Archive format or version is unsupported. | no |
-| Archive | `ARCHIVE_CONFLICT` | Archive contains conflicting record identities or provenance. | no |
-| Recovery | `RECOVERY_REQUIRED` | An unresolved effect requires reconciliation before further action. | conditional |
-| Recovery | `RECOVERY_FAILED` | Diagnostic processing recovery failed; preserve the established or uncertain outcome. | unknown |
-| General | `OPERATION_UNSUPPORTED` | Operation is unsupported by the selected interface or mode. | no |
-| General | `INTERNAL_ERROR` | Unexpected internal failure without safe specific classification. | unknown |
+| Logging error family | Code | Normalised category | Meaning | Retry advice |
+|---|---|---|---|---|
+| Validation | `INVALID_DIAGNOSTIC` | `invalid` | Diagnostic fails its declared schema or bounds. | no |
+| Validation | `UNSUPPORTED_VERSION` | `invalid` | Input or interface version is unsupported. | no |
+| Validation | `INVALID_REFERENCE` | `invalid` | Resource association cannot be validated or permitted. | no |
+| Access | `ACCESS_DENIED` | `forbidden` | Required access decision is negative. | no |
+| Access | `AUTHORITY_UNAVAILABLE` | `unavailable` | Required trusted decision or assertion is unavailable. | conditional |
+| Configuration | `INVALID_CONFIGURATION` | `invalid` | Proposed settings fail validation. | no |
+| Configuration | `CONFIGURATION_CONFLICT` | `conflict` | Expected configuration revision differs from current revision. | conditional |
+| Configuration | `POLICY_UNAVAILABLE` | `unavailable` | Required applicable policy cannot be resolved. | conditional |
+| Capacity | `RATE_LIMIT_EXCEEDED` | `throttled` | Applicable submission or operation rate limit reached. | conditional |
+| Capacity | `CAPACITY_EXCEEDED` | `throttled` | Bounded processing or storage capacity is unavailable. | conditional |
+| Persistence | `PERSISTENCE_UNAVAILABLE` | `unavailable` | Required persistence provider is unavailable. | conditional |
+| Persistence | `PERSISTENCE_FAILED` | `internal` | Persistence failure is established; no successful commit is asserted. | conditional |
+| Persistence | `PERSISTENCE_UNCERTAIN` | `unavailable` | Commit outcome cannot be established. | unknown |
+| Delivery | `DESTINATION_UNAVAILABLE` | `unavailable` | Configured diagnostic destination is unavailable. | conditional |
+| Delivery | `DELIVERY_REFUSED` | `forbidden` | Destination or applicable policy refuses delivery. | no |
+| Delivery | `DELIVERY_EXHAUSTED` | `unavailable` | Approved delivery retry budget is exhausted. | conditional |
+| Delivery | `DELIVERY_UNCERTAIN` | `unavailable` | Destination effect cannot be established. | unknown |
+| Integrity | `INTEGRITY_FAILED` | `internal` | Required integrity or authenticity verification fails. | no |
+| Integrity | `PROTECTION_UNAVAILABLE` | `unavailable` | Required cryptographic protection cannot be established. | conditional |
+| Lifecycle | `PRESERVATION_REQUIRED` | `conflict` | Applicable preservation constraint prevents disposal. | no |
+| Lifecycle | `RETENTION_BLOCKED` | `conflict` | Required retention or disposal conditions are not satisfied. | conditional |
+| Lifecycle | `LIFECYCLE_CONFLICT` | `conflict` | Concurrent or incompatible lifecycle change prevents the requested effect. | conditional |
+| Archive | `INVALID_ARCHIVE` | `invalid` | Archive fails structural, safety or validation requirements. | no |
+| Archive | `ARCHIVE_INCOMPATIBLE` | `invalid` | Archive format or version is unsupported. | no |
+| Archive | `ARCHIVE_CONFLICT` | `conflict` | Archive contains conflicting record identities or provenance. | no |
+| Recovery | `RECOVERY_REQUIRED` | `conflict` | An unresolved effect requires reconciliation before further action. | conditional |
+| Recovery | `RECOVERY_FAILED` | `internal` | Diagnostic processing recovery failed; preserve the established or uncertain outcome. | unknown |
+| General | `OPERATION_UNSUPPORTED` | `invalid` | Operation is unsupported by the selected interface or mode. | no |
+| General | `INTERNAL_ERROR` | `internal` | Unexpected internal failure without safe specific classification. | unknown |
 
 Retry advice uses Error Normalisation's vocabulary (`yes`, `no`, `conditional`, `unknown`). Conditional advice requires the applicable current policy, authority, idempotency and provider evidence; unknown does not permit blind retry. Reconcile uncertain effects before retry. A failed, refused or timed-out call does not itself establish non-commit. Retain the actual observed outcome separately from the error code and retry advice.
 
-Supply source-owned immutable definitions, approved mappings and disclosure profiles, explicit observed outcome and trusted opaque correlation to Error Normalisation. Preserve another artefact's original source namespace and code where safely disclosed; do not redefine its error catalogue. Use a Logging-owned code only for Logging's own qualified outcome, with a permitted cause reference where appropriate. Public and technical projections must remain distinct; never expose raw provider text, credentials, stack traces or protected resource existence by default. Map missing or inaccessible resources to indistinguishable safe public outcomes where required. Expected diagnostic statuses and successful acknowledgements are not themselves errors.
+Supply the explicitly selected input code, immutable source-owned catalogue (schema version, source and mapping revision), known outcome facts and separate public/diagnostic disclosure choices to Error Normalisation. Do not supply raw errors for interpretation; Logging's provider integrations select codes using approved mappings. Logging error families are explanatory groupings, not additional normalised categories. Use only the library's published categories and optional severity vocabulary (info, warning, error, critical), distinct from diagnostic record severity. Approve message parameters, field/correction references, correlation and cause independently as required by the library; correlation and cause never enter the public view. Preserve another artefact's original source namespace and code where safely disclosed; do not redefine its error catalogue. Use a Logging-owned code only for Logging's own qualified outcome, with a permitted cause reference where appropriate. Public and technical projections must remain distinct; never expose raw provider text, credentials, stack traces or protected resource existence by default. Map missing or inaccessible resources to indistinguishable safe public outcomes where required. Expected diagnostic statuses and successful acknowledgements are not themselves errors.
 
-Normalisation is bounded and deterministic. If normalisation fails or input is unrecognised, return a bounded safe unclassified result without recursive normalisation or diagnostic submission. Routine submission must not wait for external services. Error Normalisation neither calls Logging nor owns any Logging state. Preserve error meanings, message keys, disclosure and qualified retry semantics across supported versions and transport mappings.
+Use the library's standard error formatting when producing HTTP Problem Details; Logging selects the HTTP status and safe response facts, and its HTTP adapter sends the result. Normalisation is bounded and deterministic. If normalisation fails or input is unrecognised, return a bounded safe unclassified result without recursive normalisation or diagnostic submission. Routine submission must not wait for external services. Error Normalisation neither calls Logging nor owns any Logging state. Preserve error meanings, message keys, disclosure and qualified retry semantics across supported versions and transport mappings.
 
 ### Optional Message Queue integration
 

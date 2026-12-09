@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "error-normalisation",
   "name": "Error Normalisation",
-  "description": "Pure safe error classification, sanitisation and qualified retry advice; callers retain outcome, disclosure and retry decisions.",
+  "description": "A synchronous stateless library that validates and classifies error definitions, returns safe error views and message references, qualifies retry advice and formats standard errors. The source retains outcome, disclosure and recovery decisions.",
   "kind": "library",
   "subtype": "stateless",
   "classification": "technical",
@@ -11,39 +11,58 @@
   "designRecord": "docs/libraries/error-normalisation/stateless-library-record.md",
   "provides": [
     {
-      "id": "normalise-error",
+      "id": "resolve-definition",
       "type": "service",
-      "description": "normalise error within the stated ownership boundary."
+      "description": "Validate a bounded source catalogue and resolve a stable error definition."
     },
     {
       "id": "classify-error",
       "type": "service",
-      "description": "classify error within the stated ownership boundary."
+      "description": "Classify approved source codes and qualify retry advice against trusted outcome facts."
+    },
+    {
+      "id": "normalise-error",
+      "type": "service",
+      "description": "Return a versioned safe result, including sanitisation and separately authorised message parameters and correction references, from explicit source codes, definitions and context."
     },
     {
       "id": "sanitise-error",
       "type": "service",
-      "description": "sanitise error within the stated ownership boundary."
+      "description": "Produce distinct bounded public and diagnostic views as part of normalisation; retain compatible legacy calls."
+    },
+    {
+      "id": "prepare-message-reference",
+      "type": "service",
+      "description": "Validate a message key, field, known correction message key and approved parameters for accessible downstream presentation."
+    },
+    {
+      "id": "preserve-correlation",
+      "type": "service",
+      "description": "Retain opaque diagnostic correlation and cause references under separate disclosure choices."
+    },
+    {
+      "id": "format-standard-error",
+      "type": "service",
+      "description": "Build bounded RFC 9457 Problem Details from approved public fields and trusted response facts without sending HTTP responses."
     }
   ],
   "requires": [],
-  "relationships": [
-    {
-      "target": "logging",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
-    },
-    {
-      "target": "audit",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
-    }
-  ],
+  "relationships": [],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0004",
+    "ADR-0008",
+    "ADR-0010",
     "ADR-0012",
     "ADR-0016",
     "ADR-0019"
   ],
-  "unresolvedRelationships": []
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript"
+  ],
+  "deployment": [
+    "in-process"
+  ],
+  "presentation": "none"
 }

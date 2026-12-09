@@ -33,7 +33,7 @@
     {
       "id": "diagnostic-intake",
       "type": "service",
-      "description": "Bounded non-blocking diagnostic hand-off and explicit durable confirmation."
+      "description": "Bounded non-blocking diagnostic submission, explicit durable confirmation and optional source-owned outbox hand-off."
     },
     {
       "id": "diagnostic-query",
@@ -93,7 +93,7 @@
     {
       "id": "source-discovery",
       "type": "query",
-      "description": "Permitted diagnostic sources."
+      "description": "Purpose-specific discovery of sources permitted by Authorisation for the requested operation."
     },
     {
       "id": "task-handlers",
@@ -159,7 +159,7 @@
     {
       "id": "message-queue",
       "optional": true,
-      "rationale": "Optional committed source-owned outbox transport, custody, acknowledgement, retry, quarantine and transport recovery through the Message Queue public contract; no duplicate transport implementation.",
+      "rationale": "Optional transport for committed Logging-owned source-side diagnostic outbox items; Message Queue owns custody, acknowledgement, redelivery, retry, quarantine and transport recovery.",
       "scope": "Distributed intake",
       "absenceMode": "Direct or configured HTTP remains available; report queue failure."
     },
@@ -182,13 +182,13 @@
       "optional": true,
       "rationale": "Public task registration and invocation.",
       "scope": "External execution",
-      "absenceMode": "Bounded local execution or report scheduled processing unavailable."
+      "absenceMode": "Scheduled work unavailable unless a conforming execution provider is configured; bounded local processing and startup recovery remain available."
     },
     {
       "id": "theme-manager",
       "interface": "effective-theme",
       "optional": false,
-      "rationale": "Effective theme and semantic tokens.",
+      "rationale": "Mandatory effective theme for host application presentation, supplied through its public contract; headless Logging remains independent.",
       "scope": "GUI enabled"
     },
     {
@@ -262,7 +262,7 @@
     {
       "target": "message-queue",
       "type": "interface-consumption",
-      "rationale": "Thin public-contract integration for committed source-owned outbox messages; Message Queue retains transport ownership."
+      "rationale": "Public contract integration for Logging-owned committed source outbox items; Message Queue retains transport ownership and uses an independent diagnostic submission path."
     },
     {
       "target": "observability",

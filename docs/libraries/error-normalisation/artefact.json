@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "error-normalisation",
   "name": "Error Normalisation",
-  "description": "Pure safe error classification, sanitisation and qualified retry advice; callers retain outcome, disclosure and retry decisions.",
+  "description": "A synchronous stateless library that validates and classifies error definitions, returns safe error views and message references, qualifies retry advice and formats standard errors. The source retains outcome, disclosure and recovery decisions.",
   "kind": "library",
   "subtype": "stateless",
   "classification": "technical",
@@ -11,39 +11,299 @@
   "designRecord": "docs/libraries/error-normalisation/stateless-library-record.md",
   "provides": [
     {
-      "id": "normalise-error",
+      "id": "resolve-definition",
       "type": "service",
-      "description": "normalise error within the stated ownership boundary."
+      "description": "Validate a bounded source catalogue and resolve a stable error definition."
     },
     {
       "id": "classify-error",
       "type": "service",
-      "description": "classify error within the stated ownership boundary."
+      "description": "Classify approved source codes and qualify retry advice against trusted outcome facts."
+    },
+    {
+      "id": "normalise-error",
+      "type": "service",
+      "description": "Return a versioned safe result from explicit source definitions and context."
     },
     {
       "id": "sanitise-error",
       "type": "service",
-      "description": "sanitise error within the stated ownership boundary."
+      "description": "Produce distinct bounded public and diagnostic views under approved disclosure rules."
+    },
+    {
+      "id": "prepare-message-reference",
+      "type": "service",
+      "description": "Validate a message key, field and approved parameters for downstream presentation."
+    },
+    {
+      "id": "preserve-correlation",
+      "type": "service",
+      "description": "Retain only approved opaque correlation and cause references."
+    },
+    {
+      "id": "format-standard-error",
+      "type": "service",
+      "description": "Produce framework-neutral standard error data, including optional safe HTTP Problem Details."
     }
   ],
   "requires": [],
   "relationships": [
     {
-      "target": "logging",
+      "target": "accounting",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
     },
     {
       "target": "audit",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Caller-mediated use of authorised error information; no library dispatch or runtime dependency."
+    },
+    {
+      "target": "authentication",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "authorisation",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "checkout",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "clock",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "identity",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "inventory",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Caller-mediated use of authorised error information; no library dispatch or runtime dependency."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Caller-mediated use of authorised error information; no library dispatch or runtime dependency."
+    },
+    {
+      "target": "manufacturing",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Caller-mediated use of authorised error information; no library dispatch or runtime dependency."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Caller-mediated use of authorised error information; no library dispatch or runtime dependency."
+    },
+    {
+      "target": "office",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "order",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "organisation-console",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "page-builder",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "payment-gateway",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "pricing",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "process",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "product",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "profile",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "project",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "publisher",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "qualification",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Caller-mediated use of authorised error information; no library dispatch or runtime dependency."
+    },
+    {
+      "target": "reviews",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "seo",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "shop",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "shopping-basket",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "site-hosting",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "storage",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "subscription",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "task",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "temporal-gateway",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "theme-manager",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "time-attendance",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "todo",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "ui",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "user",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "warehouse",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Source-owned facts, definitions or caller-mediated use of safe error results; no mandatory runtime dependency."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0004",
+    "ADR-0008",
+    "ADR-0010",
     "ADR-0012",
     "ADR-0016",
     "ADR-0019"
   ],
-  "unresolvedRelationships": []
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript"
+  ],
+  "deployment": [
+    "in-process"
+  ],
+  "presentation": "none"
 }

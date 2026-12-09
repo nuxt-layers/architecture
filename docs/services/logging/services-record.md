@@ -4,16 +4,18 @@
 
 ## 1. Purpose and ownership (LOG-01, LOG-03)
 
-Logging owns its diagnostic records, processing rules, delivery state, retention, persistence, lifecycle events, API and optional GUI.
+Logging owns its diagnostic schema, required operation permissions, intake validation, records, storage, routing, delivery, lifecycle execution, API and optional GUI.
 
 A log receipt proves neither business success nor Audit custody. Routine Logging failure must not undo a committed business operation or weaken mandatory security or Audit controls.
 
 | Responsibility outside Logging | Owner |
 |---|---|
-| Identity, authentication, tenant hierarchy and access decisions | IAM |
-| Source operation and error classification | Producer; optional Error Normalisation library |
-| Approved settings and policy | Configuration |
-| Legal basis, rights and preservation decisions | Privacy and Legal Compliance |
+| User and artefact identities, tenant hierarchy and registration | Identity; host composition |
+| Trusted caller and producer identity | Authentication |
+| Roles, grants and resource access decisions | Authorisation |
+| Source operation, diagnostic data, minimisation and applicable data-handling policy selection | Contributing artefact |
+| Approved settings and policy revisions | Configuration and responsible policy owners |
+| Applicable privacy, legal and preservation requirements | Privacy and Legal Compliance |
 | Accountable evidence and custody | Audit |
 | Metric histories, traces and alerts | Observability |
 | Derived reports and indexes | Reporting and Search |
@@ -25,11 +27,11 @@ Keep intake, storage and delivery outcomes and times distinct.
 
 | Stage | Required behaviour |
 |---|---|
-| Intake | Verify trusted producer context and access, validate the envelope, apply approved rules and minimise data before storage or delivery. |
-| Persistence | Save permitted records in the required durable store. Report failure or uncertainty; never fall back silently to memory. |
-| Delivery | Use a bounded local sink and optional external sinks. Record attempts, acknowledgements, refusals and uncertain writes. |
+| Intake | Obtain trusted producer context and an Authorisation decision for each submission. Validate the source-prepared diagnostic and verify its policy references before admission. |
+| Persistence | Save permitted records with their applied policy, revision and provenance. Report failure or uncertainty; never fall back silently to memory. |
+| Delivery | Route only to currently permitted destinations. Use a bounded local sink and optional external sinks. Record attempts, acknowledgements, refusals and uncertain writes. |
 | Recovery | Retry only when safe. Reconcile uncertain writes against provider evidence. Use durable request identity where needed. |
-| Retention | Apply purpose-based expiry, restrictions, erasure and preservation decisions. Record the outcome. |
+| Retention | Identify eligible records using applicable retention policy. Obtain current preservation authority before disposal. Execute permitted expiry, restriction or erasure and record the outcome. |
 
 Bound queues, concurrent work, storage, retries and shutdown time. Report loss, backlog age, gaps and degraded or unknown health through a non-recursive emergency health path when needed.
 
@@ -48,9 +50,16 @@ Provide a typed, framework-independent service for trusted server consumers. The
 | severity | debug, info, warn, error or fatal |
 | occurrenceTime | UTC time of the source event |
 | correlation | Optional opaque correlation identifier |
+| operation | Source-owned technical operation identifier |
+| category | Approved technical diagnostic category |
+| classification | Approved data classification |
+| purpose | Approved processing purpose |
+| retention | Policy reference, revision and expiry requirement |
+| disclosure | Policy reference, revision and permitted destination references |
+| preservation | Applicable preservation policy reference and revision |
 | attributes | Optional allowlisted numeric or boolean values |
 
-Resolve source, tenant and assurance from trusted context. Derive purpose, category, routing and retention from approved policy.
+The contributing artefact selects the applicable approved policies before intake and supplies their references with minimised diagnostic data. Logging validates the package against the trusted producer context and applicable policies. Missing, invalid, conflicting or unverified required policy information prevents admission. Resolve producer identity, tenant and assurance through trusted security providers, not the package. The supplied metadata cannot widen approved permissions, destinations or retention limits.
 
 Return a stable safe code and an intake status: accepted, rejected, throttled, unavailable or uncertain. Include an opaque receipt ID where applicable.
 
@@ -58,28 +67,28 @@ Return a stable safe code and an intake status: accepted, rejected, throttled, u
 
 Base path: `/api/logging`.
 
-| Method | Path | Purpose |
-|---|---|---|
-| POST | /records | Submit a diagnostic as a trusted producer |
-| GET | /records | Search and page through records |
-| GET | /records/:id | Read a record and its provenance |
-| GET | /summary | Read diagnostic totals and coverage |
-| GET | /health | Read pipeline health, loss and backlog |
-| GET | /sinks | Read destination status |
-| GET | /delivery | Read delivery attempts and outcomes |
-| GET | /policy | Read effective policy and revision |
-| PUT | /policy | Request a policy change |
-| POST | /delivery/retry | Retry eligible delivery |
-| POST | /delivery/reconcile | Resolve uncertain delivery |
-| POST | /exports | Request CSV or JSON export |
-| POST | /retention/run | Run bounded retention work |
-| POST | /records/:id/restrict | Restrict a record |
-| POST | /records/:id/erase | Request erasure |
-| GET | /operations/:id | Read command status |
-| GET | /sources | List permitted diagnostic sources |
-| GET | /access | Check workspace access |
+| Method | Path | Required permission | Purpose |
+|---|---|---|---|
+| POST | /records | logging.submit | Submit a diagnostic |
+| GET | /records | logging.read | Search and page through records |
+| GET | /records/:id | logging.read | Read a record and its provenance |
+| GET | /summary | logging.read | Read diagnostic totals and coverage |
+| GET | /health | logging.health.read | Read pipeline health, loss and backlog |
+| GET | /sinks | logging.delivery.read | Read destination status |
+| GET | /delivery | logging.delivery.read | Read delivery attempts and outcomes |
+| GET | /policy | logging.policy.read | Read effective policy and revision |
+| PUT | /policy | logging.policy.change | Request an approved policy change |
+| POST | /delivery/retry | logging.delivery.retry | Retry eligible delivery |
+| POST | /delivery/reconcile | logging.delivery.reconcile | Resolve uncertain delivery |
+| POST | /exports | logging.export | Request CSV or JSON export |
+| POST | /retention/run | logging.retention.run | Run bounded retention work |
+| POST | /records/:id/restrict | logging.restrict | Restrict a record |
+| POST | /records/:id/erase | logging.erase | Request erasure |
+| GET | /operations/:id | logging.operations.read | Read permitted command status |
+| GET | /sources | logging.read | List permitted diagnostic sources |
+| GET | /access | logging.presentation.read | Check workspace access |
 
-Use resource-specific endpoints for any further provider rights operations; no catch-all command endpoint.
+Each permission is a resource-scoped action submitted to Authorisation. Operation status requires permission to see the underlying operation; source discovery checks each source. Use resource-specific endpoints for any further provider rights operations.
 
 **Queries:** require explicit scope and bounded date range, page size and filters. Support source, severity, code and correlation filters. Return stable pages, safe fields, policy provenance, relevant timestamps, freshness and coverage. Never reveal hidden records or counts.
 
@@ -95,26 +104,24 @@ Publish significant Logging-owned policy, security, export, retention, restricti
 
 Provide native CSV and JSON export of owned diagnostic data without Reporting. Require separate export authority, approved purpose, field-level disclosure, applicable holds and risk-appropriate durable Audit accountability before release. Include scope, filters, limits, provenance, freshness and snapshot consistency. Refuse oversized requests or mark partial results. Prevent CSV formula injection.
 
-## 4. Access Control and Data Protection
+## 4. Permissions and Data Protection
 
 Apply the [Security](../../standards/security-standard.md), [Privacy](../../standards/privacy-standard.md) and [Identity and Access](../../standards/identity-and-access-standard.md) standards.
 
 ### Access control
 
-- Consume trusted producer and caller context from host-supplied security providers. Request resource-specific access decisions from Authorisation; deny missing or failed decisions.
-- Enforce these decisions on the server for every protected page, query and command. Check before lookup and recheck before disclosure or protected changes.
-- Enforce the authorised tenant scope, including explicit descendant read grants under [ADR-0017](../../decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md). Child authority grants no upward or sibling access. Independent grants in other tenants remain separate decisions.
-- Restrict infrastructure logs to explicitly authorised host operators. Preserve installation, infrastructure, tenant and group isolation in storage, queries, delivery, backups and disposal.
-- Require evidence of applicable assurance, independent approval and authority for privileged operations. Read access confers no export or deletion rights.
-
-Logging does not authenticate identities, maintain tenant hierarchies, assign roles or issue access grants.
+- Logging publishes its required permissions. IAM owns identities, authentication, roles, grants and access decisions for users and contributing artefacts registered through the host. Installation alone grants no permission.
+- Request an Authorisation decision for each intake, query, command and protected page, including scheduled and background operations. Proceed only on an explicit grant for the resource and action. Recheck before disclosure or protected changes.
+- Limit operations to the resource scope approved by Authorisation under [ADR-0017](../../decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md). Descendant reads require an explicit grant; child authority grants no upward or sibling access. Independent roles in other tenants require separate decisions.
+- Preserve authorised installation, infrastructure, tenant and group scope in storage, queries, delivery, backups and disposal. Infrastructure logs require explicit operator authority.
+- Require applicable assurance and independent approval for privileged operations. Read access confers no export or deletion rights.
 
 ### Data protection
 
 - Never log credentials, secrets, session tokens, private keys or payment instruments. Exclude raw requests, responses, documents, free text, private policy data and personal identifiers by default.
 - Allow personal data only where necessary, lawful and expressly governed. Numeric and boolean attributes must not encode forbidden data.
-- Enforce allowlists, safe encoding, anti-forgery controls, payload and rate limits. Refuse unsafe data; treat failed redaction as a restricted incident.
-- Apply approved purpose and classification-based retention, policy versions, data-region constraints, legal holds and backup expiry. Block disposal when preservation authority is unknown. Distinguish local deletion or restriction from confirmed provider action.
+- Validate source-prepared diagnostics against Logging's schema and allowlists. Apply contract-defined sanitisation, safe encoding, anti-forgery controls, payload and rate limits. Reject unsafe input; treat failed redaction as a restricted incident.
+- Retain the intake policy references, revisions and provenance. Apply subsequent authoritative policy changes and current preservation decisions, including legal holds, data-region constraints and backup expiry. Block disposal if preservation authority is unknown. Distinguish local deletion or restriction from confirmed provider action.
 - Settings must not weaken mandatory security or legal rules ([ADR-0018](../../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md)).
 
 ## 5. Dependencies and composition
@@ -125,7 +132,7 @@ Logging does not authenticate identities, maintain tenant hierarchies, assign ro
 | Local sink | Bounded, approved destination |
 | Trusted security context | Producer and caller resolution, access decisions |
 | Clock | Trusted UTC time and time quality |
-| Policy | Approved rules and limits |
+| Policy | Trusted resolution of approved policy references, revisions, current restrictions and preservation decisions as required |
 
 Logging constructs its own store and service, owns its schema and migrations, and manages its lifecycle. PostgreSQL is the initial operational backend.
 
@@ -156,10 +163,10 @@ Use UI Library components and Theme Manager's semantic tokens. Meet the [Present
 
 | Outcome | Acceptance condition |
 |---|---|
-| Safe intake | Actual source operations, including background tasks, produce permitted diagnostics. Unsafe data is refused. |
+| Safe intake | Actual source operations, including background tasks, submit minimised diagnostics with applicable policy references. Invalid data, denied producers and unverified policy are refused. |
 | Persistence and delivery | Real PostgreSQL state survives restart. Missing stores, full capacity, sink failure, degraded clocks and uncertain writes have bounded, truthful outcomes. |
 | Isolation | Unauthenticated, denied, revoked, upward and sibling access fails. Explicit descendant grants permit only scoped reads. |
-| Protected operations | Policy, export, retention, holds, erasure, retry and reconciliation enforce the required authority and preserve evidence. |
+| Protected operations | Policy, export, retention, holds, erasure, retry and reconciliation require applicable authority. Subsequent holds block disposal despite earlier intake expiry. Preserve policy provenance and evidence. |
 | Independence | Headless operation requires no Nuxt or Vue. Optional integration failures have explicit outcomes. |
 | Composition | Complete host attribution meets the 50-line ceiling. The root CONTRACT.md alone is sufficient to compose and use Logging. |
 | GUI | All six screens and their controls work against real persistence through protected public endpoints. |

@@ -38,7 +38,7 @@ Each component exposes stable props, slots and typed local interaction events, w
 
 ### Optional assistance integration
 
-UI provides generic public lifecycle markers and optional presentation slots for source-declared stable context keys. Without a composed provider the marker is inert and the slot renders no assistance control. UI does not import Help, discover resources, resolve topics, perform protected reads or own Help state. Help consumes the public primitives and supplies its own optional provider and controls. Source screens remain usable without Help and retain essential labels, instructions and error corrections. The public contract and acceptance must prove mount, update, release, focus and absent-provider behaviour without reverse dependencies.
+UI provides generic public lifecycle markers and optional presentation slots for source-declared stable context keys. Without a composed provider the marker is inert and the slot renders no assistance control. UI does not import Help, discover resources, resolve topics, perform protected reads or own Help state. Help consumes the public primitives and supplies its own optional provider and single top-right toolbar button. Context markers do not create local Help buttons. Source screens remain usable without Help and retain essential labels, instructions and error corrections. The public contract and acceptance must prove mount, update, release, focus and absent-provider behaviour without reverse dependencies.
 
 ## Adaptive presentation patterns (UX-01–12)
 

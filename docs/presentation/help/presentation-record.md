@@ -46,7 +46,7 @@ The compiler and engine use TypeScript and work without Nuxt. The Help System is
 | Disabled | None | No Help provider, routes, controls or resource processing |
 | Headless native | Valid source inventory and safe corpus, Rich Text, Error Normalisation, trusted release and effective locale policy | No Nuxt, UI, Theme Manager, Publisher, Search or Localisation required |
 | Graphical native | Headless prerequisites plus Nuxt, UI and effective Theme Manager contract | Missing graphical prerequisite disables the GUI; no unstyled mode |
-| Protected | Selected native profile plus trusted caller and scope, Authorisation and secure server resource delivery; Audit when evidence is mandatory | Deny affected reads or privileged operations; public help remains independently available |
+| Protected | Selected native profile plus trusted caller, valid session, scope, assurance, current IAM access decisions and secure server delivery; Audit when required | Deny affected reads; only approved low-risk public help remains available |
 | Supplementary | Selected native profile plus Publisher's current publication and access contract; protected prerequisites for restricted articles | Native help remains available, supplementary status is unavailable |
 | Wider discovery | Selected native profile plus approved Search contract and source registration | Native search and direct navigation remain available |
 
@@ -79,11 +79,24 @@ The file declaration gives the source name, release, schema version, default lan
 | Context declaration | Meaning, feature, access intent, applicable release range and approved topic/fallback links |
 | Topic variant | Language, title, short summary, type, safe body, revision and applicable releases |
 | Navigation | Stable category and section keys, order, related topic IDs and valid anchors |
-| Visibility | Public or protected; protected resources declare the required source-approved access check |
+| Visibility | Public or protected; explicit audience, risk, permitted app area and source-approved access checks |
 | Provenance | Source, release, resource revision and, for translations, the source revision reviewed |
 | Assets | Approved references, alt text or decorative intent, and safe links |
 
 Keys have a source prefix (namespace). A source states which topic goes with each context. It lists approved backup links in order. One topic can serve many contexts. Each context has at most one main topic for a given release and scope. An alias can keep an old key working, but cannot widen access. Do not reuse retired keys for a new purpose. Do not guess keys from routes or selectors.
+
+### Who may read a topic
+
+The source declares who may read each topic and the risk of sharing it. Use the following audience rules. They are not a new set of IAM roles.
+
+| Audience | Rule |
+|---|---|
+| Everyone | The source has approved the topic for public use. It has low security risk and needs no sign-in. |
+| Signed-in users | The user has a valid session and the rights needed for the topic and its scope. |
+| Staff or administrators | The user has the specific IAM permissions for the task, group or tenant. |
+| Developers and operators | The user has the explicit developer or operator permission for the topic and its scope. A staff or admin role alone is not enough. |
+
+A topic with no clear audience or risk decision must not be shown. Only low-risk, explicitly public topics may appear in the public area. A higher-risk topic must never be made public by a host override. Sign-in alone does not grant access to protected help. Developer help in the app is a source-approved resource in `help/`. Private developer notes in `docs/` do not enter Help. The same rules apply to titles, tags, links, media, translations and search data.
 
 ### Topic types and coverage
 
@@ -189,13 +202,15 @@ The following are planned interfaces, not claims of shipped APIs.
 
 A result names the source, topic, installed release, valid version, content revision, requested and actual language, match type and safe link. For a published article, include its Publisher ID and confirmed revision. Do not expose private paths, hidden facts or raw errors.
 
-The host supplies trusted facts about the caller, tenant, site, assurance, enabled features and installed release. It supplies access decisions for protected help. Use the shared shapes in ADR-0012. A key or language sent by a browser is not proof of rights or version.
+The host supplies trusted facts about the caller, session, tenant, site, app area, assurance, enabled features and installed release. Help uses the public IAM caller and access decision ports. Use IAM Integration when the host has composed it, or the equivalent public Authentication, Identity and Authorisation contracts through the host. Use the shared shapes in ADR-0012. Help does not own roles, grants, sign-in or session state. It never reads IAM stores.
+
+For each protected topic, ask for the source-declared permission against the trusted resource and scope. Enforce the current decision and any assurance or recency rule. Do not infer access from a role name, a client flag, a route or a signed-in state. Unknown or denied rights fail closed. Public help does not need IAM, but must meet the public audience rule.
 
 Publish a complete root CONTRACT.md at implementation. Provide one composition operation and public TypeScript entry points. The core runs without Nuxt, browser APIs or Theme Manager. The Nuxt layer uses app, server and shared folders. Meet the 50-line full composition ceiling in ADR-0012. Normal public calls count as use, not composition. The host chooses routes and may turn off the views. Help owns all reusable bindings, query code and controls. The host must not write Help adapters, maps or screens.
 
 ### Optional controls and dependency direction
 
-UI owns generic slots and lifecycle markers. A marker carries a stable context key. It carries no content, selector, permission or user data. Use the public UI marker and slot, or the same neutral data contract in other hosts. Help installs its provider once and draws the optional control. With no provider the marker does nothing and no control appears. The source screen still works.
+UI owns generic slots and lifecycle markers. A marker carries a stable context key. It carries no content, selector, permission or user data. Use the public UI marker, or the same neutral data contract in other hosts. Help installs its provider once and draws the single toolbar button in the host slot. Context markers do not draw local Help buttons. With no provider the marker does nothing and no Help button appears. The source screen still works.
 
 UI never imports Help, finds topics or calls the Help server. Sources need not import Help. A conceptual reference to optional Help presentation (such as Logging's contextual-help requirement) is not a package import. The shared UI slot supplies the binding. Help uses Rich Text and Error Normalisation in the core. Its Nuxt layer uses UI and Theme Manager. No reverse dependency, shared private store, mandatory event bus, host adapter or per-screen host wiring is allowed.
 
@@ -207,11 +222,19 @@ A context interface registers a key with its parent and scope, updates it and re
 
 Sources can give keys to an app, artefact, workspace, screen, section, field, action, error or task. State the parent key. Do not infer parents from dots in a name. Each active screen registers its scope. Focus or a source-declared active section updates the state. Drop old keys on navigation, unmount, session change or feature disablement.
 
-A Help control asks for its own key. A global Help action first uses the focused field, action or error. Then it tries the deepest active section, screen, workspace, artefact or app, in that order. If two keys are at the same level, use the last valid activation, then key order. Ignore hidden, disabled or inactive targets. Use only approved backup links. If no topic fits, open the permitted Help Centre. Do not reveal hidden context facts.
+The single Help button first uses the last valid focused field, action or error in the source workspace. Capture that context before focus moves to the toolbar button. Focus within Help itself must not replace the source context. Then it tries the deepest active section, screen, workspace, artefact or app, in that order. If two keys are at the same level, use the last valid activation, then key order. Ignore hidden, disabled or inactive targets. Use only approved backup links. If no topic fits, open the permitted Help Centre. Do not reveal hidden context facts.
 
-Cancel old requests on navigation or a language change. A panel that follows context updates to the new key. A panel opened on a chosen article stays there until the user changes it. Recheck its release and access. Closing Help must not reset the task.
+Cancel old requests on navigation, language change, sign-in, sign-out, session expiry, tenant change or a change in rights. A panel that follows context updates to the new key. A panel opened on a chosen article stays there until the user changes it. Recheck its release and access. Closing Help must not reset the task.
 
 The host may set a key shortcut for global Help. It must not take over browser, OS or assistive tool shortcuts. Always give users a labelled control as well.
+
+### IAM and app context
+
+The active app area sets the upper limit on what Help may show. In a public area, show only low-risk help approved for everyone, even if the visitor has signed in. In a protected area, show public help plus the topics allowed by the current IAM decision and the source's area rules. A signed-in user may search all help they are allowed to read in that area, not just the topic for the current task. Do not let the current context grant rights or reveal a hidden feature.
+
+On sign-in or a change of area, rebuild the permitted menu, search scope and current topic. On sign-out, expiry, loss of rights, tenant switch or an unknown IAM state, clear protected text, links, counts, results, history and cached views. Cancel outstanding reads. Recheck access before showing any new reply. If the open topic is no longer allowed, return to public help or a safe empty view. Do not name the hidden topic in that view.
+
+Use current trusted IAM facts on the server before reading protected content or building search results. Follow source access rules and IAM decisions for every topic, including fallback links, translations, assets, print, deep links, suggestions and guided steps. The host may further restrict access, but cannot widen the source's rules. If IAM is absent or fails, serve only approved low-risk public help within the app area. Do not treat a failed check as an allow decision.
 
 ### Finding the right topic
 
@@ -271,13 +294,15 @@ Help owns the reading layout, the menus and all Help controls. A source must not
 
 Make the title, main task and next action clear at a glance. Keep reading widths and line spacing comfortable. Use space well, but do not crowd the page. Show the same meaning in light, dark and high-contrast modes. Do not rely on colour or icons alone.
 
-### 9.2 Entry points across the app
+### 9.2 Single Help button
 
-Offer a global Help action in the top toolbar and a Help Centre link in the main navigation. The host picks the slots and routes through the one public composition operation. Help supplies the controls and links. Use the active context rules in Section 8 for the global action. The optional key shortcut invokes the same action.
+Place one Help button at the top right of the top navigation bar. Use the same position and appearance in public and signed-in areas. The host supplies the toolbar slot through the one composition operation. Help owns the button and its action. Keep it easy to reach at all supported widths.
 
-Place local Help controls next to the field, action, section or error they explain. Use a clear name, such as Help with severity. An icon may sit beside the name or serve as a compact control with an accessible name and a visible or focus-triggered label. Do not make help depend on hover. The shared UI slot keeps the source free of a Help import.
+Do not add a Help item to the main menu or separate Help buttons beside fields, actions, sections or errors. Sources declare context keys, not Help controls. A key shortcut may invoke the same toolbar action; it is not a second visible button.
 
-Show Help only for enabled features and permitted topics. If a local topic is absent, omit its optional control or offer a safe link to the Help Centre where appropriate. With Help off, remove its controls and routes. Keep all essential labels, task notes and error fixes in the source screen.
+The button opens the best permitted guide for the current context in the Help panel. If no guide fits, it opens the permitted Help Centre. The panel offers search, browse and a full-page view from within Help. Internal article links and approved error correction references may lead to a topic; they are not extra Help launch buttons.
+
+The button stays in the same place as a user signs in or out. Only the set of allowed topics changes. With Help off, remove the button and Help routes. Keep vital labels, task notes and error fixes in the source screen.
 
 ### 9.3 Standard views and layouts
 
@@ -289,8 +314,8 @@ Use the following views in every host. The layout fits the space it has, not jus
 | Search results | Show the query, scope and filters, then the ranked list. Each hit has a title, short extract, source and language when relevant. Provide page controls and a way to clear filters. |
 | Article | Show the title, short summary, source, release and language. Place the body below these. Offer contents and section links, a back action and related guides. |
 | Context panel | Open help beside the current task. Show a Help heading, close action, search box, topic path and article. Offer back and forward and a link to the full page. |
-| Inline help | A short note or disclosure beside a control. Link to a full guide if more detail is needed. |
-| Error help | An approved guide link beside the safe error and its immediate fix. Do not read raw errors. |
+| Inline help | Short notes within the Help view for the active field or action. No separate Help button on the source screen. |
+| Error help | Show the approved guide for the active error in Help. The source retains its safe error and immediate fix. Do not read raw errors. |
 | Guided help | Show the current step, progress, task note, target when present, back, next and exit. Offer the full text guide. |
 | Coverage | A read-only workspace with source, release, language, gaps, broken links and provider state. Show summary counts and a filterable list. Link to the source or the permitted Publisher editor. |
 
@@ -298,7 +323,7 @@ The Help Centre builds its own menu and subject groups from the checked topic li
 
 On wide views, place the subject menu beside the main reading area. Where useful, place the article contents beside the body. On small views, let the menu and contents fold away behind labelled controls. Do not hide any permitted task or link. The context panel may dock and resize on wide views. On small views it may become a dialog or a full page. Keep the source task in place.
 
-Use a short disclosure for a simple note, a non-modal popover for brief help, a panel for more detail and a full page for long guides. Choose by content and space. The user can open the full article or close the view. Use Logging as the visual guide for the coverage workspace, but do not import its screens.
+Within Help, use a short disclosure for a simple note, a non-modal popover for brief help, a panel for more detail and a full page for long guides. Choose by content and space. The user can open the full article or close the view. Use Logging as the visual guide for the coverage workspace, but do not import its screens.
 
 ### 9.4 One way to render content
 
@@ -340,7 +365,7 @@ Use at least two independently composed source artefacts and host help. Include 
 
 Check all the standard views at the widths set by the Presentation Standard, on desktop, tablet and mobile. Check light, dark and high contrast. Check keyboard, touch, zoom, screen reader use, reduced motion, long translations and right-to-left text. Verify WCAG 2.2 AA and criterion 3.3.5. A visual review alone does not prove access or safety.
 
-Check global and local entry points, generated menus, search, focus, back and forward, copied links and print. Resize an open panel and keep the topic and source task. Change context and language and ensure old replies do not reopen the view. Check the user can finish or leave guided help without the app doing the task for them. Check no Help control or route remains when Help is off. Check loss of access clears protected text, links and state.
+Check one Help button at the top right in public and signed-in areas, with no other Help launch buttons or menu item. Check context capture before toolbar focus moves, generated menus, search, focus, back and forward, copied links and print. Resize an open panel and keep the topic and source task. Change context and language and ensure old replies do not reopen the view. Check the user can finish or leave guided help without the app doing the task for them. Check no Help control or route remains when Help is off. Check loss of access clears protected text, links and state. Test a visitor, signed-in user, staff member, admin, developer and operator using distinct IAM grants. Test both app areas, tenant switches, expiry, revoked rights, assurance changes and IAM outages. A public view must never show protected or higher-risk help, even for a signed-in developer. Search, counts, direct links, assets and late replies must not leak hidden topics.
 
 Complete independent host acceptance first. Then review the same views in the application test template. Obtain owner approval of the visual quality, uniform look and interaction before release. No new host-specific Help screen or adapter may be used to pass acceptance.
 
@@ -457,9 +482,9 @@ Use the engineering, composition, security, privacy, TypeScript and Nuxt standar
 | Release compatibility | A compatible upgrade changes the corpus with no consumer source edits; rollback matches the application release. Old and incompatible topics never silently resolve. |
 | Context and language | Exact and approved fallback, direct links, aliases, missing contexts, stale translations and locale changes behave as specified. |
 | Discovery | Native search, ranked matches, synonyms, spelling tolerance, scope, safe suggestions, navigation and pagination operate without Publisher or Search; provider failure is clear and does not block native help. |
-| Security | Public package inspection excludes confidential resources; private source delivery and public-only static mode fail safely. Public bundle inspection and real protected reads prove tenant isolation, no hidden result metadata, current access checks and safe withdrawal; test direct links, caches, session expiry and revocation. |
+| Security | Public area exposes only approved low-risk help. Signed-in protected areas enforce current IAM rights, including explicit developer and operator permissions. Public package inspection excludes confidential resources; private source delivery and public-only static mode fail safely. Public bundle inspection and real protected reads prove tenant isolation, no hidden result metadata, current access checks and safe withdrawal; test direct links, caches, session expiry and revocation. |
 | Presentation | Pass all checks in Section 9.6. Use the same renderer, generated menus and controls for all sources. Prove the host needs no Help-specific screens or adapters. |
-| Active context | Explicit and global actions resolve correctly across focus, navigation, multiple registrations and removal; optional controls vanish without Help and stale responses never reopen a view. |
+| Active context | The single toolbar button resolves the last valid source context across focus, navigation and removal. It vanishes without Help. Stale responses never reopen a view. |
 | Content quality | Required topic structures, minimum coverage, translated revision checks, assets, orphan and broken references are checked; optional feedback has no mandatory storage. |
 | Guided and error help | No automatic business action; missing targets recover to text or stop; normal error guidance remains usable without Help. |
 | Operations | Diagnostic failure is isolated, coverage and readiness are accurate, sensitive content is not logged, required Audit evidence is handled safely and numeric limits hold for representative load. |

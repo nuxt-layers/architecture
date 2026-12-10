@@ -68,12 +68,12 @@
     {
       "id": "contextual-help",
       "type": "presentation",
-      "description": "Contextual panels and error assistance."
+      "description": "Contextual panel and error assistance launched from the single top-right Help button."
     },
     {
       "id": "inline-help",
       "type": "presentation",
-      "description": "Accessible field and action explanations."
+      "description": "Field and action explanations inside the uniform Help view."
     },
     {
       "id": "guided-assistance",
@@ -104,6 +104,11 @@
       "id": "help-resource-compiler",
       "type": "service",
       "description": "Framework-independent compiler of versioned public resource contributions into a safe derived corpus."
+    },
+    {
+      "id": "help-toolbar-entry",
+      "type": "presentation",
+      "description": "Single top-right Help button with context and IAM-aware topic selection."
     }
   ],
   "requires": [
@@ -130,9 +135,9 @@
     {
       "id": "authorisation",
       "optional": true,
-      "rationale": "Current protected topic access",
+      "rationale": "Current source-declared permissions, risk and scope for protected help",
       "scope": "Protected help",
-      "absenceMode": "Public-only mode; protected requests denied."
+      "absenceMode": "Only approved low-risk public help; protected requests denied."
     },
     {
       "id": "publisher",
@@ -195,6 +200,27 @@
       "rationale": "Accountable evidence for applicable privileged Help operations",
       "scope": "Privileged operations requiring evidence",
       "absenceMode": "Refuse affected operations when evidence is mandatory; public help remains available."
+    },
+    {
+      "id": "authentication",
+      "optional": true,
+      "rationale": "Trusted session and assurance facts through host IAM ports",
+      "scope": "Protected help",
+      "absenceMode": "Only approved low-risk public help."
+    },
+    {
+      "id": "identity",
+      "optional": true,
+      "rationale": "Trusted principal and tenant scope through host IAM ports",
+      "scope": "Protected help",
+      "absenceMode": "Only approved low-risk public help."
+    },
+    {
+      "id": "iam-integration",
+      "optional": true,
+      "rationale": "Optional composed caller resolution and access decision ports; no duplicate IAM ownership",
+      "scope": "Host-selected IAM composition",
+      "absenceMode": "Use equivalent host-supplied public IAM contracts or public-only help."
     }
   ],
   "relationships": [
@@ -262,6 +288,21 @@
       "target": "audit",
       "type": "interface-consumption",
       "rationale": "Required evidence through the public Audit intake where applicable."
+    },
+    {
+      "target": "authentication",
+      "type": "interface-consumption",
+      "rationale": "Trusted session and assurance facts through host IAM ports"
+    },
+    {
+      "target": "identity",
+      "type": "interface-consumption",
+      "rationale": "Trusted principal and tenant scope through host IAM ports"
+    },
+    {
+      "target": "iam-integration",
+      "type": "interface-consumption",
+      "rationale": "Optional composed caller resolution and access decision ports; no duplicate IAM ownership"
     }
   ],
   "governingDecisions": [

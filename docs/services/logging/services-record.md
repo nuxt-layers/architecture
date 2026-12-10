@@ -313,7 +313,7 @@ Preserve original identities and provenance, record the importing principal and 
 
 Imported diagnostics may support authorised reporting and Audit assessment through public queries and exports. They do not become independent Audit evidence or prove original business outcomes. Operational database backup and restoration remain Infrastructure responsibilities.
 
-## 4. Roles, Permissions and Data Protection
+## 4. Roles, permissions and data protection
 
 Apply the [Security](../../standards/security-standard.md), [Privacy](../../standards/privacy-standard.md) and [Identity and Access](../../standards/identity-and-access-standard.md) standards.
 
@@ -416,9 +416,9 @@ The root `CONTRACT.md` specifies configuration property names, types, defaults, 
 
 Maintain one authoritative, versioned implementation definition for each public schema, operation, permission, configuration setting and error code, aligned with this conceptual design and governing standards. Derive TypeScript types, runtime validation, permission registration, transport mappings, machine-readable API documentation and the corresponding parts of `CONTRACT.md` from those definitions wherever practical; verify consistency where generation is impractical. Publish consumer-facing definitions through public package exports and compatible interface documentation. Documentation must explain semantics, limits and composition without duplicating independently maintained normative definitions.
 
-Use the standard Nuxt `app/`, `server/` and `shared/` structure. Keep the compiled core independent of Nuxt and Vue ([ADR-0009](../../decisions/ADR-0009-headless-capability-layers.md), [ADR-0019](../../decisions/ADR-0019-framework-independent-software-architecture.md)).
+Use the standard `app/`, `server/` and `shared/` source structure according to runtime responsibility, with root resource directories under the Capability Standard §3. Keep the compiled core independent of Nuxt and Vue ([ADR-0009](../../decisions/ADR-0009-headless-capability-layers.md), [ADR-0019](../../decisions/ADR-0019-framework-independent-software-architecture.md)).
 
-## 6. Optional Graphical User Interface (GUI) (LOG-07)
+## 6. Presentation, help and internationalisation (LOG-07)
 
 ### Embeddable presentation
 
@@ -439,6 +439,8 @@ Each screen presents its permitted scope, observation time, coverage and freshne
 Protected commands show target scope, purpose, consequences, applicable preservation constraints, required assurance and approval before submission. Use explicit confirmation for consequential changes, stable request identity and revision checks. Show pending, completed, refused, blocked, unavailable and uncertain outcomes; track authorised results with bounded refresh and allow safe reconciliation rather than blind resubmission. Recheck access before displaying results or downloading data.
 
 ### Help and internationalisation resources
+
+Help and interface message contributions remain independently applicable when presentation is disabled. Publish native resources and stable message references through their public contribution interfaces; headless diagnostic processing must not load presentation or translation machinery.
 
 Apply [ADR-0011](../../decisions/ADR-0011-content-rich-text-help-and-internationalisation.md), particularly sections 6 and 8–11, and the Presentation Standard. Logging owns the meaning, accuracy, stable identifiers, wording, translations and release compatibility of its native resources. Maintain the following separate directories in the Logging repository.
 

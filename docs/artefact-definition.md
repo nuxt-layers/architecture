@@ -48,6 +48,12 @@ Use the following column headings where the corresponding information applies. I
 |---|---|---|---|
 | Intended operation | Mapping or not applicable | Required authority or not applicable | Intended input and qualified output |
 
+For an artefact whose public operations are entirely in-process and have no artefact-owned permission requirements, use the simplified table below. Omit the HTTP column when no HTTP interface exists and the Permission column when no artefact-owned permission applies. Retain applicable columns for mixed interfaces; mark individual inapplicable cells only where needed. Caller-owned trust and disclosure constraints remain explicit in the operation inputs or accompanying rules.
+
+| Typed operation | Input → Output |
+|---|---|
+| Intended operation | Intended input and qualified output |
+
 Include all intended public operations; do not imply HTTP support or IAM grants where they are not required. Describe scope, validation, outcome and failure semantics alongside the table. Conceptual identifiers and types do not establish shipped exports or exact implemented signatures.
 
 **GUI screen definitions**

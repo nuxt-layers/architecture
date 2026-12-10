@@ -109,6 +109,11 @@
       "id": "help-toolbar-entry",
       "type": "presentation",
       "description": "Single global top-right Help button alongside optional contextual access points."
+    },
+    {
+      "id": "help-http-api",
+      "type": "http-api",
+      "description": "Optional read-only HTTP mapping of the public typed Help service, with the same IAM decisions and safe outcomes."
     }
   ],
   "requires": [

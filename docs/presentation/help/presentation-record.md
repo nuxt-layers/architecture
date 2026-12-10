@@ -179,26 +179,70 @@ A source may define an extension point. It states which extra links or view chan
 
 ## 7. Public contract and integration
 
-The following are planned interfaces, not claims of shipped APIs.
+### Primary typed service and transport mapping
 
-| Interface | Input and purpose | Result |
-|---|---|---|
-| Resource contribution | Source manifest, context and topic data; discover and check a release | Validated corpus or bounded validation findings |
-| Compose Help | Selected contributions, trusted host context, locale and policy, optional providers and presentation placement | Ready service or explicit readiness failure |
-| Resolve context | Stable context key, trusted installed release and effective request scope | Exact or approved fallback topic; otherwise safe absence or failure |
-| Retrieve topic | Topic ID and optional section/language choice | Authorised safe tree, title, links and provenance or safe absence |
-| Browse topics | Scoped category, page and language | Permitted categories, topics, breadcrumbs and bounded next page |
-| Search help | Bounded query, language, filters and page | Ranked permitted hits, safe snippets, source and completeness state |
-| Read coverage and status | Authorised diagnostic request | Scoped missing contexts, broken links, language coverage, active release and provider health |
-| Present Help | Public components and entry points | Help Centre, article, contextual panel, inline and guided help, and coverage view |
+Expose a framework-independent TypeScript `HelpService` through composition. Bind trusted caller facts and scope on each call. Never keep one user's rights in a shared service. All reads return promises of typed results, including safe absence and failure states. Asset reads may return a bounded stream. The names below define the planned contract, not shipped APIs.
 
-| Additional interface | Input | Result |
-|---|---|---|
-| Active context | Key, parent, scope and lifecycle change | Register, update or release context; open Help or resolve the current key |
-| Compiler | Declared files, reader and schema version | Checked corpus or bounded findings |
-| Search projection | Trusted scope and eligible source facts | Approved index fields, revision, access and withdrawal facts |
-| Error definitions | Source-owned error facts | Stable code, safe message and approved correction reference |
-| Publisher document type | Help topic fields and rules | Reusable document type for the public Publisher registration contract |
+The optional HTTP API uses the same service. Paths in the table are relative to `/api/help`. Help owns the routes, schemas, checks and adapters. The host may turn off HTTP when no remote or browser client needs it. The standard GUI needs a safe server read path for protected help. Do not expose the server corpus to the browser as a substitute for that path.
+
+| Typed operation | HTTP method and path | Permission | Input → Output |
+|---|---|---|---|
+| resolveContext | GET /context | Topic access | ContextQuery → ContextResult: exact, fallback or safe absence |
+| listTopics | GET /topics | Topic access for each result | TopicQuery → Page of TopicSummary |
+| getTopic | GET /topics/:id | Topic access | TopicRequest → TopicView or safe absence |
+| listCategories | GET /categories | Topic access for each result | CategoryQuery → Page of CategoryView |
+| searchHelp | GET /search | Topic access for each result | SearchQuery → SearchPage with match and completeness state |
+| getGuide | GET /guides/:id | Topic and step access | GuideRequest → GuideView or safe absence |
+| getAsset | GET /assets/:id | Topic and asset access | AssetRequest → permitted AssetContent or safe absence |
+| getCoverage | GET /coverage | help.coverage.read | CoverageQuery → CoveragePage with scoped gaps and counts |
+| getStatus | GET /status | help.status.read | StatusQuery → StatusView with scoped readiness and provider state |
+| getAccess | GET /access | Public or current IAM scope; no extra grant | AccessQuery → AccessView for permitted Help surfaces |
+
+### Permissions and shared types
+
+Topic access means the source's public audience rule or its declared IAM permission for that topic and scope. It is not a new blanket read grant. Check guide steps and assets against their own rules as well. A list, count or search must not expose a topic the caller cannot read. Filter before ranking, counting and paging. Apply the same rules to direct calls and HTTP calls.
+
+Help declares `help.coverage.read` for coverage and `help.status.read` for operational status. These grants do not give access to all sources or private topics. Check the relevant source scope and any mandatory Audit evidence before disclosure. Developer and operator topics still need their own source-declared IAM grants. The access view gives only the allowed Help surfaces and actions, not hidden topic IDs, raw policy or a copy of the user's roles. It does not grant rights to later reads.
+
+| Type | Meaning |
+|---|---|
+| ContextQuery | Context key and optional language |
+| TopicQuery | Optional source, category, type and language; page size and cursor |
+| TopicRequest | Stable source-scoped topic ID; optional section and language |
+| CategoryQuery | Optional parent or source and language; page size and cursor |
+| SearchQuery | Bounded text, optional source, category, type and language; page size and cursor |
+| GuideRequest | Stable guide ID and optional language |
+| AssetRequest | Stable asset ID and its topic or guide ID; optional language |
+| CoverageQuery | Requested scope, source, release, language and gap filters; page size and cursor |
+| StatusQuery | Requested scope and optional source |
+| AccessQuery | Requested app area and workspace scope, subject to trusted server facts |
+| Page | Permitted items, bounded next cursor and completeness state |
+| TopicView | Safe tree, permitted links and assets, title, summary, language and release facts |
+| GuideView | Permitted guide steps, text alternative, safe links and current step access state |
+| AssetContent | Safe media type, bounded bytes or stream; no private file path |
+| AccessView | Current permitted Help modes and controls; no hidden resources |
+
+A requested scope, area or language is a hint. The server checks it against the trusted context. Bind page cursors to the query, release and authorised scope. Use stable order and reject stale or mismatched cursors. Never put raw search text in logs, analytics or shared cache keys. Protect query strings at the host and proxy as well. Protected responses use private, no-store caching rules. Recheck rights before sending each result or asset.
+
+Use HTTP 200 for a valid read, including an empty list or a normal context miss; 400 for bad input; 401 for missing sign-in on a known protected operation; 403 for a denied known operation; 404 when a missing or denied resource must look the same; 409 for a disclosed version conflict; 429 for rate limits; 503 for an unavailable required provider; and 500 for an internal fault. Never use a status or body that reveals a hidden topic. Use Help's safe error codes and Error Normalisation's RFC 9457 formatter for error responses. Normal absence and approved fallback remain typed result states. The caller owns no new error handling rules.
+
+### Other public interfaces
+
+The following operations are not general HTTP endpoints. Build work, host composition and view state do not need remote calls. Native Help has no create, edit, delete or publish endpoints.
+
+| Typed operation | HTTP method and path | Permission | Input → Output |
+|---|---|---|---|
+| composeHelp | None — host composition | Trusted host | CompositionInput → HelpService or readiness failure |
+| compileResources | None — build or trusted host | Trusted build or host | ResourceInventory and reader → checked corpus or findings |
+| validateResources | None — build or trusted host | Trusted build or host | ResourceInventory → bounded validation findings |
+| registerContext / updateContext / releaseContext | None — local view state | Current view; no access grant | Context key, parent and scope → local state |
+| resolveActiveContext / openHelp | None — local view state | Same topic access on read | Current or explicit key → Help view or safe absence |
+| getIndexProjection | None — trusted provider port | Approved Search registration and source access | Scoped request → permitted index fields and revision or withdrawal facts |
+| getErrorDefinitions | None — public TypeScript export | Trusted source use | Version → Help error catalogue |
+| getHelpDocumentType | None — trusted Publisher port | Approved host composition | Version → reusable help document type |
+| presentHelp | None — public presentation interface | Same topic or diagnostic access | View configuration → shared Help components |
+
+Source resource declarations remain public package data, not a remote registration command. The root `CONTRACT.md` must define the exact exported types, signatures, wire schemas, bounds, stable error codes and compatibility rules. All these interfaces share the same checks and core logic. Do not add host-specific API handlers.
 
 A result names the source, topic, installed release, valid version, content revision, requested and actual language, match type and safe link. For a published article, include its Publisher ID and confirmed revision. Do not expose private paths, hidden facts or raw errors.
 
@@ -490,6 +534,7 @@ Use the engineering, composition, security, privacy, TypeScript and Nuxt standar
 | Operations | Diagnostic failure is isolated, coverage and readiness are accurate, sensitive content is not logged, required Audit evidence is handled safely and numeric limits hold for representative load. |
 | Specialisation and lifecycle | Approved host extensions retain provenance; unauthorised overrides fail; emergency suppression survives fallback and rollback; source patch releases replace the corpus atomically. |
 | Replaceability | Supported old schemas convert safely, unsupported safety fields fail closed, and an alternative processor supplies the same engine without framework dependencies. |
+| API parity | Direct typed and HTTP reads return the same permitted data and safe outcomes. Check all routes, protected assets, permission scope, pagination, limits and private response caching. Disable HTTP without breaking headless use. |
 | Independent integration | Public contract alone supports headless and Nuxt consumers; the full composition fits 50 lines. Independent acceptance precedes actual application integration and owner visual approval. |
 
 Prove the core builds and runs with no Nuxt installed. Check compilation, lookup, search and protected reads. Prove the Nuxt layer apart. Check that packages supply files on their own and that the app stays within its composition budget. Check the safe trees, private files, and compatible upgrades. Obtain owner visual approval in the actual host after independent acceptance. Choose a content tool only when it passes these checks.

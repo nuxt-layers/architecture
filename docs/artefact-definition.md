@@ -24,7 +24,13 @@ Start with the artefact title and a concise summary of its purpose. Use the seve
 | 6. Presentation, help and internationalisation | Applicable presentation and embedding, navigation, routes, screen behaviour, permissions and accessibility. Independently define applicable native help and interface message resources, ownership and contribution under ADR-0011. State non-applicability separately for presentation, help and internationalisation. |
 | 7. Acceptance criteria | Observable functional, architectural, contractual, security, operational and presentation outcomes, including independent consumption and applicable real-provider and host composition requirements. |
 
-Identify applicable governing standards and accepted ADRs where they inform requirements. Preserve existing approved requirement identifiers and decision references. Use the governing hierarchy to resolve conflicts; do not silently discard requirements or change accepted decisions. Record genuine unresolved decisions explicitly and reconcile the descriptor when conceptual relationships change.
+Identify applicable governing standards and accepted ADRs where they inform requirements. Preserve existing approved requirement identifiers and decision references. Use the governing hierarchy to resolve conflicts; do not silently discard requirements or change accepted decisions. Record genuine unresolved decisions explicitly.
+
+### Mandatory descriptor reconciliation
+
+A conceptual design review is incomplete until the canonical record and its `artefact.json` agree. In the same pull request, review and reconcile identity, kind, classification, ownership, design path, public interface identifiers (including applicable native help and internationalisation contributions), required and optional contracts and absence modes, relationships, governing decisions, unresolved relationships, implementation and deployment classifications, and presentation applicability. Preserve existing compatible discovery identifiers; do not add artificial interfaces, resources or dependencies. If no descriptor change is needed, record that conclusion and its basis in the pull request.
+
+Validate the descriptor against the adopted conceptual schema and the governing catalogue, including referenced accepted ADRs and interface owners. Regenerate the architecture index using `scripts/architecture-index.mjs --write` (invoked with Node.js) when its projection changes; verify the generated index and descriptor consistency through the repository checks. Submit the design, applicable descriptor and derived index changes together for owner approval. Keep review evidence in the pull request, not in the conceptual descriptor. This is a conceptual completion condition, not implementation or operational acceptance.
 
 ### Standard tables
 

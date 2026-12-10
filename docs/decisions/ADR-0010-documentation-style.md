@@ -8,7 +8,7 @@
 **Amended:** 2026-11-04: an application's `RESOURCES.md` also records its hosting and storage providers (ADR-0014)  
 **Amended:** 2026-11-13: use conventional summaries only where useful  
 **Amended:** 2026-11-25: conceptual descriptors, generated indexes and separate development evidence  
-**Proposed amendment:** 2026-12-10: standard conceptual artefact design format (subject to owner approval)
+**Amended:** 2026-12-10: standard conceptual artefact design format
 
 > **Summary:** every document should be quick to read and hard to misread, and should stay true without being edited. Brevity comes first. Verified external reference pins and changing status stay in their designated files; live development dependencies follow ADR-0008.
 
@@ -57,7 +57,7 @@ Every other document refers to an external document by its entry in `RESOURCES.m
 
 ## Conceptual artefact designs
 
-Every software artefact follows the seven-section conceptual design format and applicable content and table requirements in the [Artefact Definition](../artefact-definition.md#conceptual-design-specification). The format applies to all six artefact kinds under ADR-0019. It standardises the specification, not the implementation or deployment. Apply each section proportionately; explain non-applicability rather than inventing functionality. Preserve accepted requirements and the distinction between intended design and implemented contracts under ADR-0004.
+Every software artefact follows the seven-section conceptual design format and applicable content and table requirements in the [Artefact Definition](../artefact-definition.md#conceptual-design-specification). The format applies to all six artefact kinds under ADR-0019. It standardises the specification, not the implementation or deployment. Apply each section proportionately; explain non-applicability rather than inventing functionality. Preserve accepted requirements and the distinction between intended design and implemented contracts under ADR-0004. Complete descriptor and derived index reconciliation as required by the Artefact Definition before owner approval.
 
 ## Adopting it
 

@@ -114,6 +114,16 @@
       "id": "help-http-api",
       "type": "http-api",
       "description": "Optional read-only HTTP mapping of the public typed Help service, with the same IAM decisions and safe outcomes."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Version-compatible native Help guidance, metadata, stable context identifiers and language variants owned by Help itself, resolved through the same engine and access rules as other source contributions."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Version-compatible namespaced Help interface message catalogues and translations for standard views, controls, states, accessible announcements and error references, assembled independently of Help by the host."
     }
   ],
   "requires": [
@@ -312,8 +322,10 @@
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0004",
     "ADR-0008",
     "ADR-0009",
+    "ADR-0010",
     "ADR-0011",
     "ADR-0012",
     "ADR-0016",

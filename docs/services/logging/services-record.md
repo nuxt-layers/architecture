@@ -18,7 +18,7 @@ All interactions use documented public interfaces or declared host-supplied port
 
 Routine diagnostics must not make business operations wait for Logging persistence, remote communication, destination delivery or recovery. Logging failure or saturation must not block or undo an otherwise permitted business operation. Mandatory security and Audit controls retain their own independent guarantees.
 
-| Responsibility outside Logging | Owner |
+| Responsibility outside the artefact | Owner |
 |---|---|
 | User and artefact identities, tenant hierarchy and registration | Identity; host composition |
 | Trusted caller and producer identity | Authentication |
@@ -111,7 +111,7 @@ Associate each Logging-owned observation with its own time evidence at the point
 
 Logging creates the record from the validated input and trusted context. Original diagnostic content and provenance are immutable after acceptance except for authorised data-protection transformations and disposal. Protect against unauthorised alteration with authenticated integrity protection and verify integrity before use; restrict suspect records and report discrepancies. Record lifecycle transitions separately, retaining only lawful evidence of transformations and disposal.
 
-| Field | Type | Authority and contents |
+| Field | Type | Contents |
 |---|---|---|
 | id | opaque ID | Logging-generated record identity |
 | recordVersion | integer | Logging record schema version, initially 1 |

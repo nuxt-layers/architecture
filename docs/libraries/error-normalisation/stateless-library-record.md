@@ -1,8 +1,6 @@
 # Error Normalisation
 
-**Summary:** Error Normalisation turns source-owned error facts into consistent, safe public and diagnostic results without taking over source decisions.
-
-## 1. Purpose and ownership
+## Purpose, justification and ownership
 
 Errors can take many forms. This library gives them a common shape. It helps callers show safe messages and prepare useful details for diagnosis.
 
@@ -10,64 +8,30 @@ A caller is the code that uses the library. A source is the owner of the work th
 
 The library holds no state. It runs as part of the caller's code. It owns no records, stores or services. It has no GUI. It needs no runtime dependencies, settings, startup calls or permissions.
 
-The library owns common error shapes, checks, classification, safe views, retry advice, framework-independent formatting and bounded message and correlation references.
-
-| Responsibility outside the artefact | Owner |
+| Library owns | Source or host owns |
 |---|---|
-| Source codes and their meaning, approved mappings, access and disclosure decisions | Source |
-| HTTP status selection, route handling, message wording and framework response construction | Source or host |
-| Trusted identity, tenant scope, time, outcome, recovery, idempotency and reconciliation | Source or host |
+| Common error shapes, checks, classification, safe views and retry advice | Source codes and their meaning, approved mappings, access and disclosure decisions |
+| Reusable, framework-independent error formatting | HTTP status selection, route handling, message wording and framework response construction |
+| Bounded message and correlation references | Trusted identity, tenant scope, time, outcome, recovery, idempotency and reconciliation |
 
 The library does not retry work, undo changes, send messages or create logs, audit evidence, reports, metrics or events. It does not manage incidents, look up secrets or decide if a change took effect. It does not translate text. No other artefact or infrastructure resource is required.
 
-### Governing standards
-
-Every implementation must comply with the accepted architectural decisions and all applicable requirements of the [Architecture](../../standards/architecture-standard.md), [Engineering](../../standards/engineering-standard.md), [Security](../../standards/security-standard.md), [Privacy](../../standards/privacy-standard.md), [Composition](../../standards/composition-standard.md) and [TypeScript Package](../../standards/typescript-package-standard.md) Standards. Shared requirements of the [Capability Standard](../../standards/capability-standard.md) apply where relevant to a stateless library.
-
-HTTP Problem Details must conform to [RFC 9457](../../../RESOURCES.md#rfc-9457) and [RFC 9110](../../../RESOURCES.md#rfc-9110). Apply the relevant error-handling controls in [OWASP ASVS V16](../../../RESOURCES.md#owasp-asvs-500-v16), including the applicable assurance level under the Security Standard. Consumers must follow the [Presentation Standard](../../standards/presentation-standard.md) and [WCAG 2.2](../../../RESOURCES.md#wcag-22), including the applicable Level A and AA requirements for error identification (3.3.1), error suggestion (3.3.3), error prevention (3.3.4) and status messages (4.1.3). The library provides safe message and field references, approved parameters and known correction references to support accessible error handling. Consumers own accessible text, announcements and safeguards for submissions. Any telemetry consumer must follow the applicable [OpenTelemetry error conventions](../../../RESOURCES.md#opentelemetry-error-recording). Other applicable external standards and guidance are maintained in [RESOURCES.md](../../../RESOURCES.md).
-
-## 2. Functional design and lifecycle
-
-All calls must be synchronous. They return values, not promises. Do not start jobs, call services, read files or use a clock. Do not change inputs or shared state.
-
-The same inputs must give the same result. One call must not affect the next. Do not run code passed in by a caller. Do not read any raw error, even when it has a complex form.
-
-Set limits on the work done and the size of each result. Publish the limits in the public contract and through the package root. Preserve the current supported bounds for schema version 1.
-
-| Input | Bound or rule |
-|---|---|
-| Catalogue | Up to 256 definitions in a dense list, including an empty list. |
-| Tokens | 1–96 ASCII characters; start with a letter or digit; then letters, digits, underscore, dot, colon or hyphen. |
-| Token use | Source, revision, codes, message and correction keys, field and opaque references, parameter names and string values. |
-| Message parameters | Up to 16 distinct named entries; each value is a token, safe integer or boolean. |
-| HTTP response text and URI references | Explicit finite limits in the public contract; no arbitrary data or nested extensions. |
-
-Reject values that fall outside the limits. Do not coerce input types. Read only own data properties. Do not execute getters, traverse prototypes or serialise without bounds. Never inspect raw errors, even proxies, cyclic objects, nested causes or aggregate errors. Trusted policy must be plain data; proxies are outside that trust boundary. Return new bounded data rather than pass through caller objects.
-
-Do not repeat work for no good reason. A checked list of rules may be used again if it cannot change. Do not add a shared store, hidden state or a need for outside code. Use the simplest way to keep work within the limits.
-
-Keep codes and their meaning stable. Detect versions that are not supported. The public contract defines all supported calls, inputs, results, limits, runtimes and compatibility rules. Keep the existing bounded catalogue, token and parameter checks. Changes to limits must preserve safe use and compatible callers. The library supports Node and browser use without a framework. A safe change inside the library must not force callers to change their code or data. Preserve existing public values, result fields and compatible calls; new optional fields must not change default results.
-
-There is no persistent state, background lifecycle, provider recovery or data retention within the library.
-
-## 3. Public interfaces
-
-### Information model
+## Information model
 
 A catalogue is a list of error rules from one source. It has a schema version, source name and mapping revision. Each rule links an input code to a stable code, category, message key and retry hint. These fields are required. Severity, field and correction message key are optional. A source owns the meaning of its codes and chooses the mapping revision. A stable code is scoped to its source.
 
-| Field | Type | Contents |
-|---|---|---|
-| Input code | token | A code that the source has selected from a trusted definition or approved provider mapping. |
-| Stable code | token | A name for the error whose meaning must not change within a compatible contract. |
-| Category | enum | A common class of error. |
-| Message key | token | A reference to text that the caller may translate. |
-| Severity | optional enum | Optional indication of importance: info, warning, error or critical. |
-| Field | optional token | Optional safe reference to a field that needs attention. |
-| Correction message key | optional token | Optional reference to a known, source-approved way to correct the error. |
-| Outcome | enum | What the source knows about the work. |
-| Retry hint | enum | Advice only: yes, no, conditional or unknown. |
-| Correlation and cause | optional opaque tokens | Optional opaque references supplied by the source. They do not grant access. |
+| Information | Meaning |
+|---|---|
+| Input code | A code that the source has selected from a trusted definition or approved provider mapping. |
+| Stable code | A name for the error whose meaning must not change within a compatible contract. |
+| Category | A common class of error. |
+| Message key | A reference to text that the caller may translate. |
+| Severity | Optional indication of importance: info, warning, error or critical. |
+| Field | Optional safe reference to a field that needs attention. |
+| Correction message key | Optional reference to a known, source-approved way to correct the error. |
+| Outcome | What the source knows about the work. |
+| Retry hint | Advice only: yes, no, conditional or unknown. |
+| Correlation and cause | Optional opaque references supplied by the source. They do not grant access. |
 
 The public types use the following stable values.
 
@@ -96,22 +60,20 @@ The public types use the following stable values.
 
 A timeout or a status code cannot prove that a change took effect. Nor can it prove that it did not. Only the source can make such a claim. If a source needs more detail, it retains that detail in its own contract.
 
-### Public operations
+## Conceptual public contract: inputs and outputs
 
 The caller uses the public package. Each call returns its result at once. There is no need to set up a service or start a job.
 
-The operation labels describe intended functions, not exact exported TypeScript symbols. All calls are local and synchronous; permission decisions remain with the trusted caller.
-
-| Typed operation | HTTP method and path | Permission | Input → Output |
-|---|---|---|---|
-| Validate and resolve definitions | Not applicable | Trusted caller | Catalogue, selected code → lookup state and checked rule, source and revision on match |
-| Classify | Not applicable | Trusted caller | Selected code, catalogue, known facts → lookup result, category and optional severity on match, qualified retry advice and outcome |
-| Normalise | Not applicable | Trusted caller; explicit disclosure per view | Selected code, catalogue, known facts and disclosure choices → versioned lookup result and separate sanitised public and diagnostic views |
-| Sanitise and project | Not applicable | Trusted caller; explicit disclosure per view | Known fields and approved disclosure choices → safe public and diagnostic projections; generic result when disclosure is not allowed |
-| Prepare message references | Not applicable | Trusted caller; approved reference values | Message key, optional field, correction key and parameters → safe reference or generic key; omit invalid values |
-| Qualify retry advice | Not applicable | Trusted caller; no retry authority granted | Definition and explicit source facts → qualified retry hint |
-| Preserve correlation | Not applicable | Trusted caller; separate correlation and cause approvals | Opaque references and disclosure choices → permitted diagnostic references only |
-| Format standard errors | Not applicable; caller owns HTTP | Trusted caller; approved public view and response facts | Public view and explicit response facts → bounded framework-neutral error data, optionally RFC 9457 Problem Details |
+| Function | Why it exists | How it works and what it returns |
+|---|---|---|
+| Validate and resolve definitions | Check that a code has one clear meaning. | Check the whole catalogue and its version before matching a code. Return the lookup state; on a match include the checked rule, source and mapping revision. |
+| Classify | Give the caller a common error type. | Return the lookup result with qualified retry advice and the known outcome. A matched rule includes the category and any severity. |
+| Normalise | Give callers a common result. | Use the selected code and catalogue; return a versioned result with resolution and separate public and diagnostic views. |
+| Sanitise and project | Keep private data out of each view. | Apply approved disclosure rules to known fields. Use a generic result when disclosure is not allowed. Do not copy raw errors. |
+| Prepare message references | Help the caller show useful text. | Check the key, optional field, correction message key and approved parameters. Omit invalid parameters and references. Return a safe reference, or a generic key when invalid. |
+| Qualify retry advice | Avoid unsafe assumptions about retry. | Use the definition and explicit source facts. Never grant permission to retry. |
+| Preserve correlation | Help relate an error to its source work. | Check and include only approved opaque references in the intended view. |
+| Format standard errors | Avoid repeated response formatting in callers. | Build safe, framework-neutral error data from the authorised public view and explicit caller inputs. Support optional RFC 9457 output without owning HTTP transport. |
 
 Normalisation includes sanitisation. One call must return both safe views. Keep the set of calls small. Keep old calls working until a new contract version allows their removal. The old sanitise call must give the same result as the old normalise call. Callers must not repeat the checks or build the same error shapes. The public contract must expose the supported schema version, limits and types.
 
@@ -181,17 +143,31 @@ A caller may ask for an RFC 9457 Problem Details object. The library uses only a
 
 Check types, lengths and URI syntax without fetching any resource. Treat text as plain text and reject unsafe control characters. The caller must approve the meaning and disclosure of every value. Bad formatting inputs yield only a generic problem with type `about:blank`, status 500 and title `Internal Server Error`. The host sends the response using the returned status and `application/problem+json` content type. The library performs no HTTP transport.
 
-## 4. Roles, permissions and data protection
+## Operating behaviour, performance and reliability
 
-Never copy raw error text, stacks, provider data, secrets or private data into a result. Hide the fact that a private item exists by default. Check who may see each field, value or reference. A reference does not give access or grant the right to link data across tenants.
+All calls must be synchronous. They return values, not promises. Do not start jobs, call services, read files or use a clock. Do not change inputs or shared state.
 
-The caller checks access and tenant scope. The library must not make up who acted, when, what took place or who has rights. It does not store personal data or look up secrets. The source may give it a time. The library does not tell the time.
+The same inputs must give the same result. One call must not affect the next. Do not run code passed in by a caller. Do not read any raw error, even when it has a complex form.
 
-No library-owned roles or permissions apply. Disclosure is explicit caller-supplied policy; the library does not authenticate or authorise users.
+Set limits on the work done and the size of each result. Publish the limits in the public contract and through the package root. Preserve the current supported bounds for schema version 1.
 
-## 5. Dependencies and composition
+| Input | Bound or rule |
+|---|---|
+| Catalogue | Up to 256 definitions in a dense list, including an empty list. |
+| Tokens | 1–96 ASCII characters; start with a letter or digit; then letters, digits, underscore, dot, colon or hyphen. |
+| Token use | Source, revision, codes, message and correction keys, field and opaque references, parameter names and string values. |
+| Message parameters | Up to 16 distinct named entries; each value is a token, safe integer or boolean. |
+| HTTP response text and URI references | Explicit finite limits in the public contract; no arbitrary data or nested extensions. |
 
-The package's root `CONTRACT.md` must be sufficient for independent use. Install the package and use its documented root exports. Give it the source's error code, rules and trusted facts. Use only the view that the source has approved. There is no need to set up a Nuxt module, plugin, service or store. Use `shared/` for environment-independent, browser-safe TypeScript source under the Capability Standard §3; use `server/` or `app/` only for applicable runtime-specific responsibilities. Do not use an alternative `src/` source tree. The library must be written entirely in TypeScript. TypeScript is the authoritative source for all library logic and public types. Publish compiled ESM package exports and generated TypeScript declarations at the package root. All compiled files must come from the TypeScript source. Callers must not need to build the library or run package-specific install scripts.
+Reject values that fall outside the limits. Do not coerce input types. Read only own data properties. Do not execute getters, traverse prototypes or serialise without bounds. Never inspect raw errors, even proxies, cyclic objects, nested causes or aggregate errors. Trusted policy must be plain data; proxies are outside that trust boundary. Return new bounded data rather than pass through caller objects.
+
+Do not repeat work for no good reason. A checked list of rules may be used again if it cannot change. Do not add a shared store, hidden state or a need for outside code. Use the simplest way to keep work within the limits.
+
+Keep codes and their meaning stable. Detect versions that are not supported. The public contract defines all supported calls, inputs, results, limits, runtimes and compatibility rules. Keep the existing bounded catalogue, token and parameter checks. Changes to limits must preserve safe use and compatible callers. The library supports Node and browser use without a framework. A safe change inside the library must not force callers to change their code or data. Preserve existing public values, result fields and compatible calls; new optional fields must not change default results.
+
+## Encapsulation and consumer integration
+
+The package's root `CONTRACT.md` must be sufficient for independent use. Install the package and use its documented root exports. Give it the source's error code, rules and trusted facts. Use only the view that the source has approved. There is no need to set up a Nuxt module, plugin, service or store. The library must be written entirely in TypeScript. TypeScript is the authoritative source for all library logic and public types. Publish compiled ESM package exports and generated TypeScript declarations at the package root. All compiled files must come from the TypeScript source. Callers must not need to build the library or run package-specific install scripts.
 
 Keep all shared error rules and tasks in the library. The source keeps its own rules, provider knowledge and rights to make decisions. The host owns its framework and app rules. A host must not copy library rules into its own code. The same calls must work on their own and in a real app.
 
@@ -199,23 +175,14 @@ The capability-specific 50-line ceiling in [ADR-0012](../../decisions/ADR-0012-t
 
 All results go back to the caller. The library has no knowledge of its consumers and does not send results to other systems. The caller decides how to use each approved view and retains responsibility for its own records, actions and obligations.
 
-No runtime dependencies, infrastructure resources, configuration, initialisation, readiness service or shutdown operation are required.
+## Security, privacy and correctness
 
-## 6. Presentation, help and internationalisation
+Never copy raw error text, stacks, provider data, secrets or private data into a result. Hide the fact that a private item exists by default. Check who may see each field, value or reference. A reference does not give access or grant the right to link data across tenants.
 
-Presentation is not applicable: the library has no screens, controls or rendering responsibility. Native user help is not applicable to this headless transformation library; developer integration guidance belongs in root `CONTRACT.md` and `docs/`. Interface message catalogues are not applicable because the library returns message keys and approved references rather than owning user-facing wording. Sources and their presentation owners supply applicable help and message resources, including safe translations for generic fallback and source-approved corrections under ADR-0011. No empty resource directories or presentation dependencies are required.
+The caller checks access and tenant scope. The library must not make up who acted, when, what took place or who has rights. It does not store personal data or look up secrets. The source may give it a time. The library does not tell the time.
 
-## 7. Acceptance criteria
+## Governing standards
 
-| Outcome | Acceptance condition |
-|---|---|
-| Independent consumption | Independent Node and browser consumers use the documented root exports and types from CONTRACT.md alone, without Nuxt, setup calls, runtime dependencies or copied error rules. TypeScript source and generated output conform to the governing directory standard. |
-| Definition and lookup correctness | Whole-catalogue validation, supported versions, duplicates, missing or conflicting rules, limits and recognised, unknown, invalid and incompatible outcomes behave as specified. |
-| Normalisation and disclosure | One preferred call without raw error returns both bounded safe views. Default denial, separate public and diagnostic approvals, optional field, correction, parameters, correlation and cause controls and generic fallbacks preserve the stated trust boundary. |
-| Retry and outcome integrity | All defined outcome and retry combinations preserve source authority and uncertainty; no unsafe retry, rollback or committed-effect claim is inferred. |
-| Bounded deterministic operation | Calls are synchronous, deterministic, non-mutating and bounded; malformed inputs and raw errors do not trigger unsafe reads, getters, traversal, external calls or recursive normalisation. |
-| HTTP formatting | Approved RFC 9457 data and status are returned without transport; invalid formatting inputs yield the defined generic response, with no private text or arbitrary extensions. |
-| Compatibility | Existing compatible calls, values, limits and result fields remain supported, including legacy sanitisation and combined disclosure handling. Unsupported schema versions remain distinguishable. |
-| Accessible downstream use | Approved message keys, parameters, field and correction references support consumer-owned accessible localised error presentation without exposing protected data or requiring the library to translate or render text. |
+Every implementation must comply with the accepted architectural decisions and all applicable requirements of the [Architecture](../../standards/architecture-standard.md), [Engineering](../../standards/engineering-standard.md), [Security](../../standards/security-standard.md), [Privacy](../../standards/privacy-standard.md), [Composition](../../standards/composition-standard.md) and [TypeScript Package](../../standards/typescript-package-standard.md) Standards. Shared requirements of the [Capability Standard](../../standards/capability-standard.md) apply where relevant to a stateless library.
 
-Acceptance uses proportionate evidence in the owning implementation and independent consumer repositories. It does not require a GUI, HTTP listener or operational data provider.
+HTTP Problem Details must conform to [RFC 9457](../../../RESOURCES.md#rfc-9457) and [RFC 9110](../../../RESOURCES.md#rfc-9110). Apply the relevant error-handling controls in [OWASP ASVS V16](../../../RESOURCES.md#owasp-asvs-500-v16), including the applicable assurance level under the Security Standard. Consumers must follow the [Presentation Standard](../../standards/presentation-standard.md) and [WCAG 2.2](../../../RESOURCES.md#wcag-22), including the applicable Level A and AA requirements for error identification (3.3.1), error suggestion (3.3.3), error prevention (3.3.4) and status messages (4.1.3). The library provides safe message and field references, approved parameters and known correction references to support accessible error handling. Consumers own accessible text, announcements and safeguards for submissions. Any telemetry consumer must follow the applicable [OpenTelemetry error conventions](../../../RESOURCES.md#opentelemetry-error-recording). Other applicable external standards and guidance are maintained in [RESOURCES.md](../../../RESOURCES.md).

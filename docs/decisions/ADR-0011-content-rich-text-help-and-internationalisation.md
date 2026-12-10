@@ -1,6 +1,6 @@
 # ADR-0011 — Content, Rich Text, Help and Internationalisation
 
-**Status:** Accepted; 9 December 2026 amendment subject to merge  
+**Status:** Accepted  
 **Date:** 2026-10-21  
 **Amended:** 2026-10-21: plain text is not rich text; `rich-text` is a library, not a layer; the editor is used only where formatting is allowed  
 **Amended and accepted:** 2026-10-22: `ui` draws safe trees; wording keys placed; Profile and Configuration adopt it in their headless releases  

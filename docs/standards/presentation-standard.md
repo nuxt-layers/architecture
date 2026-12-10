@@ -59,6 +59,12 @@ Applications and reusable capabilities MUST keep user-facing text out of domain 
 
 Locale-aware routing and translated metadata SHOULD be supported where public content requires them. An application MAY initially enable only one locale, but its architecture MUST NOT unnecessarily prevent additional locales.
 
+### 3.1 Resource composition
+
+Under ADR-0011, artefacts MUST ship their own namespaced interface messages in `i18n/` and native user help in `help/` where applicable. The application build MUST discover and validate contributions from selected artefacts through public interfaces. Reject namespace collisions and invalid message parameters; detect missing keys, invalid overrides and unsupported locales. Apply explicit host overrides after source defaults. Use a deterministic approved locale fallback and preserve plural and parameter semantics. Consumers MUST NOT copy or register individual messages. Help and internationalisation remain independent. Application composition owns message resource aggregation through its reusable framework integration and the common declaration convention in the Composition Standard; the selected i18n library supplies assembly and formatting. UI owns generic optional presentation slots and lifecycle markers, not Help resolution. Localisation owns translation workflows, not routine catalogue assembly. Help owns its own messages only. Do not require a new service, Help, Localisation or manual host catalogue merging for ordinary internationalisation.
+
+Help content MUST use stable source-scoped identifiers, approved locale variants and release-compatible instructions. The Help artefact defines the resource contract, safe resolution and delivery; sources own content accuracy. Apply WCAG 2.2 criterion 3.3.5 to Help in addition to the AA baseline. Essential labels, instructions and error correction MUST remain available without Help. Restricted resources MUST NOT enter public client bundles.
+
 ## 4. Accessibility
 
 WCAG 2.2 Level AA is the minimum accessibility engineering target for web presentation produced by the ecosystem.

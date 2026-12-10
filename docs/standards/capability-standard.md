@@ -82,11 +82,15 @@ app/                      optional presentation
 server/                   server-only implementation and optional Nuxt adapters
 shared/                   browser-safe, environment-independent contracts
 tests/
-docs/
+docs/                     developer and maintainer documentation
+help/                     native user help, metadata and language variants
+i18n/                     interface message catalogues and translations
 examples/minimal-host/
 nuxt.config.ts
 capability.json
 ```
+
+Under [ADR-0011 §9](../decisions/ADR-0011-content-rich-text-help-and-internationalisation.md#9-resource-directories-and-composition), every artefact that supplies native user help MUST maintain it in the repository-root `/help/` directory; every artefact that owns user-facing interface messages MUST maintain its message catalogues and translations in repository-root `/i18n/`. Artefacts with user-facing presentation MUST provide both applicable resource sets, including help for their screens and translatable interface and error messages. These requirements apply independently of Nuxt, including headless artefacts that contribute applicable resources. Do not create empty directories or invent user-facing functionality for artefacts with no applicable resources. Keep developer documentation in `/docs/`, separate from live help. Distribute and compose resources through the documented public contribution interfaces under ADR-0011 and the Presentation Standard; apply the Nuxt Layer Standard where relevant.
 
 A purely framework-independent capability or library requires neither Nuxt files nor an artificial Nuxt host. An optional Nuxt contribution may coexist with its compiled headless exports in the same repository and package; the core remains independent and the optional contribution does not change its responsibility classification. The illustrated capability manifest is applicable only where already required; an infrastructure integration library does not acquire a capability.json requirement merely by providing optional Nuxt integration.
 

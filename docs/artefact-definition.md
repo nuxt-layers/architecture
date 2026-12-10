@@ -12,7 +12,7 @@ The [generated index](architecture-index.json) supports selective retrieval and 
 
 Every software artefact has one canonical conceptual design record alongside its conceptual descriptor. This normative format applies to capabilities, compositions, libraries, presentation artefacts, services and adapters (ADR-0019). Follow ADR-0004 for placement and ADR-0010 for style. The [Logging service record](services/logging/services-record.md) is the reference example, not a source of requirements for other artefacts.
 
-Start with the artefact title and a concise summary of its purpose. Use the seven numbered sections below, in order. Subsections may be tailored to the artefact. Consider every requirement; state why a section or material requirement does not apply rather than introducing artificial functionality. Section 2 may use a more specific functional heading, as in Logging. Section 6 covers presentation where applicable, whether optional or intrinsic to the artefact's purpose.
+Start with the artefact title and a concise summary of its purpose. Use the seven numbered sections below, in order. Subsections may be tailored to the artefact. Consider every requirement; state why a section or material requirement does not apply rather than introducing artificial functionality. Section 2 may use a more specific functional heading, as in Logging. Section 6 covers presentation where applicable, whether optional or intrinsic to the artefact's purpose, and considers help and internationalisation independently of each other and of presentation.
 
 | Section | Required coverage |
 |---|---|
@@ -21,7 +21,7 @@ Start with the artefact title and a concise summary of its purpose. Use the seve
 | 3. Public interfaces | Intended typed operations, information models, validation, inputs, outputs, permissions, qualified outcomes, transport mappings, stable error definitions and Error Normalisation integration, events, queries, export and other public interactions where applicable. |
 | 4. Roles, permissions and data protection | Applicable IAM responsibilities, authentication, authorisation, tenant and resource isolation, privacy, integrity, confidentiality, retention and regulatory constraints. |
 | 5. Dependencies and composition | Required and optional public contracts, absence and failure behaviour, provider-neutral resources, configuration ownership and validation, initialisation, readiness, shutdown and applicable host composition requirements. |
-| 6. Optional graphical user interface (GUI) | Applicable presentation and embedding, navigation, routes, screen behaviour, permissions, accessibility, contextual help and internationalisation. State the absence of presentation where applicable. |
+| 6. Presentation, help and internationalisation | Applicable presentation and embedding, navigation, routes, screen behaviour, permissions and accessibility. Independently define applicable native help and interface message resources, ownership and contribution under ADR-0011. State non-applicability separately for presentation, help and internationalisation. |
 | 7. Acceptance criteria | Observable functional, architectural, contractual, security, operational and presentation outcomes, including independent consumption and applicable real-provider and host composition requirements. |
 
 Identify applicable governing standards and accepted ADRs where they inform requirements. Preserve existing approved requirement identifiers and decision references. Use the governing hierarchy to resolve conflicts; do not silently discard requirements or change accepted decisions. Record genuine unresolved decisions explicitly and reconcile the descriptor when conceptual relationships change.
@@ -62,7 +62,7 @@ Include all intended public operations; do not imply HTTP support or IAM grants 
 | Help resources | Stable contextual identifiers, topics and applicable access constraints |
 | Internationalisation resources | Message namespaces, coverage and accessible wording |
 
-Identify each applicable screen and its default route or embedding surface. Apply the Presentation Standard and ADR-0011. The artefact owns its native help and interface messages; Help owns help discovery and presentation. Keep common workspace requirements in one place.
+Identify each applicable screen and its default route or embedding surface. Define applicable native help and interface messages even when no GUI is supplied. Apply the Presentation Standard, ADR-0011 and the root resource directory requirements in [Capability Standard §3](standards/capability-standard.md#3-repository-and-documentation). The artefact owns its native help and interface messages; Help owns help discovery and presentation. Keep common workspace requirements in one place.
 
 **Acceptance criteria**
 

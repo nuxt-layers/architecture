@@ -75,12 +75,12 @@ Applicable data-owning artefacts MUST provide authorised interrogation and nativ
 
 ## 3. Repository and documentation
 
-Use only the directories and files the implementation needs. Any artefact supplying Nuxt integration or presentation MUST follow the standard Nuxt directory convention under ADR-0009 and the Nuxt Layer Standard. An applicable repository may include:
+Use only the directories and files the implementation needs. All software artefacts MUST use the standard `app/`, `server/` and `shared/` source directory convention where applicable, including standalone TypeScript libraries. Use `app/` for client-specific functions, services, components and presentation; `server/` for server-only TypeScript libraries, services, adapters and endpoints; and `shared/` for environment-independent, browser-safe services, utilities, contracts, schemas and types. Do not use a parallel or alternative `src/` source tree. Use only necessary directories. Generated distributable output may occupy a separate directory. This convention does not require Nuxt dependencies, configuration or an artificial host. Follow ADR-0009 and, for Nuxt contributions, the Nuxt Layer Standard. An applicable repository may include:
 
 ```text
-app/                      optional presentation
+app/                      client-specific functions, services and presentation
 server/                   server-only implementation and optional Nuxt adapters
-shared/                   browser-safe, environment-independent contracts
+shared/                   browser-safe, environment-independent services and contracts
 tests/
 docs/                     developer and maintainer documentation
 help/                     native user help, metadata and language variants

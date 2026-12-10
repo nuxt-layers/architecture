@@ -68,12 +68,12 @@
     {
       "id": "contextual-help",
       "type": "presentation",
-      "description": "Contextual panel and error assistance launched from the single top-right Help button."
+      "description": "Contextual panel and error assistance from global and local Help controls."
     },
     {
       "id": "inline-help",
       "type": "presentation",
-      "description": "Field and action explanations inside the uniform Help view."
+      "description": "Optional local field and action explanations through the uniform Help view."
     },
     {
       "id": "guided-assistance",
@@ -108,7 +108,7 @@
     {
       "id": "help-toolbar-entry",
       "type": "presentation",
-      "description": "Single top-right Help button with context and IAM-aware topic selection."
+      "description": "Single global top-right Help button alongside optional contextual access points."
     }
   ],
   "requires": [

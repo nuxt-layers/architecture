@@ -44,6 +44,11 @@
       "id": "format-standard-error",
       "type": "service",
       "description": "Build bounded RFC 9457 Problem Details from approved public fields and trusted response facts without sending HTTP responses."
+    },
+    {
+      "id": "qualify-retry-advice",
+      "type": "service",
+      "description": "Qualify retry advice from a validated definition and explicit source facts without granting permission to retry or inferring the outcome."
     }
   ],
   "requires": [],
@@ -52,7 +57,9 @@
     "ADR-0001",
     "ADR-0004",
     "ADR-0008",
+    "ADR-0009",
     "ADR-0010",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
     "ADR-0019"

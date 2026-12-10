@@ -7,7 +7,8 @@
 **Amended:** 2026-10-26: `CONTRACT.md` listed with the other files; `RESOURCES.md` and `PLAN.md` at the repository root; the documentation style standard folded in  
 **Amended:** 2026-11-04: an application's `RESOURCES.md` also records its hosting and storage providers (ADR-0014)  
 **Amended:** 2026-11-13: use conventional summaries only where useful  
-**Amended:** 2026-11-25: conceptual descriptors, generated indexes and separate development evidence
+**Amended:** 2026-11-25: conceptual descriptors, generated indexes and separate development evidence  
+**Proposed amendment:** 2026-12-10: standard conceptual artefact design format (subject to owner approval)
 
 > **Summary:** every document should be quick to read and hard to misread, and should stay true without being edited. Brevity comes first. Verified external reference pins and changing status stay in their designated files; live development dependencies follow ADR-0008.
 
@@ -54,9 +55,13 @@ Architectural acceptance criteria and approval status are not implementation ver
 
 Every other document refers to an external document by its entry in `RESOURCES.md`, with a short note on why, never by its own link. During development, `CONTRACT.md` describes current composition without release pins (ADR-0008). Structured repository identifiers and relative contract or design paths used for discovery are not external reviewed-reference pins; see ADR-0004.
 
+## Conceptual artefact designs
+
+Every software artefact follows the seven-section conceptual design format and applicable content and table requirements in the [Artefact Definition](../artefact-definition.md#conceptual-design-specification). The format applies to all six artefact kinds under ADR-0019. It standardises the specification, not the implementation or deployment. Apply each section proportionately; explain non-applicability rather than inventing functionality. Preserve accepted requirements and the distinction between intended design and implemented contracts under ADR-0004.
+
 ## Adopting it
 
-New documents follow it from the start. Existing documents, and each repository's files and Markdown check, are brought into line by the first piece of work that next changes that repository, never by a chat of its own.
+New documents follow it from the start. Existing conceptual artefact designs adopt the format during their next substantive design review. Existing documents, and each repository's files and Markdown check, are brought into line by the first piece of work that next changes that repository, never by a chat of its own.
 
 ## What follows
 

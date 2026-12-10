@@ -4,7 +4,8 @@
 **Date:** 2026-10-09  
 **Amended:** 2026-10-23: ADR-0010 documentation order and group model placement  
 **Amended:** 2026-10-26: external references and no pointer files  
-**Amended:** 2026-11-25: centralised conceptual architecture, distributed implementation and selective discovery
+**Amended:** 2026-11-25: centralised conceptual architecture, distributed implementation and selective discovery  
+**Amended (owner-approved direction):** 2026-12-10: distinguish native help and internationalisation resources from developer documentation
 
 > **Summary:** the architecture repository owns approved conceptual designs and governing rules. Implementation repositories own implemented contracts and technical detail. Development management and implementation verification evidence remain outside the architecture repository.
 
@@ -20,6 +21,7 @@ A document lives with whoever is responsible for keeping it true.
 |---|---|
 | `nuxt-layers/architecture` | Platform principles, standards, ADRs, governing architectural definitions, infrastructure specifications and approved conceptual designs for the six software artefact kinds, including intended public boundaries, relationships, descriptors and generated software artefact discovery indexes. Architectural requirements and acceptance criteria, not execution results or implemented contracts |
 | Owning implementation repository, `nuxt-layers/[ARTEFACT-NAME]` | Root `CONTRACT.md` for independently consumable artefacts, implemented descriptors subject to approved migration, implementation, detailed technical specifications, data models, threat models, storage registers and owner-specific processes |
+| Owning artefact or application repository, root `docs/`, `help/` and `i18n/` | Developer and maintainer documentation, native user help and its language variants, and interface message catalogues and translations, respectively, where applicable under [ADR-0011 §9](ADR-0011-content-rich-text-help-and-internationalisation.md#9-resource-directories-and-composition). Native resources stay with their source, not in the central conceptual specification |
 | Suite or application implementation repository | Implemented composition contracts, wiring, cross-capability implementation processes and deployment-specific specifications; conceptual suite and application architecture remains central |
 | Implementation and designated test repositories; CI and acceptance environments | Tests, execution results, implementation verification evidence and acceptance reports |
 | Development register, GitHub and implementation `PLAN.md` where needed | Development progress, plans, sequencing decisions and operational delivery management |

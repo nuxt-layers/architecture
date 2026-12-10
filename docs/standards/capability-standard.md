@@ -82,11 +82,15 @@ app/                      optional presentation
 server/                   server-only implementation and optional Nuxt adapters
 shared/                   browser-safe, environment-independent contracts
 tests/
-docs/
+docs/                     developer and maintainer documentation
+help/                     native user help, metadata and language variants
+i18n/                     interface message catalogues and translations
 examples/minimal-host/
 nuxt.config.ts
 capability.json
 ```
+
+Under [ADR-0011 §9](../decisions/ADR-0011-content-rich-text-help-and-internationalisation.md#9-resource-directories-and-composition), every artefact that supplies native user help MUST maintain it in the repository-root `/help/` directory; every artefact that owns user-facing interface messages MUST maintain its message catalogues and translations in repository-root `/i18n/`. Artefacts with user-facing presentation MUST provide both applicable resource sets, including help for their screens and translatable interface and error messages. These requirements apply independently of Nuxt, including headless artefacts that contribute applicable resources. Do not create empty directories or invent user-facing functionality for artefacts with no applicable resources. Keep developer documentation in `/docs/`, separate from live help. Distribute and compose resources through the documented public contribution interfaces under ADR-0011 and the Presentation Standard; apply the Nuxt Layer Standard where relevant.
 
 A purely framework-independent capability or library requires neither Nuxt files nor an artificial Nuxt host. An optional Nuxt contribution may coexist with its compiled headless exports in the same repository and package; the core remains independent and the optional contribution does not change its responsibility classification. The illustrated capability manifest is applicable only where already required; an infrastructure integration library does not acquire a capability.json requirement merely by providing optional Nuxt integration.
 
@@ -107,7 +111,7 @@ Detailed implementation specifications and threat models belong under the owning
 
 **Each capability record must present one coherent, current specification.** Relevant approved decisions, cross-capability interactions and use cases must be integrated into their appropriate sections. Superseded, contradictory, redundant and irrelevant material must be removed. Historical evolution is preserved through version control and decision records, not accumulated within the canonical capability specification.
 
-Preserve the **substance and status** of accepted decisions; resolve contradictions against governing architecture instead of deleting valid authoritative requirements. Existing templates or pro-forma headings may be reorganised or removed when they no longer serve the current specification. The document must still cover the capability's required identity, ownership, inputs, outputs, dependencies, security, operational behaviour, GUI/headless needs and unresolved decisions. Conceptual records govern intended design, while implementation specifications govern technical detail and must be reconciled with the approved design. This applies to blueprint capability records as well as maintained capability specifications; it does not authorise rewriting previously accepted ADRs or deleting another active review's unmerged work.
+Preserve the **substance and status** of accepted decisions; resolve contradictions against governing architecture instead of deleting valid authoritative requirements. Canonical conceptual records follow the seven-section format and applicable table and content requirements in the [Artefact Definition](../artefact-definition.md#conceptual-design-specification) under ADR-0010. Tailor subsections to the responsibility and explain non-applicability; do not remove required coverage or invent functionality to fill the format. Conceptual records govern intended design, while implementation specifications govern technical detail and must be reconciled with the approved design. This applies to blueprint capability records as well as maintained capability specifications; it does not authorise rewriting previously accepted ADRs or deleting another active review's unmerged work.
 
 ### Canonical stateless library records in the working blueprint
 

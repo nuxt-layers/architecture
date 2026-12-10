@@ -8,6 +8,78 @@ Each approved conceptual artefact has a stable lowercase kebab-case ID, kind, cl
 
 The [generated index](architecture-index.json) supports selective retrieval and reverse discovery. Validate unique IDs and interfaces, known relationship targets, design paths and applicable accepted ADRs. Missing declared edges do not prove independence.
 
+## Conceptual design specification
+
+Every software artefact has one canonical conceptual design record alongside its conceptual descriptor. This normative format applies to capabilities, compositions, libraries, presentation artefacts, services and adapters (ADR-0019). Follow ADR-0004 for placement and ADR-0010 for style. The [Logging service record](services/logging/services-record.md) is the reference example, not a source of requirements for other artefacts.
+
+Start with the artefact title and a concise summary of its purpose. Use the seven numbered sections below, in order. Subsections may be tailored to the artefact. Consider every requirement; state why a section or material requirement does not apply rather than introducing artificial functionality. Section 2 may use a more specific functional heading, as in Logging. Section 6 covers presentation where applicable, whether optional or intrinsic to the artefact's purpose, and considers help and internationalisation independently of each other and of presentation.
+
+| Section | Required coverage |
+|---|---|
+| 1. Purpose and ownership | Purpose, owned responsibilities, explicit exclusions and responsible owners, encapsulation and trust boundaries. |
+| 2. Functional design and lifecycle | Complete intended behaviour, business or technical rules, state transitions, data lifecycle, performance, capacity, concurrency, failure isolation, recovery and operational limits where applicable. |
+| 3. Public interfaces | Intended typed operations, information models, validation, inputs, outputs, permissions, qualified outcomes, transport mappings, stable error definitions and Error Normalisation integration, events, queries, export and other public interactions where applicable. |
+| 4. Roles, permissions and data protection | Applicable IAM responsibilities, authentication, authorisation, tenant and resource isolation, privacy, integrity, confidentiality, retention and regulatory constraints. |
+| 5. Dependencies and composition | Required and optional public contracts, absence and failure behaviour, provider-neutral resources, configuration ownership and validation, initialisation, readiness, shutdown and applicable host composition requirements. |
+| 6. Presentation, help and internationalisation | Applicable presentation and embedding, navigation, routes, screen behaviour, permissions and accessibility. Independently define applicable native help and interface message resources, ownership and contribution under ADR-0011. State non-applicability separately for presentation, help and internationalisation. |
+| 7. Acceptance criteria | Observable functional, architectural, contractual, security, operational and presentation outcomes, including independent consumption and applicable real-provider and host composition requirements. |
+
+Identify applicable governing standards and accepted ADRs where they inform requirements. Preserve existing approved requirement identifiers and decision references. Use the governing hierarchy to resolve conflicts; do not silently discard requirements or change accepted decisions. Record genuine unresolved decisions explicitly and reconcile the descriptor when conceptual relationships change.
+
+### Standard tables
+
+Use the following column headings where the corresponding information applies. Introduce supporting types and shared rules once and refer to them from the tables.
+
+**Responsibility boundaries**
+
+| Responsibility outside the artefact | Owner |
+|---|---|
+| Excluded responsibility | Responsible artefact or host |
+
+**Public information models**
+
+| Field | Type | Contents |
+|---|---|---|
+| Field name | Intended value type | Meaning, authority and applicable constraints |
+
+**Public operations**
+
+| Typed operation | HTTP method and path | Permission | Input → Output |
+|---|---|---|---|
+| Intended operation | Mapping or not applicable | Required authority or not applicable | Intended input and qualified output |
+
+Include all intended public operations; do not imply HTTP support or IAM grants where they are not required. Describe scope, validation, outcome and failure semantics alongside the table. Conceptual identifiers and types do not establish shipped exports or exact implemented signatures.
+
+**GUI screen definitions**
+
+| Aspect | Requirement |
+|---|---|
+| Purpose | User task and intended outcome |
+| Presentation | Information, controls and qualified states |
+| Interaction and behaviour | Workflows, navigation, validation and failure behaviour |
+| Public operations | Intended public interfaces used by the screen |
+| Permissions | Required access for the screen, fields and actions |
+| Help resources | Stable contextual identifiers, topics and applicable access constraints |
+| Internationalisation resources | Message namespaces, coverage and accessible wording |
+
+Identify each applicable screen and its default route or embedding surface. Define applicable native help and interface messages even when no GUI is supplied. Apply the Presentation Standard, ADR-0011 and the root resource directory requirements in [Capability Standard §3](standards/capability-standard.md#3-repository-and-documentation). The artefact owns its native help and interface messages; Help owns help discovery and presentation. Keep common workspace requirements in one place.
+
+**Acceptance criteria**
+
+| Outcome | Acceptance condition |
+|---|---|
+| Required outcome | Observable condition demonstrating the requirement |
+
+Define conditions rather than test scripts or execution results. Require independent consumption from the owner's root CONTRACT.md, applicable composition limits and real operational providers where required by governing standards. Use proportionate evidence and retain execution results in the designated implementation or acceptance repository.
+
+### Readability and completeness
+
+- Use plain British English, precise domain terminology, short coherent sections and tables where they clarify comparisons or structured requirements. State each requirement once; avoid historical narrative, repetition and speculative features.
+- Make ownership and encapsulation explicit: distinguish artefact-owned behaviour from host policy, supplied resources and other owners' public responsibilities. Specify required behaviour and constraints without imposing private implementation detail.
+- Cover all applicable approved requirements and reconcile relevant existing implementation functionality during design review. Preserve valid functionality; identify conflicts or unauthorised behaviour for explicit resolution rather than legitimising them by copying code. Implementation may fall short of the approved design, but no gap may be concealed.
+- Keep conceptual design, implemented public contracts, detailed technical specifications and verification evidence distinct. Do not copy live contracts or claim implemented behaviour. Maintain consistency with the conceptual descriptor and governing decisions.
+- Apply the format to new designs and progressively to existing designs during substantive review. No bulk migration, descriptor schema change or implementation migration is required solely by this format.
+
 ## Implementation profiles
 
 Legacy and explicit implementation profiles describe actual public contracts, versions, provider requirements and separate Nuxt extends edges. Independently consumable artefacts publish root CONTRACT.md; package metadata remains authoritative for installation dependencies. Check version compatibility, known required dependencies, optional absence behaviour, repository and contract presence, and the combined acyclic actual dependency graph. Schema validation alone does not establish runtime facts.

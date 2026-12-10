@@ -10,6 +10,8 @@ Keep one current canonical specification per responsibility. Integrate approved 
 
 Use plain British English, short sections and concise contracts. Independently consumable artefacts publish a root CONTRACT.md in their owning implementation repository and a validated artefact.json after descriptor migration is approved. A contract is sufficient for consumption without private source. Package metadata is authoritative for installation dependencies; the artefact descriptor declares architectural relationships.
 
+All six software artefact kinds MUST follow the canonical conceptual design format in the [Artefact Definition](../artefact-definition.md#conceptual-design-specification) under ADR-0010. Implementation repositories MUST follow the applicable root resource directory requirements in [ADR-0011 §9](../decisions/ADR-0011-content-rich-text-help-and-internationalisation.md#9-resource-directories-and-composition) and the [Capability Standard §3](capability-standard.md#3-repository-and-documentation), regardless of framework or artefact kind. Do not create empty resource directories or impose presentation dependencies on headless code.
+
 ## Engineering
 
 Declare public dependencies and prevent cycles. Use supported toolchains, protected branches, pull requests, reproducible CI and current accepted development revisions under ADR-0008 and ADR-0013. Test public behaviour, independent consumption, compatibility, security and operational failure modes proportionate to risk. Prefer permissively licensed maintained dependencies; avoid unnecessary repositories and frameworks. Apply existing Security, Privacy and Presentation standards where relevant. Document performance requirements and verify them at appropriate boundaries.

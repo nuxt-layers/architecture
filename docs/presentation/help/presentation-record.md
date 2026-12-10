@@ -261,27 +261,88 @@ Check current publication and access on each read, including search hits and dir
 
 ## 9. Help System
 
-The host chooses where Help appears, for example under /help. Help owns the screens and controls. Use UI and the effective theme from Theme Manager. No unthemed view is allowed. Follow the [Presentation Standard](../../standards/presentation-standard.md). Support narrow and wide views, light and dark modes, keyboard, touch and right-to-left text.
+Help has one look and feel across the app. A guide from Audit looks like a guide from Logging. The source supplies the words, facts and links. Help owns how people find, read and use them.
 
-| Screen or control | Purpose, information and behaviour |
+### 9.1 Uniform visual design
+
+Use the [Presentation Standard](../../standards/presentation-standard.md). Build the screens with UI Library controls and Theme Manager tokens. Use the same type, spacing, icons and states throughout Help. Do not make a second theme or a new set of controls. There is no unthemed mode.
+
+Help owns the reading layout, the menus and all Help controls. A source must not ship its own Help templates, style sheets or rendering components. The host sets the brand, routes and place in the app shell. It does not build the Help screens.
+
+Make the title, main task and next action clear at a glance. Keep reading widths and line spacing comfortable. Use space well, but do not crowd the page. Show the same meaning in light, dark and high-contrast modes. Do not rely on colour or icons alone.
+
+### 9.2 Entry points across the app
+
+Offer a global Help action in the top toolbar and a Help Centre link in the main navigation. The host picks the slots and routes through the one public composition operation. Help supplies the controls and links. Use the active context rules in Section 8 for the global action. The optional key shortcut invokes the same action.
+
+Place local Help controls next to the field, action, section or error they explain. Use a clear name, such as Help with severity. An icon may sit beside the name or serve as a compact control with an accessible name and a visible or focus-triggered label. Do not make help depend on hover. The shared UI slot keeps the source free of a Help import.
+
+Show Help only for enabled features and permitted topics. If a local topic is absent, omit its optional control or offer a safe link to the Help Centre where appropriate. With Help off, remove its controls and routes. Keep all essential labels, task notes and error fixes in the source screen.
+
+### 9.3 Standard views and layouts
+
+Use the following views in every host. The layout fits the space it has, not just the browser width. These are layout rules, not fixed pixel sizes.
+
+| View | Layout and task |
 |---|---|
-| Help Centre | Search, source/category browsing, getting started, related guides and accessible empty, loading, partial and failure states. Show only enabled and permitted content. |
-| Article viewer | Title, body, contents, breadcrumbs, source release, actual language, related links and stable section links. Show fallback and supplementary source labels. Back navigation preserves the previous search or browse state. |
-| Contextual panel | Open the exact or approved fallback topic beside the task. A labelled control is keyboard and touch accessible. Keep unsaved work; close restores focus. On narrow screens use an accessible dialog or full view. |
-| Inline help | Short optional explanation for a field or action. Use a disclosure for interactive content; no hover-only or icon-only help. Do not hide essential instructions here. |
-| Error assistance | Offer an approved troubleshooting reference beside a safe error message. Keep immediate correction instructions visible even when Help is absent. Do not interpret raw exceptions. |
-| Guided assistance | User-controlled steps with prerequisites, current step, back, next, exit and full text alternative. Bind only to explicit stable source anchors. Missing or inaccessible targets stop or switch to the approved text guide. No automatic business actions, focus traps or claim of task success. Progress is transient. |
-| Coverage view | Authorised read-only inspection of active sources, unresolved contexts, broken references, language and compatibility coverage and provider state. Filter and navigate to the relevant source or optional Publisher editor. No native editing or persistent mapping changes. |
+| Help Centre | A clear page title and search box. A subject menu, getting started links and topic groups lead to the guides. Show only permitted content. |
+| Search results | Show the query, scope and filters, then the ranked list. Each hit has a title, short extract, source and language when relevant. Provide page controls and a way to clear filters. |
+| Article | Show the title, short summary, source, release and language. Place the body below these. Offer contents and section links, a back action and related guides. |
+| Context panel | Open help beside the current task. Show a Help heading, close action, search box, topic path and article. Offer back and forward and a link to the full page. |
+| Inline help | A short note or disclosure beside a control. Link to a full guide if more detail is needed. |
+| Error help | An approved guide link beside the safe error and its immediate fix. Do not read raw errors. |
+| Guided help | Show the current step, progress, task note, target when present, back, next and exit. Offer the full text guide. |
+| Coverage | A read-only workspace with source, release, language, gaps, broken links and provider state. Show summary counts and a filterable list. Link to the source or the permitted Publisher editor. |
 
-The host sets workspace access and routes. Help checks protected reads. With Help off, show no live Help routes or controls. Clear protected views on sign-out, loss of rights or navigation. Use clear names, consistent placement, focus return and status announcements. Keep the same permitted functions at each supported width. Use Logging as the visual guide for the coverage view, without importing its UI.
+The Help Centre builds its own menu and subject groups from the checked topic list. Use the source's approved labels and order. Do not ask the host to write a menu for each artefact. A topic path (breadcrumb) shows where the reader is and lets them go back to a group. Hide groups that have no permitted topics.
 
-### Shared controls
+On wide views, place the subject menu beside the main reading area. Where useful, place the article contents beside the body. On small views, let the menu and contents fold away behind labelled controls. Do not hide any permitted task or link. The context panel may dock and resize on wide views. On small views it may become a dialog or a full page. Keep the source task in place.
 
-Use a short inline disclosure for a simple note. Use a non-modal popover for brief help. Use a side panel for longer text, a dialog when space is tight and a full page for longer reading. Choose the mode by the space and content. Let users open the full article or close the view.
+Use a short disclosure for a simple note, a non-modal popover for brief help, a panel for more detail and a full page for long guides. Choose by content and space. The user can open the full article or close the view. Use Logging as the visual guide for the coverage workspace, but do not import its screens.
 
-On wide screens, allow safe docking and resizing. On small screens, use the space available. Keep the topic, scroll target and search state when modes change. Offer back and forward within the Help session. Copy a stable permitted link with no private query data. Print only permitted text in a clear layout with its actual language. Do not store panel or reading history by default.
+### 9.4 One way to render content
 
-Search supports keyboard choice, status announcements, cancellation and safe highlights. Distinguish loading, empty, partial and failed states. Return focus to the search box when the user clears it. Keep the query and filters when returning from a result.
+Use the same article renderer in the Centre, the panel and any other Help view. It reads the safe tree from Rich Text. UI draws the allowed parts. Help sets the page layout and adds its own controls. Never draw source Markdown as raw HTML. Do not run document code or allow source styles to change the layout.
+
+| Content | Rule |
+|---|---|
+| Headings and text | Use a clear heading order and semantic text. Keep lines easy to read. |
+| Lists and steps | Use real lists and show step order. Keep nested lists clear. |
+| Tables | Use headers and labels. Reflow when possible; allow a labelled scroll area for wide data tables. |
+| Code examples | Use safe, escaped text and preserve spacing. Never run examples. |
+| Notes and tips | Use clear localised labels and shared styles. |
+| Warnings and cautions | State the risk before the step. Use a clear label as well as any icon or colour. |
+| Images and diagrams | Fit the available width. Show approved alt text and captions. |
+| Audio and video | Use only allowed media or safe links. Give captions, transcripts and text versions where needed. Never autoplay. |
+| Links and references | Use clear link text. Resolve topic IDs and section anchors. Mark links to outside sites and apply safe link rules. |
+| Search extracts | Use safe text and mark matched words without changing their meaning. |
+| Source and language | Show the owner and valid release. State the actual language, any fallback and any supplementary source. |
+
+Use only parts allowed by the Rich Text profile. If the profile lacks a construct, use an allowed form or a safe link. A new rich-text construct needs approval under ADR-0011. Do not add a second parser or renderer to bypass the profile.
+
+Give each section a stable anchor. Build the article contents from its permitted headings. Show related guides from approved links, not guessed links. Keep the same topic ID and anchors across views. A link to a protected topic is not proof of access; check access again when the user opens it.
+
+Print the permitted article body with its title, source, release, actual language and useful links. Leave app menus and panel controls out of the print view. Use readable page breaks and contrast. Never reveal text that is hidden from the reader.
+
+### 9.5 Navigation and interaction
+
+Keep the topic, scroll target, search query and filters when the view changes. Keep back and forward history for the current Help session. When a reader goes back from a result, restore the search or browse state. Allow copying a stable permitted link with no private query data. Follow the active context and pinned article rules in Section 8.
+
+Keep unsaved work in the app. Return focus to the control that opened Help when it closes, or to a safe nearby control if that one has gone. Non-modal views must not trap focus. Modal views use the shared accessible dialog rules. Keep the reading order clear. Provide keyboard and touch access to every action. Use accessible names and status announcements.
+
+Search supports keyboard choice, cancellation and safe highlights. Return focus to the search box when the user clears it. Show loading, confirmed empty, partial, failed and unavailable states as distinct states. Show a way to retry or browse when allowed. Do not show hidden facts as part of an error or an empty state.
+
+Support right-to-left text, long words, zoom, text size changes and reduced motion. Mark the true language and direction of each article. Do not persist panel or reading history by default. Clear protected views and state on sign-out, loss of rights or navigation. Help checks every protected read. The host keeps control of workspace access.
+
+### 9.6 Visual and interaction acceptance
+
+Use at least two independently composed source artefacts and host help. Include the same kinds of content from each source. Prove that one renderer draws them in the same way without source templates or host adapters.
+
+Check all the standard views at the widths set by the Presentation Standard, on desktop, tablet and mobile. Check light, dark and high contrast. Check keyboard, touch, zoom, screen reader use, reduced motion, long translations and right-to-left text. Verify WCAG 2.2 AA and criterion 3.3.5. A visual review alone does not prove access or safety.
+
+Check global and local entry points, generated menus, search, focus, back and forward, copied links and print. Resize an open panel and keep the topic and source task. Change context and language and ensure old replies do not reopen the view. Check the user can finish or leave guided help without the app doing the task for them. Check no Help control or route remains when Help is off. Check loss of access clears protected text, links and state.
+
+Complete independent host acceptance first. Then review the same views in the application test template. Obtain owner approval of the visual quality, uniform look and interaction before release. No new host-specific Help screen or adapter may be used to pass acceptance.
 
 ### Guided help
 
@@ -397,7 +458,7 @@ Use the engineering, composition, security, privacy, TypeScript and Nuxt standar
 | Context and language | Exact and approved fallback, direct links, aliases, missing contexts, stale translations and locale changes behave as specified. |
 | Discovery | Native search, ranked matches, synonyms, spelling tolerance, scope, safe suggestions, navigation and pagination operate without Publisher or Search; provider failure is clear and does not block native help. |
 | Security | Public package inspection excludes confidential resources; private source delivery and public-only static mode fail safely. Public bundle inspection and real protected reads prove tenant isolation, no hidden result metadata, current access checks and safe withdrawal; test direct links, caches, session expiry and revocation. |
-| Presentation | All declared facilities work in the reference widths, themes, RTL, keyboard and touch; mode changes retain the topic, navigation and task state. Manual review checks visual quality, screen reader semantics, focus, preserved task state and consistent help. |
+| Presentation | Pass all checks in Section 9.6. Use the same renderer, generated menus and controls for all sources. Prove the host needs no Help-specific screens or adapters. |
 | Active context | Explicit and global actions resolve correctly across focus, navigation, multiple registrations and removal; optional controls vanish without Help and stale responses never reopen a view. |
 | Content quality | Required topic structures, minimum coverage, translated revision checks, assets, orphan and broken references are checked; optional feedback has no mandatory storage. |
 | Guided and error help | No automatic business action; missing targets recover to text or stop; normal error guidance remains usable without Help. |

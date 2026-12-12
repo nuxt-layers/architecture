@@ -15,7 +15,9 @@
 9. **Policies and change evidence.** Mandatory security floors are established by accepted rules and enforced by owners, not tenant-editable switches. Configurable governance approvals are versioned, bounded and cannot weaken those floors (ADR-0018). Protected tenant/group/owner changes are attributable, publish authoritative events through capability-owned durable outboxes when required, and supply Audit evidence without reowning it.
 10. **Independence and composition.** Identity owns tenant and group authoritative data, Authentication credentials/assurance, Authorisation decisions, Profile personal data and `iam-integration` suite coordination. Host/workflow orchestration MUST use public contracts and preserve ADR-0012's composition limits and ADR-0016's directed acyclic dependency graph; this ADR creates no standalone `tenancy`, `business` or legal-entity capability.
 
-## Implementation/contract handover (not claimed implemented)
+<a id="implementationcontract-handover-not-claimed-implemented"></a>
+
+## Public contract requirements
 
 Identity's public contract must document create/provision/request, describe, parent/reparent, owners/transfer, recovery/exception, revoke, close and export operations with trusted subject/tenant context, state/effective version, refusal codes and audit/outbox semantics. Cross-tenant delegated authority belongs to Authorisation's documented decision/grant boundary. The host resolves effective tenant from trusted context and never treats browser-submitted IDs as permissions. IAM integration handles verified workflow handoffs without persisting duplicate principals/tenants.
 
@@ -46,6 +48,8 @@ Operationally advertise support only after the relevant Identity, Authorisation 
 
 Resolve these in capability design and later approved contract changes; they do not justify inventing a universal legal-owner engine.
 
-## Installation architecture supplement (29 November 2026)
+<a id="installation-architecture-supplement-29-november-2026"></a>
+
+## Installation architecture
 
 Apply [Installation Architecture](../architecture/installation-architecture.md). Installation ownership and Domain 2 administrative authority remain distinct from tenant ownership and Domain 3 business authority. No implicit access follows from any of them; installation recovery is separately controlled and preserves the existing tenant governance invariants.

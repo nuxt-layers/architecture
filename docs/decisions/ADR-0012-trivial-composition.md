@@ -69,7 +69,7 @@ Every **Nuxt capability layer** carries `examples/minimal-host`: a Nuxt applicat
 
 ### 5. Screens
 
-[ADR-0009](ADR-0009-headless-capability-layers.md), as amended on 2026-10-25, lets an artefact ship its own reusable screens as an optional presentation part. Using them costs the host only configuration: their paths, wording overrides, or `presentation: false`. That configuration counts against the budget; the screens themselves do not.
+[ADR-0009](ADR-0009-headless-capability-layers.md) permits an artefact to ship its own reusable screens as an optional presentation part. Using them costs the host only configuration: their paths, wording overrides, or `presentation: false`. That configuration counts against the budget; the screens themselves do not.
 
 ### 6. A self-contained consumer contract
 
@@ -108,11 +108,15 @@ A suite's integration repository composes its members only after their independe
 - A minimal consumer integration or contract acceptance test MUST demonstrate that the contract is sufficient without reading the capability's other documents or private source; missing necessary information fails acceptance.
 - Public API changes update `CONTRACT.md` in the same change. Consumers receive that document alone as their documentation handover.
 
-## Installation architecture supplement (29 November 2026)
+<a id="installation-architecture-supplement-29-november-2026"></a>
+
+## Installation architecture
 
 Apply [Installation Architecture](../architecture/installation-architecture.md). Reusable first-start orchestration must use documented public contracts, retain the applicable capability-specific integration budget and avoid circular bootstrap dependencies. The host owns overall technical coordination, not other owners' authoritative state. No change to shared shapes or integration ceilings.
 
-## Mandatory dependencies and provider neutrality (29 November 2026)
+<a id="mandatory-dependencies-and-provider-neutrality-29-november-2026"></a>
+
+## Mandatory dependencies and provider neutrality
 
 The following requirements apply to all applicable artefacts; they do not create a shared persistence capability or change the shared port shapes, schema ownership or composition budget.
 

@@ -11,7 +11,7 @@
 3. **Authorisation is decided before the store is queried.** No store is queried directly from the browser, and no store's built-in access model replaces server-side authorisation. A capability querying a store that cannot evaluate the platform's policy narrows the query with the caller's **visible scopes**: the set of groups and tenant whose information the caller may read, obtained from Authorisation's scopes query for that permission. Results are still checked per item where the permission requires it.
 4. **Tenant isolation is enforced in every store.** Every stored record or document carries its tenant identifier and owning group identifier. Every query is filtered by tenant, with the filter applied by the capability's data-access code, never by the caller.
 5. **Defence in depth on PostgreSQL.** Where a capability holds tenant- or group-isolated rows, it SHOULD enable row-level security, set the request's tenant and scopes with `SET LOCAL` inside the transaction, and connect with a role that is not the table owner and cannot bypass row-level security.
-6. **Personal data stays where Profile puts it.** Under [ADR-0005](ADR-0005-iam-suite.md), stores outside Profile hold opaque identifiers, never personal data, unless a capability's documented purpose requires it and its erasure procedure covers every store it uses. One such purpose is settled here, amending ADR-0005 §1:
+6. **Personal data stays where Profile puts it.** Under [ADR-0005](ADR-0005-iam-suite.md), stores outside Profile hold opaque identifiers, never personal data, unless a capability's documented purpose requires it and its erasure procedure covers every store it uses. The sign-in identifier is an explicit exception:
    - **Sign-in identifiers stay in Authentication.** An email address or other identifier used to sign in is a credential identifier, owned and verified by Authentication, so that signing in never depends on Profile being available. Authentication uses it only for signing in, account recovery and security notices.
    - **Contact details stay in Profile.** Profile may hold the same address as a contact detail for a different purpose. The two copies are independent: changing one does not change the other unless the person asks for both to change.
    - **Erasure covers both.** Account closure and erasure requests reach the sign-in identifier in Authentication as well as Profile's record; conceptual process requirements follow ADR-0004; the implemented process is specified in `iam-integration`.
@@ -25,6 +25,8 @@ The concrete controls are in [Security](../standards/security-standard.md) §16.
 - Isolation tests ([Security](../standards/security-standard.md) §6) cover every store a capability uses, not only PostgreSQL.
 - Changes to these rules require a new ADR.
 
-## Installation architecture supplement (29 November 2026)
+<a id="installation-architecture-supplement-29-november-2026"></a>
+
+## Installation architecture
 
 Apply [Installation Architecture](../architecture/installation-architecture.md). Installation isolation supplements tenant and capability isolation: operational installations do not share internal data-store instances or application storage resources. Scoped credentials and all existing data-store rules remain binding; the controlled development/acceptance exception is non-operational only.

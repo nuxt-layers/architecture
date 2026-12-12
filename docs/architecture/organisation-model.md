@@ -1,6 +1,6 @@
 # Organisation Model — Architecture
 
-**Status:** Approved conceptual model OM-D01–OM-D06. Governing decisions and standards prevail; no independent implementation is authorised.  
+**Status:** Approved non-normative conceptual model OM-D01–OM-D06. Governing decisions and standards prevail; no independent implementation is authorised.  
 **Classification:** Architecture / organisational archetype model (CLS-05). No independent package, service or database is approved. A future definition-owning capability requires a separate evidence-based classification decision.  
 **Authority:** Accepted ADRs and the [Capability Standard](../standards/capability-standard.md) prevail.
 

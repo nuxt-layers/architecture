@@ -8,7 +8,9 @@
 
 Every software artefact retains a **headless core** appropriate to its responsibility wherever it provides functional behaviour. A capability, adapter or library with a justified reusable presentation requirement may provide an **optional, separable presentation part**, irrespective of the core's classification or framework. This does not create new functional ownership or require a GUI for an otherwise headless artefact. A framework-independent core exposes its public contract without requiring Nuxt, Nitro, Vue or presentation dependencies; a Nuxt contribution may coexist in its repository without changing the core's classification. No existing screens are moved solely for conformity.
 
-### Repository and consumption convention (6 December 2026)
+<a id="repository-and-consumption-convention-6-december-2026"></a>
+
+### Repository and consumption convention
 
 All software artefacts MUST use the standard `app/`, `server/` and `shared/` source directory convention where applicable, including standalone TypeScript libraries. Use `app/` for client-specific functions, services, components and presentation; `server/` for server-only TypeScript libraries, services, adapters and endpoints; and `shared/` for environment-independent, browser-safe services, utilities, contracts, schemas and types. Do not use a parallel or alternative `src/` source tree. Use only necessary directories. Generated distributable output may occupy a separate directory. This convention does not require Nuxt dependencies, configuration or an artificial host. Server-only SDKs, secrets and privileged operations MUST NOT enter `shared/` or client bundles. Framework-independent functional code MUST NOT import Nuxt-specific runtime APIs. A purely headless artefact requires no artificial Nuxt files or empty directories.
 

@@ -35,4 +35,4 @@ The conceptual schema applies to this repository. Conceptual records are not imp
 - External Markdown references remain restricted to `RESOURCES.md` and reviewed references must be revision-specific.
 - The [group model](../standards/identity-and-access-standard.md) remains central under ADR-0003.
 - Do not store `CONTRACT.md` files, duplicate implemented public contracts or import implementation evidence into the architecture repository. Implemented public contracts remain in their owning implementation repositories.
-- A generated catalogue is a discovery view, not a competing specification.
+- The catalogue and generated architecture index are discovery views, not competing specifications.

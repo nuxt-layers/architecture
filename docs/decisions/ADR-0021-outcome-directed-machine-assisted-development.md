@@ -40,7 +40,7 @@ Architectural integrity, security, privacy, delegated authority and independent 
 | ODE-09 | Seek human intervention only for genuine blockers, owner-reserved decisions or authority boundaries. |
 | ODE-10 | Preserve objective, decisions and implementation state across commits, PRs and conversational transitions. |
 | ODE-11 | Assess completion against explicit outcome-based acceptance criteria. |
-| ODE-12 | Distinguish implementation completion from independent verification, acceptance and release. |
+| ODE-12 | Assess and report conceptual design acceptance, implementation completion, independent artefact acceptance and integrated application acceptance separately under the [four acceptance gates](../../CONTRIBUTING.md#four-acceptance-gates). Do not infer a later gate, production readiness or release from an earlier gate. |
 
 ### Execution control loop
 
@@ -80,6 +80,6 @@ If further authorised action is possible, continue. Otherwise report actual chan
 
 The root [machine-facing instructions](../../AGENTS.md) and [development protocol](../../CONTRIBUTING.md) require retrieval and application of this ADR. Participating repositories follow the existing canonical development entry point; do not duplicate the normative rules. External agent or project instructions may reinforce retrieval but cannot replace the governing document.
 
-Apply existing verification and completion gates unchanged: prepare reproducible checks; CI or the owner's local environment executes tests and builds. Do not fabricate evidence, bypass protected branches, merge without approval or continuously poll PRs by default. Record implementation evidence and blockers in the owning PR or designated development record, not in this ADR.
+Apply the development protocol's four acceptance gates and existing verification requirements: prepare reproducible checks; CI or the owner's local environment executes tests and builds. Do not fabricate evidence, bypass protected branches, merge without approval or continuously poll PRs by default. Record implementation evidence and blockers in the owning PR or designated development record, not in this ADR.
 
 This protocol establishes observable behavioural requirements; it does not imply autonomous execution, model-weight alteration or guaranteed compliance.

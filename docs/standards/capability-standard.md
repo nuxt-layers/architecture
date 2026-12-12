@@ -168,7 +168,9 @@ Declarative specialisation may use validated, published extension points without
 
 ## 7. Testing
 
-A capability proves its published contract, business rules, dependency integration, security boundaries and consumption. Tests are appropriate to its implementation:
+Apply the [four acceptance gates](../../CONTRIBUTING.md#four-acceptance-gates). G2 requires a complete implementation and prepared verification, not a test pass inferred from code. G3 requires independent evidence of the implemented contract, owned rules, security boundaries, dependency integration and public consumption. A reference or operational host consumes independently accepted artefacts at G4 under the Composition Standard. Isolated candidate verification under the development protocol does not establish either gate in advance.
+
+Tests are appropriate to the implementation:
 
 | Evidence | Proves |
 |---|---|
@@ -177,7 +179,7 @@ A capability proves its published contract, business rules, dependency integrati
 | Security tests | Trust boundaries, permissions and fail-closed behaviour |
 | Minimal consumer | Independent composition from `CONTRACT.md` |
 | Nuxt minimal host | The 50-line budget, Nuxt integration and presentation controls |
-| Application acceptance | Correct operation when capabilities are combined |
+| Application acceptance (G4) | Correct operation when capabilities are combined; see the [Composition Standard](composition-standard.md#acceptance) |
 
 Functional acceptance of infrastructure-dependent artefacts uses conforming real providers, including disposable services in CI where appropriate. Test fixtures are not acceptance substitutes. Exercise mandatory provider absence, readiness and compatibility, durable restart/recovery where applicable, and GUI reads/commands against real services via public interfaces. Report fixture-only and real-provider evidence separately.
 

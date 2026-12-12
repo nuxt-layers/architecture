@@ -17,3 +17,44 @@ Operational host compositions own reusable first-start installation orchestratio
 ## Public resource contributions
 
 Under ADR-0011, application composition owns resource selection and orchestration. Use a common versioned declarative contribution envelope, owned by this standard, identifying resource kind, source namespace, resolved release, declaration schema version, public resource location and access classification. Each resource owner documents its contribution in the root public contract and public package/distribution metadata. Kind-specific schemas remain with their owning responsibility. The envelope is data, not a new package dependency. Selected layers and explicitly selected independent packages participate through the same convention; do not scan private source or unrelated installed packages. Resolve paths against the selected package instance, deduplicate identical contributions and reject ambiguous releases, namespace collisions or unsafe paths. The host selects parts once; reusable composition tooling discovers resources without manual topic or message registration. Public packages must contain only publicly distributable resources; genuinely confidential resources use authorised private distribution or protected server delivery. Validate resource compatibility and access before aggregation. No reverse dependency from contributors to optional consumers is permitted.
+
+## Declarative artefact composition
+
+Apply ADR-0012 §2b and ADR-0016. The host is the composition owner; common tooling performs mechanical assembly, not business operations. Use explicit build-time selection and deterministic startup, with equivalent framework-independent use where applicable.
+
+| Phase | Required behaviour |
+|---|---|
+| Select | Resolve explicitly selected trusted package instances and versions, operating modes, enabled features, public entry points and approved provider/resource choices. Do not auto-install packages or scan unrelated dependencies. |
+| Discover | Read documented, versioned public implementation metadata and contributions; identify contract IDs and compatible versions, required and optional ports, dependencies, lifecycle entry points and declared resources. Deduplicate by stable identity and selected release; reject conflicting identities and declarations. |
+| Validate | Check supported declaration versions, public exports, dependency and extension graphs, provider cardinality and compatibility, settings, resource requirements, access classifications and registration conflicts. Reject unresolved mandatory requirements, ambiguous providers and unsafe declarations. Apply the documented absence mode for optional features. |
+| Bind and register | Bind only declared, compatible ports to host-approved providers; pass scoped resources and effective configuration. Register enabled public contributions through their owning interfaces. No host-specific domain adapters, hidden service lookup, implicit entitlement or implicit subscription. |
+| Initialise | Invoke public composition operations once per documented instance/scope in validated dependency order. Complete owner-required migrations, recovery and readiness checks before enabling affected operations. Preserve closed bootstrap; partial failures isolate only independent unaffected functionality. |
+| Operate and stop | Keep composition results and readiness separate from authorisation. Expose qualified health and unavailable features; stop/drain through documented lifecycle hooks in dependency-safe order and preserve recoverable work. Revalidate changes on a new deployment; do not support arbitrary runtime loading or unloading. |
+
+### Applicable public contributions
+
+Declare only what an artefact actually provides or requires. The implementation declaration identifies the public entry point or resource location and supported contract/schema version, applicability, ownership, required context and failure/absence behaviour as applicable. Do not copy private implementation, schemas or secret values into the host inventory.
+
+| Contribution | Composition responsibility |
+|---|---|
+| Services, libraries and ports | Resolve explicitly selected compatible providers; direct root exports remain independently consumable without a registry. |
+| Configuration and infrastructure | Supply approved values, schema references and verified scoped resources; owners validate and apply their own settings and manage their stores. |
+| Permissions and error definitions | Register source-owned declarations through the applicable Authorisation interface; make error definitions available through their public exports. Registration grants no rights and does not introduce a central error authority. |
+| Help and internationalisation | Aggregate applicable resources through the existing contribution envelope. Help presents help; reusable host i18n integration assembles approved message catalogues. No contributor depends on the resource consumer. |
+| Presentation and navigation | Mount enabled published components/routes and approved navigation descriptors under host placement and access policy. Reject collisions; resolve current permitted navigation without exposing protected routes or data. |
+| Events and tasks | Register explicitly approved publisher/subscriber bindings and named handlers through Message Queue and Scheduler where enabled. Publishers retain source-owned outboxes; subscribers retain authority, effects and idempotency. No implicit subscription or scheduling authority. |
+| Lifecycle | Use the owner's public composition, readiness, recovery and shutdown interfaces; do not invent lifecycle hooks for stateless packages. |
+
+The host may select a unique compatible provider automatically only within its explicit approved selection and policy; ambiguity requires an explicit choice. Never infer trust, enablement, access or resource provisioning from package installation. Validate registrations before exposing affected functionality and use bounded, idempotent registration/recovery where retries are supported. Protected declarations and settings remain server-side or otherwise within approved access boundaries.
+
+### Communication and dependency direction
+
+Direct typed calls and HTTP where distribution is justified remain the request/response mechanisms; Message Queue is used only for justified asynchronous transport, not for every interaction. Resource contribution, source events, publisher/subscriber registration and host-owned presentation assembly are not reverse software dependencies merely because information flows between selected artefacts. Declare every actual required or optional contract dependency and direct extension edge under ADR-0016. Host-supplied ports do not conceal real operational prerequisites or circular calls. Validate active provider bindings, bootstrap, synchronous call chains and event feedback separately; feedback needs bounded causation, deduplication and termination.
+
+For example, a source publishes help resources and context identifiers; the host composes Help to present them. The source does not require Help merely to contribute data. A source may also expose diagnostic or accountable facts through approved ports/outboxes. An operation that requires an actual access decision or evidence receipt retains that dependency and fails closed when the required result cannot be established.
+
+### Acceptance
+
+Demonstrate independent direct consumption and a representative multi-artefact host assembled from public declarations without per-artefact reusable host wiring. Demonstrate deterministic discovery and provider binding, version incompatibility and ambiguity refusal, missing required/optional providers, lifecycle order and failure isolation, collision detection, source-owned contributions, authorised navigation, explicit subscriptions, and shutdown/recovery where applicable. Verify that selected artefacts retain their public contract and security semantics under automatic composition and compatible upgrades. Measure actual composition-specific host wiring under ADR-0012. Do not claim operational readiness from a generated inventory, schema check or successful build alone.
+
+Reuse existing compatible tooling and public metadata. New shared schema fields or a new reusable composition package require demonstrated need, compatibility review and separate approval; this standard neither creates a runtime registry nor mandates a new package.

@@ -6,6 +6,7 @@
 **Amended (owner-approved design):** 2026-12-06: apply minimal composition to optional Nuxt contributions irrespective of core classification.
 **Amended (owner-approved direction):** 2026-12-07: make complete integration accounting and ownership verification explicit.  
 **Amended (owner-approved):** 2026-12-09: distinguish composition from ordinary public-interface consumption.  
+**Proposed amendment:** 2026-12-12: declarative discovery and automated composition of explicitly selected artefacts; subject to approval and merge.  
 **Date:** 2026-10-24  
 **Revised:** 2026-10-25: screens follow the amended ADR-0009; every capability has a one-page host contract  
 **Accepted:** 2026-10-25, with the host contract's limit raised from 150 to 200 lines  
@@ -30,7 +31,7 @@ The cost is both code and coupling: consumers should compose a capability from i
 Composing a **Nuxt capability layer** into a Nuxt host takes:
 
 - one package install, following current accepted `master` during development;
-- one call in one server plugin, passing only what the host already owns;
+- one documented composition call, invoked directly or by reusable composition tooling, passing only what the host already owns;
 - no more than **50 lines** of capability-specific host composition code, measured as defined below.
 
 A framework-independent capability MUST offer one documented composition entry point using declared inputs, with no consumer-written stores, relays or adapters for its own rules. Its independent consumer example MUST meet the same 50-line capability-specific integration ceiling, report integration code size and require no Nitro plugin. Where that capability is integrated through a Nuxt adapter, the **same 50-line budget** applies to the complete capability-specific host integration, including its adapter setup. Any exception to the common ceiling requires a separate accepted decision. Where a non-capability artefact supplies optional Nuxt integration or reusable presentation under ADR-0009, apply the same 50-line artefact-specific ceiling and one documented composition operation to its Nuxt contribution. This does not impose artificial initialisation or a capability manifest on an independently consumed library.
@@ -65,6 +66,18 @@ Caller and access-decision providers must establish trustworthy server-side cont
 A capability owns its business events, durable outbox and scheduled task handlers. Independently composable transport and execution capabilities may deliver published messages or run registered tasks through public interfaces, but never take ownership of the originating capability's business rules or persistence. A host must not reimplement those operations merely to compose capabilities.
 
 The detailed meaning of caller fields, resource and decision types, task schedule syntax, execution coordination, message acknowledgements and delivery policies belongs to the responsible capability's `CONTRACT.md` and its own design. Where two capabilities must interoperate, their published contracts must be reconciled without introducing circular dependencies. Shared shapes change through an explicit architectural review under ADR-0008, with affected-consumer acceptance before integration is considered complete.
+
+### 2b. Declarative composition
+
+The host selects trusted artefacts, enabled features, versions, infrastructure resources, provider choices and application policy. It selects each artefact once. Reusable composition tooling discovers the selected packages' declared public contributions, checks compatibility and dependencies, binds approved providers and invokes their public composition entry points. It aggregates resources and registers enabled contributions without consumer-written capability-specific plumbing. Follow the [Composition Standard](../standards/composition-standard.md), [Artefact definition](../artefact-definition.md) and [Artefact discovery](../architecture/discovery.md).
+
+Applicable implemented artefacts publish machine-readable composition declarations alongside their public contracts and package metadata. Reuse existing compatible declarations and the common resource envelope; standardise only missing public metadata through the approved schema process. Conceptual descriptors are not runtime configuration. A directly consumed stateless library needs no artificial initialisation, service registration or capability manifest; it may declare applicable resources independently.
+
+Validate the complete selected composition before activating affected functionality. Missing or ambiguous mandatory bindings, incompatible contracts, undeclared contributions and cycles fail safely; optional absence follows the source contract. Initialise providers before dependent operations, manage readiness and shutdown through documented lifecycle entry points, and preserve independent direct consumption. The host retains explicit decisions about trust, resources, security, settings, routes and subscriptions; discovery does not grant authority or install packages.
+
+Keep the modular monolith as the default. Use direct typed contracts for immediate operations and Message Queue for asynchronous recoverable transport of committed source-owned outbox messages where justified. Do not introduce a universal broker, unrestricted service locator, runtime package discovery or dynamic plugin installation/unloading. Composition is setup, not a runtime relay. Source owners retain all domain logic, persistence, security decisions within their responsibility, presentation and qualified outcomes.
+
+The 50-line per-artefact composition ceiling and complete integration accounting remain unchanged. Reuse genuine common tooling; do not move required artefact-specific wiring into a generic registry to evade the budget.
 
 ### 3. Capabilities fill their own ports
 
@@ -107,7 +120,7 @@ Detailed internal specifications stay under `docs/` for maintainers and do not d
 
 ## Adopting it
 
-Each capability implements the common contract and composition requirements in its own repository. The separate development register and owner-specific plans determine implementation order; consumers adopt the accepted public surface through protected pull requests and verify integration against current development dependencies (ADR-0008).
+Each capability implements the common contract and composition requirements in its own repository. Adopt declarative composition progressively during substantive artefact review; preserve existing supported direct composition and manifests until a compatible migration is approved. Establish the actual gaps in existing tooling and validate a representative composition before introducing a new package or universal schema. The separate development register and owner-specific plans determine implementation order; consumers adopt the accepted public surface through protected pull requests and verify integration against current development dependencies (ADR-0008).
 
 A suite's integration repository composes its members only after their independent public contracts are established. Capability-specific migration plans, metrics and implementation decisions stay with their owners.
 

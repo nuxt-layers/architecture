@@ -1,6 +1,6 @@
 # Identity and Access Standard
 
-> **Summary:** Identity owns identities, tenants, groups and memberships. Authentication owns sign-in and sessions. Profile owns personal data; Authorisation decides access. Each person has a personal group. Groups form a single-parent forest; no access follows from hierarchy alone. Apply ADR-0003, ADR-0005 and ADR-0017.
+> **Summary:** Identity owns identities, tenants, groups and memberships. Authentication owns sign-in and sessions. Profile owns personal data; Authorisation determines whether access is permitted. Each person has a personal group. Each group has at most one parent; groups cannot form cycles; no access follows from hierarchy alone. Apply ADR-0003, ADR-0005 and ADR-0017.
 
 **Status:** Normative
 

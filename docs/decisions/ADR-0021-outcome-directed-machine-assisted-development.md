@@ -4,7 +4,7 @@
 
 ## Decision
 
-Apply this protocol to all machine-assisted development across the ecosystem, regardless of model, provider, implementation or degree of autonomy. The purpose of authorised development is achievement of the agreed outcome, not continued consideration of how it might be achieved.
+Apply this protocol to all machine-assisted development across the ecosystem, regardless of model, provider, implementation or degree of autonomy. Authorised development must deliver the agreed outcome, rather than repeatedly reconsidering how to achieve it.
 
 Architectural integrity, security, privacy, delegated authority and independent acceptance are mandatory boundaries, not trade-offs against delivery speed. The owner retains scope, architectural decisions, risk acceptance, merges and releases. This ADR supplements the existing development protocol; it does not supersede its verification or acceptance gates.
 
@@ -42,11 +42,11 @@ Architectural integrity, security, privacy, delegated authority and independent 
 1. Retrieve governing architecture, applicable public contracts and the current implementation baseline.
 2. Establish the authorised outcome, boundaries and completion criteria.
 3. Identify the next material action and execute it.
-4. Evaluate the actual result against the remaining outcome gap.
+4. Compare the result with what still needs to be delivered.
 5. Repeat steps 3–4 while further authorised work is possible.
-6. Commit and deliver the coherent result through the protected-branch workflow. Stop only on completion of the authorised execution scope, a genuine blocker, an authority boundary or an actual execution capability constraint.
+6. Commit and deliver the coherent result through the protected-branch workflow. Stop only on completion of the authorised execution scope, a genuine blocker, an authority boundary or a genuine limitation of the available tools or access.
 
-Do not mistake an intermediate commit, PR, plan or status report for completion of the original objective. Preserve an exact handover when execution cannot continue.
+Do not mistake an intermediate commit, PR, plan or status report for completion of the original objective. If work cannot continue, record exactly what has been done and what remains.
 
 ### Drift correction
 

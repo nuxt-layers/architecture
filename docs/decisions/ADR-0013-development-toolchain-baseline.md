@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 
-> **Summary:** Development Tools defines the rolling stable shared toolchain; host applications own framework resolution, and artefacts declare compatibility and own their specific dependencies. Keep tested versions reproducible without freezing them in architecture.
+> **Summary:** Development Tools defines the current shared toolchain versions. Hosts own their framework installation; artefacts declare compatibility and their own dependencies. Record tested versions in reproducible development files, not in architecture.
 
 ## The decision
 
@@ -20,7 +20,7 @@
 
 ## Adopting it
 
-Identify actual toolchains and package manifests in maintained repositories, including workspaces, examples and test applications. Establish a compatible current development set using authoritative upstream release and compatibility information, record the candidate in Development Tools and verify the reference application template and affected consumers against it. Accept the catalogue through protected review, then reconcile and verify consumers against the accepted revision in dependency order. Do not create a circular dependency on a consumer for version selection. Where a synchroniser still consumes the accepted application-test-template snapshot, retain that source until its approved Development Tools migration; do not advance it independently. Refresh toolchain records and lockfiles as part of maintenance, not through edits to this ADR.
+Identify actual toolchains and package manifests in maintained repositories, including workspaces, examples and test applications. Establish a compatible current development set using authoritative upstream release and compatibility information, record the candidate in Development Tools and verify the reference application template and affected consumers against it. Accept the catalogue through protected review, then update and verify consumers against the accepted revision in dependency order. Do not create a circular dependency on a consumer for version selection. Where a synchroniser still consumes the accepted application-test-template snapshot, retain that source until its approved Development Tools migration; do not advance it independently. Refresh toolchain records and lockfiles as part of maintenance, not through edits to this ADR.
 
 ## Guardrails
 

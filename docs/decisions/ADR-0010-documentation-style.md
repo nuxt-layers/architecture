@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 
-> **Summary:** every document should be quick to read and hard to misread, and should stay true without being edited. Brevity comes first. Verified external reference pins and changing status stay in their designated files; live development dependencies follow ADR-0008.
+> **Summary:** Write concise, clear documentation that remains accurate as the software evolves. Keep changing versions, status and reviewed external references in their designated files.
 
 ## The decision
 
@@ -12,7 +12,7 @@ Every document in the ecosystem follows these rules:
 |---|---|
 | **Summary first** | Begin substantial documents with a brief **Summary** stating their purpose or main conclusion; omit it when the document is already sufficiently short |
 | **Brevity** | Cut every word that does not change the meaning |
-| **Plain language** | Everyday words; a term or piece of jargon is explained where it first appears |
+| **Plain language** | Use natural British English. Explain necessary specialist terms where they first appear; avoid invented jargon and compressed phrases that obscure meaning |
 | **Say it once** | Every rule a reader needs is stated once, in one place; elsewhere, link to it |
 | **Principles first** | Examples only where they help |
 | **Short sections** | One idea each, under a clear heading |
@@ -45,10 +45,10 @@ Every other document refers to an external document by its entry in `RESOURCES.m
 
 ## Conceptual artefact designs
 
-All six kinds follow the [Artefact Definition](../artefact-definition.md#modular-specification-documents) and its [completeness criteria](../artefact-definition.md#conceptual-design-completeness-criteria). Keep seven logical coverage sections in one specification set. Split cohesive subjects only where useful; preserve the main record. Do not duplicate definitions, require a fixed file count or invent functionality.
+All six artefact types follow the [Artefact Definition](../artefact-definition.md#modular-specification-documents) and its [completeness criteria](../artefact-definition.md#conceptual-design-completeness-criteria). Cover the seven required subjects in one design specification. Split cohesive subjects only where useful; preserve the main record. Do not duplicate definitions, require a fixed file count or invent functionality.
 
-State Not Applicable with a reason. Optional functionality is not automatically inapplicable. Preserve accepted requirements and distinguish conceptual intent from implemented contracts. Reconcile descriptors and the generated index before owner approval.
+State Not Applicable with a reason. Optional functionality is not automatically inapplicable. Preserve accepted requirements and distinguish conceptual intent from implemented contracts. Ensure the descriptors and generated index agree with the design before owner approval.
 
 ## Adopting it
 
-New documents follow it from the start. Existing conceptual artefact designs adopt the format during their next substantive design review. Review governing documentation as a coherent set when requirements change. Check readability, logical and semantic consistency, authority, and affected references. Keep verification evidence in the reviewing PR, not in the governing documents.
+New documents follow it from the start. Existing conceptual artefact designs adopt the format during their next substantive design review. Review governing documentation as a coherent set when requirements change. Read the prose and tables for clarity, precision, natural language, consistent terminology and concision. Check that requirements agree and references are valid. Readability scores and sentence length are supporting evidence, not substitutes for editorial judgement. Keep verification evidence in the reviewing PR, not in the governing documents.

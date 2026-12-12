@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 
-> **Summary:** five artefacts form the IAM suite, meeting only through contracts and ports: Authentication, Identity, Profile, Authorisation and `iam-integration`. Ten suite-wide invariants, from self-sovereignty to durable events, bind them all.
+> **Summary:** Authentication, Identity, Profile, Authorisation and IAM Integration form the identity and access management (IAM) suite. They interact only through public contracts and supplied interfaces. All members follow the rules below.
 
 ## The decision
 
@@ -42,10 +42,10 @@ Following [ADR-0004](ADR-0004-documentation-placement.md), the approved conceptu
 - Identity and Authorisation own durable pending approval state for their respective governance and role/grant changes. Verify that paused and suspended memberships confer no membership-derived access.
 - A foundational member fails review if it imports another IAM member or retains personal data outside Profile without a documented ADR-0006 exception. IAM Integration composes public contracts; it does not acquire their data ownership.
 - Changes to these invariants require a new ADR.
-- Tenant records and governance remain Identity-owned; the composition root securely orchestrates authorised provisioning. [ADR-0017](ADR-0017-tenant-hierarchy-and-accountable-digital-control.md) establishes a distinct tenant tree and accountable human tenant-owner invariants without an independently approved `tenancy-service`. The founding **group** owner requirement in §2 remains unchanged and must not be treated as proof of legal-company authority or automatic tenant-wide permissions.
+- Tenant records and governance remain Identity-owned; the host securely coordinates authorised provisioning. [ADR-0017](ADR-0017-tenant-hierarchy-and-accountable-digital-control.md) establishes a distinct tenant tree and rules requiring accountable human tenant owners without an independently approved `tenancy-service`. The founding **group** owner requirement in §2 remains unchanged and must not be treated as proof of legal-company authority or automatic tenant-wide permissions.
 
 <a id="installation-architecture-supplement-29-november-2026"></a>
 
 ## Installation architecture
 
-Apply [Installation Architecture](../architecture/installation-architecture.md). Domain 1 identity is independently infrastructure-managed. Domain 2 initial owner activation and invitation-only delegation are separate from Domain 3 self-service, with independent authorisation contexts even where the same principal participates. The host owns initialisation; IAM Integration coordinates source-owned services. Installation ownership is distinct from tenant ownership. Existing member boundaries and invariants remain unchanged.
+Apply [Installation Architecture](../architecture/installation-architecture.md). Domain 1 identity is managed independently at infrastructure level. Domain 2 initial owner activation and invitation-only delegation are separate from Domain 3 self-service, with independent authorisation contexts even where the same principal participates. The host owns initialisation; IAM Integration coordinates the independently owned IAM services. Installation ownership is distinct from tenant ownership. Existing member boundaries and invariants remain unchanged.

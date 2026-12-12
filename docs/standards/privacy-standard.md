@@ -1,6 +1,6 @@
 # Privacy Standard
 
-> **In short:** data protection is designed in, not added as a banner. Capabilities collect only what their purpose needs, classify every storage and tracking technology, ask for consent before anything that needs it, and support access, export, correction, deletion and retention without manual searching.
+> **Summary:** Design data protection into the software. Collect only necessary information, classify storage and tracking, and obtain consent before processing that requires it. Support access, export, correction, deletion and retention without manual searching.
 
 **Status:** Normative
 
@@ -30,7 +30,7 @@ For each mechanism record:
 
 - Name, owner, purpose, exact data/fields, personal-data classification and technology.
 - Scope, isolation, retention/expiry, deletion, access and security controls.
-- Technical necessity for core operation, justification, absence behaviour and consent-relevant purpose and necessity.
+- Technical necessity for core operation, justification, behaviour when unavailable and consent-relevant purpose and necessity.
 - For cookies: domain, path, first-/third-party status and applicable `Secure`, `HttpOnly` and `SameSite` attributes.
 
 Technical necessity does not establish a legal consent exemption. Distinguish implemented storage from proposals and mark unknown properties unverified.

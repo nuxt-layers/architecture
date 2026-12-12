@@ -1,63 +1,75 @@
 # Artefact definition
 
-> **Summary:** Defines the common artefact descriptor, conceptual specification structure, mandatory completeness criteria and implementation declaration requirements.
+> **Summary:** Defines what every software artefact's design and descriptor must contain, how the design is organised, and how to establish whether it is complete.
 
 The [common schema](../schemas/artefact.schema.json) uses JSON Schema Draft 2020-12 (schema version 1). See [schema guidance](../schemas/README.md). The conceptual profile applies here; implementation descriptors follow the applicable implementation profile and approved compatibility rules.
 
 ## Conceptual profile
 
-Each approved conceptual artefact has a stable lowercase kebab-case ID, kind, classification, design record, intended public interface identifiers, contract requirements, relationships, governing decisions and unresolved relationships.
+Each approved software artefact has a descriptor (`artefact.json`). It records a stable lowercase, hyphen-separated identifier, the artefact type, responsibility classification, ownership, design document, intended public interfaces, required contracts, relationships, applicable decisions and unresolved relationships.
 
-The six software artefact kinds are capability, composition, library, presentation, service and adapter (ADR-0019). Kind, responsibility classification, ownership, implementation and deployment are distinct. Governing architecture and infrastructure specifications have no artefact descriptors.
+There are six types of software artefact: capability, composition, library, presentation, service and adapter (ADR-0019). The descriptor records the type in its `kind` field. The descriptor distinguishes five aspects of an artefact:
 
-A required contract may be fulfilled through a host port. Optional contracts declare their absence behaviour. Distinguish actual contract requirements from information exchange, specialisation, composition, source-owned resource contributions, event publication, subscriptions and host-composed presentation. These relationships alone do not establish package or runtime dependencies. Do not reclassify a real dependency to avoid a cycle (ADR-0016).
+| Aspect | Meaning |
+|---|---|
+| Type (`kind`) | Whether it is a capability, composition, library, presentation, service or adapter. |
+| Responsibility classification | The area of the platform in which its responsibility belongs. |
+| Ownership | The nature of the information or state it owns, if any. |
+| Implementation | How the software is built, for example as a TypeScript package or Nuxt Layer. |
+| Deployment | How the software runs, for example within the host process or in a worker. |
 
-Interface identifiers are discovery labels, not shipped symbols. Exclude progress, release and operational status and verification evidence.
+Architecture and infrastructure specifications are not software artefacts and do not require an `artefact.json` file.
 
-The [generated index](architecture-index.json) supports selective retrieval and reverse discovery. Validate unique IDs and interfaces, known relationship targets, design paths and applicable accepted ADRs. Missing declared edges do not prove independence.
+Identify which public interfaces an artefact needs to operate. The host may supply access to a required interface through a port (a documented interface through which a provider is supplied). Explain how each optional dependency affects operation when unavailable.
+
+Exchanging information, specialising another artefact, assembling an application, publishing events, subscribing to events or contributing help, translations and presentation components does not by itself establish a package or runtime dependency. Declare every actual contract requirement and dependency, including those introduced by inheritance or composition. Do not disguise a dependency to avoid a cycle (ADR-0016).
+
+Interface identifiers name the public interfaces an artefact is intended to provide. They do not identify implemented functions or package exports. Do not record development progress, release or operational status, or implementation verification evidence in conceptual descriptors.
+
+The [generated index](architecture-index.json) helps developers and tools find artefacts, their designs, interfaces and relationships, including which artefacts depend on a given artefact. Check that identifiers and interfaces are unique, relationship targets and design paths exist, and referenced architectural decisions are accepted and applicable. An omitted dependency does not prove independence.
 
 ## Conceptual design specification
 
-Every software artefact has one authoritative conceptual specification set in its existing artefact directory, alongside `artefact.json`. The existing kind-specific `*-record.md` is the canonical entry point and owns purpose, objectives, responsibility, exclusions and the specification contents. Related requirements may reside in that record or in the standard companion documents below. This normative format applies to all six software artefact kinds (ADR-0019). Follow ADR-0004 for placement and ADR-0010 for style.
+Every software artefact has one authoritative design specification, alongside its `artefact.json`. The existing `*-record.md` for its type is the main document. It defines purpose, objectives, responsibilities, exclusions and the specification contents. Put related requirements there or in the standard companion documents below. This format applies to all six artefact types (ADR-0019). Follow ADR-0004 for document placement and ADR-0010 for style.
 
-Start with the artefact title and brief purpose. Keep the seven numbered coverage sections below, in order. Put requirements directly in each section or link to the relevant authoritative companion. Section 1 remains substantive in the main record. Apply the [completeness criteria](#conceptual-design-completeness-criteria) across the set. State Not Applicable with a reason. Assess presentation, help and internationalisation independently, including optional modes. Seven logical sections do not require seven files.
+Start with the artefact title and brief purpose. Keep the seven numbered coverage sections below, in order. Put requirements directly in each section or link to the relevant authoritative companion. Keep the actual purpose and ownership requirements in section 1 of the main record. Apply the [completeness criteria](#conceptual-design-completeness-criteria) across the set. State Not Applicable with a reason. Assess presentation, help and internationalisation separately, including optional features. Seven logical sections do not require seven files.
 
 | Section | Required coverage |
 |---|---|
 | 1. Purpose and ownership | Purpose, owned responsibilities, explicit exclusions and responsible owners, encapsulation and trust boundaries. |
 | 2. Functional design and lifecycle | Complete intended behaviour, business or technical rules, state transitions, data lifecycle, performance, capacity, concurrency, failure isolation, recovery and operational limits where applicable. |
-| 3. Public interfaces | Intended typed operations, information models, validation, inputs, outputs, permissions, qualified outcomes, transport mappings, stable error definitions and Error Normalisation integration, events, queries, export and other public interactions where applicable. |
+| 3. Public interfaces | Intended typed operations, information models, validation, inputs, outputs, permissions, results and their certainty, transport mappings, stable error definitions and Error Normalisation integration, events, queries, export and other public interactions where applicable. |
 | 4. Roles, permissions and data protection | Applicable IAM responsibilities, authentication, authorisation, tenant and resource isolation, privacy, integrity, confidentiality, retention and regulatory constraints. |
-| 5. Dependencies and composition | Required and optional public contracts, absence and failure behaviour, provider-neutral resources, configuration ownership and validation, applicable public composition contributions, initialisation, readiness, shutdown and host selection/binding requirements under the Composition Standard. |
-| 6. Presentation, help and internationalisation | Applicable presentation and embedding, navigation, routes, screen behaviour, permissions and accessibility. Independently define applicable native help and interface message resources, ownership and contribution under ADR-0011. State non-applicability separately for presentation, help and internationalisation. |
+| 5. Dependencies and composition | Required and optional public contracts, behaviour when dependencies are unavailable or fail, provider-neutral resources, configuration ownership and validation, applicable public composition contributions, initialisation, readiness, shutdown and host selection/binding requirements under the Composition Standard. |
+| 6. Presentation, help and internationalisation | Applicable presentation and embedding, navigation, routes, screen behaviour, permissions and accessibility. Independently define applicable native help and interface message resources, ownership and contribution under ADR-0011. State reasons a requirement does not apply separately for presentation, help and internationalisation. |
 | 7. Acceptance criteria | Observable functional, architectural, contractual, security, operational and presentation outcomes, including independent consumption and applicable real-provider and host composition requirements. |
 
 Identify applicable governing standards and accepted ADRs where they inform requirements. Preserve existing approved requirement identifiers and decision references. Use the governing hierarchy to resolve conflicts; do not silently discard requirements or change accepted decisions. Record genuine unresolved decisions explicitly.
 
 ### Modular specification documents
 
-Use the following standard names, responsibilities and coverage. Every applicable area must be specified, but separate physical files only where the subject is sufficiently cohesive and independently maintained to justify separation. Simple artefacts may retain a single record. No empty documents, artificial responsibilities, arbitrary file count or duplicate information-model document. Where an area is split, use its standard filename in the same artefact directory. Keep `artefact.json` and its existing `designRecord` path unchanged unless actual descriptor facts change. The descriptor's link identifies the main record, which identifies the full set; do not add a second manifest or replicate the catalogue.
+Use the standard filenames and responsibilities below. Cover every applicable subject. Separate a subject into its own file only when it is cohesive and can usefully be maintained independently. Simple artefacts may use one record. Do not create empty files, invent responsibilities, require a fixed number of files or duplicate the data model. Companion documents belong in the same directory. Keep `artefact.json` and its `designRecord` path unchanged unless the recorded facts change. The main record identifies the entire specification; no second manifest or duplicate catalogue is needed.
 
 | Document | Owns | Required shape and applicable content | Section |
 |---|---|---|---|
-| Existing `*-record.md` (mandatory) | Purpose, objectives, scope, responsibility and specification navigation | Summary; owned responsibilities and exclusions/owners; encapsulation and trust boundary; governing references; specification contents; explicit unresolved decisions/relationships and non-applicability. Retain inline coverage where not split. | 1; links/inline 2–7 |
-| `functional-design.md` | Intended functions, domain/technical rules and state transitions | Functional groups; each function's purpose, trigger, inputs, preconditions, behaviour, outcomes and invariants; lifecycle states/transitions, correction, cancellation, expiry; owner-qualified effects and failure semantics. | 2 |
-| `data-model.md` | Conceptual information and persistence semantics | Entity/value/message models, fields, identifiers, relationships, ownership, provenance, validation, classification, scope, integrity, lifecycle, retention and consistency requirements; distinguish persistent, derived, transient and externally owned information. See model shape below. | 2, 3, 4, 5 |
-| `public-interfaces.md` | Transport-independent public contract semantics | Public operations, types, inputs/outputs, permissions, errors, limits, validation, outcomes and compatibility; applicable queries, commands, public resource/presentation entry points, events, outbox/relay, scheduled handlers, import/export and integration interfaces. Reference data model, security, error catalogue and functional rules. | 3 |
+| Existing `*-record.md` (mandatory) | Purpose, objectives, scope, responsibility and specification navigation | Summary; owned responsibilities and exclusions/owners; encapsulation and trust boundary; governing references; specification contents; explicit unresolved decisions/relationships and reasons a requirement does not apply. Retain inline coverage where not split. | 1; links/inline 2–7 |
+| `functional-design.md` | Intended functions, domain/technical rules and state transitions | Functional groups; each function's purpose, trigger, inputs, preconditions, behaviour, outcomes and invariants; lifecycle states/transitions, correction, cancellation, expiry; effects confirmed by the responsible artefact and behaviour on failure. | 2 |
+| `data-model.md` | Meaning of information and requirements for its storage | Entity/value/message models, fields, identifiers, relationships, ownership, provenance, validation, classification, scope, integrity, lifecycle, retention and consistency requirements; distinguish persistent, derived, transient and externally owned information. See model shape below. | 2, 3, 4, 5 |
+| `public-interfaces.md` | Public interfaces independent of transport | Public operations, types, inputs/outputs, permissions, errors, limits, validation, outcomes and compatibility; applicable queries, commands, public resource/presentation entry points, events, outbox/relay, scheduled handlers, import/export and integration interfaces. Reference data model, security, error catalogue and functional rules. | 3 |
 | `http-api.md` | HTTP and other exposed protocol mappings | Method/path or protocol operation, reference to canonical public operation, transport-specific inputs/encoding, response/status mapping, applicable authentication/authorisation, error mapping, idempotency and version constraints. No duplicated domain behaviour. | 3 |
-| `error-catalogue.md` | Source-owned error definitions and Error Normalisation integration | Stable code, category, meaning, qualified outcome, retry, message key, safe parameters and disclosure/diagnostic rules; mapping and safe fallback. Do not reimplement normalisation. | 3 |
+| `error-catalogue.md` | Error definitions owned by the originating artefact and Error Normalisation integration | Stable code, category, meaning, result and its certainty, retry, message key, safe parameters and disclosure/diagnostic rules; mapping and safe fallback. Do not reimplement normalisation. | 3 |
 | `security.md` | Artefact-specific authority, access, privacy and protection requirements | Trust boundaries, roles/permission catalogue, identity/assurance inputs, scope, enforcement, delegation/revocation, data protection, legal/retention/hold constraints, evidence and threat controls; reference data model and provider contracts. | 4 |
-| `composition.md` | Required/optional contracts, resource bindings and public composition contributions | Dependency direction, contract IDs and required/optional scope, provider responsibilities, absence/failure modes, host-supplied context/resources, declarative discovery and registration, composition entry points and lifecycle coordination; no private access or artificial reverse dependencies. | 5 |
+| `composition.md` | Required/optional contracts, resource bindings and public composition contributions | Dependency direction, contract IDs and required/optional scope, provider responsibilities, behaviour when unavailable or failing, host-supplied context/resources, declarative discovery and registration, composition entry points and lifecycle coordination; no private access or artificial reverse dependencies. | 5 |
 | `configuration.md` | Artefact-owned configuration model | Settings, types, defaults, required/optional status, scope, constraints, authority, sensitivity, version/effective value, activation, migration and failure behaviour. No actual secret values or environment-specific connection settings. | 5 |
-| `operational-requirements.md` | Non-functional requirements and runtime operation | Performance, capacity, resource and workload limits, scaling, availability/degradation, readiness, startup/recovery/shutdown, failure isolation, concurrency, maintenance, recovery targets and observability. Reference functional, persistence and composition semantics. | 2, 5 |
+| `operational-requirements.md` | Non-functional requirements and runtime operation | Performance, capacity, resource and workload limits, scaling, availability/degradation, readiness, startup/recovery/shutdown, failure isolation, concurrency, maintenance, recovery targets and observability. Refer to the functional design, storage requirements and composition rules. | 2, 5 |
 | `presentation.md` | User-facing behaviour and reusable presentation | Workspace and screen inventory; public embedding and default routes; per-screen purpose, content, states, controls, interaction, operations and permissions; navigation, accessibility, theme, responsive rendering and applicable help/message references. | 6 |
 | `help.md` | Native help requirements | Topic and contextual identifiers, audience/visibility, coverage of screens/actions/errors/workflows, required language variants, content safety, compatibility and public contribution. Source owns content; Help owns resolution/presentation. Not actual help articles. | 6 |
-| `internationalisation.md` | Source-owned interface message requirements | Namespace, stable keys or defined key families, coverage, approved parameter types, initial locale and variants, formatting, fallback, overrides, accessible wording, direction, validation and contribution. Not actual translation catalogues. | 6 |
-| `acceptance-criteria.md` | Artefact-specific acceptance conditions for G2–G4 | Observable outcome, applicable gate, referenced requirement(s), acceptance condition and applicable evidence kind; independent consumption, integration, real providers and negative paths as required. No execution results, test scripts or review history. | 7 |
+| `internationalisation.md` | Interface message requirements owned by the artefact | Namespace, stable keys or defined key families, coverage, approved parameter types, initial locale and variants, formatting, fallback, overrides, accessible wording, direction, validation and contribution. Not actual translation catalogues. | 6 |
+| `acceptance-criteria.md` | Artefact-specific acceptance conditions for G2–G4 | Observable outcome, applicable gate, referenced requirement(s), acceptance condition and applicable type of evidence; independent consumption, integration, real providers and negative paths as required. No execution results, test scripts or review history. | 7 |
 
 Each companion begins with `# <Artefact name> — <Subject>`, states its scope and follows the applicable shape above. Use meaningful headings, prose and the standard tables below; omit inapplicable columns only when justified. Add cohesive subsections rather than arbitrary document types.
 
-The main record lists every area above in `Area | Authoritative location or Not Applicable — reason`. Link to the actual relative file or inline heading. A location does not establish completeness. Do not create empty, unlisted, competing or placeholder companions. Keep the main record substantive.
+List every area above in the main record using `Area | Authoritative location or Not Applicable — reason`. Link to the actual relative file or inline heading. A link alone does not establish that the requirements are complete. Do not create empty, unlisted, conflicting or placeholder companion documents. Keep the purpose and responsibility requirements in the main record.
 
 Preserve stable requirement, model, operation, permission, error, screen, help-context and message identifiers. Refer to authoritative definitions and update affected links when headings move.
 
@@ -65,11 +77,11 @@ Each subject has one authoritative location as defined in the table above. Refer
 
 #### Conceptual data model and schema
 
-The common descriptor schema (`schemas/artefact.schema.json`) validates `artefact.json`; it is not the artefact's data schema. The conceptual model describes required information semantics independently of physical implementation. Every artefact that owns or processes structured information, including stateless libraries, specifies its applicable models. A separate `data-model.md` is proportionate to the number and complexity of models; storage ownership is not a prerequisite. In particular, identify public inputs/results, persisted records, derived views, events and external references where applicable; distinguish their authority and exposure. Do not infer owned persistence from a typed value or input.
+The common descriptor schema (`schemas/artefact.schema.json`) validates `artefact.json`. It does not define the artefact's own data. A conceptual data model describes what information means, not how it is physically stored. Every artefact processing structured information, including stateless libraries, specifies the relevant models. Use a separate `data-model.md` when their number or complexity warrants it, even without persistent storage. Identify public inputs and results, stored records, derived views, events and external references where applicable. Explain who owns them and who may access them. A typed value or input does not imply persistent storage.
 
 For each model define identity, purpose, owner/source, lifecycle and visibility. For each field specify its name, conceptual type, cardinality, meaning, authority and validation, plus applicable default, immutability, sensitivity and provenance.
 
-Define identifier uniqueness and scope, relationship cardinality and optionality, invariants, state/time/version semantics and reference integrity. Specify applicable correction, retention, restriction, erasure and preservation.
+Define where identifiers must be unique, how many related records are permitted, whether relationships are optional, rules that must always hold, the meaning of states, times and versions, and how reference integrity is maintained. Specify applicable correction, retention, restriction, erasure and preservation.
 
 For stateful artefacts, define atomicity, consistency, idempotency, concurrency, migration compatibility, outbox/data ownership and recovery. Refer to security for disclosure and authority, and operational requirements for recovery and performance targets. Use the tables below; add diagrams only when useful.
 
@@ -77,17 +89,17 @@ Actual SQL/DDL, indexes, schema migrations, ORM definitions, runtime validation 
 
 ### Specification-set review and change control
 
-For G1, retrieve the main record, applicable companions and descriptor at the same accepted or candidate revision, governing requirements and available implementation and consumer evidence. Assess CDC-01–38 across the whole set, including references, ownership, absence modes, completeness and the impact of changes on related specifications. Record the criterion assessment in the PR as defined below.
+For G1, retrieve the main record, applicable companion documents and descriptor at the same accepted or candidate revision. Retrieve governing requirements and available implementation and consumer evidence. Assess all CDC-01–38 criteria across the specification, including references, ownership, behaviour when dependencies are unavailable, completeness and effects on related specifications. Record the assessment in the PR.
 
 For a focused change, establish the complete set and assess impact; retrieve only affected subjects and their actual dependencies. Reuse valid evidence under the four acceptance gates. A whole-set G1 pass still requires accounting for every criterion.
 
 Apply the format to new specifications and each substantive design review. Establish the design and implementation baseline. Separate cohesive subjects, preserve approved requirements, exclusions, unresolved matters and acceptance conditions, and update affected references. Distinguish relocation from intentional design changes in the PR evidence.
 
-Keep main record and descriptor paths stable. Reconcile descriptor and index where declared facts or their projection change. Submit the coherent specification set in one architecture PR for G1 acceptance. Format changes alone do not require a bulk migration, runtime change, common schema change or separate approval for each companion.
+Keep main record and descriptor paths stable. Update the descriptor and generated index when the recorded facts or generated content change. Submit the coherent specification set in one architecture PR for G1 acceptance. Format changes alone do not require a bulk migration, runtime change, common schema change or separate approval for each companion.
 
 ### Conceptual design completeness criteria
 
-The following is the single mandatory coverage and conceptual acceptance gate (G1 in the [four acceptance gates](../CONTRIBUTING.md#four-acceptance-gates)) for the entire specification set of **all six software artefact kinds**. Apply every criterion to each intended operating mode. Use the seven-section design structure above; the criteria are review dimensions, not extra mandatory headings or a demand for duplicate prose. The approved purpose and governing requirements determine applicability, not the current implementation, artefact kind or convenient omissions.
+The criteria below define the mandatory conditions for approval of the conceptual design (G1 in the [four acceptance gates](../CONTRIBUTING.md#four-acceptance-gates)). Apply them to the complete specification for every artefact type and intended operating mode. Use the seven-section format; the criteria do not require extra headings or repeated text. Applicability follows the approved purpose and governing requirements, not the current implementation or artefact type.
 
 | ID | Criterion | Required design coverage | Section |
 |---|---|---|---|
@@ -100,17 +112,17 @@ The following is the single mandatory coverage and conceptual acceptance gate (G
 | CDC-07 | Persistence and data management | Owned schemas/stores, transaction boundaries, migrations, concurrency, retention, erasure, backup/restoration and reconciliation; explicitly distinguish stateless/derived data. | 2, 4, 5 |
 | CDC-08 | Public typed interfaces | Complete intended functions, commands, queries, data/resource contracts and public presentation entry points; inputs, outputs, validation, permissions, outcomes, limits and compatibility. | 3 |
 | CDC-09 | HTTP and external protocols | Applicable endpoint methods/paths, protocol mappings, authentication, validation, status/error semantics and equivalent behaviour; no artificial transport for direct-use libraries. | 3 |
-| CDC-10 | Events, messaging and asynchronous work | Applicable source-owned events/outbox, subscriptions, schema/version, transport custody, deduplication, retries, uncertainty and task/schedule boundaries. | 2, 3, 5 |
-| CDC-11 | Data exchange and portability | Applicable import/export, integration, external authority, mappings, qualified receipts, reconciliation and version-compatible data portability. | 3 |
-| CDC-12 | Error definitions | Stable source-owned codes, meaning, category, message references, qualified outcomes, retry and disclosure rules; consume Error Normalisation where applicable without recursion or duplicated semantics. | 3 |
+| CDC-10 | Events, messaging and asynchronous work | Applicable events and outbox owned by the originating artefact, subscriptions, schema/version, acceptance by the transport provider, deduplication, retries, uncertainty and task/schedule boundaries. | 2, 3, 5 |
+| CDC-11 | Data exchange and portability | Applicable import/export, integration, external authority, mappings, receipts stating what was accepted, rejected or remains uncertain, reconciliation and version-compatible data portability. | 3 |
+| CDC-12 | Error definitions | Stable codes defined by the originating artefact, meaning, category, message references, results and their certainty, retry and disclosure rules; consume Error Normalisation where applicable without recursion or duplicating the meaning of errors. | 3 |
 | CDC-13 | Identity, authentication and assurance | Trusted caller/service identity, principal standing, tenant context, session/assurance requirements and failure behaviour; identify caller-owned trust boundaries. | 4 |
 | CDC-14 | Authorisation and isolation | Permission declarations, resource scope, roles/grants ownership, server-side decisions, delegation, revocation, tenant isolation and protected operation enforcement. | 4 |
 | CDC-15 | Security and integrity | Threat/trust boundaries, input and output safety, secrets, cryptographic protection, abuse resistance, applicable assurance, supply-chain and secure development requirements and fail-safe behaviour. | 4 |
-| CDC-16 | Privacy and legal constraints | Data minimisation, purpose, disclosure, storage/retention, applicable rights and holds, legal/policy authority and qualified disposition; no invented legal conclusions. | 4 |
+| CDC-16 | Privacy and legal constraints | Data minimisation, purpose, disclosure, storage/retention, applicable rights and holds, legal/policy authority and explicit results of privacy and legal actions; no invented legal conclusions. | 4 |
 | CDC-17 | Accountable evidence and diagnostics | Applicable Audit evidence, Logging diagnostics and Observability signals; source ownership, safe payloads, distinct receipts, mandatory evidence gates and non-recursive failure handling. | 2, 4, 5 |
-| CDC-18 | Policy, commercial and approval controls | Applicable policy authority, entitlements, limits, approval, governance and qualified outcomes; no implicit access or duplicated authority. | 4, 5 |
-| CDC-19 | Dependencies and integration | Required/optional public contracts, actual dependency direction, provider ownership, compatibility, absence/failure behaviour and resource/event exchanges distinct from dependency edges. | 5 |
-| CDC-20 | Infrastructure and deployment | Applicable scoped resource kinds, constraints, supported deployment/operating modes and provider neutrality; no unverified provisioning or readiness claims. | 5 |
+| CDC-18 | Policy, commercial and approval controls | Applicable policy authority, entitlements, limits, approval, governance, and results with their certainty stated; no implicit access or duplicated authority. | 4, 5 |
+| CDC-19 | Dependencies and integration | Required/optional public contracts, actual dependency direction, provider ownership, compatibility, behaviour when unavailable or failing and resource and event exchanges distinguished from actual dependencies. | 5 |
+| CDC-20 | Infrastructure and deployment | Applicable scoped resource types, constraints, supported deployment/operating modes and provider neutrality; no unverified provisioning or readiness claims. | 5 |
 | CDC-21 | Configuration and settings | Owned schema, defaults, limits, scope, effective revisions, responsible authority, validation, activation, compatibility and safe changes. | 5 |
 | CDC-22 | Composition and discovery | Public contribution/entry-point requirements, selected host binding and automatic registration where applicable; independent consumption and applicable composition budget. | 5 |
 | CDC-23 | Initialisation and shutdown | Applicable startup, migrations, readiness, safe recovery, orderly stopping and resource release; no artificial lifecycle for pure functions. | 2, 5 |
@@ -121,38 +133,40 @@ The following is the single mandatory coverage and conceptual acceptance gate (G
 | CDC-28 | GUI and embedding | Every applicable screen/workspace, purpose, information, controls, interactions, states, public operations, permissions, routes and independently consumable components; core separation and host placement. | 6 |
 | CDC-29 | Navigation and interaction | Applicable navigation, global/local access points, context and focus, state cleanup, error/recovery flows and responsive task completion. | 6 |
 | CDC-30 | Accessibility and presentation | Applicable Presentation Standard, UI and Theme Manager contracts, safe content rendering, WCAG, keyboard/touch/assistive technology, adaptive layout and visual acceptance. | 6 |
-| CDC-31 | Native help resources | Applicable source-owned help topics, context identifiers, language variants, visibility, version compatibility and public resource contribution; Help owns discovery/resolution/presentation. | 6 |
+| CDC-31 | Native help resources | Applicable help topics supplied by the responsible artefact, context identifiers, language variants, visibility, version compatibility and public resource contribution; Help owns discovery/resolution/presentation. | 6 |
 | CDC-32 | Internationalisation resources | Applicable complete initial message catalogue, stable message keys, approved parameters, translations, locale/fallback, formatting, direction and accessible wording; no hard-coded user-facing interface text. | 6 |
-| CDC-33 | Governing compliance | Identify and apply relevant ADRs, standards, external references and accepted owner decisions; identify contradictions or necessary deviations explicitly. | All |
+| CDC-33 | Compliance with governing requirements | Identify and apply relevant ADRs, standards, external references and accepted owner decisions; identify contradictions or necessary deviations explicitly. | All |
 | CDC-34 | Acceptance criteria | Observable functional, security, architectural, contractual, performance, failure and presentation outcomes for all applicable requirements; independent consumer and real-provider acceptance where required. | 7 |
-| CDC-35 | Descriptor and architecture index | Canonical design and `artefact.json` agree; validate references, declared interfaces/dependencies and governing ADRs; reconcile the derived index. | Review |
+| CDC-35 | Descriptor and architecture index | Canonical design and `artefact.json` agree; validate references, declared interfaces/dependencies and governing ADRs; check the generated index against the descriptor. | Review |
 | CDC-36 | Unresolved decisions and relationships | State material unresolved scope, decisions, interfaces and relationships, authority needed and consequences; explicitly state none where none remain. | Review |
-| CDC-37 | Existing design and implementation reconciliation | Retrieve current canonical design, actual implementation and public contract, relevant consumer integrations and applicable governing requirements. Preserve valid improvements and identify omissions, nonconformance and ownership leakage; distinguish absent implementation from missing evidence. | Review |
-| CDC-38 | Discovery, derived views and reporting | Applicable search, indexing, caching, aggregation, read models, reports, notifications and source-qualified projections; define ownership, provenance, freshness, coverage, access, invalidation and absence behaviour. | 2, 3, 5 |
+| CDC-37 | Comparison of existing design and implementation | Retrieve current canonical design, actual implementation and public contract, relevant consumer integrations and applicable governing requirements. Preserve valid improvements and identify omissions, nonconformance and functionality implemented outside its responsible artefact; distinguish absent implementation from missing evidence. | Review |
+| CDC-38 | Discovery, derived views and reporting | Applicable search, indexing, caching, aggregation, read models, reports, notifications and derived information with its source and limitations stated; define ownership, provenance, freshness, coverage, access, invalidation and behaviour when unavailable. | 2, 3, 5 |
 
-**Applicability and completion.** Use one disposition for each criterion:
+**Applicability and completion.** Record one of the following assessment results for each criterion:
 
-| Disposition | Meaning |
+| Assessment result | Meaning |
 |---|---|
 | Complete | Applicable design requirements are fully and consistently specified. |
 | Not Applicable | The feature or responsibility genuinely does not apply, with an explicit reason. |
 | Incomplete | A requirement, decision or relationship is deficient or unresolved. |
 
-Supported optional features require both enabled and absent modes; they are not automatically inapplicable. Assess GUI, help, internationalisation, HTTP, persistence and lifecycle separately. For a partly applicable criterion, explain inapplicable aspects and cover the rest. A stateless library may have no persistence, HTTP or screens, yet still require typed results, safe failures, bounded work and message references. Missing implementation does not establish non-applicability.
+Supported optional features require both enabled and absent modes; they are not automatically inapplicable. Assess GUI, help, internationalisation, HTTP, persistence and lifecycle separately. For a partly applicable criterion, explain inapplicable aspects and cover the rest. A stateless library may have no persistence, HTTP or screens, yet still require typed results, safe failures, bounded work and message references. Missing implementation does not establish reasons a requirement does not apply.
 
-Record **Not Applicable — reason** in the main record's contents or relevant authoritative section. Group related IDs with a common reason where useful. In the PR use `Criterion ID | Disposition | Specification file and section or reason`. Account for all 38 IDs, with no blank dispositions. Do not copy criteria or review history into individual specifications.
+Record **Not Applicable — reason** in the main record's contents or relevant authoritative section. Group related IDs with a common reason where useful. In the PR use `Criterion ID | Disposition | Specification file and section or reason`. Account for all 38 IDs, with no blank results. Do not copy criteria or review history into individual specifications.
 
-For CDC-35 cite reconciled descriptor/index or evidenced no-change. For CDC-36 record unresolved items and dispositions. For CDC-37 cite reviewed revisions and reconciliation, or establish that no implementation exists.
+For CDC-35, cite the matching descriptor and index, or explain why no change is necessary. For CDC-36, record unresolved matters and how they are handled. For CDC-37, identify the revisions reviewed and explain how design and implementation differences were addressed, or establish that no implementation exists.
 
-Purpose, ownership, encapsulation, functional completeness, public contracts, governing compliance, acceptance criteria, descriptor/index, unresolved-item assessment and baseline reconciliation always apply. Omission or an unapproved material gap cannot pass.
+Purpose, ownership, encapsulation, functional completeness, public contracts, compliance with governing requirements, acceptance criteria, descriptor/index, unresolved-item assessment and comparison with the current design and implementation always apply. Omission or an unapproved material gap cannot pass.
 
 G1 is complete only when every criterion is Complete or justified Not Applicable, the governing requirements and valid existing functionality agree, descriptor and index match, and no material unresolved decision blocks the agreed implementation scope. Owner approval is necessary. Distinguish separately authorised deferred scope from missing required functionality.
 
 Section 7 (inline or `acceptance-criteria.md`) states artefact-specific conditions for G2 implementation completion, G3 independent artefact acceptance and applicable G4 integrated application acceptance. Identify the gate for each condition. G1 assesses sufficiency of those conditions, not executed tests, actual functionality, operational readiness or release approval. The development protocol owns gate progression and evidence.
 
-### Mandatory descriptor reconciliation
+<a id="mandatory-descriptor-reconciliation"></a>
 
-The canonical specification set and `artefact.json` must agree. In the same PR reconcile identity, kind, classification, ownership, design path, interfaces (including applicable help and internationalisation), required and optional contracts and absence modes, relationships, governing decisions, unresolved relationships, implementation/deployment classifications and presentation applicability.
+### Keeping the descriptor consistent with the design
+
+The design and `artefact.json` must agree. In the same PR check the identifier, type, responsibility classification, ownership, design path and intended interfaces (including help and internationalisation). Check required and optional contracts, behaviour when dependencies are unavailable, relationships, governing decisions, unresolved relationships, implementation, deployment and applicability of presentation.
 
 Preserve compatible discovery identifiers. Do not add artificial interfaces, resources or dependencies. If the descriptor does not need to change, explain the evidence in the PR.
 
@@ -174,7 +188,7 @@ For each model, identify its role, ownership, provenance and visibility in a hea
 
 | Field | Type | Required / cardinality | Meaning, authority and constraints |
 |---|---|---|---|
-| Field name | Conceptual value type | Required, optional or repeated | Semantics, validation, default, scope and applicable classification |
+| Field name | Conceptual value type | Required, optional or repeated | Meaning, validation, default, scope and applicable classification |
 
 | Relationship | Target model / owner | Cardinality | Integrity and lifecycle rule |
 |---|---|---|---|
@@ -184,7 +198,7 @@ For simple public values, the compact `Field | Type | Contents` table is suffici
 
 **Functional design**
 
-| Function / state transition | Trigger and preconditions | Behaviour and invariants | Qualified outcome |
+| Function / state transition | Trigger and preconditions | Behaviour and invariants | Result and certainty |
 |---|---|---|---|
 | Stable function or transition | Required inputs and current state | Owned rules and effects | Result or failure |
 
@@ -194,7 +208,7 @@ Use a coherent prose description instead of a table where rules are clearer in p
 
 | Typed operation | Permission | Input → Output |
 |---|---|---|
-| Intended operation | Permission reference or Not Applicable | Model references and qualified result |
+| Intended operation | Permission reference or Not Applicable | Model references and result with its certainty stated |
 
 For inline specifications only, a combined `Typed operation | HTTP method and path | Permission | Input → Output` table is permitted where concise. Omit columns where wholly inapplicable. For pure in-process functions without artefact-owned permissions, use `Typed operation | Input → Output`. Caller-owned trust and disclosure constraints remain explicit. When HTTP is split, the public operation is specified once and mapped in the transport table:
 
@@ -206,7 +220,7 @@ For inline specifications only, a combined `Typed operation | HTTP method and pa
 
 | Code | Meaning / category | Outcome and retry | Message reference / disclosure |
 |---|---|---|---|
-| Stable source code | Defined semantics and normalised category | Qualified outcome, applicable retry advice | Message key, parameters and disclosure rules |
+| Stable source code | Meaning and normalised category | Result and certainty, applicable retry advice | Message key, parameters and disclosure rules |
 
 Include source-specific validation/normalisation behaviour, applicable severity and fallback outside the table where shared. Never infer business outcome from an HTTP status or error code alone.
 
@@ -216,9 +230,9 @@ Include source-specific validation/normalisation behaviour, applicable severity 
 |---|---|---|---|
 | Stable permission identifier | Meaning and effect | Permitted resource and tenant scope | Required assurance, approval or other rule |
 
-| Dependency or contribution | Public contract / resource | Required or optional / applicability | Inputs, outputs and absence / failure behaviour |
+| Dependency or contribution | Public contract / resource | Required or optional / applicability | Inputs, outputs and behaviour when unavailable or failing |
 |---|---|---|---|
-| Owner and direction | Interface or declaration reference | Operating mode and condition | Trust, binding and qualified behaviour |
+| Owner and direction | Interface or declaration reference | Operating mode and condition | Trust, binding and behaviour and its limitations |
 
 Distinguish data contributions from actual contract requirements; identify scoped infrastructure resources separately from software dependencies.
 
@@ -230,18 +244,18 @@ Distinguish data contributions from actual contract requirements; identify scope
 
 | Operational concern | Requirement / limit | Failure and recovery behaviour |
 |---|---|---|
-| Capacity, latency, readiness or other applicable concern | Observable bound or qualified target | Safe degradation, refusal or recovery |
+| Capacity, latency, readiness or other applicable concern | Observable bound or target with its conditions stated | Safe degradation, refusal or recovery |
 
 Define shared lifecycle and non-functional conditions once; refer to them in the affected functions.
 
-Include all intended public operations; do not imply HTTP support or IAM grants where they are not required. Describe scope, validation, outcome and failure semantics alongside the table. Conceptual identifiers and types do not establish shipped exports or exact implemented signatures.
+Include all intended public operations; do not imply HTTP support or IAM grants where they are not required. Describe scope, validation, expected results and behaviour on failure alongside the table. Conceptual identifiers and types do not establish implemented exports or exact implemented signatures.
 
 **GUI screen definitions**
 
 | Aspect | Requirement |
 |---|---|
 | Purpose | User task and intended outcome |
-| Presentation | Information, controls and qualified states |
+| Presentation | Information, controls and states, including uncertainty |
 | Interaction and behaviour | Workflows, navigation, validation and failure behaviour |
 | Public operations | Intended public interfaces used by the screen |
 | Permissions | Required access for the screen, fields and actions |
@@ -275,17 +289,17 @@ Define conditions rather than test scripts or execution results. Require indepen
 ### Readability and completeness
 
 - Apply [ADR-0010](decisions/ADR-0010-documentation-style.md): use plain British English, precise domain terms, short coherent sections and tables where useful. State each current requirement once; keep rationale and review history in Git and pull requests.
-- Make ownership and encapsulation explicit: distinguish artefact-owned behaviour from host policy, supplied resources and other owners' public responsibilities. Specify required behaviour and constraints without imposing private implementation detail.
-- Cover all applicable approved requirements and reconcile relevant existing implementation functionality during design review. Preserve valid functionality; identify conflicts or unauthorised behaviour for explicit resolution rather than legitimising them by copying code. Implementation may fall short of the approved design, but no gap may be concealed.
+- Make ownership and encapsulation explicit: distinguish the artefact's own behaviour from host policy, supplied resources and other artefacts' responsibilities. Specify required behaviour and constraints without imposing private implementation detail.
+- Cover all applicable approved requirements and compare the design with relevant existing functionality during design review. Preserve valid functionality; identify conflicts or unauthorised behaviour for explicit resolution rather than legitimising them by copying code. Implementation may fall short of the approved design, but no gap may be concealed.
 - Keep conceptual design, implemented public contracts, detailed technical specifications and verification evidence distinct. Do not copy live contracts or claim implemented behaviour. Maintain consistency with the conceptual descriptor and governing decisions.
 - Apply the specification-set review and change control above; no bulk migration, descriptor schema change or implementation migration is required solely by the format.
 
 ## Implementation profiles
 
-For automated composition, applicable implementation artefacts expose documented versioned public declarations of their actual contracts, dependencies, entry points, lifecycle requirements and enabled contributions under ADR-0012 §2b and the [Composition Standard](standards/composition-standard.md). Record the actual version and public export or resource location, applicable feature/mode, required context and absence behaviour where relevant. Reuse the existing implementation profile, capability manifests, package exports, infrastructure requirements and common resource contribution envelope wherever they can express the requirement. Supplementary public declarations must be documented and versioned; changes to shared schemas and migration of existing manifests remain separately approved. Do not populate conceptual descriptors with shipped symbols, runtime settings, secret values or deployment state. Stateless direct-use libraries remain exempt from artificial registration and lifecycle.
+To support automatic assembly, applicable implementations publish versioned declarations of their actual public contracts, dependencies, entry points, lifecycle and enabled contributions (ADR-0012 §2b and the [Composition Standard](standards/composition-standard.md)). Record the version, public export or resource location, applicable feature or operating mode, required context and behaviour when unavailable. Reuse existing implementation descriptors, capability manifests, package exports, infrastructure requirements and the common resource contribution declaration where possible. Document and version additional public declarations. Changes to common schemas and migration of existing manifests require separate approval. Conceptual descriptors do not contain implemented exports, runtime settings, secrets or deployment state. Direct-use stateless libraries need no artificial registration or lifecycle.
 
-The supported implementation profiles describe actual public contracts, versions, provider requirements and separate Nuxt extends edges. Independently consumable artefacts publish root CONTRACT.md; package metadata remains authoritative for installation dependencies. Check version compatibility, known required dependencies, optional absence behaviour, repository and contract presence, and the combined acyclic actual dependency graph. Schema validation alone does not establish runtime facts.
+Implementation descriptors describe actual public contracts, versions, provider requirements and separate Nuxt inheritance dependencies. Independently consumable artefacts publish root `CONTRACT.md`. Package metadata defines installation dependencies. Check compatible versions, known required dependencies, behaviour when optional dependencies are unavailable, repository and contract existence, and the combined dependency graph for cycles. Schema validation alone does not prove actual runtime behaviour.
 
-Infrastructure-dependent implementation artefacts publish a separate root `infrastructure-requirements.json` conforming to the [resource requirements schema](../schemas/infrastructure-requirements.schema.json), in addition to their existing metadata and public contract. This declares required/optional resource kinds, port identifiers, compatibility and failure behaviour without adding infrastructure nodes to the artefact graph or changing existing descriptor profiles. Conceptual designs identify required data semantics independently of providers; implementation declarations establish the actual supported resource contract. Apply ADR-0012 DEP-01–08. Validate requirements against the selected host environment and real readiness evidence; a descriptor is not a provisioning request or acceptance result.
+Infrastructure-dependent implementation artefacts publish a separate root `infrastructure-requirements.json` conforming to the [resource requirements schema](../schemas/infrastructure-requirements.schema.json), in addition to their existing metadata and public contract. This declares required/optional resource types, port identifiers, compatibility and failure behaviour without adding infrastructure nodes to the artefact graph or changing existing descriptor profiles. Conceptual designs identify required meaning of the data independently of providers; implementation declarations establish the actual supported resource contract. Apply ADR-0012 DEP-01–08. Validate requirements against the selected host environment and real readiness evidence; a descriptor is not a provisioning request or acceptance result.
 
 Existing `capability.json` manifests and published compatibility identifiers remain supported until a separately approved migration and independent consumer verification. The owning descriptors identify current aliases. Governing architecture and infrastructure documents are retrieved separately from the software artefact index. Discovery never grants access, installs components or proves readiness. Defined, available, installed, configured, operational, enabled and authorised are distinct observations; evidence stays with its owner.

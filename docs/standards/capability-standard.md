@@ -50,7 +50,7 @@ A capability owns its state, business rules and lifecycle. Repositories are sepa
 
 A capability exposes deliberate public interfaces and keeps private implementation replaceable. Consumers must not import another capability's internal files, persistence adapters or database schemas.
 
-Required and optional dependencies, including Nuxt extension edges, must be explicit, directional and acyclic. Optional dependencies have a documented absence mode; required dependencies fail closed when unavailable. Apply [ADR-0012 DEP-01–08](../decisions/ADR-0012-trivial-composition.md#mandatory-dependencies-and-provider-neutrality-29-november-2026). Data persistence is required whenever owned responsibilities depend upon durable data; headless operation does not remove this requirement. A Nuxt extension does not grant ownership or private implementation access (ADR-0016).
+Declare all required and optional dependencies, including Nuxt inheritance, and identify which artefact depends on which. Dependencies must not form cycles. Document behaviour when optional dependencies are unavailable. Refuse affected operations when a required dependency is unavailable. Apply [ADR-0012 DEP-01–08](../decisions/ADR-0012-trivial-composition.md#mandatory-dependencies-and-provider-neutrality-29-november-2026). Use persistent storage whenever the artefact's responsibilities require durable data; operation without a GUI does not remove this requirement. Nuxt inheritance grants no ownership or access to private implementation (ADR-0016).
 
 A public contract may offer:
 
@@ -77,7 +77,7 @@ Applicable data-owning artefacts MUST provide authorised queries and native CSV 
 
 - Bound queries and make them deterministic. Enforce tenant, purpose, resource and field scope, privacy classification, retention, legal constraints and independent export authority. Apply risk-appropriate durable Audit accountability before release.
 - Do not infer export authority from view permission or disclose private payloads or credentials merely because they are stored.
-- State scope, filters, limits, freshness, completeness, snapshot consistency, qualified observation and provenance. Refuse excessive requests or explicitly qualify partial results; never silently truncate.
+- State scope, filters, limits, freshness, completeness, snapshot consistency, when the information was observed, its source and any limitations. Refuse excessive requests or state explicitly when results are partial; never silently truncate.
 - Protect CSV consumers against formula injection. JSON preserves authorised structured values.
 
 Provide a headless contract and equivalent controls in applicable optional operational screens. Do not require Reporting or share private stores. Reporting owns derived analytical reports, templates, reconciliation across sources, scheduling and distribution. Source owners retain query and disclosure decisions.
@@ -122,7 +122,7 @@ Detailed implementation specifications and threat models belong under the owning
 
 **Each capability has one current conceptual specification set.** Follow the [Artefact Definition](../artefact-definition.md#modular-specification-documents) for its entry record and companion documents. Apply ADR-0004 and ADR-0010: integrate operative requirements into their authoritative sections; keep historical reasoning and review evidence in Git and pull requests.
 
-Apply the [Artefact Definition](../artefact-definition.md#conceptual-design-specification) and its completeness gate under ADR-0010. Preserve accepted decisions and reconcile implementation specifications with approved conceptual boundaries. Keep unresolved proposals explicit and preserve other active reviews' unmerged work.
+Apply the [Artefact Definition](../artefact-definition.md#conceptual-design-specification) and its design completeness criteria under ADR-0010. Preserve accepted decisions and ensure implementation specifications respect the approved design boundaries. Keep unresolved proposals explicit and preserve other active reviews' unmerged work.
 
 <a id="canonical-stateless-library-records-in-the-working-blueprint"></a>
 
@@ -155,7 +155,7 @@ The `requires` entries are contract dependencies, not Nuxt inheritance. Direct `
 
 A framework-independent capability declares its provided contracts, dependencies and entry points in `CONTRACT.md` and package exports. Apply the public implementation declaration rules in [Artefact Definition](../artefact-definition.md#implementation-profiles) for automated composition; reuse existing metadata and preserve approved manifest compatibility. No new universal manifest or runtime registry is implied. Infrastructure integration libraries remain governed by ADR-0015 and do not need `capability.json`.
 
-Artefacts requiring infrastructure publish a root `infrastructure-requirements.json` conforming to the [infrastructure requirements schema](../../schemas/infrastructure-requirements.schema.json). This separate resource declaration complements existing capability/artefact descriptors without migrating them; infrastructure is not an artefact graph node. Requirements name neutral resource kinds, contract ports and compatibility constraints, not environment-specific endpoints or secrets. Keep the declaration consistent with `CONTRACT.md` and the selected mode; host composition resolves it against the canonical infrastructure catalogue and verifies readiness.
+Artefacts requiring infrastructure publish a root `infrastructure-requirements.json` conforming to the [infrastructure requirements schema](../../schemas/infrastructure-requirements.schema.json). This separate resource declaration complements existing capability/artefact descriptors without migrating them; infrastructure is not a software artefact or a node in the software dependency graph. Requirements name provider-independent resource types, required interfaces and compatibility constraints, not environment-specific endpoints or secrets. Keep the declaration consistent with `CONTRACT.md` and the selected mode; host composition resolves it against the canonical infrastructure catalogue and verifies readiness.
 
 Manifest and contract versions describe interface compatibility and do not require release pins during development (ADR-0008).
 
@@ -212,7 +212,7 @@ A capability's public contract MUST distinguish immutable invariants, configurab
 
 The owner validates and enforces its business and security rules. Configuration manages scoped approved settings and provenance; it cannot override security floors or interpret domain rules. Document policy source, scope, effective version, approval, applicability, failure and auditable lifecycle proportionate to risk.
 
-Publisher publication proves neither legal compliance nor enforcement. Legal Compliance supplies qualified applicability and constraint evidence; domain owners perform their actions. No generic policy service is approved. Apply [ADR-0018](../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md).
+Publisher publication proves neither legal compliance nor enforcement. Legal Compliance supplies evidence of applicable legal duties and constraints, including limitations; domain owners perform their actions. No generic policy service is approved. Apply [ADR-0018](../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md).
 
 Distinguish installation, tenant and organisational ownership, payer, service entitlement, provisioning, enablement and individual authorisation. Paid self-service provisioning is host orchestration through source contracts, not a universal Business capability.
 

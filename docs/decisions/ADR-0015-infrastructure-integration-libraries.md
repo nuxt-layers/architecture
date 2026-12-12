@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-> **Summary:** a framework-independent infrastructure integration library may centralise a shared external system's client and worker integration without becoming a Nuxt Layer, a business capability or a network service. Its consumers retain their own rules, state and ports.
+> **Summary:** A framework-independent library may provide reusable client and worker integration with an external infrastructure system. It need not be a Nuxt Layer, business capability or separate network service. Consumers retain their own rules, state and provider interfaces.
 
 ## The decision
 

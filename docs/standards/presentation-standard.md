@@ -1,6 +1,6 @@
 # Presentation, Internationalisation and Accessibility Standard
 
-> **In short:** every screen is built from Theme Manager's semantic tokens, works in any language through BCP 47, CLDR and ECMA-402, meets WCAG 2.2 AA in light and dark mode, and uses semantic HTML. Preferences never break accessibility, and every screen passes the checklist in §8.
+> **Summary:** Use Theme Manager's named styling values (semantic tokens), support internationalisation through BCP 47, CLDR and ECMA-402, and meet WCAG 2.2 AA in light and dark modes. Use semantic HTML. User preferences must not reduce accessibility. Apply the screen checklist in §8.
 
 **Status:** Normative
 

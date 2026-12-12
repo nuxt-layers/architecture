@@ -2,7 +2,7 @@
 
 **Status:** Normative under ADR-0019.
 
-All maintained artefacts declare their purpose, public boundary, dependencies, compatibility, applicable security and privacy obligations, and evidence of correct behaviour. Apply the specialised standards cumulatively. Existing accepted ADRs remain authoritative until reconciliation.
+All maintained artefacts declare their purpose, public interfaces and boundaries, dependencies, compatibility, applicable security and privacy obligations, and evidence of correct behaviour. Apply all relevant specialist standards together. Accepted ADRs take precedence where requirements conflict.
 
 ## Documentation
 
@@ -10,7 +10,7 @@ Keep one current specification per responsibility. Apply ADR-0004 and ADR-0010 f
 
 Use plain British English, short sections and concise contracts. Independently consumable artefacts publish a root CONTRACT.md in their owning implementation repository and a validated artefact.json after descriptor migration is approved. A contract is sufficient for consumption without private source. Package metadata is authoritative for installation dependencies; the artefact descriptor declares architectural relationships.
 
-All six software artefact kinds MUST follow the canonical conceptual specification-set format in the [Artefact Definition](../artefact-definition.md#conceptual-design-specification), including its [mandatory completeness criteria](../artefact-definition.md#conceptual-design-completeness-criteria), under ADR-0010. Implementation repositories MUST follow the applicable root resource directory requirements in [ADR-0011 §9](../decisions/ADR-0011-content-rich-text-help-and-internationalisation.md#9-resource-directories-and-composition) and the [Capability Standard §3](capability-standard.md#3-repository-and-documentation), regardless of framework or artefact kind. Do not create empty resource directories or impose presentation dependencies on headless code.
+All six software artefact types MUST follow the required conceptual design format in the [Artefact Definition](../artefact-definition.md#conceptual-design-specification), including its [mandatory completeness criteria](../artefact-definition.md#conceptual-design-completeness-criteria), under ADR-0010. Implementation repositories MUST follow the applicable root resource directory requirements in [ADR-0011 §9](../decisions/ADR-0011-content-rich-text-help-and-internationalisation.md#9-resource-directories-and-composition) and the [Capability Standard §3](capability-standard.md#3-repository-and-documentation), regardless of framework or artefact type. Do not create empty resource directories or impose presentation dependencies on headless code.
 
 ## Engineering
 

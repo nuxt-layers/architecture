@@ -11,10 +11,10 @@ A host explicitly selects reusable capabilities, services, libraries, adapters a
 | Input | Host responsibility / output |
 |---|---|
 | Selected artefact identities, versions, documented public contracts and required/optional ports | Validate compatibility, declared directed dependencies and combined acyclicity; reject missing mandatory providers |
-| Trusted installation, tenant, caller, assurance, configuration and locale/theme context | Supply bounded context to each public surface; absence or denial fails closed for protected operations |
+| Trusted installation, tenant, caller, assurance, configuration and locale/theme context | Supply only the context each public interface needs; refuse protected operations if required context or permission is missing |
 | Optional screen descriptors, approved route declarations and feature availability | Assemble explicit navigation and accessible shell; no automatic exposure or entitlement inference |
-| Provider connections and qualified readiness | Initialise selected artefacts through documented composition operations; distinguish configured, operational, enabled and authorised |
-| Source results and partial failures | Present source-qualified outcomes, uncertainty and owner-routed recovery; never invent business success |
+| Provider connections and confirmed readiness, including limitations | Initialise selected artefacts through documented composition operations; distinguish configured, operational, enabled and authorised |
+| Source results and partial failures | Report results from the responsible artefact, including uncertainty. Direct recovery to that artefact; never invent a successful business outcome. |
 
 The host selects artefacts once. [Discovery](discovery.md) derives the inventory and validated composition plan. Reusable tooling binds providers, registers enabled public contributions and coordinates the lifecycle under ADR-0012 and the [Composition Standard](../standards/composition-standard.md#declarative-artefact-composition). The host controls routes and navigation. Register only explicitly enabled, authorised contributions; no separate navigation registry or global authorisation flag is required. Source owners retain domain behaviour.
 
@@ -60,7 +60,7 @@ Apply the current [Help conceptual design](../presentation/help/presentation-rec
 
 ## Organisation Console
 
-**[Organisation Console](../presentation/organisation-console/presentation-record.md) (OC-01):** The host supplies a shared shell, trusted organisation context, routes, owner adapters, locale and theme. Console presents a non-authoritative overview, contextual navigation, optional section/dashboard descriptors, context-switch intent, owner-directed commands and qualified source results.
+**[Organisation Console](../presentation/organisation-console/presentation-record.md) (OC-01):** The host supplies a shared shell, trusted organisation context, routes, owner adapters, locale and theme. Console presents a non-authoritative overview, contextual navigation, optional section/dashboard descriptors, context-switch intent, commands passed to the responsible artefacts and their results, including limitations.
 
 Preserve tenant isolation during context changes. Source owners enforce access, step-up and business decisions. No new host business API, authoritative event stream, menu registry or data service is implied. Separate presentation packaging requires evidence of reuse. Provide an authorised Capabilities link and optional dashboard card in a representative host (for example, `/organisation-console`). Local unauthenticated fixtures cannot prove protected acceptance or be deployed publicly.
 
@@ -76,7 +76,7 @@ Apply the Presentation and Security Standards and applicable UK public-sector ac
 
 ## Shop presentation
 
-**[Shop](../compositions/shop/compositions-record.md#5-gui-and-representative-application-test-host) (SHOP-01–05):** Shop composes public Product, Pricing, Shopping Basket, Order, Marketplace, Reporting and other owner interfaces; no Shop data-owning service. Proposed presentation separates protected management (illustratively `/admin/shop`) from public storefront (`/shop`); dashboard sections cover overview, storefront, commerce/product/pricing/basket/order, optional sellers, insights and settings. Host supplies trusted context, routing, branding, ports and approved navigation; source owners enforce access and business decisions. Preserve headless and single-seller operation. Require responsive, accessible and localised presentation, qualified partial/unknown checkout results and server protection. Local unauthenticated fixtures cannot establish protected acceptance.
+**[Shop](../compositions/shop/compositions-record.md#5-gui-and-representative-application-test-host) (SHOP-01–05):** Shop composes public Product, Pricing, Shopping Basket, Order, Marketplace, Reporting and other owner interfaces; no Shop data-owning service. Proposed presentation separates protected management (illustratively `/admin/shop`) from public storefront (`/shop`); dashboard sections cover overview, storefront, commerce/product/pricing/basket/order, optional sellers, insights and settings. Host supplies trusted context, routing, branding, ports and approved navigation; source owners enforce access and business decisions. Preserve headless and single-seller operation. Require responsive, accessible and localised presentation, checkout results that distinguish partial completion from uncertainty and server protection. Local unauthenticated fixtures cannot establish protected acceptance.
 
 <a id="subscription-dashboard-navigation--reciprocal-conceptual-integration-23-november-2026"></a>
 
@@ -86,17 +86,17 @@ Apply the Presentation and Security Standards and applicable UK public-sector ac
 
 ## Shared conceptual interoperability and usage evidence (FAC-06, FAC-11)
 
-These are shared semantic requirements, not a universal request type, implementation SDK or new service. Accepted ADR-0012 public shapes take priority; implementation-specific schemas belong in each owner's independently published contract.
+These are shared semantic requirements, not a universal request type, implementation SDK or new service. The public interface structures defined in ADR-0012 take priority; implementation-specific schemas belong in each owner's independently published contract.
 
 | Semantic concern | Required interoperability |
 |---|---|
 | Caller, authority and scope | Host-supplied trusted caller and current resource-aware access decision; distinguish initiating actor, executing service, delegation, assurance and recency; preserve tenant/group/resource scope; never trust client-supplied authority |
 | Identity and reference | Opaque owner-issued ID, owner/contract identity, type where necessary, scope, source revision and permitted disclosure; Party, Identity and Profile identities are not interchangeable |
 | Money and quantities | Exact decimal representation, explicit currency/unit, scale and rounding rule/version; never infer unit conversion or financial recognition from quantity or payment status |
-| Time | Distinguish instant, local date, zone, effective interval, observation and recording time; Clock interprets temporal semantics; use explicit interval boundary conventions and ambiguous/non-existent local time handling |
+| Time | Distinguish instant, local date, zone, effective interval, observation and recording time; Clock defines how time values are interpreted; use explicit interval boundary conventions and ambiguous/non-existent local time handling |
 | Commands and outcomes | Stable operation/idempotency reference, expected revision and request digest where consequential; distinguish accepted, rejected, pending, committed, partial and unknown; reconcile original operation before retry; transport receipts never prove source commit |
-| Events and evidence | Source-owned event ID/type/version, source scope/revision, effective/recorded time, correlation/causation and minimised evidence; source transaction and outbox atomic where durable mutation requires an event; transport custody and consumer effect independently acknowledged |
-| Errors | Source-qualified error code/category, safe message and explicit outcome certainty; Error Normalisation provides advisory projection only; no automatic retry or rollback |
+| Events and evidence | Event ID, type and version assigned by the originating artefact, source scope/revision, effective/recorded time, correlation/causation and minimised evidence; source transaction and outbox atomic where durable mutation requires an event; transport custody and consumer effect independently acknowledged |
+| Errors | Error code and category identifying the originating artefact, safe message and explicit outcome certainty; Error Normalisation provides advisory projection only; no automatic retry or rollback |
 | Provenance and disclosure | Source authority, observation/validity, completeness, policy/effective version, purpose and audience; redact independently, propagate stale/unknown; no evidence or rights transfer by reference alone |
 
 ### FAC-06 — Consumption evidence
@@ -106,13 +106,13 @@ Resource owners (including Storage, Inventory, Warehouse, Booking, Logistics and
 | Logical field | Semantics |
 |---|---|
 | Source owner, resource and measurement ID | Stable scoped identity, no inferred customer or party |
-| Metric/definition version, quantity and unit | Exact quantity; distinguish cumulative counter, delta, duration and snapshot; declared conversion/rounding and reset semantics |
+| Metric/definition version, quantity and unit | Exact quantity; distinguish cumulative counter, delta, duration and snapshot; documented conversion, rounding and reset rules |
 | Period and timestamps | Explicit effective interval (prefer start-inclusive/end-exclusive), zone where required, observed/recorded instant |
 | Scope and attribution | Trusted tenant, eligible resource, attributable beneficiary/allocation reference and authorised purpose |
 | Quality and lineage | Measurement source, revision, evidence, coverage, provisional/confirmed/unknown status; supersedes or corrects exact prior revision |
 | Receipt and correction | Consumer acknowledges exact evidence revision as accepted/held/rejected/unknown; no implied charge or entitlement; reconcile duplicates, late arrival, resets, corrections and missing coverage |
 
-Resource owner validates measurement and applies its own atomic capacity control where required. Subscription supplies allowance and allocation policy/revision; a measurement is not a capacity reservation. Billing validates applicability, rating period and duplicate evidence, then owns charge adjustment; Reporting exposes qualified completeness and freshness. Never silently turn missing usage into zero. Avoid personal activity detail unless separately justified. No common physical meter store is mandated.
+Resource owner validates measurement and applies its own atomic capacity control where required. Subscription supplies allowance and allocation policy/revision; a measurement is not a capacity reservation. Billing validates applicability, rating period and duplicate evidence, then owns charge adjustment; Reporting states how complete and current its results are. Never silently turn missing usage into zero. Avoid personal activity detail unless separately justified. No common physical meter store is mandated.
 
 Acceptance verifies that duplicate delivery never charges twice. Late corrections affect only the appropriate subsequent owner revision. Reject incompatible units, identify counter resets and qualify missing coverage as unknown. Stale allowances do not authorise allocation. Tenant switching never exposes another tenant's usage. Each consumer qualifies its receipt independently. These conditions describe intended behaviour, not verified implementation.
 
@@ -120,25 +120,25 @@ Acceptance verifies that duplicate delivery never charges twice. Late correction
 
 | Exchange | Producer truth | Consumer decision / boundary |
 |---|---|---|
-| Party → Order/Invoice/Employment | Qualified scoped party snapshot and evidence | Domain role, immutable transaction snapshot or engagement, independently authorised |
+| Party → Order/Invoice/Employment | Party details as at a stated revision, with scope, evidence and limitations | Domain role, immutable transaction snapshot or engagement, independently authorised |
 | Employment/Time & Attendance → Payroll | Terms, leave, exact approved actual-time revision | Pay calculation and correction; never automatic entitlement from shift |
-| Workforce Scheduling → Time & Attendance | Planned shift and revision | Actual presence/work evidence independently qualified |
+| Workforce Scheduling → Time & Attendance | Planned shift and revision | Actual presence and work evidence assessed independently |
 | Order → Billing → Invoice → Accounting | Commitment, charge, issued document, respectively | Independently accepted owner outcome; no implied ledger recognition |
 | Payment Gateway → Checkout/Accounting | Provider execution evidence | Checkout coordination / Accounting settlement recognition |
 | Source outbox → Message Queue → consumer | Committed event, transport custody | Independent effect/deduplication; no business completion from delivery |
 | Attendance → Training → Qualification → Credentials | Presence, learning finding, formal award | Independent specialist decision and issuance; no automatic award/revocation |
 | Content Security → Moderation → source owner | Assessment evidence, case finding | Source enforcement; no independent publication authority |
-| Workflow → requesting owner | Qualified approval outcome tied to revision | Source owner validates current authority and commits; no emergency bypass |
-| Legal Compliance/Privacy → source owners | Qualified duties, constraints, rights/hold instructions | Owner applies disposition and returns qualified receipt; unknown is not global completion |
+| Workflow → requesting owner | Approval result, including limitations, tied to the relevant revision | Source owner validates current authority and commits; no emergency bypass |
+| Legal Compliance/Privacy → source owners | Applicable duties, constraints, rights and legal-hold instructions, with their limitations | The responsible artefact applies the instruction and reports the actual result, including uncertainty; an unknown result does not establish completion |
 
-The table establishes semantic compatibility requirements, not actual TypeScript or API schema compatibility. Validate all declared contract versions and required inputs at implementation acceptance, using the discovery graph and independent consumer fixtures.
+The table defines how exchanging artefacts must interpret information consistently. It does not prove compatibility of their implemented TypeScript or API schemas. Validate all declared contract versions and required inputs at implementation acceptance, using the discovery graph and independent consumer fixtures.
 
 ## Architectural relationships
 
 - [page-builder](../presentation/page-builder/presentation-record.md): Host supplies trusted context and routes; Page Builder supplies optional authoring and rendering.
 - [organisation-console](../presentation/organisation-console/presentation-record.md): Host supplies shell and trusted context; Console presents owner-routed actions.
-- [publisher](../capabilities/publisher/capability-record.md): Approved navigation composition uses source-owned menu definitions and optional discovery.
-- [metadata](../capabilities/metadata/capability-record.md): Approved navigation composition uses source-owned menu definitions and optional discovery.
+- [publisher](../capabilities/publisher/capability-record.md): The host can use menu definitions supplied by the responsible artefact and optional discovery.
+- [metadata](../capabilities/metadata/capability-record.md): The host can use menu definitions supplied by the responsible artefact and optional discovery.
 - [discovery](discovery.md): Host validates selected artefacts and declared relationships without inferring readiness or permissions.
 - [persistence](persistence.md): Host supplies provider connections; source owners retain persistence responsibility.
 
@@ -150,4 +150,4 @@ The table establishes semantic compatibility requirements, not actual TypeScript
 
 ## Installation initialisation
 
-The host owns initialisation, durable technical lifecycle coordination and Domain 3 onboarding under [Installation Architecture](installation-architecture.md). Reuse public capability contracts; do not duplicate source-owned facts or depend on an already initialised workflow service. Domain 2 owner activation and invitation-only delegation remain distinct from self-service onboarding. Installation state survives redeployment and recovery; no automatic reopening of bootstrap.
+The host owns initialisation, persistent technical state needed to coordinate the installation lifecycle and Domain 3 onboarding under [Installation Architecture](installation-architecture.md). Reuse public capability contracts; do not duplicate facts owned by other artefacts or depend on an already initialised workflow service. Domain 2 owner activation and invitation-only delegation remain distinct from self-service onboarding. Installation state survives redeployment and recovery; no automatic reopening of bootstrap.

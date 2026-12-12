@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 
-> **Summary:** a capability layer's core does the work and never depends on screens. A layer may also ship its own screens as an optional, separable part, drawn only with Theme Manager's vocabulary, which a host uses, overrides or switches off. Whoever composes it decides.
+> **Summary:** The functional core operates without a GUI. An artefact may supply optional, separable screens using Theme Manager's public styling rules. The host can enable, override or disable these screens.
 
 ## The decision
 
@@ -85,11 +85,11 @@ Presentation never holds a guarantee.
 | New capabilities | A headless core from the start; a presentation part only where the capability's screens are standard. `publisher` stays fully headless: its editing comes from `content-editor` through its editor slot |
 | Existing capabilities with screens | Retain conforming artefact-owned presentation. Correct nonconformance through ADR-0008; do not remove a screen merely because it exists |
 
-`ui` must not provide competing tokens or theme handling. Reconcile any nonconformance in its owning repository.
+`ui` must not provide competing tokens or theme handling. Correct any non-compliant implementation in its own repository.
 
 ## Guardrails
 
-- An artefact's contract lists its public surface, its optional presentation part (entry points, pages, components, message keys and disabling) and its applicable *Headless surface* duties.
+- An artefact's contract lists its public interfaces, its optional presentation part (entry points, pages, components, message keys and disabling) and the applicable requirements in its *Headless surface* section.
 - A test fails if the core imports the presentation part, or if the presentation part uses styles, tokens or classes outside Theme Manager's vocabulary.
 - With `presentation: false` the optional presentation registers no page, component, presentation route or style, and its core works unchanged; a test proves it. Explicitly enabled headless APIs are governed separately by their public contract.
 - A capability's codes and `messageKey`s are part of its contract: renaming or removing one is a breaking change.

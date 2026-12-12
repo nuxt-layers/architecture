@@ -45,7 +45,7 @@ Every capability asks for the shared needs in the same structural shapes, writte
 
 ### 2a. Provider-neutral security and operational composition
 
-Shared shapes are **composition boundaries**, not ownership of another capability's detailed interface or implementation. A capability declares the services it needs, and the composition root connects providers through documented public contracts. Neither side imports another capability's private code, schema or infrastructure implementation.
+Shared interface structures define how the host supplies services. They do not transfer responsibility for another capability's interface or implementation. A capability declares the services it needs, and the host connects providers through documented public contracts. Neither side imports another capability's private code, schema or infrastructure implementation.
 
 Caller and access-decision providers must establish trustworthy server-side context and preserve the requesting capability's applicable assurance, tenant isolation and security requirements. No adapter may fabricate identity, elevate assurance, assume resource ownership or convert a missing, failed or ambiguous decision into permission. Domain invariants and any required independent approvals remain the responsibility of the capability that owns the operation.
 
@@ -55,7 +55,7 @@ The detailed meaning of caller fields, resource and decision types, task schedul
 
 ### 2b. Declarative composition
 
-Select trusted artefacts once and compose their documented public contributions automatically through reusable tooling. The host retains provider/resource selection, settings, policy, security and feature enablement; composition is setup, not a runtime relay. Retain the modular monolith, direct public contract calls and selective recoverable messaging of committed source-owned outbox items. Do not impose a universal broker, global service locator, dynamic plugin installation or artificial lifecycle on directly consumed libraries.
+Select trusted artefacts once and compose their documented public contributions automatically through reusable tooling. The host retains provider/resource selection, settings, policy, security and feature enablement; composition is setup, not a runtime relay. Retain the modular monolith, direct public contract calls and selective recoverable messaging of committed events from each originating artefact's outbox. Do not impose a universal broker, global service locator, dynamic plugin installation or artificial lifecycle on directly consumed libraries.
 
 The [Composition Standard](../standards/composition-standard.md#declarative-artefact-composition) owns detailed assembly, validation, registration and lifecycle requirements. The [Artefact Definition](../artefact-definition.md#implementation-profiles) owns implementation declaration rules; [Artefact Discovery](../architecture/discovery.md) defines the inventory and composition plan. Retain independent public consumption, existing compatible declarations and the complete composition ceiling in §1; no new shared runtime registry or manifest migration is implied.
 
@@ -96,7 +96,7 @@ Use these sections in order; mark presentation sections not applicable where no 
 | Headless surface | What any screen must still do (ADR-0009) |
 | You will hit this | Rules a host would otherwise discover by failing: identifier formats, name patterns, what needs a second person or step-up |
 
-Detailed internal specifications stay under `docs/` for maintainers and do not define a competing consumer interface. The public contract contains precise available imports, required port shapes, callable signatures, inputs, outputs, failure codes and relevant operational requirements; examples must not conceal required configuration or undefined dependencies. If the public contract, internal specification or implementation disagree, reconcile them against the accepted ADRs and approved conceptual artefact design before acceptance. Implementation is evidence, not architectural authority. A handover to compose a capability names its `CONTRACT.md` and nothing else of the capability's.
+Detailed internal specifications stay under `docs/` for maintainers and do not define a competing consumer interface. The public contract contains precise available imports, required interfaces for supplied providers, callable signatures, inputs, outputs, failure codes and relevant operational requirements; examples must not conceal required configuration or undefined dependencies. If the public contract, internal specification or implementation disagree, resolve the differences against the accepted ADRs and approved conceptual design before acceptance. Implementation is evidence, not architectural authority. A handover to compose a capability names its `CONTRACT.md` and nothing else of the capability's.
 
 ### 7. Controlled specialisation does not bypass composition
 
@@ -104,7 +104,7 @@ Detailed internal specifications stay under `docs/` for maintainers and do not d
 
 ## Adopting it
 
-Each capability implements the common contract and composition requirements in its own repository. Apply declarative composition where applicable. Preserve supported direct composition and manifests until a compatible migration is approved. Establish the actual gaps in existing tooling and validate a representative composition before introducing a new package or universal schema. The separate development register and owner-specific plans determine implementation order; consumers adopt the accepted public surface through protected pull requests and verify integration against current development dependencies (ADR-0008).
+Each capability implements the common contract and composition requirements in its own repository. Apply declarative composition where applicable. Preserve supported direct composition and manifests until a compatible migration is approved. Establish the actual gaps in existing tooling and validate a representative composition before introducing a new package or universal schema. The separate development register and owner-specific plans determine implementation order; consumers adopt the accepted public interfaces through protected pull requests and verify integration against current development dependencies (ADR-0008).
 
 A suite's integration repository composes its members only after their independent public contracts are established. Capability-specific migration plans, metrics and implementation decisions stay with their owners.
 
@@ -139,7 +139,7 @@ The following requirements apply to all applicable artefacts; they do not create
 | DEP-05 | Test fakes and fixtures are explicitly selected, isolated and refused in operational configuration. They cannot substitute for real-provider functional acceptance; disposable conforming services may be used in CI. |
 | DEP-06 | Validate mandatory dependency configuration, compatibility and readiness before admitting affected operations. Fail safely and report unavailable/degraded/uncertain accurately; never silently replace mandatory persistence with ephemeral state or claim success without evidence. |
 | DEP-07 | Where presentation is supplied, its data controls consume the artefact's real public query/command interfaces, backed by conforming data services. Fixture-only GUI evidence does not establish integrated acceptance. |
-| DEP-08 | The host binds declared ports to scoped, compatible resources and owns infrastructure lifecycle; the artefact owns its stores, migrations, data semantics, authorisation and failure behaviour. |
+| DEP-08 | The host binds declared ports to scoped, compatible resources and owns infrastructure lifecycle; the artefact owns its stores, migrations, meaning of its data, authorisation and behaviour on failure. |
 
 Headless means no mandatory GUI, not no mandatory data layer. Independent reuse means independent composition through a contract, not operation without its prerequisites. Stateless libraries and genuinely stateless capabilities need not acquire artificial persistence. Optional external sinks and deployment tools remain optional unless a selected operating mode requires them.
 

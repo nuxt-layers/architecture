@@ -1,6 +1,6 @@
 # Security Standard
 
-> **In short:** the platform's security baseline (OWASP ASVS 5.0 Level 2, with Level 3 where it matters), how the programme is organised, and the controls every capability and data store must meet. It replaces the security architecture and the data store security standard ([ADR-0006](../decisions/ADR-0006-polyglot-persistence-and-data-store-security.md)).
+> **Summary:** Defines the minimum application security requirements (OWASP ASVS 5.0 Level 2, with applicable Level 3 controls for critical operations), security responsibilities and controls for artefacts and data stores. Apply ADR-0006 for data-store security.
 
 **Status:** Normative
 
@@ -92,7 +92,7 @@ Apply the cryptographic resilience policy in [ADR-0020](../decisions/ADR-0020-cr
 - Assess actual negotiated protocols across trust boundaries (TLS, SSH, databases, object storage, execution services, federation, credentials, signed artefacts, integrations and backups). Native crypto API availability does not prove network protocol support. Record unsupported/unknown outcomes, explicit risk acceptance and migration dates.
 - Threshold key recovery MAY use independently held shares, authenticated share transport, controlled reconstruction and verified loss/compromise recovery. Secret sharing does not make underlying computational encryption information-theoretically secure. P versus NP remains unresolved; no P=NP-proof claim or one-time-pad platform cipher. CSPRNG output is not proof of true independent randomness; XOR alone does not authenticate.
 - Assess side channels, timing, entropy, memory exposure and custody. Neither JS/JIT, WASM nor hardware-backed custody guarantees constant-time execution. Review exact dependency versions, licences, provenance, audits and interoperability; hardware purchase is not a local prerequisite.
-- Verify known-answer tests, interoperability, negotiation and downgrade refusal, key rotation/recovery, compromise drills, resource budgets, dependency integrity, automated abuse and negative isolation. Mandatory local security failure blocks release; local success never waives production-specific verification. Infrastructure supplies facilities and qualified evidence; owners retain cryptographic purpose, access and lifecycle authority.
+- Verify known-answer tests, interoperability, negotiation and downgrade refusal, key rotation/recovery, compromise drills, resource budgets, dependency integrity, automated abuse and negative isolation. Mandatory local security failure blocks release; local success never waives production-specific verification. Infrastructure supplies facilities and evidence of their capabilities and limitations; owners retain cryptographic purpose, access and lifecycle authority.
 
 ## 9. Logging and audit
 
@@ -100,11 +100,11 @@ Security-relevant events MUST be auditable at a level proportionate to risk with
 
 Authentication events, authorisation-policy changes, privileged actions and security-control changes SHOULD produce structured audit records. For operational compositions, declare and verify required coverage: successful and failed authentication; session establishment and termination (including detected expiry/revocation); significant access denials; and risk-selected privileged actions, protected access and state changes.
 
-Record the observed outcome, source, actor (or qualified unknown/anonymous status), safe session/resource references, time and applicable assurance. Never invent events or identities retrospectively. The source capture guarantee and risk policy determine whether absent required Audit evidence causes refusal, a hold or an approved durable pending/reconciliation path.
+Record the observed outcome, source, actor (or explicitly identified unknown or anonymous status), safe session/resource references, time and applicable assurance. Never invent events or identities retrospectively. The originating artefact's evidence capture guarantee and risk policy determine whether absent required Audit evidence causes refusal, a hold or an approved durable pending/reconciliation path.
 
 The source artefact owns versioned diagnostic and accountable event definitions, facts, emission and applicable outbox. The host owns only its own lifecycle, request and application-specific events, provider bindings and scope/policy decisions.
 
-Connect producers to Logging and Audit through public contracts with trusted producer context. Approved system/background producers need not have a signed-in human. Never infer tenancy or identity from untrusted data or manufacture human assurance. Use authorised installation/system scope or qualified unknown actor status where supported.
+Connect producers to Logging and Audit through public contracts with trusted producer context. Approved system/background producers need not have a signed-in human. Never infer tenancy or identity from untrusted data or manufacture human assurance. Use authorised installation/system scope or explicitly identified unknown actor status where supported.
 
 Use bounded, minimised opaque correlation and causation references. Do not share private stores, credentials, bearer tokens or unrestricted session identifiers. Authorise each query independently.
 
@@ -158,7 +158,7 @@ Certification, penetration testing and external assurance MAY provide additional
 
 ## 16. Data stores
 
-This section applies to every capability that stores data, in any kind of store, with [Privacy](privacy-standard.md) §3 and §6.
+This section applies to every capability that stores data, in any type of store, with [Privacy](privacy-standard.md) §3 and §6.
 
 ### 16.1 Inventory
 
@@ -166,7 +166,7 @@ Each capability MUST document, in its contract, every store it uses:
 
 | Field | Meaning |
 |---|---|
-| Kind | Relational, graph, document, search, object, cache, time-series or other |
+| Type | Relational, graph, document, search, object, cache, time-series or other |
 | Port | The provider function and the client type the host supplies |
 | Holds | The data it holds, and whether it is the system of record or a derived copy |
 | Classification | Whether it holds personal data, secrets or credentials (normally none outside Profile and Authentication) |

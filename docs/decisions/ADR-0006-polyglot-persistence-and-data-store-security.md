@@ -2,11 +2,11 @@
 
 **Status:** Accepted  
 
-> **Summary:** Use stores behind owner-defined ports. Each fact has one owner and authoritative store. Enforce server-side access and isolation. Keep personal profile data in Profile; other personal data needs a documented purpose and erasure path.
+> **Summary:** Access data stores through documented interfaces. Each item of information has one owner and one authoritative store. Enforce server-side access and isolation. Keep personal profile data in Profile; other personal data needs a documented purpose and erasure path.
 
 ## The decision
 
-1. **Other stores are allowed, behind ports.** A capability MAY use a non-relational store when its access pattern justifies one. It declares a port for it, as ADR-0002 requires for PostgreSQL; the host supplies the client. ADR-0002's rules on ownership, failing closed, provider SDKs and credentials apply unchanged to every kind of store.
+1. **Other stores are allowed, behind ports.** A capability MAY use a non-relational store when the way it accesses data justifies one. It declares a port for it, as ADR-0002 requires for PostgreSQL; the host supplies the client. ADR-0002's rules on ownership, failing closed, provider SDKs and credentials apply unchanged to every type of store.
 2. **One owner, one system of record.** Each piece of data has exactly one owning capability and one authoritative store. Other stores hold derived copies (projections, indexes, caches). The owner must be able to rebuild and erase them and verify consistency with revocation and erasure.
 3. **Authorise before querying.** Browsers never query stores directly. Store access controls do not replace server-side authorisation. If a store cannot evaluate platform policy, narrow the query to the caller's visible tenant and group scopes. Obtain these from Authorisation for the permission in question. Check each result where the permission requires it.
 4. **Tenant isolation is enforced in every store.** Tenant-owned records carry their tenant identifier and owning group identifier. Filter tenant-scoped queries in the owner’s data-access code, never from untrusted caller authority. For installation-scoped records, apply explicit installation ownership and access under the Installation Architecture; do not invent tenant or group identities.

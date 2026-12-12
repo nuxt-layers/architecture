@@ -8,7 +8,7 @@ The [catalogue](../catalogue.md) and [architecture index](../architecture-index.
 
 ## Machine-readable definition
 
-The [Artefact Definition](../artefact-definition.md) owns descriptor profiles, compatibility and the distinction between conceptual and implemented metadata. Contract IDs/versions, required/optional providers, stable identities and separate inheritance edges support discovery and validation, not installation or access.
+The [Artefact Definition](../artefact-definition.md) owns descriptor profiles, compatibility and the distinction between conceptual and implemented metadata. The descriptor identifies the canonical main record; follow its specification contents to discover authoritative companion documents without a separate manifest. Contract IDs/versions, required/optional providers, stable identities and separate inheritance edges support discovery and validation, not installation or access.
 
 ## Application discovery (CD-01–08)
 

@@ -18,7 +18,7 @@ The [Architecture Standard](docs/standards/architecture-standard.md) owns the pl
 | `docs/decisions/` | Accepted architectural choices, rationale, alternatives where material, consequences and references to the authoritative detailed requirements. |
 | `docs/standards/` | Current mandatory, applicable and verifiable requirements. The Architecture Standard owns platform invariants and the governing overview. |
 | [Artefact definition](docs/artefact-definition.md) | The common conceptual design format, completeness gate and descriptor requirements. |
-| Conceptual artefact records | Artefact-specific purpose, functionality, boundaries and acceptance conditions under the governing documents. |
+| Conceptual artefact specification sets | Artefact-specific purpose, functionality, boundaries and acceptance conditions; a canonical main record with proportionate standard companion documents under the governing documents. |
 
 Each requirement has one authoritative home. Reference it elsewhere instead of restating it. Accepted decisions retain their authority; a provisional model or proposal does not become normative through relocation or wording changes. Git history and PRs preserve superseded text, approval evidence and rationale; current specifications do not accumulate review or implementation-progress notes.
 
@@ -55,7 +55,7 @@ This repository holds governing architecture and approved conceptual designs. Ea
 | [Presentation, Internationalisation and Accessibility](docs/standards/presentation-standard.md) | Design tokens, languages, WCAG and the screen checklist |
 | [Artefact Catalogue](docs/catalogue.md) | Software artefacts and separate governing/operational specifications |
 | [Architecture index](docs/architecture-index.json) | Machine-readable discovery and relationships |
-| [Artefact definition](docs/artefact-definition.md) | Common schema, conceptual/implementation boundaries, and mandatory conceptual design completeness criteria |
+| [Artefact definition](docs/artefact-definition.md) | Common schema, modular specification document shapes, conceptual/implementation boundaries and mandatory completeness criteria |
 | [Common Engineering Standard](docs/standards/engineering-standard.md) | Cross-artefact engineering requirements |
 | [Nuxt Layer Standard](docs/standards/nuxt-layer-standard.md) | Nuxt-specific requirements |
 | [Composition Standard](docs/standards/composition-standard.md) | Host assembly requirements |

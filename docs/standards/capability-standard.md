@@ -109,13 +109,13 @@ Detailed implementation specifications and threat models belong under the owning
 
 ### Canonical capability documentation
 
-**Each capability record must present one coherent, current specification.** Relevant approved decisions, cross-capability interactions and use cases must be integrated into their appropriate sections. Superseded, contradictory, redundant and irrelevant material must be removed. Historical evolution is preserved through version control and decision records, not accumulated within the canonical capability specification.
+**Each capability must have one coherent, current conceptual specification set.** Its existing record is the entry point; use standard companion documents where appropriate under the [Artefact Definition](../artefact-definition.md#modular-specification-documents). Relevant approved decisions, cross-capability interactions and use cases must be integrated into their appropriate sections. Superseded, contradictory, redundant and irrelevant material must be removed. Historical evolution is preserved through version control and decision records, not accumulated within the canonical capability specification.
 
 Apply the [Artefact Definition](../artefact-definition.md#conceptual-design-specification) and its completeness gate under ADR-0010. Preserve accepted decisions and reconcile implementation specifications with approved conceptual boundaries. Keep unresolved proposals explicit and preserve other active reviews' unmerged work.
 
 ### Canonical stateless library records in the working blueprint
 
-The architecture repository records a genuine stateless library at `docs/libraries/<library-name>/stateless-library-record.md` using its established catalogue name. Apply the common conceptual design format and completeness gate. A candidate remains a candidate; a record does not establish an implemented or published package.
+The architecture repository records a genuine stateless library at `docs/libraries/<library-name>/stateless-library-record.md` using its established catalogue name. Apply the common conceptual specification-set format and completeness gate; a single record may suffice. Specify structured inputs and results even without owned persistence. A candidate remains a candidate; a record does not establish an implemented or published package.
 
 Classify by **responsibility**, not by whether code uses a database or Nuxt. A service owning business rules, authoritative decisions or an independent lifecycle remains a capability even without durable storage. A stateless library instead supplies reusable transformations, validation or generation without its own business-state authority, durable stores, owned infrastructure/provider ports or screens. Inputs such as authorised data, resource bytes or optional adapters may be supplied by callers without transferring ownership to the library. Infrastructure integration libraries and connectors retain their distinct classifications.
 

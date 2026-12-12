@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 
-> **Summary:** hosting and storage providers may be outside the UK when UK data-protection law permits the transfer, provided each tenant's data region is honoured and each provider's security is verified independently before use and re-checked yearly.
+> **Summary:** Hosting and storage providers may be outside the UK where UK data-protection law permits the transfer. Honour tenant data regions. Independently verify provider security before use and annually.
 
 ## The decision
 

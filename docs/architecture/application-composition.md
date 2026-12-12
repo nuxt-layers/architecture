@@ -44,11 +44,11 @@ ORG-01–ORG-08 establish the approved organisation boundaries. Host composition
 
 ## Organisational administration
 
-**Organisational administration:** An authorised, shared-shell organisational context selector and dashboard may present tenant/group governance and owners, invitations, subscriptions and tariff tiers, licensed seats, purchased quotas and usage, approved policy documents and pending decisions, permitted reports, and owned business capabilities. These screens use the affected capability's documented public contracts. They do not store transactional/domain data, create a second hierarchy, derive owner standing from a menu label or grant resource access merely because a route is visible.
+**Organisational administration:** An authorised shared shell may provide a context selector and dashboard. Present tenant/group governance, owners, invitations, subscriptions, tariffs, licensed seats, quotas, usage, approved policies, pending decisions, permitted reports and business capabilities through their public contracts. Do not store domain records, duplicate hierarchy, infer ownership from labels or grant access from route visibility.
 
 **Classification direction:** Generic host/application composition and optional capability-specific presentation are preferred to a company-only business-state service. Host owns sidebar/navigation, audience/context resolution, route placement, branding and capability assembly; Identity/Authorisation retain identity/governance/access decisions, commercial domains retain subscription/billing/usage, Publisher governs policy documents. Reuse `ui`, Theme Manager and optional presentations, respecting ADR-0009, ADR-0012 and ADR-0016. A separate reusable organisational administration *presentation kit* would require independent reuse/ownership evidence and must not gain authoritative persistence. No independent runtime layer is implied.
 
-**GUI acceptance:** A person can choose among independently authorised organisation/tenant contexts; a permitted administrator sees relevant owner and service management pages, a limited member sees only their authorised activities, and a platform operator does not automatically see private child-tenant data. Host navigation controls are not server-side permission checks. Verify accessibility and internationalisation in a representative host.
+**GUI acceptance:** Users select independently authorised organisation or tenant contexts. Administrators see permitted owner and service management pages. Limited members see only authorised activities. Platform operators do not inherit private child-tenant data access. Host navigation does not enforce server-side permission. Verify accessibility and internationalisation in a representative host.
 
 <a id="reciprocal-conceptual-note--help-review-18-november-2026"></a>
 
@@ -114,7 +114,7 @@ Resource owners (including Storage, Inventory, Warehouse, Booking, Logistics and
 
 Resource owner validates measurement and applies its own atomic capacity control where required. Subscription supplies allowance and allocation policy/revision; a measurement is not a capacity reservation. Billing validates applicability, rating period and duplicate evidence, then owns charge adjustment; Reporting exposes qualified completeness and freshness. Never silently turn missing usage into zero. Avoid personal activity detail unless separately justified. No common physical meter store is mandated.
 
-Acceptance: duplicate delivery does not double charge, late correction changes only the appropriate subsequent owner revision, incompatible units are rejected, counter reset is explicit, missing coverage is unknown, stale allowance does not authorise allocation, tenant switching cannot expose another tenant's usage, and each consumer independently qualifies its receipt. These are conceptual acceptance requirements, not verified implementation conformance.
+Acceptance verifies that duplicate delivery never charges twice. Late corrections affect only the appropriate subsequent owner revision. Reject incompatible units, identify counter resets and qualify missing coverage as unknown. Stale allowances do not authorise allocation. Tenant switching never exposes another tenant's usage. Each consumer qualifies its receipt independently. These conditions describe intended behaviour, not verified implementation.
 
 ### Interface reconciliation cases
 

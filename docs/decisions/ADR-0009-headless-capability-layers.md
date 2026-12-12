@@ -76,7 +76,7 @@ Presentation never holds a guarantee.
 
 - **Risky content is returned in a safe form.** Rich text comes back as structure that cannot be shown unsafely, never as markup.
 - **Rules are enforced by the core's functions.** Permissions, step-up, consent, rate limits and visibility hold whichever screen calls them, the layer's own or an application's.
-- **What a screen must still do is written down.** Each layer's contract has a *Headless surface* section listing it, such as no framing or caching of administration screens, or the right `autocomplete` on credential fields, so an application that draws its own screens can meet it.
+- **Headless surface.** Each contract lists safety requirements for replacement screens. Examples include no framing or caching of administrative screens and correct credential-field `autocomplete`. Host-drawn screens must meet those requirements.
 
 ## Adopting it
 

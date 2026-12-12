@@ -73,7 +73,7 @@ Isolation controls MUST have negative tests demonstrating that one principal or 
 
 ## 7. Trust boundaries and threat modelling
 
-Threat modelling MUST consider, as applicable, the browser and other untrusted input, the Nuxt and Nitro server, persistence, identity providers, third parties, CI/CD, source control, package supply chain, deployment platform, administrator boundaries and tenant boundaries.
+Threat modelling MUST consider applicable boundaries: browsers and untrusted input, Nuxt/Nitro, persistence, identity providers and third parties. Include CI/CD, source control, package supply chain, deployment, administrators and tenants.
 
 Security-critical capabilities MUST maintain a threat model proportionate to their risk.
 
@@ -114,7 +114,11 @@ Acceptance verifies actual source operations and failure paths, not just synthet
 
 ## 10. Secure development and supply chain
 
-Repositories and delivery pipelines SHOULD implement proportionate controls including protected default branches and pull-request workflows, dependency and vulnerability scanning, secret scanning, static analysis, SBOM generation where useful, security-header and configuration tests, dynamic web scanning where appropriate, automated authorisation and isolation tests and dependency update discipline.
+Repositories and delivery pipelines SHOULD implement proportionate controls:
+
+- Protected branches and pull requests; dependency scanning, updates and vulnerability scanning.
+- Secret scanning, static analysis and SBOM generation where useful.
+- Security-header and configuration tests, appropriate dynamic web scanning, and automated authorisation and isolation tests.
 
 Security verification MUST be part of normal development rather than a pre-release-only activity.
 
@@ -132,7 +136,7 @@ Paid certification, commercial security products and external assurance are not 
 
 ## 13. Conditional higher-assurance contexts
 
-ISO/IEC 27001 certification, Cyber Essentials certification, NHS DSPT/DTAC, HITRUST, health-sector controls, independent penetration testing, specialist SIEM services or external KMS services become mandatory only when application risk, data classification, contractual obligation or applicable law requires them.
+ISO/IEC 27001, Cyber Essentials, NHS DSPT/DTAC and HITRUST certification or controls, and other health-sector controls, are mandatory only where required by risk, classification, contract or law. The same condition applies to independent penetration testing, specialist SIEM and external KMS services.
 
 This does not apply to hosting and storage providers, whose independent assurance is required before use ([ADR-0014](../decisions/ADR-0014-hosting-and-storage-providers.md)).
 
@@ -183,7 +187,7 @@ Each capability MUST document, in its contract, every store it uses:
 1. No store is reachable from the browser. Pre-signed object URLs are the only exception: they MUST be issued after server-side authorisation, scoped to one object and one operation, and expire within 15 minutes.
 2. Every tenant-owned record, document, node, index entry and object key MUST carry its tenant identifier and owning group identifier. Genuinely installation-scoped records carry their actual installation ownership and access scope under the Installation Architecture, not invented tenant or group IDs.
 3. Every tenant-scoped query MUST be filtered by the tenant resolved on the server for the request. Installation-scoped queries MUST enforce their explicit installation access scope. Apply filters in owner data-access code; callers cannot bypass them.
-4. Where the store cannot evaluate the platform's policy, the query MUST be narrowed by the caller's visible scopes from Authorisation's scopes query, and results MUST be checked per item for permissions whose risk level is `high` or `critical`.
+4. If a store cannot evaluate platform policy, narrow the query to visible scopes obtained from Authorisation. The query MUST enforce those scopes. Check each result for `high` or `critical` permissions.
 5. On PostgreSQL, tables with tenant- or group-isolated rows SHOULD use row-level security:
    - policies read the tenant and scopes from transaction-local settings set with `SET LOCAL` (or `set_config(..., true)`), never session-level settings that a pooled connection could carry to another request;
    - runtime roles MUST NOT own the tables and MUST NOT have `BYPASSRLS`;

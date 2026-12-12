@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 
-> **Summary:** a single-operator platform may keep break-glass accounts: passkey-only, with no standing privileges, able only to suspend and to appoint an owner to an orphaned group, alerting everyone and reviewed by someone else after every use.
+> **Summary:** A single-operator platform may use passkey-only break-glass accounts with no standing privileges. They may suspend or appoint an orphaned group's owner. Every use alerts affected owners and operators and requires independent review.
 
 ## The decision
 

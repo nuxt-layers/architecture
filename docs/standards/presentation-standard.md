@@ -14,7 +14,7 @@ Every host application supplying a user interface MUST compose Theme Manager and
 
 Reusable presentation capabilities MUST use a shared design system built from semantic design tokens. Applications MUST NOT rely on scattered hard-coded presentation values.
 
-Where applicable, the presentation system MUST support semantic colour roles; typography and font preferences; spacing, sizing, density and radius tokens; responsive layouts; light, dark and high-contrast modes; operating-system preferences; user-selectable presentation preferences; and persistence through an appropriate settings contract.
+Where applicable, the presentation system MUST support semantic colours, typography and font preferences, and tokens for spacing, size, density and radius. Support responsive layouts, light/dark/high-contrast modes, OS preferences and user-selectable presentation preferences. Persist applicable choices through an appropriate settings contract.
 
 User customisation MUST NOT break mandatory accessibility requirements. Theme and preference implementations MUST constrain, validate, adjust or reject combinations when needed to preserve contrast, readability, visible focus, reflow and usable interaction.
 

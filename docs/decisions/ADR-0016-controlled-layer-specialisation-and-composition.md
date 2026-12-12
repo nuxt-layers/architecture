@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 **Amended:** 2026-11-25: reconcile with ADR-0004, ADR-0010 and ADR-0019.  
-**Proposed amendment:** 2026-12-12: distinguish declarative assembly, resource contributions and actual dependencies; subject to approval and merge.  
+**Amended:** 2026-12-12: distinguish declarative assembly, resource contributions and actual dependencies.  
 **Date:** 2026-11-12  
 **Amended:** 2026-11-13: capability responsibility is separate from implementation and deployment
 
@@ -27,7 +27,7 @@ Nuxt `extends` merges framework contributions; it is **not** domain inheritance,
 7. **Testing and change propagation.** An extending consumer MUST prove the documented inherited behaviour, precedence, disabled-presentation mode where applicable, absence of duplicate routes/plugins, security boundaries and minimal-host composition. Integration follows the latest accepted `master` and fix-forward rules in ADR-0008. Optional edges MUST have a documented absence mode; required dependencies fail closed when unavailable.
 8. **Preserve the authority hierarchy.** A consumer cannot gain an undocumented right through Nuxt's merge semantics. Conflicting inherited definitions require explicit resolution in the consuming composition, with source capability contracts and accepted ADRs winning over convenient framework defaults.
 
-9. **Declarative assembly is not inheritance or a reverse dependency.** Under ADR-0012 §2b, the host selects public artefact contributions and common tooling validates and composes them. A source publishing help, message catalogues, permissions, source events or presentation descriptors does not thereby depend on the consumer of that data. Declare an actual dependency when the source invokes or requires the other artefact's public functionality; host-owned assembly may independently mount the presentation consumer against a source's declared context. Do not use an information-exchange label to conceal an actual service requirement. Validate selected provider bindings, bootstrap and synchronous call chains as well as the combined contract/extension graph. Event feedback is a distinct concern: require explicit approved subscriptions, source-owned effects, deduplication, bounded causation and termination. No universal Message Queue mediation is required.
+9. **Declarative assembly is not inheritance or a reverse dependency.** A resource or event contribution does not by itself create a dependency on its consumer. Host-owned assembly may independently mount the source and the presentation consumer. Declare every actual contract requirement; do not relabel one as information exchange to conceal a cycle. Apply the [Composition Standard](../standards/composition-standard.md#communication-and-dependency-direction) for selected binding, bootstrap, synchronous call-chain and event-feedback validation.
 
 ## Mechanisms and intended uses
 

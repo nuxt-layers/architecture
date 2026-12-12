@@ -20,7 +20,7 @@ Under ADR-0011, application composition owns resource selection and orchestratio
 
 ## Declarative artefact composition
 
-Apply ADR-0012 §2b and ADR-0016. The host is the composition owner; common tooling performs mechanical assembly, not business operations. Use explicit build-time selection and deterministic startup, with equivalent framework-independent use where applicable.
+Apply ADR-0012 §2b and ADR-0016. The host is the composition owner; common tooling performs mechanical assembly, not business operations. Use explicit build-time selection and deterministic startup, with equivalent framework-independent use where applicable. Do not scan repositories or unrelated installed packages, use an unrestricted global service locator, or implement a dynamic runtime plugin loader. Applicable public declarations follow the [Artefact Definition](../artefact-definition.md#implementation-profiles); select each artefact instance once and preserve direct independent consumption.
 
 | Phase | Required behaviour |
 |---|---|
@@ -40,7 +40,7 @@ Declare only what an artefact actually provides or requires. The implementation 
 | Services, libraries and ports | Resolve explicitly selected compatible providers; direct root exports remain independently consumable without a registry. |
 | Configuration and infrastructure | Supply approved values, schema references and verified scoped resources; owners validate and apply their own settings and manage their stores. |
 | Permissions and error definitions | Register source-owned declarations through the applicable Authorisation interface; make error definitions available through their public exports. Registration grants no rights and does not introduce a central error authority. |
-| Help and internationalisation | Aggregate applicable resources through the existing contribution envelope. Help presents help; reusable host i18n integration assembles approved message catalogues. No contributor depends on the resource consumer. |
+| Help and internationalisation | Aggregate applicable resources through the existing contribution envelope. Help presents help; reusable host i18n integration assembles approved message catalogues. Contribution alone creates no dependency on the resource consumer; any actual service dependency remains declared. |
 | Presentation and navigation | Mount enabled published components/routes and approved navigation descriptors under host placement and access policy. Reject collisions; resolve current permitted navigation without exposing protected routes or data. |
 | Events and tasks | Register explicitly approved publisher/subscriber bindings and named handlers through Message Queue and Scheduler where enabled. Publishers retain source-owned outboxes; subscribers retain authority, effects and idempotency. No implicit subscription or scheduling authority. |
 | Lifecycle | Use the owner's public composition, readiness, recovery and shutdown interfaces; do not invent lifecycle hooks for stateless packages. |
@@ -49,7 +49,7 @@ The host may select a unique compatible provider automatically only within its e
 
 ### Communication and dependency direction
 
-Direct typed calls and HTTP where distribution is justified remain the request/response mechanisms; Message Queue is used only for justified asynchronous transport, not for every interaction. Resource contribution, source events, publisher/subscriber registration and host-owned presentation assembly are not reverse software dependencies merely because information flows between selected artefacts. Declare every actual required or optional contract dependency and direct extension edge under ADR-0016. Host-supplied ports do not conceal real operational prerequisites or circular calls. Validate active provider bindings, bootstrap, synchronous call chains and event feedback separately; feedback needs bounded causation, deduplication and termination.
+Direct typed calls and HTTP where distribution is justified remain the request/response mechanisms; Message Queue is used only for justified asynchronous, recoverable transport of committed source-owned outbox items, not for every interaction. Composition establishes bindings; it is not a runtime relay. Resource contribution, source events, publisher/subscriber registration and host-owned presentation assembly are not reverse software dependencies merely because information flows between selected artefacts. Declare every actual required or optional contract dependency and direct extension edge under ADR-0016. Host-supplied ports do not conceal real operational prerequisites or circular calls. Validate active provider bindings, bootstrap, synchronous call chains and event feedback separately; feedback needs bounded causation, deduplication and termination.
 
 For example, a source publishes help resources and context identifiers; the host composes Help to present them. The source does not require Help merely to contribute data. A source may also expose diagnostic or accountable facts through approved ports/outboxes. An operation that requires an actual access decision or evidence receipt retains that dependency and fails closed when the required result cannot be established.
 

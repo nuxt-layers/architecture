@@ -2,7 +2,7 @@
 
 > **Summary:** capabilities own defined responsibilities and publish contracts; Nuxt Layers and framework-independent packages may implement them. Applications compose capabilities without access to private implementation. Dependencies run one way, security stays on the server, and the default is a modular monolith. See the [Capability Standard](capability-standard.md).
 
-**Status:** Normative
+**Status:** Normative. This standard owns platform-wide invariants and the governing overview. Detailed operating models are in [architecture](../architecture/); mandatory specialist requirements remain with the applicable standards and accepted ADRs.
 
 ## 1. The model
 
@@ -28,7 +28,7 @@
 8. Every persistent resource needing isolation has explicit ownership and access rules.
 9. Infrastructure dependencies required by an artefact's responsibilities are mandatory; their implementation is replaceable through conforming ports. Capabilities depend on their own stores, not a hosting vendor's API. Apply [ADR-0012 DEP-01–08](../decisions/ADR-0012-trivial-composition.md#mandatory-dependencies-and-provider-neutrality-29-november-2026); independent reuse never implies dependency-free operation. PostgreSQL is the preferred relational database; row-level security may add protection but never replaces application authorisation.
 10. Security, privacy, accessibility and internationalisation are designed in from the start, never added late.
-11. A capability declares what it provides and requires, with optional dependencies marked and behaviour without them documented. Nuxt layers retain `capability.json`; other packages document their contracts and exports pending adoption of the common artefact schema and compatibility migration (Capability Standard §4). Deliberate Nuxt extension edges are separately declared and tested under ADR-0016. Failures are documented codes; internal exceptions never cross a boundary.
+11. A capability declares what it provides and requires, with optional dependencies marked and behaviour without them documented. Apply the [Artefact Definition](../artefact-definition.md#implementation-profiles) and [Capability Standard §4](capability-standard.md#4-manifest-and-discoverability) for actual public declarations and manifest compatibility. Deliberate Nuxt extension edges are separately declared and tested under ADR-0016. Failures are documented codes; internal exceptions never cross a boundary.
 
 12. Every artefact owns only functionality arising from its stated purpose. Where another artefact already owns a required function, consume its public contract. The consumer owns only the integration, its own domain rules and application of the returned outcome, never a duplicate implementation of the provider's responsibility. Apply this to all six artefact kinds and verify it at conceptual and implementation acceptance.
 
@@ -44,7 +44,7 @@ Presentation meets WCAG 2.2 AA as a minimum, supports internationalisation even 
 
 ## 5. Security and privacy
 
-The minimum is OWASP ASVS 5.0 Level 2 across the platform, with relevant Level 3 requirements for security-sensitive capabilities and operations. NIST CSF 2.0 structures the security programme, NIST SP 800-218 guides secure development and NIST SP 800-63-4 guides identity assurance. Controls are layered across browser, server, storage, supply chain and deployment. Cost never silently weakens a required control: a deferred control is recorded with its risk treatment ([Security](security-standard.md)).
+Apply the [Security Standard](security-standard.md) for assurance floors, the security programme, layered controls, secure development, digital identity and risk treatment. Cost must not silently weaken a required control.
 
 Privacy follows data protection by design: storage and access technologies, telemetry and third-party integrations are classified by purpose, never introduced implicitly ([Privacy Architecture](privacy-standard.md)).
 
@@ -54,4 +54,4 @@ A change to an invariant, the contract model, a dependency rule or an ecosystem-
 
 ## Installation independence
 
-Every operational installation MUST occupy an exclusive physical or virtual infrastructure environment or set of environments, with independent operational and security authority. Federation is explicit collaboration, not shared internal infrastructure. Apply [Installation Architecture](../architecture/installation-architecture.md), including its controlled non-operational development exception.
+Apply the [Installation Architecture](../architecture/installation-architecture.md) for exclusive environments, independent operational and security authority, federation and the controlled non-operational development exception.

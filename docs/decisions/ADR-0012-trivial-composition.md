@@ -6,7 +6,7 @@
 **Amended (owner-approved design):** 2026-12-06: apply minimal composition to optional Nuxt contributions irrespective of core classification.
 **Amended (owner-approved direction):** 2026-12-07: make complete integration accounting and ownership verification explicit.  
 **Amended (owner-approved):** 2026-12-09: distinguish composition from ordinary public-interface consumption.  
-**Proposed amendment:** 2026-12-12: declarative discovery and automated composition of explicitly selected artefacts; subject to approval and merge.  
+**Amended:** 2026-12-12: declarative discovery and automated composition of explicitly selected artefacts.  
 **Date:** 2026-10-24  
 **Revised:** 2026-10-25: screens follow the amended ADR-0009; every capability has a one-page host contract  
 **Accepted:** 2026-10-25, with the host contract's limit raised from 150 to 200 lines  
@@ -69,15 +69,9 @@ The detailed meaning of caller fields, resource and decision types, task schedul
 
 ### 2b. Declarative composition
 
-The host selects trusted artefacts, enabled features, versions, infrastructure resources, provider choices and application policy. It selects each artefact once. Reusable composition tooling discovers the selected packages' declared public contributions, checks compatibility and dependencies, binds approved providers and invokes their public composition entry points. It aggregates resources and registers enabled contributions without consumer-written capability-specific plumbing. Follow the [Composition Standard](../standards/composition-standard.md), [Artefact definition](../artefact-definition.md) and [Artefact discovery](../architecture/discovery.md).
+Select trusted artefacts once and compose their documented public contributions automatically through reusable tooling. The host retains provider/resource selection, settings, policy, security and feature enablement; composition is setup, not a runtime relay. Retain the modular monolith, direct public contract calls and selective recoverable messaging of committed source-owned outbox items. Do not impose a universal broker, global service locator, dynamic plugin installation or artificial lifecycle on directly consumed libraries.
 
-Applicable implemented artefacts publish machine-readable composition declarations alongside their public contracts and package metadata. Reuse existing compatible declarations and the common resource envelope; standardise only missing public metadata through the approved schema process. Conceptual descriptors are not runtime configuration. A directly consumed stateless library needs no artificial initialisation, service registration or capability manifest; it may declare applicable resources independently.
-
-Validate the complete selected composition before activating affected functionality. Missing or ambiguous mandatory bindings, incompatible contracts, undeclared contributions and cycles fail safely; optional absence follows the source contract. Initialise providers before dependent operations, manage readiness and shutdown through documented lifecycle entry points, and preserve independent direct consumption. The host retains explicit decisions about trust, resources, security, settings, routes and subscriptions; discovery does not grant authority or install packages.
-
-Keep the modular monolith as the default. Use direct typed contracts for immediate operations and Message Queue for asynchronous recoverable transport of committed source-owned outbox messages where justified. Do not introduce a universal broker, unrestricted service locator, runtime package discovery or dynamic plugin installation/unloading. Composition is setup, not a runtime relay. Source owners retain all domain logic, persistence, security decisions within their responsibility, presentation and qualified outcomes.
-
-The 50-line per-artefact composition ceiling and complete integration accounting remain unchanged. Reuse genuine common tooling; do not move required artefact-specific wiring into a generic registry to evade the budget.
+The [Composition Standard](../standards/composition-standard.md#declarative-artefact-composition) owns detailed assembly, validation, registration and lifecycle requirements. The [Artefact Definition](../artefact-definition.md#implementation-profiles) owns implementation declaration rules; [Artefact Discovery](../architecture/discovery.md) defines the inventory and composition plan. Retain independent public consumption, existing compatible declarations and the complete composition ceiling in §1; no new shared runtime registry or manifest migration is implied.
 
 ### 3. Capabilities fill their own ports
 
@@ -145,11 +139,11 @@ A suite's integration repository composes its members only after their independe
 
 ## Installation architecture supplement (29 November 2026)
 
-Owner-approved direction, subject to governing adoption of this change. Apply [Installation Architecture](../architecture/installation-architecture.md). Reusable first-start orchestration must use documented public contracts, retain the applicable capability-specific integration budget and avoid circular bootstrap dependencies. The host owns overall technical coordination, not other owners' authoritative state. No change to shared shapes or integration ceilings.
+Apply [Installation Architecture](../architecture/installation-architecture.md). Reusable first-start orchestration must use documented public contracts, retain the applicable capability-specific integration budget and avoid circular bootstrap dependencies. The host owns overall technical coordination, not other owners' authoritative state. No change to shared shapes or integration ceilings.
 
 ## Mandatory dependencies and provider neutrality (29 November 2026)
 
-Owner-approved clarification, subject to adoption of this amendment. The following requirements apply to all applicable artefacts; they do not create a shared persistence capability or change the shared port shapes, schema ownership or composition budget.
+The following requirements apply to all applicable artefacts; they do not create a shared persistence capability or change the shared port shapes, schema ownership or composition budget.
 
 | Ref | Normative requirement |
 |---|---|

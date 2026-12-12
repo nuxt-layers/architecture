@@ -8,15 +8,19 @@ Machine-assisted development follows [ADR-0021 — Outcome-directed machine-assi
 
 ## Principles
 
-The ecosystem consists of bounded capabilities with public contracts. Nuxt Layers are one implementation option; applications compose the capabilities they need. Every capability and application:
+The [Architecture Standard](docs/standards/architecture-standard.md) owns the platform invariants. Apply the relevant [Security](docs/standards/security-standard.md), [Privacy](docs/standards/privacy-standard.md), [Identity and Access](docs/standards/identity-and-access-standard.md) and [Presentation](docs/standards/presentation-standard.md) requirements. Applications compose independently consumable artefacts through public contracts.
 
-- is organised around bounded capabilities with clear public contracts, keeping private implementation inside each layer;
-- keeps all contract and Nuxt extension dependencies explicit, one-way and free of cycles; composes capabilities by default and permits documented, controlled specialisation under ADR-0016;
-- keeps infrastructure replaceable where practical;
-- enforces security on the server, to **OWASP ASVS 5.0** Level 2 at least, with Level 3 for security-sensitive operations;
-- designs for privacy from the start;
-- meets **WCAG 2.2** Level AA, with semantic markup, and lets people customise presentation without breaking accessibility;
-- designs for internationalisation from the start, with **BCP 47** language tags and **Unicode CLDR** locale data through **ECMA-402** (the `Intl` API).
+## Document responsibilities
+
+| Location | Authoritative content |
+|---|---|
+| `docs/architecture/` | Current platform models, structural relationships, shared operating behaviour and explicit unresolved architectural choices. |
+| `docs/decisions/` | Accepted architectural choices, rationale, alternatives where material, consequences and references to the authoritative detailed requirements. |
+| `docs/standards/` | Current mandatory, applicable and verifiable requirements. The Architecture Standard owns platform invariants and the governing overview. |
+| [Artefact definition](docs/artefact-definition.md) | The common conceptual design format, completeness gate and descriptor requirements. |
+| Conceptual artefact records | Artefact-specific purpose, functionality, boundaries and acceptance conditions under the governing documents. |
+
+Each requirement has one authoritative home. Reference it elsewhere instead of restating it. Accepted decisions retain their authority; a provisional model or proposal does not become normative through relocation or wording changes. Git history and PRs preserve superseded text, approval evidence and rationale; current specifications do not accumulate review or implementation-progress notes.
 
 ## Which document wins
 
@@ -25,10 +29,11 @@ Where documents conflict, authority descends in this order:
 1. an accepted Architecture Decision Record, for the decision it settles;
 2. the [Architecture](docs/standards/architecture-standard.md) overview;
 3. the [Capability Standard](docs/standards/capability-standard.md);
-4. the cross-cutting baselines: identity, security, privacy, presentation;
-5. approved conceptual artefact designs, for intended responsibilities and boundaries;
-6. owner-maintained implemented contracts and technical specifications, for supported integration and implementation detail;
-7. implementation and verification evidence, for actual behaviour, not architectural authority.
+4. the applicable specialist standards, including identity, security, privacy, presentation, engineering, composition and implementation-specific requirements;
+5. approved architectural models within their approved scope, subject to the governing decisions and standards;
+6. approved conceptual artefact designs, for intended responsibilities and boundaries;
+7. owner-maintained implemented contracts and technical specifications, for supported integration and implementation detail;
+8. implementation and verification evidence, for actual behaviour, not architectural authority.
 
 Reconcile conflicts between conceptual intent and implemented contracts; consumers use the actual public contract rather than assuming intended interfaces already exist.
 
@@ -48,9 +53,9 @@ This repository holds governing architecture and approved conceptual designs. Ea
 | [Security](docs/standards/security-standard.md) | The security baseline and data-store controls |
 | [Privacy](docs/standards/privacy-standard.md) | Data protection by design |
 | [Presentation, Internationalisation and Accessibility](docs/standards/presentation-standard.md) | Design tokens, languages, WCAG and the screen checklist |
-| [Artefact Catalogue](docs/catalogue.md) | All 93 software artefacts and separate governing/operational specifications |
+| [Artefact Catalogue](docs/catalogue.md) | Software artefacts and separate governing/operational specifications |
 | [Architecture index](docs/architecture-index.json) | Machine-readable discovery and relationships |
-| [Artefact definition](docs/artefact-definition.md) | Common schema and conceptual/implementation boundaries |
+| [Artefact definition](docs/artefact-definition.md) | Common schema, conceptual/implementation boundaries, and mandatory conceptual design completeness criteria |
 | [Common Engineering Standard](docs/standards/engineering-standard.md) | Cross-artefact engineering requirements |
 | [Nuxt Layer Standard](docs/standards/nuxt-layer-standard.md) | Nuxt-specific requirements |
 | [Composition Standard](docs/standards/composition-standard.md) | Host assembly requirements |

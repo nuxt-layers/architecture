@@ -33,6 +33,8 @@ Target six coherent stages, not six separate interactions:
 
 This is a productivity target, not a fixed interaction limit or permission to omit checks. Prepare related stages together and reuse valid evidence; do not require a separate handover for each stage. Apply §7 whenever evidence requires an architectural correction. Complete the largest safe, coherent batch per interaction; do not stop after planning when authorised implementation can proceed. Ask for a decision only when a genuine blocker, scope change or owner-reserved decision requires it. Continue unaffected work and report actual changes, evidence and remaining blockers rather than repeatedly listing intentions.
 
+For conceptual design creation or substantive review, apply the [mandatory conceptual design completeness criteria](docs/artefact-definition.md#conceptual-design-completeness-criteria). Keep the complete criterion-by-criterion assessment in the architecture PR, explicitly justify each Not Applicable criterion in the canonical design, and reconcile the descriptor and derived index. Resolve incomplete material requirements before conceptual sign-off. This gate is distinct from implementation verification and does not authorise tests or CI execution.
+
 ### 1. Establish current baselines
 
 - Retrieve and record the current accepted architecture `master` commit. Resolve the target in [the architecture index](docs/architecture-index.json); check its canonical ID, kind, classification, descriptor and design record. Resolve ambiguity before making ownership or implementation assumptions.

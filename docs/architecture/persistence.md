@@ -1,8 +1,8 @@
 # Persistence — approved architectural boundary
 
-**Status:** Conceptual design approved 22 November 2026 (PERS-01–03 and subsequent refinements). **Classification:** cross-capability architectural responsibility, **not** an independent capability, runtime service, library or GUI. **Implementation:** no independent Persistence `CONTRACT.md` or verified implementation; each data-owning capability must publish its own root contract. This record is the single current blueprint specification; Git history preserves review evidence.
+**Status:** Approved conceptual architecture (PERS-01–03 and subsequent refinements). Persistence is a cross-capability responsibility, not an independent capability, service, library or GUI. Each data-owning artefact publishes its own public contract.
 
-**Governing authority:** accepted [ADR-0002](../decisions/ADR-0002-composition-supplied-persistence-and-capability-owned-schemas.md), [ADR-0006](../decisions/ADR-0006-polyglot-persistence-and-data-store-security.md), ADR-0012, ADR-0015 and the Capability Standard, ahead of this non-normative blueprint. Baseline: governing `d7f7c2ee051244b8c81325f5ff1267568d99aab1`, blueprint `361566988ac53c55f6135e8acfa46cd5b013d7a0`.
+**Governing authority:** [ADR-0002](../decisions/ADR-0002-composition-supplied-persistence-and-capability-owned-schemas.md), [ADR-0006](../decisions/ADR-0006-polyglot-persistence-and-data-store-security.md), ADR-0012, ADR-0015, the Capability Standard and the Security Standard govern this model.
 
 ## Purpose, decisions and authority
 
@@ -176,9 +176,7 @@ These are **design acceptance requirements**, not executed test results.
 
 ## Completion and implementation handover
 
-**Conceptually complete for the approved classification:** PERS-01–03, authority and exclusions, owner/host public handover, reciprocal relationships, security, lifecycle and failure, standards, eligible complete-source permissive libraries, GUI disposition and acceptance criteria. No independent Persistence `capability-record.md` or `CONTRACT.md` should be regenerated: the approved directory retirement is intentional.
-
-**Not an implementation/merge sign-off:** check each actual capability root `CONTRACT.md`, host integration, version-pinned licence/SBOM, PostgreSQL 18/driver/extension/pool semantics, tenant/RLS/migration/outbox and backup/restore tests through user/CI; reconcile concurrent conceptual PRs; re-check latest governing/blueprint masters, protected checks and conflicts. This architectural reference does not change normative ADRs or prove compliance. Keep the review PR draft and unmerged until separately authorised.
+Persistence remains an architectural boundary, not a separate artefact or public contract. Each data owner establishes the applicable public contract, provider compatibility, licensing/SBOM, tenant isolation, migration, source outbox and restore acceptance against its actual selected providers. Apply the [Artefact Definition](../artefact-definition.md#conceptual-design-completeness-criteria) and governing standards to each software artefact; implementation evidence stays with the owner.
 
 ## Architectural relationships
 

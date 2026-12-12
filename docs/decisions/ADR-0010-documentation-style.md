@@ -1,6 +1,7 @@
 # ADR-0010 — Documentation Style
 
 **Status:** Accepted  
+**Amended (owner-approved direction):** 2026-12-12: require the common conceptual completeness gate and current single-source governing documentation.  
 **Date:** 2026-10-21  
 **Accepted:** 2026-10-22  
 **Amended:** 2026-10-25: documents that stay true without upkeep; one file for external links, one for plans  
@@ -33,7 +34,7 @@ Every document in the ecosystem follows these rules:
 | **Bold for key terms** | Sparingly, so the eye can scan |
 | **British spelling** | Throughout |
 
-An ADR reads in this order: **Summary**, **Why**, **The decision**, **Adopting it**, **What follows** (gains and costs, as a table), and **Guardrails** where needed. Omit the summary if it adds nothing.
+An ADR reads in this order: **Summary**, **Why** (including material alternatives), **The decision**, **Adopting it**, **What follows** (gains and costs, as a table), and **Guardrails** where needed. Omit the summary if it adds nothing. Apply the document responsibilities in ADR-0004; retain only decision rationale and necessary decision-level requirements in ADRs. Keep architecture models and standards current, remove superseded review commentary, and preserve material decisions and unresolved scope. Git history and PRs retain historical evidence.
 
 ### Documents that stay true
 
@@ -57,7 +58,7 @@ Every other document refers to an external document by its entry in `RESOURCES.m
 
 ## Conceptual artefact designs
 
-Every software artefact follows the seven-section conceptual design format and applicable content and table requirements in the [Artefact Definition](../artefact-definition.md#conceptual-design-specification). The format applies to all six artefact kinds under ADR-0019. It standardises the specification, not the implementation or deployment. Apply each section proportionately; explain non-applicability rather than inventing functionality. Preserve accepted requirements and the distinction between intended design and implemented contracts under ADR-0004. Complete descriptor and derived index reconciliation as required by the Artefact Definition before owner approval.
+Every software artefact follows the seven-section conceptual design format and applicable content and table requirements in the [Artefact Definition](../artefact-definition.md#conceptual-design-specification). The format applies to all six artefact kinds under ADR-0019. It standardises the specification, not the implementation or deployment. Apply the mandatory [conceptual design completeness criteria](../artefact-definition.md#conceptual-design-completeness-criteria) for every artefact. State **Not Applicable** with a reason for each inapplicable criterion; optional functionality is not automatically inapplicable. Do not invent functionality to fill a heading. Preserve accepted requirements and the distinction between intended design and implemented contracts under ADR-0004. Complete descriptor and derived index reconciliation as required by the Artefact Definition before owner approval.
 
 ## Adopting it
 

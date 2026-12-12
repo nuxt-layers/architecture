@@ -1,6 +1,6 @@
 # Installation Architecture, Security Domains and Operational Governance
 
-**Status:** Owner-approved design, 29 November 2026; governing adoption through protected-branch review.  
+**Status:** Owner-approved installation architecture.  
 **Scope:** All operational host application installations, including standalone, multi-user, multi-tenant and federated deployments.  
 **Authority:** [Architecture](../standards/architecture-standard.md), [Security](../standards/security-standard.md), [Identity and Access](../standards/identity-and-access-standard.md) and accepted ADRs. This is a governing architectural specification, not a software artefact or an implementation claim.
 
@@ -137,7 +137,7 @@ Public contracts and conceptual designs must conform; no new implemented API is 
 
 ## 11. Approved decision register
 
-Owner approval recorded 29 November 2026; formal repository adoption remains subject to PR acceptance.
+The approved decision identifiers below map to the installation model and consolidated SEC requirements. The operative requirements remain in sections 1–10; the identifiers preserve traceability.
 
 | Ref | Decision |
 |---|---|

@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 
-> **Summary:** until formal releases begin, each capability's latest accepted `master` is authoritative. Every change is integrated and tested across affected consumers, and incompatibilities are fixed forward.
+> **Summary:** Until formal releases begin, use each capability's latest accepted `master` revision. Integrate and verify changes across affected consumers. Resolve incompatibilities through further reviewed changes.
 
 ## The decision
 

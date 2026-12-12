@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 
-> **Summary:** the group model's invariants are normative across capabilities that use identities, groups and memberships.
+> **Summary:** All capabilities that use identities, groups and memberships must follow these rules.
 
 ## The decision
 
@@ -13,4 +13,4 @@
 ## Guardrails
 
 - Changes to the group model's invariants require a new ADR.
-- Tenant records, provenance and governance are owned by Identity; the host/composition root coordinates secure provisioning through documented public boundaries. [ADR-0017](ADR-0017-tenant-hierarchy-and-accountable-digital-control.md) adds a separately scoped tenant hierarchy and accountable tenant digital ownership, **not** a second group forest or an independently approved `tenancy-service`. The accepted group founding-owner, hierarchy and membership invariants remain unchanged.
+- Tenant records, provenance and governance are owned by Identity; the host coordinates secure provisioning through documented public interfaces. [ADR-0017](ADR-0017-tenant-hierarchy-and-accountable-digital-control.md) adds a separately scoped tenant hierarchy and verified human ownership of tenants, **not** a second group forest or an independently approved `tenancy-service`. The accepted group founding-owner, hierarchy and membership invariants remain unchanged.

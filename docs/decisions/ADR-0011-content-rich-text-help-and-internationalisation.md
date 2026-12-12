@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 
-> **Summary:** every piece of copy is data. Plain text is an ordinary string in an ordinary form control. Formatted text is written in one shared format, checked by the layer that stores it, and edited, where a screen wants it, through one editor that offers exactly what the field allows.
+> **Summary:** Store plain text as ordinary strings. Use one shared format for rich text and validate it in the artefact that stores it. The editor offers only the formatting allowed for the field. Each artefact supplies its own interface messages and help.
 
 ## The decision
 

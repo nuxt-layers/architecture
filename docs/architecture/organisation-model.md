@@ -17,7 +17,7 @@ A separate definition owner requires evidence that several independent consumers
 | Namespaced archetype IDs, fields/constraints, definition versions, provenance and compatibility | **Identity:** tenant/group IDs, group tree, actual memberships, standing and digital ownership |
 | Position/relationship **types** and validation of allowed shapes (OM-D03) | Actual appointments, reporting chains, service relationships, real directors or legal entities — the relevant existing governance/domain owner, not an invented Model register |
 | **Suggested** roles, feature selection and default settings | **Authorisation:** grants/access decisions; **Subscription:** commercial entitlements; **Configuration:** applied selections/settings; **host:** provisioning, enablement and routes |
-| Definition publication/retirement events **only if** Model becomes their durable owner | **Workflow:** approval process; **Audit:** evidence custody; **Metadata:** domain vocabulary/ontology; **Publisher:** human-readable policies/publications; **Legal Compliance/Verification:** qualified legal status |
+| Definition publication/retirement events **only if** Model becomes their durable owner | **Workflow:** approval process; **Audit:** evidence custody; **Metadata:** domain vocabulary/ontology; **Publisher:** human-readable policies/publications; **Legal Compliance/Verification:** legal status supported by evidence and its limitations |
 
 **Non-negotiable:** A template, reporting relationship or position title does not grant rights, make a person an officer or alter Identity's group hierarchy. Organisation type, tenant, bill-to entity, entitlement, provisioned capability and personal authorisation are distinct. A parent tenant has no implicit child-data access. No copied private domain records or shadow IAM hierarchy.
 
@@ -45,7 +45,7 @@ Reject unsupported schemas or dialects, untrusted actors/scopes, revision confli
 
 The eight logical inputs describe the model, not implemented APIs. Durable operations apply only if the independent owner is approved. Sources supply trusted evidence where required; an event alone grants no permission.
 
-| ID | Incoming information / source | Validation and absence behaviour |
+| ID | Incoming information / source | Validation and behaviour when unavailable |
 |---|---|---|
 | **OM-I01** Define/validate | Author or host supplies archetype name/namespace, typed fields, structural and relationship types, proposed defaults, expected revision | Bound size, complexity, dialect and references; reject invalid, unsafe or incompatible schemas |
 | **OM-I02** Govern/publish | Trusted actor and Authentication assurance; Authorisation decision; Workflow approval bound to exact revision; intended effective time | Recheck at commit; missing/stale approval or rights **denies**, not publishes |
@@ -53,7 +53,7 @@ The eight logical inputs describe the model, not implemented APIs. Durable opera
 | **OM-I04** Resolve applied choice | Configuration supplies approved selected version, settings, overrides, source and revision | Configuration is **sole effective-selection owner**; Model defaults cannot override mandatory policy |
 | **OM-I05** Evaluate role hints | Authorisation provides registered roles/permissions and independently evaluated access result | Unknown role/profile fails safely; template cannot issue grants |
 | **OM-I06** Evaluate feature hints | Subscription, host and domains supply entitlement, installation, provisioning, enablement and readiness separately | Unavailable/unknown is not enabled, paid, authorised or completed |
-| **OM-I07** Apply constraints | Legal Compliance, Privacy and where needed Verification supply qualified jurisdiction, restriction, retention and claim evidence | No unverified legal status, permission or privacy exemption |
+| **OM-I07** Apply constraints | Legal Compliance, Privacy and where needed Verification supply evidence of applicable jurisdiction, restrictions, retention and claims, with its limitations | No unverified legal status, permission or privacy exemption |
 | **OM-I08** Import/migrate | Authorised owner supplies source version/provenance, target revision, impact scope and idempotency reference | Validate compatibility and affected-owner approval; return held/conflict/unknown where appropriate |
 
 ## Approved idealised public output contract
@@ -86,17 +86,17 @@ These are **public-interface relationships**, not necessarily imports, Nuxt `ext
 | Host / [Organisation Console](../presentation/organisation-console/presentation-record.md) | Audience, navigation, enabled features and presentation context | Labels, definition previews, allowed menu hints and status |
 | Subscription / relevant domains | Entitled, installed, enabled and ready states | Suggested combinations, unmet prerequisites; no provisioning decisions |
 | Workflow / Clock | Review outcome and effective-time semantics | Version-bound approval request, source/effective-time references |
-| Privacy / Legal Compliance / Verification | Applicable binding, disclosure, retention and qualified claims | Minimised schema descriptors and relevant provenance |
+| Privacy / Legal Compliance / Verification | Applicable binding, disclosure, retention and claims supported by evidence and its limitations | Minimised schema descriptors and relevant provenance |
 | Metadata / Localisation / Search | Optional vocabulary, translations, derived indexing | Approved typed labels, schema and revisions; no ontology/index ownership |
-| [Error Normalisation](../libraries/error-normalisation/stateless-library-record.md) | Stateless safe public/technical error projection and advisory retry classification | Source-owned versioned codes, actual/uncertain outcome, permitted context |
+| [Error Normalisation](../libraries/error-normalisation/stateless-library-record.md) | Stateless conversion to safe public and technical errors, with retry advice | Versioned codes defined by the originating artefact, actual/uncertain outcome, permitted context |
 | [Logging](../services/logging/services-record.md) | Diagnostic intake/delivery/health status | Sanitised technical fault, latency, severity and correlation only |
 | [Audit](../capabilities/audit/capability-record.md) | Distinct evidence receipt, integrity and coverage result | Risk-selected attributable attempt/denial/approval/committed outcome and revision |
 | [Reporting](../capabilities/reporting/capability-record.md) | Derived report status, lineage, freshness, completeness, authorised aggregates | Scoped definition/version/compatibility and committed change facts; **Configuration** supplies actual adoption/selected version |
-| Observability / Message Queue | Optional metrics/traces and transport acknowledgement | Safe technical measurements or committed source-owned events |
+| Observability / Message Queue | Optional metrics/traces and transport acknowledgement | Safe technical measurements or committed events from the originating artefact |
 
 **Operation-specific requirements:** Pure schema validation requires no live IAM, Subscription or database. Protected publication/binding requires Identity context, Authentication assurance, Authorisation and Configuration as applicable. Commercial features need independent Subscription/host facts. Workflow is conditional on governed approvals; legal/privacy/verification constraints apply to the particular jurisdiction/operation. Reporting, GUI and ordinary technical diagnostics remain optional. If Model definition metadata is absent, the Console hides or marks only the dependent archetype view unavailable; it must never invent organisational rights, feature enablement or a substitute group state. Mandatory risk-based Audit evidence may require an operation to hold/fail closed when its receipt guarantee is unavailable. Unknown mandatory input never silently becomes permission.
 
-**Separate outcomes:** The actual owner defines errors, revisions and recovery outcomes. Error Normalisation maps errors; retry advice does not initiate retries. Logging receipts confirm diagnostic intake, not Audit custody. Audit receipts confirm qualified evidence acceptance. Reporting derives results without changing source facts.
+**Separate outcomes:** The actual owner defines errors, revisions and recovery outcomes. Error Normalisation maps errors; retry advice does not initiate retries. Logging receipts confirm diagnostic intake, not Audit custody. Audit receipts confirm which evidence was accepted and any limitations. Reporting derives results without changing source facts.
 
 Configuration emits events and evidence for its own selection changes. No other owner may claim publication success. Reporting and optional sink failures do not invalidate completed source operations. Apply isolation, minimised disclosure, revision checks, uncertainty and deduplication.
 
@@ -104,7 +104,7 @@ Configuration emits events and evidence for its own selection changes. No other 
 
 Respect governing OWASP ASVS 5 L2 (higher for critical operations), server-side deny-by-default access, separation of duties for publish approval where applicable and scoped tenant isolation. Client labels, typed roles, parentage or a displayed menu never confer access. Validate hostile schemas against injection, code execution, prototype pollution, recursive/cyclic references, oversized inputs and unauthorised remote `$ref` fetches. Do not store secrets or unnecessary personal profiles in structural definitions.
 
-Distinguish immutable invariants, permitted approved settings (Configuration), enforced domain access rules (Authorisation), qualified legal constraints (Legal Compliance), privacy/disclosure/retention rules (Privacy) and human-readable published policies (Publisher). Missing mandatory evidence, revocation or stale authority blocks protected actions. Retention, portability, erasure, legal holds and export are delegated to the actual information owners with lawful handling of historical evidence. No ISO certification or legal compliance is claimed.
+Distinguish immutable invariants, permitted approved settings (Configuration), enforced domain access rules (Authorisation), applicable legal constraints and their limitations (Legal Compliance), privacy/disclosure/retention rules (Privacy) and human-readable published policies (Publisher). Missing mandatory evidence, revocation or stale authority blocks protected actions. Retention, portability, erasure, legal holds and export are delegated to the actual information owners with lawful handling of historical evidence. No ISO certification or legal compliance is claimed.
 
 Use source revisions and effective dates for reproducibility, bounded retries, idempotent reconciliation, safe failures and explicit pending/unknown states. Technical Logging, Reporting and presentation failures must not quietly change authoritative outcomes.
 
@@ -163,11 +163,11 @@ A schema library or Configuration may instead support a host-rendered editor usi
 | Scenario | Required result / source owner |
 |---|---|
 | Valid schema without IAM or database | Safe deterministic validation; authoring library/host, **no false durable publication** |
-| Approved revision published where service exists | Immutable revision, version-bound approval, source-owned committed result; Model **if independent** |
+| Approved revision published where service exists | Immutable revision, version-bound approval, committed result confirmed by the responsible artefact; Model **if independent** |
 | Group selects archetype | Configuration owns effective selection; Identity remains group/member owner |
 | Template requests administrator or feature | No grant, licence or enablement; independent Authorisation/Subscription/host decision |
 | Stale approval, conflicting revision or invalid schema | Refusal and actionable safe error; no partial commit |
-| Failed provider, timeout or replay | Qualified unknown/held and idempotent reconciliation; no invented delivery/commit |
+| Failed provider, timeout or replay | Report an unknown or held result explicitly; reconcile idempotently without inventing delivery or commitment |
 | Retired definition or historical-time read | Original provenance/version or explicit unavailable; no silent replacement |
 | Unauthorised tenant, revoked session or indirect access | Deny/minimise; no leaked existence, cached information or inferred hierarchy rights |
 | Audit evidence mandated but unavailable | Hold/fail closed under risk policy; independent evidence receipt required |
@@ -182,7 +182,7 @@ The model does not approve separate storage or a second IAM, metadata, permissio
 
 ## Conditional implementation and acceptance
 
-OM-D01–OM-D06 govern this model: conditional classification, immutable versions, type-definition ownership, Configuration-owned selections, headless validation with optional restricted editing, and durable events only for source-owned committed state.
+OM-D01–OM-D06 govern this model: conditional classification, immutable versions, type-definition ownership, Configuration-owned selections, headless validation with optional restricted editing, and durable events only for committed changes owned by the originating artefact.
 
 An independent definition catalogue requires evidence of reuse across consumers and separate classification approval. Establish the owner of real appointments and reporting chains before extending the model. If implementation is authorised, apply the Artefact Definition and Composition, Engineering, Security and Presentation Standards, including independent consumption and acceptance. No independent package, service or database is implied.
 
@@ -195,11 +195,11 @@ An independent definition catalogue requires evidence of reuse across consumers 
 - [subscription](../capabilities/subscription/capability-record.md): Commercial entitlement is independently determined.
 - [application-composition](application-composition.md): Host assembles selected features and navigation.
 - [organisation-console](../presentation/organisation-console/presentation-record.md): Console presents actual organisation information and optional definition previews.
-- [workflow](../capabilities/workflow/capability-record.md): Operation-specific approval, temporal, disclosure and qualified evidence boundaries.
-- [clock](../services/clock/services-record.md): Operation-specific approval, temporal, disclosure and qualified evidence boundaries.
-- [privacy](../capabilities/privacy/capability-record.md): Operation-specific approval, temporal, disclosure and qualified evidence boundaries.
-- [legal-compliance](../capabilities/legal-compliance/capability-record.md): Operation-specific approval, temporal, disclosure and qualified evidence boundaries.
-- [verification](../capabilities/verification/capability-record.md): Operation-specific approval, temporal, disclosure and qualified evidence boundaries.
+- [workflow](../capabilities/workflow/capability-record.md): Use the applicable public interfaces for approvals, time, disclosure or evidence, without transferring responsibility.
+- [clock](../services/clock/services-record.md): Use the applicable public interfaces for approvals, time, disclosure or evidence, without transferring responsibility.
+- [privacy](../capabilities/privacy/capability-record.md): Use the applicable public interfaces for approvals, time, disclosure or evidence, without transferring responsibility.
+- [legal-compliance](../capabilities/legal-compliance/capability-record.md): Use the applicable public interfaces for approvals, time, disclosure or evidence, without transferring responsibility.
+- [verification](../capabilities/verification/capability-record.md): Use the applicable public interfaces for approvals, time, disclosure or evidence, without transferring responsibility.
 - [metadata](../capabilities/metadata/capability-record.md): Optional vocabulary, translation and derived indexing of definitions.
 - [localisation](../capabilities/localisation/capability-record.md): Optional vocabulary, translation and derived indexing of definitions.
 - [search](../services/search/services-record.md): Optional vocabulary, translation and derived indexing of definitions.

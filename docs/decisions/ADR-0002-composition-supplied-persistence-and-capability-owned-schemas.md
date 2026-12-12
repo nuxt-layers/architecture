@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 
-> **Summary:** there is no shared persistence layer. The host supplies each capability's database connection; each capability owns its own schema and migrations, fails closed without its connection, and never touches another's schema or a hosting provider's proprietary services.
+> **Summary:** The host supplies database connections. Each capability owns its schema and migrations, refuses operations that require a missing connection, and never accesses another capability's schema or relies on proprietary hosting APIs.
 
 ## The decision
 
@@ -10,9 +10,11 @@
 
 There is no ecosystem-wide data-access layer. A capability that needs persistence declares its own persistence port as part of its public contract (its `CONTRACT.md`, [ADR-0012](ADR-0012-trivial-composition.md)).
 
-### 2. The composition root supplies the connection
+<a id="2-the-composition-root-supplies-the-connection"></a>
 
-The composition root creates and owns database connections (pool lifecycle, credentials, TLS, pooling mode) and supplies them to each capability through its documented provider function. A Nuxt host normally does this from a Nitro server plugin; a framework-independent consumer uses an equivalent explicit composition call. Neither form changes the capability's persistence ownership or required fail-closed behaviour.
+### 2. The host supplies the connection
+
+The host creates and manages database connections (pool lifecycle, credentials, TLS, pooling mode) and supplies them to each capability through its documented provider function. A Nuxt host normally does this from a Nitro server plugin; a framework-independent consumer uses an equivalent explicit composition call. In both cases the capability owns its data and must refuse unsafe operations.
 
 A capability MUST fail closed when a required persistence provider has not been supplied. It MUST NOT silently fall back to an in-memory or file-based store outside explicit test or development configuration.
 

@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 
-> **Summary:** capabilities live in their own repositories when independence earns it, and applications stay thin composition roots that select capabilities, pass infrastructure and own routes and branding. Layers meet only through public contracts; the default runtime is one modular monolith.
+> **Summary:** Use separate capability repositories where independent reuse justifies them. Applications select capabilities, supply infrastructure and control routes and branding. Capabilities interact through public contracts. The default deployment is a modular monolith.
 
 ## The decision
 
@@ -28,4 +28,4 @@ The combined dependency graph (including contract requirements and direct Nuxt e
 
 ## Installation architecture
 
-Apply [Installation Architecture](../architecture/installation-architecture.md). Every operational installation has exclusive supporting physical or virtual infrastructure (or an exclusive set), subject to the non-operational test exception. The host composition owns initialisation and durable technical coordination, not source-owned domain facts; federation preserves installation independence.
+Apply [Installation Architecture](../architecture/installation-architecture.md). Every operational installation has exclusive supporting physical or virtual infrastructure (or an exclusive set), subject to the non-operational test exception. The host coordinates initialisation and stores its own technical lifecycle state, not information owned by other artefacts; federation preserves installation independence.

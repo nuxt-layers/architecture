@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 
-> **Summary:** A single-operator platform may use passkey-only break-glass accounts with no standing privileges. They may suspend or appoint an orphaned group's owner. Every use alerts affected owners and operators and requires independent review.
+> **Summary:** A single-operator platform may use passkey-only emergency accounts with no standing privileges. These accounts may perform only the defined suspension and orphaned-group ownership operations. Every use alerts affected owners and operators and requires independent review.
 
 ## The decision
 

@@ -1,12 +1,12 @@
 # Artefact catalogue
 
-> **Summary:** The canonical inventory of approved conceptual software artefacts and links to their design specifications and descriptors.
+> **Summary:** Lists the approved software artefacts and links to their designs and descriptors.
 
-The [generated architecture index](architecture-index.json) provides machine-readable discovery, including supported identifiers and conceptual relationships. The [Artefact Definition](artefact-definition.md) defines classification and descriptor requirements; the [governing hierarchy](../README.md#which-document-wins) establishes authority. Neither discovery view establishes implementation readiness.
+The [generated architecture index](architecture-index.json) lets development tools find artefacts, their identifiers and relationships. The [Artefact Definition](artefact-definition.md) defines the descriptor and classification rules. The [document hierarchy](../README.md#which-document-wins) determines which requirements take precedence. Inclusion in the catalogue or index does not prove implementation readiness.
 
 ## Canonical inventory
 
-| Artefact | Kind | Classification | Design | Descriptor |
+| Artefact | Type | Classification | Design | Descriptor |
 |---|---|---|---|---|
 | `accounting` | capability | domain | [Design](capabilities/accounting/capability-record.md) | [Descriptor](capabilities/accounting/artefact.json) |
 | `api-gateway` | composition | technical | [Design](compositions/api-gateway/compositions-record.md) | [Descriptor](compositions/api-gateway/artefact.json) |
@@ -117,7 +117,7 @@ These governing and operational specifications are not software artefacts and ha
 
 ## Scope and boundary references
 
-The inventory contains software artefacts only. Organisational archetypes, domain-specific specialisations and host compositions do not create new capability owners merely by being named. Consult the applicable canonical designs and governing models:
+Only software artefacts appear in the inventory. Naming an organisational template, specialist variant or host application does not by itself create a capability with new responsibilities. See the relevant designs and architectural models:
 
 | Subject | Authoritative source |
 |---|---|
@@ -127,7 +127,7 @@ The inventory contains software artefacts only. Organisational archetypes, domai
 | Tenant governance and commercial entitlements | [ADR-0017](decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md), [ADR-0018](decisions/ADR-0018-policy-governance-and-commercial-entitlements.md) |
 | Metering, usage and application assembly | [Application composition](architecture/application-composition.md) |
 | Review integrity and external reputation providers | [Reviews](capabilities/reviews/capability-record.md), [Integrations](services/integrations/services-record.md) |
-| Translation and source-owned language variants | [Localisation](capabilities/localisation/capability-record.md) |
+| Translation and language variants supplied by each artefact | [Localisation](capabilities/localisation/capability-record.md) |
 
 ### Inventory exclusions
 

@@ -23,7 +23,7 @@ Each piece of information has **one authoritative owner and system of record**; 
 
 | Public interface owner | Inputs received | Outputs supplied | Authority and failure |
 |---|---|---|---|
-| **Stateful capability** | Documented provider connection/pool; authenticated caller/tenant/assurance and access decision; validated domain commands, idempotency and expected version; effective legal/policy/retention constraints | Authorised records and results, source-owned committed domain events/outbox, schema/migration and backup requirements, scoped disposition evidence | Owner decides business truth and access. Invalid permission, wrong tenant, missing/unsafe store or unresolved hold fails closed. Commit may be confirmed, rejected or **unknown**, never guessed |
+| **Stateful capability** | Documented provider connection/pool; authenticated caller/tenant/assurance and access decision; validated domain commands, idempotency and expected version; effective legal/policy/retention constraints | Authorised records and results, committed domain events in the originating capability's outbox, schema/migration and backup requirements, evidence of actions within the authorised scope | The responsible artefact determines the business result and access. Invalid permission, wrong tenant, missing/unsafe store or unresolved hold fails closed. Commit may be confirmed, rejected or **unknown**, never guessed |
 | **Host / Infrastructure** | Owner's schema/provider/region requirements, version compatibility, backup/recovery objectives and authorised operator commands | Validated scoped provider and connections; desired/applied readiness, schema compatibility, region, pool health, backup/restore verification, failure and recovery status | Host owns provider lifecycle, **not** other capabilities' records or migration meaning. Resource readiness does not prove transaction success |
 | **Approved consumers** | Source-authorised, versioned read models/events and deletion/invalidation; applicable permission and disclosure context | Derived results, delivery state or evidence under their own contracts | No access to private tables, object buckets or unscoped raw records. Derived data never becomes authoritative |
 
@@ -33,11 +33,13 @@ Each piece of information has **one authoritative owner and system of record**; 
 
 **Queries:** All filtering, including tenant/group and permitted resource scope, happens at the authoritative source **before** disclosure; return source/revision, consistency, as-of time, freshness, pagination, omissions and completeness where material.
 
-**Events:** Only source-owned committed facts enter the source outbox. Message Queue transports them at-least-once; consumers handle duplicates, reordering and replay. A queue acknowledgement is not domain commitment, an Audit receipt or guaranteed downstream processing.
+**Events:** Only committed facts owned by the originating artefact enter its outbox. Message Queue transports them at-least-once; consumers handle duplicates, reordering and replay. A queue acknowledgement is not domain commitment, an Audit receipt or guaranteed downstream processing.
 
-**Context and errors:** Carry proportionate trusted identity/tenant/resource, assurance, correlation, idempotency, version, time/Clock interpretation, policy/provenance and qualified outcomes, without imposing one universal request object. Treat missing evidence and unverified provider state as unknown; preserve useful safe error codes without exposing credentials or database details. Cross-capability distributed transactions and `migrateAll()` are unsupported; coordinate multi-owner actions through public contracts and workflows.
+**Context and errors:** Carry proportionate trusted identity/tenant/resource, assurance, correlation, idempotency, version, time/Clock interpretation, policy/provenance and results with their certainty stated, without imposing a universal request object. Treat missing evidence and unverified provider state as unknown; preserve useful safe error codes without exposing credentials or database details. Cross-capability distributed transactions and `migrateAll()` are unsupported; coordinate multi-owner actions through public contracts and workflows.
 
-## Reciprocal capability relationships
+<a id="reciprocal-capability-relationships"></a>
+
+## Relationships between capabilities
 
 These are **directional information exchanges**, not mandatory package imports.
 
@@ -45,12 +47,12 @@ These are **directional information exchanges**, not mandatory package imports.
 |---|---|---|
 | [Infrastructure](../infrastructure/infrastructure/infrastructure-record.md) and host | Validated pool, region, credentials, backup/restore and operational readiness | Owner provider/migration requirements and owner-side integrity checks; Infrastructure controls only provider operations |
 | [Identity](../capabilities/identity/capability-record.md), [Authentication](../capabilities/authentication/capability-record.md), [Authorisation](../capabilities/authorisation/capability-record.md) | Trusted tenant/person, assurance, verified access decisions and visible scopes | Authorised resource/action context and operation outcome; neither identity labels nor hierarchy bypass checks |
-| [Configuration](../capabilities/configuration/capability-record.md), [Clock](../services/clock/services-record.md) | Valid effective settings and canonical time semantics | Qualified configuration/temporal state; settings cannot weaken legal/security floors |
+| [Configuration](../capabilities/configuration/capability-record.md), [Clock](../services/clock/services-record.md) | Valid settings in effect and standard interpretation of time | Configuration and time information with limitations stated; settings cannot weaken mandatory legal or security requirements |
 | [Privacy](../capabilities/privacy/capability-record.md), [Legal Compliance](../capabilities/legal-compliance/capability-record.md), [Profile](../capabilities/profile/capability-record.md) | Applicable rights, residency, retention, hold and personal-data ownership | Scoped completion/blocked/unknown evidence; each owner executes its own lawful data lifecycle |
 | [Storage](../services/storage/services-record.md), [Media](../capabilities/media/capability-record.md) | Authorised file and byte operations | Owner-approved file requests; object storage success never grants business rights |
-| [Caching](../services/caching/services-record.md), [Search](../services/search/services-record.md) | Authorised derived search/cache results and lag/health | Source-owned projection, invalidation, revocation, erasure and correction signals; no new source truth |
+| [Caching](../services/caching/services-record.md), [Search](../services/search/services-record.md) | Authorised derived search/cache results and lag/health | Derived views and invalidation, revocation, erasure and correction signals from the responsible artefact; no new authoritative facts |
 | [Message Queue](../services/message-queue/services-record.md) | Delivery, replay and transport status | Committed owner outbox entries; transport neither owns nor creates source facts |
-| [Logging](../services/logging/services-record.md), [Audit](../capabilities/audit/capability-record.md), [Reporting](../capabilities/reporting/capability-record.md), [Observability](../services/observability/services-record.md) | Distinct technical diagnostics, evidential receipts, qualified reports and telemetry | Independently authorised, minimised operational/source facts; no recipient gains database authority |
+| [Logging](../services/logging/services-record.md), [Audit](../capabilities/audit/capability-record.md), [Reporting](../capabilities/reporting/capability-record.md), [Observability](../services/observability/services-record.md) | Distinct technical diagnostics, evidence receipts, reports with their limitations, and telemetry | Independently authorised, minimised operational/source facts; no recipient gains database authority |
 
 ### Error Normalisation, Logging, Audit and Reporting
 
@@ -58,8 +60,8 @@ Use the [Error Normalisation conceptual design](../libraries/error-normalisation
 
 | Recipient | Source/host supplies (input) | Recipient returns (output) | Limit |
 |---|---|---|---|
-| **Error Normalisation** | Recognised native/provider exception, approved versioned mapping, operation context, known/unknown outcome and disclosure profile | Safe stable code/category, `messageKey`, sanitised view, qualified retry `yes/no/conditional/unknown` | Pure, deterministic library: no retry, storage, logs, events or commitment decision |
-| **Logging** | Safe structured connection/SQL failure **category** (not raw query values), migration/pool/retry diagnostic, source/severity, trusted scope and correlation | Accepted/rejected/uncertain intake, bounded diagnostics and qualified sink health/backlog/loss | Technical receipt does not prove business commitment, audit custody or remote delivery |
+| **Error Normalisation** | Recognised native/provider exception, approved versioned mapping, operation context, known/unknown outcome and disclosure profile | Safe stable code/category, `messageKey`, sanitised view, retry advice `yes/no/conditional/unknown` | Pure, deterministic library: no retry, storage, logs, events or commitment decision |
+| **Logging** | Safe structured connection/SQL failure **category** (not raw query values), migration/pool/retry diagnostic, source/severity, trusted scope and correlation | Accepted/rejected/uncertain intake, bounded diagnostics and reported destination health, backlog and loss, including uncertainty | Technical receipt does not prove business commitment, audit custody or remote delivery |
 | **Audit** | Selected accountable security access/denial, sensitive modification, privileged migration, erasure, backup/restore verification or legal-hold action, with trusted actor, source event/outcome, provenance and idempotency/checkpoint | Accepted/pending/rejected/unknown evidence receipt, evidence identity, scoped integrity/completeness and review status | Audit owns custody, not source facts. Mandatory **critical** capture can require owner-enforced fail-closed/pending operation; ordinary source outbox may deliver later |
 | **Reporting** | Authorised, versioned operation/incident/recovery facts, denominators, source corrections, coverage, as-of/freshness and permitted Audit/Logging/Observability aggregates | Scoped report/result/export, trends, exceptions, freshness, missing coverage and corrections | No private schema access, log-lines-as-business-totals or timeout-as-confirmed-failure; outage does not block source operations |
 
@@ -99,7 +101,7 @@ The following references guide **data-owning capabilities and host Infrastructur
 
 1. **Minimum risk-based baseline:** source owners must document their owned store, tenant/group filtering, RBAC/row security as appropriate, TLS/encryption/key custody, migration/backward-compatibility controls, retention/erasure across copies, outbox consistency and provider-failure behaviour. Infrastructure documents provider trust, least-privilege credentials, backups, restore drills and data region.
 2. **Evidence instead of assumed compliance:** each owner defines verifiable security and recovery acceptance, with provenance, applied versions, tested restore outcomes and scoped Audit/Logging/Observability evidence. No ISO certification, PCI attestation, GDPR compliance or successful production recovery is inferred from adopting a reference.
-3. **Conditional regulatory rules:** qualified Legal Compliance/Privacy determine effective UK/EU and sector obligations, jurisdiction, effective date, legal holds and contractual supplier conditions; source owners apply them. No generic Persistence policy engine or global data-deletion operation is created.
+3. **Conditional regulatory rules:** Legal Compliance and Privacy determine applicable UK/EU and sector obligations, jurisdiction, effective date, legal holds and contractual supplier conditions; source owners apply them. No generic Persistence policy engine or global data-deletion operation is created.
 4. **Operator presentation:** any datastore health/admin screen is an Infrastructure function accessible only to explicitly authorised **host super-administrators** under INF-02, meeting WCAG 2.2 AA; it cannot expose domain tables or privileged generic SQL.
 5. **Version governance:** track the published edition and later amendments at each implementation review; new standards are assessed for relevance instead of automatically becoming new mandatory package dependencies.
 
@@ -163,7 +165,7 @@ The host controls its menu and routes. Infrastructure owns its operational inter
 | Scenario | Expected behaviour and authoritative proof |
 |---|---|
 | Owner receives a valid provider/tenant-scoped command | Authorised durable source result and atomic owner outbox; result distinguishes commit from pending/unknown |
-| Missing provider, wrong region, schema incompatibility or partial migration | Owner refuses unsafe operations; host reports qualified readiness/failure; no implicit in-memory fallback |
+| Missing provider, wrong region, schema incompatibility or partial migration | Owner refuses unsafe operations; host reports readiness or failure, including uncertainty; no implicit in-memory fallback |
 | Tenant A requests tenant B data, including via Reporting/GUI | Denied before disclosure; no sensitive count, cross-schema access or parent-admin bypass |
 | Duplicate command, outbox relay outage or reordered event | Idempotent owner outcome and eventual replay without duplicate business effects; no exactly-once claim |
 | Timeout after possible write | Source reconciles through idempotency/status; Error Normalisation and Logging never assert transaction rollback |
@@ -200,7 +202,7 @@ Persistence remains an architectural boundary, not a separate artefact or public
 - [media](../capabilities/media/capability-record.md): File and byte operations preserve source ownership.
 - [caching](../services/caching/services-record.md): Derived projections, invalidation and erasure do not establish source truth.
 - [search](../services/search/services-record.md): Derived projections, invalidation and erasure do not establish source truth.
-- [message-queue](../services/message-queue/services-record.md): Transport delivers source-owned outbox entries without owning events.
+- [message-queue](../services/message-queue/services-record.md): Transport delivers entries from the originating artefact's outbox without taking ownership of events.
 - [error-normalisation](../libraries/error-normalisation/stateless-library-record.md): Independent error, diagnostic, evidence and reporting boundaries; no shared persistence API.
 - [logging](../services/logging/services-record.md): Independent error, diagnostic, evidence and reporting boundaries; no shared persistence API.
 - [audit](../capabilities/audit/capability-record.md): Independent error, diagnostic, evidence and reporting boundaries; no shared persistence API.

@@ -8,7 +8,7 @@ Machine-assisted development follows [ADR-0021 — Outcome-directed machine-assi
 
 ## Principles
 
-The [Architecture Standard](docs/standards/architecture-standard.md) owns the platform invariants. Apply the relevant [Security](docs/standards/security-standard.md), [Privacy](docs/standards/privacy-standard.md), [Identity and Access](docs/standards/identity-and-access-standard.md) and [Presentation](docs/standards/presentation-standard.md) requirements. Applications compose independently consumable artefacts through public contracts.
+The [Architecture Standard](docs/standards/architecture-standard.md) defines the rules that apply across the platform. Apply the relevant [Security](docs/standards/security-standard.md), [Privacy](docs/standards/privacy-standard.md), [Identity and Access](docs/standards/identity-and-access-standard.md) and [Presentation](docs/standards/presentation-standard.md) requirements. Applications compose independently consumable artefacts through public contracts.
 
 ## Document responsibilities
 
@@ -16,11 +16,11 @@ The [Architecture Standard](docs/standards/architecture-standard.md) owns the pl
 |---|---|
 | `docs/architecture/` | Current platform models, structural relationships, shared operating behaviour and explicit unresolved architectural choices. |
 | `docs/decisions/` | Current accepted architectural choices, binding constraints, compatibility requirements, unresolved choices and references to the authoritative detailed requirements. |
-| `docs/standards/` | Current mandatory, applicable and verifiable requirements. The Architecture Standard owns platform invariants and the governing overview. |
+| `docs/standards/` | Current mandatory, applicable and verifiable requirements. The Architecture Standard defines platform-wide rules. |
 | [Artefact definition](docs/artefact-definition.md) | The common conceptual design format, completeness gate and descriptor requirements. |
-| Conceptual artefact specification sets | Artefact-specific purpose, functionality, boundaries and acceptance conditions; a canonical main record with proportionate standard companion documents under the governing documents. |
+| Conceptual artefact specification sets | Artefact-specific purpose, functionality, boundaries and acceptance conditions; a main design document with standard companion documents where useful. |
 
-Each requirement has one authoritative home. Reference it elsewhere instead of restating it. Accepted decisions retain their authority; a provisional model or proposal does not become normative through relocation or wording changes. Git history and PRs preserve superseded text, rationale, alternatives and approval evidence. Current governing documents state the operative architecture only; they do not accumulate amendment histories, review notes or implementation-progress evidence.
+Each requirement has one authoritative document. Reference it elsewhere instead of restating it. Accepted decisions retain their authority; a provisional model or proposal does not become normative through relocation or wording changes. Git history and PRs preserve superseded text, rationale, alternatives and approval evidence. Current governing documents state the operative architecture only; they do not accumulate amendment histories, review notes or implementation-progress evidence.
 
 ## Which document wins
 
@@ -39,7 +39,7 @@ Reconcile conflicts between conceptual intent and implemented contracts; consume
 
 ## Where things live
 
-This repository holds governing architecture and approved conceptual designs. Each implementation repository owns its root `CONTRACT.md`, detailed technical specifications and implementation. Suite implementation processes stay with the integration owner. Only software artefacts have conceptual artefact descriptors; governing architecture and infrastructure specifications remain Markdown documents. Conceptual descriptors and generated indexes support selective discovery ([ADR-0004](docs/decisions/ADR-0004-documentation-placement.md)). Reviewed external references are listed in [Resources](RESOURCES.md). Development plans, progress and implementation verification evidence remain outside this repository ([ADR-0010](docs/decisions/ADR-0010-documentation-style.md)).
+This repository holds governing architecture and approved conceptual designs. Each implementation repository owns its root `CONTRACT.md`, detailed technical specifications and implementation. Suite implementation processes stay with the integration owner. Only software artefacts have conceptual artefact descriptors; governing architecture and infrastructure specifications remain Markdown documents. Conceptual descriptors and generated indexes help developers and tools find the relevant designs ([ADR-0004](docs/decisions/ADR-0004-documentation-placement.md)). Reviewed external references are listed in [Resources](RESOURCES.md). Development plans, progress and implementation verification evidence remain outside this repository ([ADR-0010](docs/decisions/ADR-0010-documentation-style.md)).
 
 ## Documents
 
@@ -54,8 +54,8 @@ This repository holds governing architecture and approved conceptual designs. Ea
 | [Privacy](docs/standards/privacy-standard.md) | Data protection by design |
 | [Presentation, Internationalisation and Accessibility](docs/standards/presentation-standard.md) | Design tokens, languages, WCAG and the screen checklist |
 | [Artefact Catalogue](docs/catalogue.md) | Software artefacts and separate governing/operational specifications |
-| [Architecture index](docs/architecture-index.json) | Machine-readable discovery and relationships |
-| [Artefact definition](docs/artefact-definition.md) | Common schema, modular specification document shapes, conceptual/implementation boundaries and mandatory completeness criteria |
+| [Architecture index](docs/architecture-index.json) | Machine-readable list of artefacts and relationships |
+| [Artefact definition](docs/artefact-definition.md) | Common schema, standard design document formats, conceptual/implementation boundaries and mandatory completeness criteria |
 | [Common Engineering Standard](docs/standards/engineering-standard.md) | Cross-artefact engineering requirements |
 | [Nuxt Layer Standard](docs/standards/nuxt-layer-standard.md) | Nuxt-specific requirements |
 | [Composition Standard](docs/standards/composition-standard.md) | Host assembly requirements |

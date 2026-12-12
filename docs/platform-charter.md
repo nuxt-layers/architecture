@@ -10,7 +10,7 @@ The platform must deliver lasting client value, high software quality and manage
 
 ## Vision
 
-Organisations assemble applications from independently consumable artefacts and adapt them as their needs change.
+Organisations assemble applications from reusable artefacts that can be integrated independently and adapt them as their needs change.
 
 Authorised users can configure organisational structures, roles and permissions, policies, approvals, workflows, pages, forms, themes, templates and external integrations without new application code wherever safe and practical.
 

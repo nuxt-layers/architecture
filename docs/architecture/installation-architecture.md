@@ -70,7 +70,7 @@ Initialisation MUST resume safely, be idempotent and handle concurrent requests.
 | Recovery | Authorised restricted recovery |
 | Decommissioned | Operation permanently ceased |
 
-Persist lifecycle state outside ephemeral process/container filesystems through appropriate public persistence ports; it must not duplicate source-owned identity or authorisation state. Restarts, upgrades, redeployment and restores MUST NOT reopen bootstrap or recreate ownership. Missing or inconsistent state on an existing installation requires restricted recovery, not automatic fresh initialisation.
+Store installation lifecycle state through documented persistence interfaces, outside temporary process or container filesystems. Do not duplicate identity or authorisation information owned by other artefacts. Restarts, upgrades, redeployment and restores MUST NOT reopen bootstrap or recreate ownership. Missing or inconsistent state on an existing installation requires restricted recovery, not automatic fresh initialisation.
 
 ## 5. Ongoing installation administration
 
@@ -126,15 +126,15 @@ Federation is optional collaboration between independently owned and operated in
 | Owner | Responsibility |
 |---|---|
 | Infrastructure | Exclusive environment, Domain 1 administration, deployment and scoped resources |
-| Site Hosting | Verified hostname/site binding and qualified ingress readiness; not infrastructure deployment or identity ownership |
+| Site Hosting | Verified hostname/site binding and ingress readiness and its limitations; not infrastructure deployment or identity ownership |
 | Host composition | Initialisation, lifecycle coordination, operational interfaces, onboarding and escalation |
-| Identity / Authentication / Authorisation | Source-owned identity/membership, credentials/assurance and access decisions respectively |
+| Identity / Authentication / Authorisation | Identity owns identities and memberships; Authentication owns credentials and assurance; Authorisation owns access decisions |
 | IAM Integration | Reusable IAM composition and administrative activation/delegation/recovery coordination |
 | Configuration | Approved settings and policy values; not ownership or applied lifecycle state |
 | Profile | Personal information |
 | Workflow | Applicable durable execution without circular bootstrap dependency |
 | Notifications / Mailer | Applicable invitation and lifecycle delivery; no authority to activate accounts |
-| Audit / Logging / Observability | Accountability, diagnostics and qualified health respectively |
+| Audit / Logging / Observability | Audit owns accountability evidence; Logging owns diagnostics; Observability reports health and its limitations |
 | Federation | Peer trust and controlled inter-installation exchange |
 
 Public contracts and conceptual designs must conform; no new implemented API is asserted.

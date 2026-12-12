@@ -2,7 +2,7 @@
 
 > **Summary:** capabilities own defined responsibilities and publish contracts; Nuxt Layers and framework-independent packages may implement them. Applications compose capabilities without access to private implementation. Dependencies run one way, security stays on the server, and the default is a modular monolith. See the [Capability Standard](capability-standard.md).
 
-**Status:** Normative. This standard owns platform-wide invariants and the governing overview. Detailed operating models are in [architecture](../architecture/); mandatory specialist requirements remain with the applicable standards and accepted ADRs.
+**Status:** Normative. This standard defines the rules that apply across the platform. Detailed operating models are in [architecture](../architecture/); mandatory specialist requirements remain with the applicable standards and accepted ADRs.
 
 ## 1. The model
 
@@ -30,7 +30,7 @@
 10. Security, privacy, accessibility and internationalisation are designed in from the start, never added late.
 11. A capability declares what it provides and requires, with optional dependencies marked and behaviour without them documented. Apply the [Artefact Definition](../artefact-definition.md#implementation-profiles) and [Capability Standard §4](capability-standard.md#4-manifest-and-discoverability) for actual public declarations and manifest compatibility. Deliberate Nuxt extension edges are separately declared and tested under ADR-0016. Failures are documented codes; internal exceptions never cross a boundary.
 
-12. Every artefact owns only functionality arising from its stated purpose. Where another artefact already owns a required function, consume its public contract. The consumer owns only the integration, its own domain rules and application of the returned outcome, never a duplicate implementation of the provider's responsibility. Apply this to all six artefact kinds and verify it at conceptual and implementation acceptance.
+12. Every artefact owns only functionality arising from its stated purpose. Where another artefact already owns a required function, consume its public contract. The consumer owns only the integration, its own domain rules and application of the returned outcome, never a duplicate implementation of the provider's responsibility. Apply this to all six artefact types and verify it when approving the design and accepting the implementation.
 
 ## 3. Deployment
 

@@ -1,12 +1,14 @@
 # Resources
 
-> External architectural references and imported citation inventory. Only verified, accessible revisions establish reviewed authority; candidate citations require verification before reliance ([ADR-0010](docs/decisions/ADR-0010-documentation-style.md)).
+> **Summary:** External architectural references and citations awaiting review. A listed reference is not automatically an accepted requirement or evidence of current compliance. Apply [ADR-0010](docs/decisions/ADR-0010-documentation-style.md).
 
-## Relied on
+<a id="relied-on"></a>
+
+## Governing requirements
 
 - Current governing requirements for tenant governance and commercial entitlements are defined in [ADR-0017](docs/decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md) and [ADR-0018](docs/decisions/ADR-0018-policy-governance-and-commercial-entitlements.md).
 
-Add further references only after confirming that the target repository, revision and file are accessible.
+Before relying on an external reference, confirm its identity, accessibility, relevant revision, applicability and authority. The register includes existing entries whose review is incomplete; do not treat them as approved. During the relevant artefact review, resolve or remove unsuitable references and preserve any identifiers still in use. Add new relied-upon references only after verification.
 
 ## Repositories
 
@@ -15,7 +17,7 @@ The [catalogue](docs/catalogue.md) names the capabilities; repositories are held
 
 ## External resource register
 
-Entries with unresolved dates, mutable addresses or candidate status do not establish reviewed authority. Revision dates for source snapshots identify the pinned commit; publication dates for dated guidance are not proof of an immutable revision.
+Entries with unresolved revisions, mutable addresses, blocked access or candidate status do not establish reviewed authority. A source snapshot's date identifies the pinned revision; a publication date alone does not identify an immutable revision. A pinned source or published standard is not, by itself, evidence that the project has reviewed or adopted it.
 
 | pageRef | linkAddress | Description | publicationStatus | revisionDate |
 | --- | --- | --- | --- | --- |

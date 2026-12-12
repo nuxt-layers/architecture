@@ -24,7 +24,7 @@ Technically necessary mechanisms MUST still be documented transparently.
 
 ## 5. Storage register
 
-Every capability creating or causing persistent storage MUST maintain root `STORAGE-REGISTER.md`. Include server stores, cookies, browser storage, caches and third-party storage.
+Every software artefact or host application creating or causing persistent storage MUST maintain root `STORAGE-REGISTER.md` in its owning repository. Include server stores, cookies, browser storage, caches and third-party storage.
 
 For each mechanism record:
 
@@ -35,9 +35,9 @@ For each mechanism record:
 
 Technical necessity does not establish a legal consent exemption. Distinguish implemented storage from proposals and mark unknown properties unverified.
 
-The capability owns the factual inventory and keeps it in step with implementation. Its standalone `CONTRACT.md` includes the storage information and host obligations needed for correct integration without requiring the consumer to read the register. The consuming application determines jurisdiction-specific notices, exemptions, consent and withdrawal. The register does not itself establish legal compliance; storage that requires consent MUST remain inactive until valid consent has been obtained.
+The artefact or host owns the factual inventory and keeps it in step with implementation. An independently consumable artefact's standalone `CONTRACT.md` includes the storage information and host obligations needed for correct integration without requiring the consumer to read the register. The consuming application determines jurisdiction-specific notices, exemptions, consent and withdrawal. The register does not itself establish legal compliance; storage that requires consent MUST remain inactive until valid consent has been obtained.
 
-A genuinely stateless library does not need a register; its contract states that it persists no data.
+A genuinely stateless library that neither creates nor causes persistent storage does not need a register; its contract states that it persists no data.
 
 ## 6. Jurisdiction
 

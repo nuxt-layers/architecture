@@ -10,7 +10,7 @@ Persistence is the practice of retaining and recovering capability-owned informa
 
 | Approved decision | Result |
 |---|---|
-| **PERS-01 — classification** | No standalone Persistence capability or public contract. Each stateful capability owns its authoritative data, schema, migrations, transactions, indexes, store port, outbox, lifecycle, retention, erasure and storage register. |
+| **PERS-01 — classification** | No standalone Persistence capability or public contract. Each stateful artefact or host owns its authoritative data, schema, migrations, transactions, indexes, store interface, applicable outbox, lifecycle, retention, erasure and storage register. |
 | **PERS-02 — operations** | The host/Infrastructure provides validated resources, connections, credentials, TLS, region, deployment and recovery. Optional administrative screens belong to Infrastructure, not Persistence. |
 | **PERS-03 — documentation** | Persistence is documented under `docs/architecture/`, not in the software artefact catalogue. |
 | **Supplementary safeguards** | Tenant isolation, server-side authorisation, least privilege, fail-closed absent resources, recoverable migrations, verified restores, source authority, provider-neutral ports and capability-owned durable outboxes. |
@@ -29,7 +29,7 @@ Each piece of information has **one authoritative owner and system of record**; 
 
 ### Interaction rules
 
-**Commands:** Data owners validate subject, access scope, tenant, policy, expected revision and idempotency before changing state. The owner commits business change with its originating outbox in the same durable transaction where supported. If a timeout leaves commitment uncertain, reconcile through source status/idempotency rather than blind retry.
+**Commands:** Data owners validate subject, access scope, tenant, policy, expected revision and idempotency before changing state. For writes that other artefacts must learn about, the owner atomically commits the change and its originating outbox under [Security Standard §16.5](../standards/security-standard.md#165-integrity-and-events). Do not substitute non-atomic event publication when a provider lacks the required guarantee. If a timeout leaves commitment uncertain, reconcile through source status/idempotency rather than blind retry.
 
 **Queries:** All filtering, including tenant/group and permitted resource scope, happens at the authoritative source **before** disclosure; return source/revision, consistency, as-of time, freshness, pagination, omissions and completeness where material.
 
@@ -148,7 +148,7 @@ The following references guide **data-owning capabilities and host Infrastructur
 
 **No Persistence screens or routes.** Source artefacts present their own business data. Operational infrastructure presentation belongs to Infrastructure under INF-02. Access to actual infrastructure controls requires Domain 1 authority under the [Installation Architecture](installation-architecture.md#2-three-security-domains). Restrict any host-exposed status pages or deep links to explicitly authorised installation super-administrators; they grant no Domain 1 privilege or tenant business-data access. Ordinary users, tenant/group administrators and lesser host administrators cannot access them.
 
-The actual [application-test-template](../../RESOURCES.md#application-test-template-2) supplies homepage `/`, an admin/test area `/admin`, responsive sidebar and Theme Manager `/theme-manager`. Its [Nuxt config](../../RESOURCES.md#nuxt-config) enables **local-only** unauthenticated Theme Manager test mode, which must never serve production operations.
+Use the reference application test template identified by ADR-0013 for applicable independent consumer and presentation acceptance. Retrieve its actual accepted revision and configuration before integration; do not assume particular routes or enabled test modes. Any unauthenticated test mode is isolated and must never serve production operations.
 
 | Infrastructure page (proposed, not shipped) | Input via authorised public contracts | Presentation / permitted output |
 |---|---|---|

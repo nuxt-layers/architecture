@@ -109,7 +109,7 @@ Provide one correctly ordered command batch per repository and verification phas
 
 Cover the applicable static/type, unit, integration, contract, composition, independent headless, HTTP and browser checks, including accessibility and supported presentation modes. Do not introduce a GUI, server or test framework for an artefact that does not need one. Record coverage limitations: passing tests prove only exercised behaviour; automated accessibility checks do not establish full WCAG conformance. Verify generated tracked outputs are reproducible and commit required distribution files and tool-generated lockfiles; never fabricate dependency integrity values or test results.
 
-CI or the project owner's local environment executes tests and builds. AI prepares checks, reviews available results and identifies failures; it does not claim to have executed them. For architecture changes, arrange the applicable Markdown, schema and generated index checks described in [schema guidance](schemas/README.md). Do not claim a check passed without evidence.
+CI or the project owner's local environment executes tests and builds. AI prepares checks, reviews available results and identifies failures; it does not claim to have executed them. For architecture changes, arrange the applicable Markdown, schema and generated index checks described in [schema guidance](schemas/README.md). Record each applicable check separately; index consistency is not full JSON Schema validation. Do not claim a check passed without evidence.
 
 ### 6. Review and accept
 

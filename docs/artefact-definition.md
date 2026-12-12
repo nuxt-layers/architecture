@@ -6,7 +6,7 @@ The [common schema](../schemas/artefact.schema.json) uses JSON Schema Draft 2020
 
 ## Conceptual profile
 
-Each approved software artefact has a descriptor (`artefact.json`). It records a stable lowercase, hyphen-separated identifier, the artefact type, responsibility classification, ownership, design document, intended public interfaces, required contracts, relationships, applicable decisions and unresolved relationships.
+Each approved software artefact has a descriptor (`artefact.json`). It records a stable lowercase, hyphen-separated identifier, the artefact type, responsibility classification, design document, intended public interfaces, required contracts, relationships, applicable decisions and unresolved relationships. The schema also supports ownership, implementation, deployment and presentation fields; specify the applicable design requirements even where a descriptor field is optional.
 
 There are six types of software artefact: capability, composition, library, presentation, service and adapter (ADR-0019). The descriptor records the type in its `kind` field. The descriptor distinguishes five aspects of an artefact:
 
@@ -26,7 +26,7 @@ Exchanging information, specialising another artefact, assembling an application
 
 Interface identifiers name the public interfaces an artefact is intended to provide. They do not identify implemented functions or package exports. Do not record development progress, release or operational status, or implementation verification evidence in conceptual descriptors.
 
-The [generated index](architecture-index.json) helps developers and tools find artefacts, their designs, interfaces and relationships, including which artefacts depend on a given artefact. Check that identifiers and interfaces are unique, relationship targets and design paths exist, and referenced architectural decisions are accepted and applicable. An omitted dependency does not prove independence.
+The [generated index](architecture-index.json) helps developers and tools find artefacts, their designs, interfaces and relationships, including which artefacts depend on a given artefact. Check that artefact identifiers (including aliases) are unique across the inventory, interface identifiers are unique within their owning artefact, relationship targets and design paths exist, and referenced architectural decisions are accepted and applicable. An omitted dependency does not prove independence.
 
 ## Conceptual design specification
 
@@ -89,7 +89,7 @@ Actual SQL/DDL, indexes, schema migrations, ORM definitions, runtime validation 
 
 ### Specification-set review and change control
 
-For G1, retrieve the main record, applicable companion documents and descriptor at the same accepted or candidate revision. Retrieve governing requirements and available implementation and consumer evidence. Assess all CDC-01–38 criteria across the specification, including references, ownership, behaviour when dependencies are unavailable, completeness and effects on related specifications. Record the assessment in the PR.
+For G1, retrieve the main record, applicable companion documents and descriptor at the same accepted or candidate revision. Retrieve governing requirements and available implementation and consumer evidence. Assess all CDC-01–38 criteria across the specification, including references, ownership, behaviour when dependencies are unavailable, completeness and effects on related specifications. Apply the [conceptual dependency assessment](architecture/discovery.md#fac-10--conceptual-dependency-evidence-and-validation) to each supported operating mode. Record the assessment in the PR.
 
 For a focused change, establish the complete set and assess impact; retrieve only affected subjects and their actual dependencies. Reuse valid evidence under the four acceptance gates. A whole-set G1 pass still requires accounting for every criterion.
 
@@ -150,7 +150,7 @@ The criteria below define the mandatory conditions for approval of the conceptua
 | Not Applicable | The feature or responsibility genuinely does not apply, with an explicit reason. |
 | Incomplete | A requirement, decision or relationship is deficient or unresolved. |
 
-Supported optional features require both enabled and absent modes; they are not automatically inapplicable. Assess GUI, help, internationalisation, HTTP, persistence and lifecycle separately. For a partly applicable criterion, explain inapplicable aspects and cover the rest. A stateless library may have no persistence, HTTP or screens, yet still require typed results, safe failures, bounded work and message references. Missing implementation does not establish reasons a requirement does not apply.
+Supported optional features require both enabled and absent modes; they are not automatically inapplicable. Assess GUI, help, internationalisation, HTTP, persistence and lifecycle separately. For a partly applicable criterion, explain inapplicable aspects and cover the rest. A stateless library may have no persistence, HTTP or screens, yet still require typed results, safe failures, bounded work and message references. Missing implementation does not make a requirement inapplicable.
 
 Record **Not Applicable — reason** in the main record's contents or relevant authoritative section. Group related IDs with a common reason where useful. In the PR use `Criterion ID | Disposition | Specification file and section or reason`. Account for all 38 IDs, with no blank results. Do not copy criteria or review history into individual specifications.
 
@@ -170,7 +170,7 @@ The design and `artefact.json` must agree. In the same PR check the identifier, 
 
 Preserve compatible discovery identifiers. Do not add artificial interfaces, resources or dependencies. If the descriptor does not need to change, explain the evidence in the PR.
 
-Validate the descriptor against the adopted conceptual schema and the governing catalogue, including referenced accepted ADRs and interface owners. Regenerate the architecture index using `scripts/architecture-index.mjs --write` (invoked with Node.js) when its projection changes; verify the generated index and descriptor consistency through the repository checks. Submit the design, applicable descriptor and derived index changes together for owner approval. Keep review evidence in the pull request, not in the conceptual descriptor. This is a conceptual completion condition, not implementation or operational acceptance.
+Validate the descriptor against the adopted conceptual schema and check consistency with the governing catalogue, including referenced accepted ADRs and interface owners. Regenerate the architecture index when its generated contents change. Apply the separate schema, index and Markdown checks described in [schema guidance](../schemas/README.md). Submit the design, applicable descriptor and derived index changes together for owner approval. Keep review evidence in the pull request, not in the conceptual descriptor. This is a conceptual completion condition, not implementation or operational acceptance.
 
 ### Standard tables
 

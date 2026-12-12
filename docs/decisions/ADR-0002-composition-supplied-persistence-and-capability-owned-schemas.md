@@ -28,7 +28,7 @@ On PostgreSQL, each capability that persists data owns a dedicated, named databa
 - Cross-schema foreign keys MUST NOT be introduced. A capability that refers to another capability's entity stores that entity's public identifier.
 - The host MAY place several capabilities' schemas in one physical database, or split them across databases, without changing any capability contract.
 
-Where the host can grant per-schema database roles, it SHOULD give each capability a role limited to its own schema.
+Use per-schema least-privilege credentials under [Security Standard §16.2](../standards/security-standard.md#162-connections-and-credentials). Where the store supports isolation, runtime credentials must not permit access to another owner's data.
 
 ### 4. Hosted providers are used as infrastructure only
 

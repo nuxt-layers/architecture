@@ -27,9 +27,11 @@ The default deployment is a **modular monolith**. Separate services require an o
 | Foundation | Shared cross-cutting capabilities | Identity, Authentication, Authorisation |
 | Platform | Reusable platform services | Publisher, Notifications |
 | Domain | Business-specific functionality | Inventory, Bookings |
-| Presentation | Screens and components consuming published contracts; no business-state ownership | `ui`, `content-editor`, `gallery` |
+| Presentation | Reusable user-facing presentation or composition; no business-state ownership | `ui`, `content-editor`, `gallery` |
+| Technical | Reusable technical processing, integration or transport | `error-normalisation`, `rich-text`, `temporal-gateway` |
+| Governance | Software with an explicitly approved governance responsibility | Reserved where applicable; no separate artefact is implied |
 
-Classification describes responsibility, not technology. Presentation is a distinct classification of contribution, not a type of business-state owner.
+These classifications follow the common descriptor schema. They describe responsibility, not artefact type, technology or deployment. The governance classification does not classify governing architecture documents as software.
 
 ### Implementation types
 
@@ -37,7 +39,7 @@ Classification describes responsibility, not technology. Presentation is a disti
 |---|---|
 | Nuxt capability layer | Headless core and optional separable presentation under ADR-0009 |
 | Framework-independent capability | Business or platform rules and public contracts without a Nuxt runtime requirement; may have a Nuxt adapter |
-| Stateless library | Stateless reusable functions without stores, ports or screens (ADR-0011) |
+| Stateless library | Stateless reusable core without owned stores or provider lifecycle; justified optional presentation follows ADR-0009 |
 | Infrastructure integration library | External infrastructure SDK and lifecycle integration, not business ownership (ADR-0015) |
 | External application connector | Provider-specific integration behind an owning capability's documented interface |
 | Application composition | Selects capabilities, supplies infrastructure and owns application routes and branding |
@@ -130,7 +132,7 @@ Apply the [Artefact Definition](../artefact-definition.md#conceptual-design-spec
 
 The architecture repository records a genuine stateless library at `docs/libraries/<library-name>/stateless-library-record.md` using its established catalogue name. Apply the common conceptual specification-set format and completeness gate; a single record may suffice. Specify structured inputs and results even without owned persistence. A candidate remains a candidate; a record does not establish an implemented or published package.
 
-Classify by **responsibility**, not by whether code uses a database or Nuxt. A service owning business rules, authoritative decisions or an independent lifecycle remains a capability even without durable storage. A stateless library instead supplies reusable transformations, validation or generation without its own business-state authority, durable stores, owned infrastructure/provider ports or screens. Inputs such as authorised data, resource bytes or optional adapters may be supplied by callers without transferring ownership to the library. Infrastructure integration libraries and connectors retain their distinct classifications.
+Classify by **responsibility**, not by whether code uses a database or Nuxt. A service owning business or platform capability rules remains a capability even without durable storage. An artefact with a bounded technical responsibility may instead be a service or adapter under ADR-0019. A stateless library instead supplies reusable transformations, validation or generation without its own business-state authority, durable stores or owned infrastructure/provider lifecycle. Its core does not require screens; a justified optional presentation contribution may be supplied separately from that core under ADR-0009. Inputs such as authorised data, resource bytes or optional adapters may be supplied by callers without transferring ownership to the library. Infrastructure integration libraries and connectors retain their distinct classifications.
 
 The canonical approved record governs intended boundaries; the owning implementation repository publishes its actual public contract and separate acceptance evidence. This path convention applies to the architecture repository, not implementation repositories.
 

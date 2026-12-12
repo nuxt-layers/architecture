@@ -53,7 +53,7 @@ The platform does not claim AAL3 merely because individual AAL3-style controls a
 
 ## 5. Web and session controls
 
-Applications MUST implement applicable ASVS baseline controls. Support secure cookies, CSRF protection, input validation, context-appropriate output encoding, CSP and security headers. Apply abuse controls and current password protection where passwords are supported. Enforce expiry, rotation and server-side revocation. Require reauthentication or step-up for sensitive operations. Prevent account enumeration and credential abuse.
+Applications MUST implement applicable ASVS baseline controls. Support applicable secure cookies, CSRF protection, input validation, context-appropriate output encoding, CSP and security headers. Apply abuse controls and current password protection where passwords are supported. Enforce expiry, rotation and server-side revocation. Require reauthentication or step-up for sensitive operations. Prevent account enumeration and credential abuse.
 
 Client-side access controls are user-experience mechanisms only and MUST NOT constitute the authoritative security boundary.
 
@@ -187,7 +187,7 @@ Each capability MUST document, in its contract, every store it uses:
 1. No store is reachable from the browser. Pre-signed object URLs are the only exception: they MUST be issued after server-side authorisation, scoped to one object and one operation, and expire within 15 minutes.
 2. Every tenant-owned record, document, node, index entry and object key MUST carry its tenant identifier and owning group identifier. Genuinely installation-scoped records carry their actual installation ownership and access scope under the Installation Architecture, not invented tenant or group IDs.
 3. Every tenant-scoped query MUST be filtered by the tenant resolved on the server for the request. Installation-scoped queries MUST enforce their explicit installation access scope. Apply filters in owner data-access code; callers cannot bypass them.
-4. If a store cannot evaluate platform policy, narrow the query to visible scopes obtained from Authorisation. The query MUST enforce those scopes. Check each result for `high` or `critical` permissions.
+4. If a store cannot evaluate platform policy, narrow the query to visible scopes obtained from Authorisation. The query MUST enforce those scopes. Each result MUST be checked for `high` or `critical` permissions.
 5. On PostgreSQL, tables with tenant- or group-isolated rows SHOULD use row-level security:
    - policies read the tenant and scopes from transaction-local settings set with `SET LOCAL` (or `set_config(..., true)`), never session-level settings that a pooled connection could carry to another request;
    - runtime roles MUST NOT own the tables and MUST NOT have `BYPASSRLS`;

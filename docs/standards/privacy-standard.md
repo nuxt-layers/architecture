@@ -10,7 +10,7 @@ Privacy and data protection are part of the architecture rules. Compliance MUST 
 
 ## 2. Scope
 
-The architecture governs cookies, browser storage, telemetry, analytics and third-party integrations. It covers personal data collection and purpose, applicable consent and preferences, retention, access, export and deletion. Record people's privacy choices.
+The architecture governs cookies, browser storage and similar technologies, telemetry, analytics and third-party integrations. It covers personal data collection and purpose, applicable consent and preferences, retention, access, export and deletion. Record people's privacy choices.
 
 ## 3. Data minimisation
 

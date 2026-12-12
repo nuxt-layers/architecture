@@ -40,7 +40,7 @@ Following [ADR-0004](ADR-0004-documentation-placement.md), the approved conceptu
 ## Guardrails
 
 - Identity and Authorisation own durable pending approval state for their respective governance and role/grant changes. Verify that paused and suspended memberships confer no membership-derived access.
-- A foundational member fails review if it imports another foundational member or retains personal data outside Profile without a documented ADR-0006 exception. IAM Integration composes public contracts; it does not acquire their data ownership.
+- A foundational member fails review if it imports another IAM member or retains personal data outside Profile without a documented ADR-0006 exception. IAM Integration composes public contracts; it does not acquire their data ownership.
 - Changes to these invariants require a new ADR.
 - Tenant records and governance remain Identity-owned; the composition root securely orchestrates authorised provisioning. [ADR-0017](ADR-0017-tenant-hierarchy-and-accountable-digital-control.md) establishes a distinct tenant tree and accountable human tenant-owner invariants without an independently approved `tenancy-service`. The founding **group** owner requirement in §2 remains unchanged and must not be treated as proof of legal-company authority or automatic tenant-wide permissions.
 

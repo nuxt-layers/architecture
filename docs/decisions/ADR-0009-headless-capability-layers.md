@@ -1,26 +1,8 @@
 # ADR-0009 — Headless Capability Layers
 
 **Status:** Accepted  
-**Date:** 2026-10-21  
-**Amended and accepted:** 2026-10-22: no screen exceptions for sign-in or step-up; client helpers and protocol endpoints named; wording keys, theme authority and person names placed; screens removed only once replaced  
-**Amended:** 2026-10-22: `ui` offers styled, customisable components; kits are named `<capability>-ui`; composition kits and the host's part defined  
-**Amended:** 2026-10-25: a layer's core stays headless, but the layer may ship an optional presentation part for its own screens; kits become optional; existing layers retain their screens  
-**Amended:** 2026-11-13: capability responsibility is separate from implementation and deployment  
-**Amended (owner-approved design):** 2026-12-06: optional artefact-owned presentation is independent of core classification; standard Nuxt directory conventions and one package by default
-**Amended (owner-approved direction):** 2026-12-07: clarify source placement and reusable integration ownership; preserve headless independence
-**Amended (owner-approved):** 2026-12-09: require Theme Manager for host application presentation; remove unstyled presentation mode  
-**Amended (owner-approved direction):** 2026-12-10: align resource directory references with ADR-0011
-**Amended (owner-approved direction):** 2026-12-10: apply the source directory convention to all software artefacts, including standalone libraries
 
-> **In short:** a capability layer's core does the work and never depends on screens. A layer may also ship its own screens as an optional, separable part, drawn only with Theme Manager's vocabulary, which a host uses, overrides or switches off. Whoever composes it decides.
-
-## Why
-
-Several of our layers have grown their own screens, styles and wording. A host that composes them inherits several opinions about how things should look, and every layer repeats the same presentation work.
-
-A layer's real value is what it knows and guarantees, such as a document's lifecycle or a person's consent. How that is shown is a separate concern, and whoever composes the layer must be able to decide it.
-
-The 2026-10-22 decision went further and removed every screen from every layer, moving them into separate kit repositories. Composing the IAM suite into Westray-Papa-Westray showed what that costs: each application redraws and retests the same sign-in, account, security and profile screens, or waits for four kits and `ui` to be built and released, while the layers' own screens already work, follow the theme and can be switched off. The amendment keeps what made the decision sound (a core that never depends on screens, safety on the server, a host that can always draw its own) and drops the cost of moving every screen out.
+> **Summary:** a capability layer's core does the work and never depends on screens. A layer may also ship its own screens as an optional, separable part, drawn only with Theme Manager's vocabulary, which a host uses, overrides or switches off. Whoever composes it decides.
 
 ## The decision
 
@@ -93,18 +75,9 @@ Presentation never holds a guarantee.
 | Layer | Adopts it |
 |---|---|
 | New capabilities | A headless core from the start; a presentation part only where the capability's screens are standard. `publisher` stays fully headless: its editing comes from `content-editor` through its editor slot |
-| Existing capabilities with screens | Keep them as their presentation part. Fix nonconforming screens through the normal pull-request and consumer acceptance workflow (ADR-0008); no screen is removed merely because it is a screen |
+| Existing capabilities with screens | Retain conforming artefact-owned presentation. Correct nonconformance through ADR-0008; do not remove a screen merely because it exists |
 
-The earlier migration-plan approach is superseded by this amendment. Any work to remove `ui`'s competing tokens or theme handling belongs in `ui`'s own repository and development plan.
-
-## What follows
-
-| Gains | Costs |
-|---|---|
-| A composed application looks and reads as one product, through the shared theme vocabulary | A layer with a presentation part must maintain and test its screens alongside its services |
-| Standard screens are built and tested once, in the layer, for every application | A layer's screens follow its own layout; an application wanting another draws its own |
-| Applications compose services without competing routes or styles: every presentation part can be moved or switched off | Wording lives in each layer's catalogue, not in one place per application, unless the application overrides it |
-| Any front end can still use a capability: console, website, app or another service | Two places can draw a capability's screens; the contract's *Headless surface* keeps them equally safe |
+`ui` must not provide competing tokens or theme handling. Reconcile any nonconformance in its owning repository.
 
 ## Guardrails
 

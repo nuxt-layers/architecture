@@ -115,8 +115,6 @@ Federation is optional collaboration between independently owned and operated in
 | SEC-19 | Independent lifecycle | Independent provisioning, operation, upgrade, migration, recovery and retirement |
 | SEC-20 | Initialisation ownership | Host composition orchestrates existing public contracts |
 
-Previous SD-01–05 are superseded respectively by SEC-05, SEC-11, SEC-12, SEC-13 and SEC-08.
-
 ## 10. Capability responsibilities
 
 | Owner | Responsibility |
@@ -157,8 +155,6 @@ The approved decision identifiers below map to the installation model and consol
 | P_SEC-14 | Multiple exclusive environments may support one installation |
 | P_SEC-15 | Federation preserves installation independence |
 | P_SEC-16 | Controlled non-operational development/acceptance exception |
-
-Approved refinements: virtual hardware eligibility, development exception, decommissioned lifecycle state and host-owned durable coordination state.
 
 ## 12. Conformance
 

@@ -1,13 +1,6 @@
 # ADR-0018 — Policy Authority, Governance and Commercial Entitlements
 
-**Status:** Accepted  
-**Amended:** 2026-11-25: reconcile documentation authority and distinguish requirements from implementation state.  
-**Date:** 2026-11-16  
-**Decision provenance:** Blueprint PR #39; see the reviewed historical revision in the [Resources](../../RESOURCES.md).
-
-## Why
-
-'Policy' ambiguously refers to immutable security boundaries, configurable platform/organisation settings, specialist business rules, legal obligations, governing instruments and published policy documents. A notice is not an executable rule; a company administrator cannot weaken anti-takeover floors via Configuration. The host also sells tenant service entitlements, while tenants may sell their own products; those transaction domains must not duplicate or leak commercial authority.
+**Status:** Accepted
 
 ## The decision — policy categories and lifecycle
 

@@ -1,6 +1,6 @@
 # Organisation Model — Architecture
 
-**Status:** Owner-approved non-normative conceptual model OM-D01–OM-D06; governing decisions and standards prevail. No independent implementation is authorised.  
+**Status:** Approved conceptual model OM-D01–OM-D06. Governing decisions and standards prevail; no independent implementation is authorised.  
 **Classification:** Architecture / organisational archetype model (CLS-05). No independent package, service or database is approved. A future definition-owning capability requires a separate evidence-based classification decision.  
 **Authority:** Accepted ADRs and the [Capability Standard](../standards/capability-standard.md) prevail.
 
@@ -160,13 +160,13 @@ Use source revisions and effective dates for reproducibility, bounded retries, i
 
 **Independent challenge:** The proposed design does not justify separate storage or a second IAM/metadata/permissions/organisation registry. Relationships with Configuration, host, Console, Workflow and other services remain directional and public. Risk controls, event commitment, reporting and GUI do not introduce private access or a package cycle. Conceptual acceptance is **not** test evidence.
 
-## Approved decisions, open gates and handover
+<a id="approved-decisions-open-gates-and-handover"></a>
 
-**Owner-approved 22 November 2026:** **OM-D01** provisional Platform boundary/no default new service; **OM-D02** immutable definition revisions, effective-time compatibility and separately approved migration; **OM-D03** Model owns type definitions, **not** real posts or reporting chains; **OM-D04** Configuration owns applied archetype selections; **OM-D05** headless core and optional restricted editor, with everyday organisation management in Organisation Console; **OM-D06** durable lifecycle events **only** for state genuinely owned by Model. Standards, open-source evaluation, reciprocal error/Logging/Audit/Reporting boundaries and representative GUI pattern refine those approved principles.
+## Conditional implementation and acceptance
 
-**Resolved conceptual authority:** No further owner decision is needed for those six choices. **Conditional future engineering gate:** evidence that multiple consumers need an independent versioned publication catalogue; identify an existing governance/domain owner for any actual appointments *before* expanding those records. Neither is permission to invent a new capability.
+OM-D01–OM-D06 govern this model: conditional classification, immutable versions, type-definition ownership, Configuration-owned selections, headless validation with optional restricted editing, and durable events only for source-owned committed state.
 
-**Conditional implementation acceptance:** If a separate implementation is authorised, publish its root `CONTRACT.md` and establish contract compatibility, independent composition under ADR-0012, eligible dependencies/licences, threat model, schema safety, tenant isolation, migration and applicable WCAG/i18n conformance. No separate service, package or implementation claim follows from the model.
+An independent definition catalogue requires evidence of reuse across consumers and separate classification approval. Establish the owner of real appointments and reporting chains before extending the model. If implementation is authorised, apply the Artefact Definition and Composition, Engineering, Security and Presentation Standards, including independent consumption and acceptance. No independent package, service or database is implied.
 
 ## Architectural relationships
 

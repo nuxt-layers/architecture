@@ -1,20 +1,8 @@
 # ADR-0005 — Identity and Access Management Suite
 
 **Status:** Accepted  
-**Date:** 2026-10-09  
-**Amended:** 2026-10-23: suite documentation allocated to `iam-integration` (§3)  
-**Amended:** 2026-10-31: removed unavailable external document references  
-**Supplemented:** 2026-11-16: ADR-0017 adds distinct tenant governance, without altering group ownership or the IAM member boundaries  
-**Amended:** 2026-11-25: conceptual suite architecture placement follows ADR-0004; implementation ownership is unchanged.  
-**Amended:** IAM-R01: paused membership confers no access; independently authorised grants remain subject to applicable restrictions.
 
-> **In short:** five artefacts form the IAM suite, meeting only through contracts and ports: Authentication, Identity, Profile, Authorisation and `iam-integration`. Ten suite-wide invariants, from self-sovereignty to durable events, bind them all.
-
-## Why
-
-The capabilities that together answer "who is this, what are they a member of, and what may they do?" need agreed boundaries, one place for cross-capability processes, and suite-wide invariants that no single member can enforce alone.
-
-The earlier catalogue placed "baseline identity/profile information" in Identity. That would put personal data beside the membership graph that every decision reads, widening the data most capabilities must handle.
+> **Summary:** five artefacts form the IAM suite, meeting only through contracts and ports: Authentication, Identity, Profile, Authorisation and `iam-integration`. Ten suite-wide invariants, from self-sovereignty to durable events, bind them all.
 
 ## The decision
 
@@ -47,23 +35,15 @@ Members meet only through public contracts and host-supplied ports. `iam-integra
 
 ### 3. Where the detail lives
 
-Following [ADR-0004](ADR-0004-documentation-placement.md), the approved conceptual suite architecture belongs in the governing architecture repository after migration. Implemented state models and cross-capability processes (provisioning, joining and leaving, pausing, suspension, approval, account closure with a grace period, data-subject requests, recovery) belong in `nuxt-layers/iam-integration`. Each member's own contract documents its part. Suite-level processes must be established from those independently owned public contracts; foundational members do not depend on the integration repository's internal documentation.
-
-## What follows
-
-| Gains | Costs |
-|---|---|
-| Identity stays small: it holds a graph of opaque identifiers, which most capabilities can read without handling personal data | One more capability (`profile`) and one more repository (`iam-integration`) |
-| Erasure and anonymisation have one owner (Profile) and one mechanism (unlinking) | Identity and Authorisation must reconcile their public contracts and prove that paused and suspended memberships confer no membership-derived access |
-| Suite-wide rules are written once and enforced by each member against its own data | Approval flows need durable pending state, owned by Identity for governance changes and by Authorisation for role and grant changes |
-|  | Displaying a member's name requires a Profile lookup, subject to Profile's disclosure rules |
+Following [ADR-0004](ADR-0004-documentation-placement.md), the approved conceptual suite architecture belongs in the governing architecture repository. Implemented state models and cross-capability processes (provisioning, joining and leaving, pausing, suspension, approval, account closure with a grace period, data-subject requests, recovery) belong in `nuxt-layers/iam-integration`. Each member's own contract documents its part. Suite-level processes must be established from those independently owned public contracts; foundational members do not depend on the integration repository's internal documentation.
 
 ## Guardrails
 
+- Identity and Authorisation own durable pending approval state for their respective governance and role/grant changes. Verify that paused and suspended memberships confer no membership-derived access.
 - A member that stores personal data outside Profile, or imports another member, fails review.
 - Changes to these invariants require a new ADR.
 - Tenant records and governance remain Identity-owned; the composition root securely orchestrates authorised provisioning. [ADR-0017](ADR-0017-tenant-hierarchy-and-accountable-digital-control.md) establishes a distinct tenant tree and accountable human tenant-owner invariants without an independently approved `tenancy-service`. The founding **group** owner requirement in §2 remains unchanged and must not be treated as proof of legal-company authority or automatic tenant-wide permissions.
 
 ## Installation architecture supplement (29 November 2026)
 
-Owner-approved direction, subject to governing adoption of this change. Apply [Installation Architecture](../architecture/installation-architecture.md). Domain 1 identity is independently infrastructure-managed. Domain 2 initial owner activation and invitation-only delegation are separate from Domain 3 self-service, with independent authorisation contexts even where the same principal participates. The host owns initialisation; IAM Integration coordinates source-owned services. Installation ownership is distinct from tenant ownership. Existing member boundaries and invariants remain unchanged.
+Apply [Installation Architecture](../architecture/installation-architecture.md). Domain 1 identity is independently infrastructure-managed. Domain 2 initial owner activation and invitation-only delegation are separate from Domain 3 self-service, with independent authorisation contexts even where the same principal participates. The host owns initialisation; IAM Integration coordinates source-owned services. Installation ownership is distinct from tenant ownership. Existing member boundaries and invariants remain unchanged.

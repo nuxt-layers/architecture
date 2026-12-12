@@ -1,6 +1,6 @@
 # Persistence — approved architectural boundary
 
-**Status:** Approved conceptual architecture (PERS-01–03 and subsequent refinements). Persistence is a cross-capability responsibility, not an independent capability, service, library or GUI. Each data-owning artefact publishes its own public contract.
+**Status:** Approved conceptual architecture (PERS-01–03). Persistence is a cross-capability responsibility, not an independent capability, service, library or GUI. Each data-owning artefact publishes its own public contract.
 
 **Governing authority:** [ADR-0002](../decisions/ADR-0002-composition-supplied-persistence-and-capability-owned-schemas.md), [ADR-0006](../decisions/ADR-0006-polyglot-persistence-and-data-store-security.md), ADR-0012, ADR-0015, the Capability Standard and the Security Standard govern this model.
 
@@ -12,7 +12,7 @@ Persistence is the practice of retaining and recovering capability-owned informa
 |---|---|
 | **PERS-01 — classification** | No standalone Persistence capability or public contract. Each stateful capability owns its authoritative data, schema, migrations, transactions, indexes, store port, outbox, lifecycle, retention, erasure and storage register. |
 | **PERS-02 — operations** | The host/Infrastructure provides validated resources, connections, credentials, TLS, region, deployment and recovery. Optional administrative screens belong to Infrastructure, not Persistence. |
-| **PERS-03 — documentation** | Retire `docs/capabilities/persistence/capability-record.md`; maintain this reference under `docs/architecture/`. Neither working nor governing capability catalogue lists Persistence. |
+| **PERS-03 — documentation** | Persistence is documented under `docs/architecture/`, not in the software artefact catalogue. |
 | **Supplementary safeguards** | Tenant isolation, server-side authorisation, least privilege, fail-closed absent resources, recoverable migrations, verified restores, source authority, provider-neutral ports and capability-owned durable outboxes. |
 
 Each piece of information has **one authoritative owner and system of record**; caches, indexes and replicas are derived, rebuildable, scope-filtered and subject to retention, revocation, legal holds and erasure. Where PostgreSQL is used, give each owner its own schema and migrations, restricted roles and relevant row-level security; no direct cross-owner schema access or shared foreign keys. Other stores must preserve equivalent isolation and ownership.
@@ -73,9 +73,11 @@ A provider timeout may be classified and logged, with a separately qualifying Au
 - **Deployment:** owner declares requirements → host provisions validated least-privilege resources/region → approved rollout applies owner-authored migrations → schema/tenant/isolation/readiness checks → operate, monitor, back up and **test restore** → reconcile source/outbox state on recovery. A partially applied migration blocks unsafe writes; backups without restore exercises are not proven recoverable. Agree and measure RPO/RTO for each deployment; distinguish desired, observed and unknown status.
 - **Failure:** missing/wrong-version/wrong-region provider fails closed, with in-memory fallback only in explicit local/test mode. Mark remote-commit uncertainty, stale caches and incomplete event/audit/report coverage; do not invent durability or exactly-once distributed delivery.
 
-## Established standards and regulatory guidance — approved conceptual mapping (22 November 2026)
+<a id="established-standards-and-regulatory-guidance--approved-conceptual-mapping-22-november-2026"></a>
 
-The following references guide **data-owning capabilities and host Infrastructure**, not a non-existent central Persistence service. **Status:** owner-approved standards-selection recommendations for the blueprint; standards publication is verified against primary publishers, but implementation conformity, third-party certification and legal applicability are **not** established. Apply them proportionately to processing purpose, jurisdiction, threat model and provider. Accepted Nuxt Layers ADR-0002/0006/0012, the Capability Standard, OWASP ASVS 5 L2 (L3 for critical operations) and WCAG 2.2 AA remain governing platform floors; an external standard does not silently override a binding ADR.
+## Standards and regulatory guidance
+
+The following references guide **data-owning capabilities and host Infrastructure**, not a non-existent central Persistence service. These are approved standards-selection recommendations, not evidence of implementation conformity, certification or legal applicability. Apply them proportionately to processing purpose, jurisdiction, threat model and provider. Accepted Nuxt Layers ADR-0002/0006/0012, the Capability Standard, OWASP ASVS 5 L2 (L3 for critical operations) and WCAG 2.2 AA remain governing platform floors; an external standard does not silently override a binding ADR.
 
 | Authority / reference | Use within this architecture | Owner / applicability |
 |---|---|---|
@@ -101,9 +103,11 @@ The following references guide **data-owning capabilities and host Infrastructur
 4. **Operator presentation:** any datastore health/admin screen is an Infrastructure function accessible only to explicitly authorised **host super-administrators** under INF-02, meeting WCAG 2.2 AA; it cannot expose domain tables or privileged generic SQL.
 5. **Version governance:** track the published edition and later amendments at each implementation review; new standards are assessed for relevance instead of automatically becoming new mandatory package dependencies.
 
-## Complete-source, commercially permissive open-source technology selection (22 November 2026)
+<a id="complete-source-commercially-permissive-open-source-technology-selection-22-november-2026"></a>
 
-**Owner-approved selection criteria:** prefer mature maintained projects whose entire *recommended component* is publicly available at current upstream revisions under an OSI-compatible permissive licence, free for commercial deployment, modification and self-hosting; no open-core dependencies, feature-locked community distributions, delayed community-only releases or compulsory proprietary managed control planes. Licence, dependency and release reviews must be performed on the exact pinned revision before adoption. Commercial support sold separately does not disqualify a fully free community codebase. **This is an approved technology shortlist, not a mandatory cross-capability package or a claim of implemented integration.**
+## Open-source technology selection
+
+**Selection criteria:** prefer mature maintained projects whose entire *recommended component* is publicly available at current upstream revisions under an OSI-compatible permissive licence, free for commercial deployment, modification and self-hosting; no open-core dependencies, feature-locked community distributions, delayed community-only releases or compulsory proprietary managed control planes. Licence, dependency and release reviews must be performed on the exact pinned revision before adoption. Commercial support sold separately does not disqualify a fully free community codebase. **This is an approved technology shortlist, not a mandatory cross-capability package or a claim of implemented integration.**
 
 ### Primary minimal stack and placement
 
@@ -174,7 +178,9 @@ Host controls sidebar/menu and routes; Infrastructure owns future operating stat
 
 These are **design acceptance requirements**, not executed test results.
 
-## Completion and implementation handover
+<a id="completion-and-implementation-handover"></a>
+
+## Independent acceptance
 
 Persistence remains an architectural boundary, not a separate artefact or public contract. Each data owner establishes the applicable public contract, provider compatibility, licensing/SBOM, tenant isolation, migration, source outbox and restore acceptance against its actual selected providers. Apply the [Artefact Definition](../artefact-definition.md#conceptual-design-completeness-criteria) and governing standards to each software artefact; implementation evidence stays with the owner.
 

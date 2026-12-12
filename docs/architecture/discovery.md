@@ -36,7 +36,7 @@ Discovery requirements CD-01–08 apply in the approved scope; the adopted conce
 
 ## FAC-10 — Conceptual dependency evidence and validation
 
-The catalogue and generated index identify the current conceptual graph; use the owning descriptors and public contracts rather than a manually maintained subset of historical implementation edges. Direction is consumer → provider. Conceptual relationships are not an implementation dependency lockfile or proof of an acyclic selected host. Validate the actual selected contract, package and extension graph under ADR-0016 and the Composition Standard.
+The catalogue and generated index identify the current conceptual graph; use the owning descriptors and public contracts. Direction is consumer → provider. Conceptual relationships are not an implementation dependency lockfile or proof of an acyclic selected host. Validate the actual selected contract, package and extension graph under ADR-0016 and the Composition Standard.
 
 ### Host-bound operation dependencies
 

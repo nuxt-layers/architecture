@@ -1,14 +1,8 @@
 # ADR-0013 — Development Toolchain Baseline
 
 **Status:** Accepted  
-**Date:** 2026-10-31  
-**Amended:** 2026-12-01 — rolling baseline and host-owned toolchain; 2026-12-07 — shared development tooling authority
 
-> **In short:** Development Tools defines the rolling stable shared toolchain; host applications own framework resolution, and artefacts declare compatibility and own their specific dependencies. Keep tested versions reproducible without freezing them in architecture.
-
-## Why
-
-A common, maintained toolchain simplifies integration, reduces security exposure and prevents avoidable compatibility drift. Toolchain versions are implementation choices, not architectural invariants. A capability's development environment is not necessarily the minimum runtime it imposes on a host.
+> **Summary:** Development Tools defines the rolling stable shared toolchain; host applications own framework resolution, and artefacts declare compatibility and own their specific dependencies. Keep tested versions reproducible without freezing them in architecture.
 
 ## The decision
 
@@ -26,15 +20,7 @@ A common, maintained toolchain simplifies integration, reduces security exposure
 
 ## Adopting it
 
-Identify actual toolchains and package manifests in maintained repositories, including workspaces, examples and test applications. Establish a compatible current development set using authoritative upstream release and compatibility information, record the candidate in Development Tools and verify the reference application template and affected consumers against it. Accept the catalogue through protected review, then reconcile and verify consumers against the accepted revision in dependency order. Do not create a circular dependency on a consumer for version selection. During transition the existing accepted application-test-template snapshot remains the source for old synchronisers until the new provider revision is accepted; do not independently advance that snapshot. Continue normal capability development and resolve unrelated upgrades separately when appropriate. Refresh toolchain records and lockfiles as part of maintenance, not through edits to this ADR.
-
-## What follows
-
-| Gains | Costs |
-|---|---|
-| Supported, consistent and current development tooling | Compatibility needs verification as releases evolve |
-| Fewer obsolete dependencies and avoidable integration conflicts | Maintenance across multiple repositories |
-| Architecture remains independent of transient version numbers | Temporary exceptions must be visible and revisited |
+Identify actual toolchains and package manifests in maintained repositories, including workspaces, examples and test applications. Establish a compatible current development set using authoritative upstream release and compatibility information, record the candidate in Development Tools and verify the reference application template and affected consumers against it. Accept the catalogue through protected review, then reconcile and verify consumers against the accepted revision in dependency order. Do not create a circular dependency on a consumer for version selection. Where a synchroniser still consumes the accepted application-test-template snapshot, retain that source until its approved Development Tools migration; do not advance it independently. Refresh toolchain records and lockfiles as part of maintenance, not through edits to this ADR.
 
 ## Guardrails
 

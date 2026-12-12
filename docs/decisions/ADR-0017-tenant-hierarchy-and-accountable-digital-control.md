@@ -1,14 +1,6 @@
 # ADR-0017 — Tenant Hierarchy and Accountable Digital Control
 
-**Status:** Accepted  
-**Amended:** 2026-11-25: reconcile documentation authority and distinguish requirements from implementation state.  
-**Date:** 2026-11-16  
-**Amends:** ADR-0003 and ADR-0005 on **tenant** governance; preserves their **group** invariants.  
-**Decision provenance:** Blueprint PR #39; see the reviewed historical revision in the [Resources](../../RESOURCES.md).
-
-## Why
-
-One person can establish several businesses, join a club and a council, and administer subsidiaries without sharing their confidential records. A contractor can create a digital company representation while the legitimate organisation remains entitled to direct its digital operations. Current [Identity and Access](../standards/identity-and-access-standard.md) and ADR-0003 establish a single-parent **group** forest, not a tenant parentage contract. ADR-0005 governs group founding/ownership, not an independently verified corporate controller.
+**Status:** Accepted
 
 ## The decision
 
@@ -25,7 +17,7 @@ One person can establish several businesses, join a club and a council, and admi
 
 ## Implementation/contract handover (not claimed implemented)
 
-Identity's public contract must eventually document create/provision/request, describe, parent/reparent, owners/transfer, recovery/exception, revoke, close and export operations with trusted subject/tenant context, state/effective version, refusal codes and audit/outbox semantics. Cross-tenant delegated authority belongs to Authorisation's documented decision/grant boundary. The host resolves effective tenant from trusted context and never treats browser-submitted IDs as permissions. IAM integration handles verified workflow handoffs without persisting duplicate principals/tenants.
+Identity's public contract must document create/provision/request, describe, parent/reparent, owners/transfer, recovery/exception, revoke, close and export operations with trusted subject/tenant context, state/effective version, refusal codes and audit/outbox semantics. Cross-tenant delegated authority belongs to Authorisation's documented decision/grant boundary. The host resolves effective tenant from trusted context and never treats browser-submitted IDs as permissions. IAM integration handles verified workflow handoffs without persisting duplicate principals/tenants.
 
 **Do not infer these APIs already exist.** Consult the owning implementation repository's root `CONTRACT.md` for the supported integration surface; record any implementation gap outside the architecture repository.
 
@@ -42,7 +34,7 @@ Identity's public contract must eventually document create/provision/request, de
 
 ## Consequences, compatibility and migration
 
-Identity, Authorisation and `iam-integration` require reviewed contract/version changes before this can be operationally advertised. Existing tenants and groups MUST NOT be assigned invented verified human owners; any migration must reconcile evidence and place uncertain cases in a reviewed exception state. Existing ACLs, membership and parent-group semantics do not silently change. ADR-0003/0005 group invariants remain binding. Implementation changes require separate reviewed work; this accepted decision does not establish implemented behaviour.
+Operationally advertise support only after the relevant Identity, Authorisation and `iam-integration` contracts and versions have been accepted. Existing tenants and groups MUST NOT be assigned invented verified human owners; any migration must reconcile evidence and place uncertain cases in a reviewed exception state. Existing ACLs, membership and parent-group semantics do not silently change. ADR-0003/0005 group invariants remain binding. Implementation changes require separate reviewed work; this accepted decision does not establish implemented behaviour.
 
 ## Guardrails and unresolved decisions
 
@@ -56,4 +48,4 @@ Resolve these in capability design and later approved contract changes; they do 
 
 ## Installation architecture supplement (29 November 2026)
 
-Owner-approved direction, subject to governing adoption of this change. Apply [Installation Architecture](../architecture/installation-architecture.md). Installation ownership and Domain 2 administrative authority remain distinct from tenant ownership and Domain 3 business authority. No implicit access follows from any of them; installation recovery is separately controlled and preserves the existing tenant governance invariants.
+Apply [Installation Architecture](../architecture/installation-architecture.md). Installation ownership and Domain 2 administrative authority remain distinct from tenant ownership and Domain 3 business authority. No implicit access follows from any of them; installation recovery is separately controlled and preserves the existing tenant governance invariants.

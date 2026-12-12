@@ -1,28 +1,8 @@
 # ADR-0012 — Trivial Composition
 
 **Status:** Accepted  
-**Amended:** 2026-11-25: reconcile with ADR-0004, ADR-0010 and ADR-0019.  
-**Amended:** 2026-11-25: ADR-0019 extends the 50-line integration ceiling to framework-independent capability consumers.  
-**Amended (owner-approved design):** 2026-12-06: apply minimal composition to optional Nuxt contributions irrespective of core classification.
-**Amended (owner-approved direction):** 2026-12-07: make complete integration accounting and ownership verification explicit.  
-**Amended (owner-approved):** 2026-12-09: distinguish composition from ordinary public-interface consumption.  
-**Amended:** 2026-12-12: declarative discovery and automated composition of explicitly selected artefacts.  
-**Date:** 2026-10-24  
-**Revised:** 2026-10-25: screens follow the amended ADR-0009; every capability has a one-page host contract  
-**Accepted:** 2026-10-25, with the host contract's limit raised from 150 to 200 lines  
-**Amended:** 2026-10-31: replace the line ceiling with a concise, complete, independently usable consumer contract  
-**Amended:** 2026-11-05: files join the shared shapes, filled by `storage`  
-**Amended:** 2026-11-08: clarified provider-neutral composition and ownership boundaries  
-**Amended:** 2026-11-12: ADR-0016-controlled extension remains subject to the composition budget  
-**Amended:** 2026-11-13: capability responsibility is separate from implementation and deployment
 
 > **Summary:** composing a capability into an application must be trivial and measured. A host installs it, makes one call with what it already has (a database connection, the mail sender, the access decision) and writes no adapters of its own. Every capability fills its own ports by default, every capability asks for the same few things in the same shapes, and its tests prove a minimal host composes it within a fixed budget.
-
-## Why
-
-Applications should remain lightweight composition roots. Without a common contract for ports and composition, each application repeats store configuration, caller resolution, access-decision wiring and operational tasks. This makes capabilities harder to integrate and verify independently.
-
-The cost is both code and coupling: consumers should compose a capability from its public contract without reading private implementation details.
 
 ## The decision
 
@@ -114,18 +94,9 @@ Detailed internal specifications stay under `docs/` for maintainers and do not d
 
 ## Adopting it
 
-Each capability implements the common contract and composition requirements in its own repository. Adopt declarative composition progressively during substantive artefact review; preserve existing supported direct composition and manifests until a compatible migration is approved. Establish the actual gaps in existing tooling and validate a representative composition before introducing a new package or universal schema. The separate development register and owner-specific plans determine implementation order; consumers adopt the accepted public surface through protected pull requests and verify integration against current development dependencies (ADR-0008).
+Each capability implements the common contract and composition requirements in its own repository. Apply declarative composition where applicable. Preserve supported direct composition and manifests until a compatible migration is approved. Establish the actual gaps in existing tooling and validate a representative composition before introducing a new package or universal schema. The separate development register and owner-specific plans determine implementation order; consumers adopt the accepted public surface through protected pull requests and verify integration against current development dependencies (ADR-0008).
 
 A suite's integration repository composes its members only after their independent public contracts are established. Capability-specific migration plans, metrics and implementation decisions stay with their owners.
-
-## What follows
-
-| Gains | Costs |
-|---|---|
-| Composing a capability is quick, cheap and predictable, for people and for agents | Stateful capabilities maintain their stores; every capability maintains appropriate test fakes and an example host |
-| One access decision and one caller resolver serve every capability | The shared shapes must be agreed before the pilot, and changing one touches every contract |
-| Applications hold product code, not plumbing | Consumer contracts require review for both completeness and unnecessary detail |
-| Combinations proven in the harness carry straight into applications | Breaking changes require immediate consumer integration and corrections |
 
 ## Guardrails
 

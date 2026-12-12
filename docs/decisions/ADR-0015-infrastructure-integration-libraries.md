@@ -1,17 +1,8 @@
 # ADR-0015 — Infrastructure Integration Libraries
 
-**Status:** Accepted  
-**Amended:** 2026-11-25: reconcile with ADR-0004, ADR-0010 and ADR-0019.  
-**Amended (owner-approved design):** 2026-12-06: optional co-maintained Nuxt presentation under ADR-0009 without changing core classification.  
-**Date:** 2026-11-10
+**Status:** Accepted
 
 > **Summary:** a framework-independent infrastructure integration library may centralise a shared external system's client and worker integration without becoming a Nuxt Layer, a business capability or a network service. Its consumers retain their own rules, state and ports.
-
-## Why
-
-ADR-0011 permits small stateless libraries such as `rich-text`, while the Capability Standard describes Nuxt capability layers and those libraries. Some infrastructure integrations need more than stateless formatting functions: connection lifecycles, validated credentials, external SDK adaptation and independently deployed worker support. Duplicating these concerns in Scheduler, Workflow and other capabilities would create inconsistent integrations.
-
-The proposed `temporal-gateway` is such an integration. It is a reusable TypeScript package wrapping selected Temporal SDK operations, not a new business capability. Treating its core as a Nuxt Layer would incorrectly require a Nuxt runtime and capability manifest; treating it as an ADR-0011 stateless library would misdescribe its lifecycle responsibilities.
 
 ## The decision
 
@@ -26,15 +17,7 @@ The proposed `temporal-gateway` is such an integration. It is a reusable TypeScr
 
 ## Adopting it
 
-The Capability Standard and Architecture overview distinguish infrastructure integration libraries from Nuxt capability layers and ADR-0011 stateless libraries. The catalogue distinguishes infrastructure integration from domain capabilities. Under ADR-0019, an infrastructure integration package may be classified as an adapter or library according to its responsibility; its packaging and deployment remain independent. Temporal Gateway's approved conceptual adapter classification does not require repackaging. The `temporal-gateway` repository implements the first instance of this kind; its own `CONTRACT.md` sets the detailed Temporal API, not this ADR.
-
-## What follows
-
-| Gains | Costs |
-|---|---|
-| One maintained integration for multiple independently owned capabilities | A shared infrastructure dependency must be versioned and tested against its consumers |
-| No artificial Nuxt runtime or capability metadata for Node-only packages | Distinct documentation and test expectations for infrastructure libraries |
-| Business ownership and ADR-0012 shared ports remain intact | Provider-specific failure modes and runtime compatibility need explicit acceptance |
+The Capability Standard and Architecture overview distinguish infrastructure integration libraries from Nuxt capability layers and ADR-0011 stateless libraries. The catalogue distinguishes infrastructure integration from domain capabilities. Under ADR-0019, an infrastructure integration package may be classified as an adapter or library according to its responsibility; its packaging and deployment remain independent. Temporal Gateway's approved conceptual adapter classification does not require repackaging. Temporal Gateway's owning `CONTRACT.md` defines its implemented Temporal integration API.
 
 ## Guardrails
 

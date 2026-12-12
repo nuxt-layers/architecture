@@ -69,13 +69,15 @@ Contracts use domain language and documented export maps or entry points such as
 
 Validate untrusted inputs at runtime. Removing a public member, changing its meaning or shape, or narrowing its accepted inputs is breaking; additions also need compatibility review.
 
-### Native interrogation and data export (owner-approved 5 December 2026)
+<a id="native-interrogation-and-data-export-owner-approved-5-december-2026"></a>
+
+### Native interrogation and data export
 
 Applicable data-owning artefacts MUST provide authorised interrogation and native CSV and JSON export of their supported owned-data projections, independently of Reporting. Exceptions (e.g. stateless libraries, secret-bearing or non-disclosable data) must be justified in the public contract. Provide bounded, deterministic queries; enforce explicit tenant, purpose, resource and field-level disclosure, applicable privacy/classification, retention and legal constraints, independent export authority, qualified observation and provenance, and risk-appropriate durable Audit accountability before release. Do not infer export authority from view permission. Never export private payloads or credentials merely because they exist in storage. Disclose scope, filters, limits, freshness, completeness and snapshot consistency; refuse oversized requests or explicitly identify partial results, never silently truncate. CSV must protect spreadsheet consumers against formula injection; JSON preserves authorised structured values. Do not introduce shared private stores or mandatory Reporting dependencies. Headless contracts are required; applicable optional operational GUI exposes equivalent export controls. Reporting owns derived analytical reports, templates, cross-source reconciliation, scheduling and distribution; any rendering uses its authorised public integrations. Source owners retain their source query and disclosure decisions.
 
 ## 3. Repository and documentation
 
-Use only the directories and files the implementation needs. All software artefacts MUST use the standard `app/`, `server/` and `shared/` source directory convention where applicable, including standalone TypeScript libraries. Use `app/` for client-specific functions, services, components and presentation; `server/` for server-only TypeScript libraries, services, adapters and endpoints; and `shared/` for environment-independent, browser-safe services, utilities, contracts, schemas and types. Do not use a parallel or alternative `src/` source tree. Use only necessary directories. Generated distributable output may occupy a separate directory. This convention does not require Nuxt dependencies, configuration or an artificial host. Follow ADR-0009 and, for Nuxt contributions, the Nuxt Layer Standard. An applicable repository may include:
+Apply the [Engineering Standard](engineering-standard.md#engineering) and ADR-0009 for source directory placement. Use only the necessary directories and files; Nuxt contributions also follow the Nuxt Layer Standard. An applicable repository may include:
 
 ```text
 app/                      client-specific functions, services and presentation
@@ -113,7 +115,9 @@ Detailed implementation specifications and threat models belong under the owning
 
 Apply the [Artefact Definition](../artefact-definition.md#conceptual-design-specification) and its completeness gate under ADR-0010. Preserve accepted decisions and reconcile implementation specifications with approved conceptual boundaries. Keep unresolved proposals explicit and preserve other active reviews' unmerged work.
 
-### Canonical stateless library records in the working blueprint
+<a id="canonical-stateless-library-records-in-the-working-blueprint"></a>
+
+### Canonical stateless library specifications
 
 The architecture repository records a genuine stateless library at `docs/libraries/<library-name>/stateless-library-record.md` using its established catalogue name. Apply the common conceptual specification-set format and completeness gate; a single record may suffice. Specify structured inputs and results even without owned persistence. A candidate remains a candidate; a record does not establish an implemented or published package.
 

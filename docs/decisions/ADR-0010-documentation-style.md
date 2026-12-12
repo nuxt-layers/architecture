@@ -1,21 +1,8 @@
 # ADR-0010 — Documentation Style
 
 **Status:** Accepted  
-**Amended (owner-approved direction):** 2026-12-12: require the common conceptual completeness gate, single-source governing documentation and modular artefact specification formats.  
-**Date:** 2026-10-21  
-**Accepted:** 2026-10-22  
-**Amended:** 2026-10-25: documents that stay true without upkeep; one file for external links, one for plans  
-**Amended:** 2026-10-26: `CONTRACT.md` listed with the other files; `RESOURCES.md` and `PLAN.md` at the repository root; the documentation style standard folded in  
-**Amended:** 2026-11-04: an application's `RESOURCES.md` also records its hosting and storage providers (ADR-0014)  
-**Amended:** 2026-11-13: use conventional summaries only where useful  
-**Amended:** 2026-11-25: conceptual descriptors, generated indexes and separate development evidence  
-**Amended:** 2026-12-10: standard conceptual artefact design format
 
 > **Summary:** every document should be quick to read and hard to misread, and should stay true without being edited. Brevity comes first. Verified external reference pins and changing status stay in their designated files; live development dependencies follow ADR-0008.
-
-## Why
-
-Our documents are accurate but often long and dense. Readers, human and AI alike, spend time finding the decision inside the detail.
 
 ## The decision
 
@@ -34,7 +21,7 @@ Every document in the ecosystem follows these rules:
 | **Bold for key terms** | Sparingly, so the eye can scan |
 | **British spelling** | Throughout |
 
-An ADR reads in this order: **Summary**, **Why** (including material alternatives), **The decision**, **Adopting it**, **What follows** (gains and costs, as a table), and **Guardrails** where needed. Omit the summary if it adds nothing. Apply the document responsibilities in ADR-0004; retain only decision rationale and necessary decision-level requirements in ADRs. Keep architecture models and standards current, remove superseded review commentary, and preserve material decisions and unresolved scope. Git history and PRs retain historical evidence.
+An ADR states its current accepted decision, applicable constraints, necessary adoption or compatibility requirements and unresolved choices. Use a brief summary where useful. Keep historical rationale, rejected alternatives, amendment histories and review evidence in Git and pull requests. Apply ADR-0004 document responsibilities; put detailed mandatory requirements in the owning standard and reference them from the decision. Preserve all still-operative risk treatments, constraints and unresolved scope.
 
 ### Documents that stay true
 
@@ -62,12 +49,4 @@ Every software artefact follows the seven logical coverage sections and standard
 
 ## Adopting it
 
-New documents follow it from the start. Existing conceptual artefact designs adopt the format during their next substantive design review. Existing documents, and each repository's files and Markdown check, are brought into line by the first piece of work that next changes that repository, never by a chat of its own.
-
-## What follows
-
-| Gains | Costs |
-|---|---|
-| Faster reading and review | Rewriting older documents over time |
-| Fewer misreadings by people and AI | Editing for brevity takes effort |
-| A verified reference update touches one file, not many | Readers follow one more step to reach an external document |
+New documents follow it from the start. Existing conceptual artefact designs adopt the format during their next substantive design review. Review governing documentation as a coherent set when requirements change. Check readability, logical and semantic consistency, authority, and affected references. Keep verification evidence in the reviewing PR, not in the governing documents.

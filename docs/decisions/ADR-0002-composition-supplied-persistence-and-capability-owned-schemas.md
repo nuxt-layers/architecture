@@ -1,26 +1,8 @@
 # ADR-0002 — Composition-Supplied Persistence and Capability-Owned Schemas
 
 **Status:** Accepted  
-**Date:** 2026-10-03  
-**Amended:** 2026-10-26: brought in line with ADR-0010 and later decisions  
-**Amended:** 2026-11-13: capability responsibility is separate from implementation and deployment
 
-> **In short:** there is no shared persistence layer. The host supplies each capability's database connection; each capability owns its own schema and migrations, fails closed without its connection, and never touches another's schema or a hosting provider's proprietary services.
-
-## Why
-
-Several capabilities need durable relational storage: authentication (credentials, sessions, MFA factors), identity, authorisation, theme management and future domain capabilities.
-
-The [Architecture](../standards/architecture-standard.md) already establishes that the host is the composition root, PostgreSQL is the preferred relational database, infrastructure is replaceable where practical, no consumer depends on another capability's internal schema, and the dependency graph is acyclic (invariants 2, 3 and 9).
-
-Two approaches were considered for giving capabilities a database:
-
-1. **A shared data/persistence capability** that every other capability depends upon for database access.
-2. **Composition-supplied persistence**, where each capability declares a persistence port and the host application supplies the connection.
-
-The first approach makes one capability a mandatory dependency of almost every other capability, concentrates unrelated data models in one place, encourages cross-capability table access and couples every release to a single persistence package. It also tends to leak one vendor's client library into every capability.
-
-Hosted database products also offer their own SDKs, authentication services and data APIs. Using those directly inside a capability would bind its contract to one provider.
+> **Summary:** there is no shared persistence layer. The host supplies each capability's database connection; each capability owns its own schema and migrations, fails closed without its connection, and never touches another's schema or a hosting provider's proprietary services.
 
 ## The decision
 
@@ -57,16 +39,6 @@ Capabilities MUST NOT depend on a provider's proprietary SDK, data API, or authe
 Connection strings and database credentials are secrets supplied through runtime secret management. They MUST NOT be committed or exposed through public runtime configuration.
 
 Automated tests and CI SHOULD use a disposable local PostgreSQL instance rather than a shared hosted database.
-
-## What follows
-
-| Gains | Costs |
-|---|---|
-| No mandatory persistence dependency shared by every capability | Each persistence-using capability maintains its own migrations |
-| Capability data models stay private and evolve independently | The host must apply several capabilities' migrations in a defined order |
-| Hosts can change database vendor, topology or pooling without capability releases | Cross-capability reporting requires contracts or events rather than SQL joins |
-| Capability tests can run against a disposable database with no external service | Each capability documents its provider function and expected connection type |
-| The dependency graph stays acyclic |  |
 
 ## Guardrails
 

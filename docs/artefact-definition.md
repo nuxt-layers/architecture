@@ -254,7 +254,7 @@ Define conditions rather than test scripts or execution results. Require indepen
 
 ### Readability and completeness
 
-- Use plain British English, precise domain terminology, short coherent sections and tables where they clarify comparisons or structured requirements. State each requirement once; avoid historical narrative, repetition and speculative features.
+- Apply [ADR-0010](decisions/ADR-0010-documentation-style.md): use plain British English, precise domain terms, short coherent sections and tables where useful. State each current requirement once; keep rationale and review history in Git and pull requests.
 - Make ownership and encapsulation explicit: distinguish artefact-owned behaviour from host policy, supplied resources and other owners' public responsibilities. Specify required behaviour and constraints without imposing private implementation detail.
 - Cover all applicable approved requirements and reconcile relevant existing implementation functionality during design review. Preserve valid functionality; identify conflicts or unauthorised behaviour for explicit resolution rather than legitimising them by copying code. Implementation may fall short of the approved design, but no gap may be concealed.
 - Keep conceptual design, implemented public contracts, detailed technical specifications and verification evidence distinct. Do not copy live contracts or claim implemented behaviour. Maintain consistency with the conceptual descriptor and governing decisions.

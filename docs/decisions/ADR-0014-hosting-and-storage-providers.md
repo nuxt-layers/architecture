@@ -1,13 +1,8 @@
 # ADR-0014 — Hosting and Storage Providers
 
 **Status:** Accepted  
-**Date:** 2026-11-04
 
-> **In short:** hosting and storage providers may be outside the UK when UK data-protection law permits the transfer, provided each tenant's data region is honoured and each provider's security is verified independently before use and re-checked yearly.
-
-## Why
-
-The first applications are designed for UK law ([Privacy](../standards/privacy-standard.md) §6), and a tenant's data region applies to every store ([ADR-0006](ADR-0006-polyglot-persistence-and-data-store-security.md) §7). Neither says whether a provider may host or store data outside the UK, nor what assurance a provider must give. Requiring UK-only providers would narrow the choice and raise costs without improving protection; accepting any provider on its word would leave personal data with no verified safeguards.
+> **Summary:** hosting and storage providers may be outside the UK when UK data-protection law permits the transfer, provided each tenant's data region is honoured and each provider's security is verified independently before use and re-checked yearly.
 
 ## The decision
 
@@ -32,14 +27,6 @@ The first applications are designed for UK law ([Privacy](../standards/privacy-s
 
 Each application records its current providers in its `RESOURCES.md` the next time its hosting or storage changes, and before any new provider is used. A provider that fails a check is not used until it passes.
 
-## What follows
-
-| Gains | Costs |
-|---|---|
-| A wider, cheaper choice of providers within UK law | Each application checks and records its providers, and re-checks them yearly |
-| Assurance rests on independent evidence, not a provider's word | Transfers outside adequacy need an IDTA or addendum and a transfer risk assessment |
-| Capabilities and their ports stay unchanged | Providers without ISO/IEC 27001 or SOC 2 Type II cannot be used |
-
 ## Guardrails
 
 - This decision covers providers' assurance. It does not make the platform's own certification mandatory ([Security](../standards/security-standard.md) §13).
@@ -48,4 +35,4 @@ Each application records its current providers in its `RESOURCES.md` the next ti
 
 ## Installation architecture supplement (29 November 2026)
 
-Owner-approved direction, subject to governing adoption of this change. Apply [Installation Architecture](../architecture/installation-architecture.md). Operational installations require exclusive physical or virtual infrastructure environments; provider physical hardware may be shared beneath appropriately isolated virtual environments. External provider facilities require isolated installation resources and scoped credentials. Existing assurance and region requirements remain unchanged.
+Apply [Installation Architecture](../architecture/installation-architecture.md). Operational installations require exclusive physical or virtual infrastructure environments; provider physical hardware may be shared beneath appropriately isolated virtual environments. External provider facilities require isolated installation resources and scoped credentials. Existing assurance and region requirements remain unchanged.

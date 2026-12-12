@@ -8,14 +8,14 @@
 
 Define and validate **reusable organisational archetypes**: company, club, committee, department, office, business and domain-specific variants. Definitions describe typed fields, **position types**, **non-authoritative relationship types**, requested capability/role profiles and proposed configuration defaults. Their meaning, permitted structures and version history can be reused without coupling to Nuxt or a database.
 
-**Classification (OM-D01):** A stateless schema library validates definitions. Configuration owns approved archetype selections and overrides. The host composes features and navigation.
+**Classification (OM-D01):** A stateless schema library validates definitions. Configuration owns approved archetype selections and overrides (OM-D04). The host composes features and navigation.
 
 A separate definition owner requires evidence that several independent consumers need a governed catalogue which existing owners cannot provide. Its scope would include authoring, approval, immutable publication, effective-time resolution, compatibility and migration history. This model does not approve a new capability. Prefer a modular monolith and a small integration surface.
 
 | Definition semantics conditionally owned by Model | Facts and decisions that Model **never** owns |
 |---|---|
 | Namespaced archetype IDs, fields/constraints, definition versions, provenance and compatibility | **Identity:** tenant/group IDs, group tree, actual memberships, standing and digital ownership |
-| Position/relationship **types** and validation of allowed shapes | Actual appointments, reporting chains, service relationships, real directors or legal entities — the relevant existing governance/domain owner, not an invented Model register |
+| Position/relationship **types** and validation of allowed shapes (OM-D03) | Actual appointments, reporting chains, service relationships, real directors or legal entities — the relevant existing governance/domain owner, not an invented Model register |
 | **Suggested** roles, feature selection and default settings | **Authorisation:** grants/access decisions; **Subscription:** commercial entitlements; **Configuration:** applied selections/settings; **host:** provisioning, enablement and routes |
 | Definition publication/retirement events **only if** Model becomes their durable owner | **Workflow:** approval process; **Audit:** evidence custody; **Metadata:** domain vocabulary/ontology; **Publisher:** human-readable policies/publications; **Legal Compliance/Verification:** qualified legal status |
 

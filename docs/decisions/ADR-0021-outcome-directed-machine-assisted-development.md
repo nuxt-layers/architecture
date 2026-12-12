@@ -1,11 +1,6 @@
 # ADR-0021 — Outcome-directed machine-assisted development
 
-**Status:** Accepted  
-**Accepted:** 2026-11-29
-
-## Why
-
-Directed outcome drift occurs when consideration, planning or reporting displaces the authorised objective. Individually reasonable responses can collectively fail to deliver it. Machine-assisted development must preserve objective continuity and convert sufficient understanding into material action.
+**Status:** Accepted
 
 ## Decision
 

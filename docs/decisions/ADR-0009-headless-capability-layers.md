@@ -1,40 +1,30 @@
 # ADR-0009 — Headless Capability Layers
 
 **Status:** Accepted  
-**Date:** 2026-10-21  
-**Amended and accepted:** 2026-10-22: no screen exceptions for sign-in or step-up; client helpers and protocol endpoints named; wording keys, theme authority and person names placed; screens removed only once replaced  
-**Amended:** 2026-10-22: `ui` offers styled, customisable components; kits are named `<capability>-ui`; composition kits and the host's part defined  
-**Amended:** 2026-10-25: a layer's core stays headless, but the layer may ship an optional presentation part for its own screens; kits become optional; existing layers retain their screens  
-**Amended:** 2026-11-13: capability responsibility is separate from implementation and deployment  
-**Amended (owner-approved design):** 2026-12-06: optional artefact-owned presentation is independent of core classification; standard Nuxt directory conventions and one package by default
-**Amended (owner-approved direction):** 2026-12-07: clarify source placement and reusable integration ownership; preserve headless independence
-**Amended (owner-approved):** 2026-12-09: require Theme Manager for host application presentation; remove unstyled presentation mode  
-**Amended (owner-approved direction):** 2026-12-10: align resource directory references with ADR-0011
-**Amended (owner-approved direction):** 2026-12-10: apply the source directory convention to all software artefacts, including standalone libraries
 
-> **In short:** a capability layer's core does the work and never depends on screens. A layer may also ship its own screens as an optional, separable part, drawn only with Theme Manager's vocabulary, which a host uses, overrides or switches off. Whoever composes it decides.
-
-## Why
-
-Several of our layers have grown their own screens, styles and wording. A host that composes them inherits several opinions about how things should look, and every layer repeats the same presentation work.
-
-A layer's real value is what it knows and guarantees, such as a document's lifecycle or a person's consent. How that is shown is a separate concern, and whoever composes the layer must be able to decide it.
-
-The 2026-10-22 decision went further and removed every screen from every layer, moving them into separate kit repositories. Composing the IAM suite into Westray-Papa-Westray showed what that costs: each application redraws and retests the same sign-in, account, security and profile screens, or waits for four kits and `ui` to be built and released, while the layers' own screens already work, follow the theme and can be switched off. The amendment keeps what made the decision sound (a core that never depends on screens, safety on the server, a host that can always draw its own) and drops the cost of moving every screen out.
+> **Summary:** a capability layer's core does the work and never depends on screens. A layer may also ship its own screens as an optional, separable part, drawn only with Theme Manager's vocabulary, which a host uses, overrides or switches off. Whoever composes it decides.
 
 ## The decision
 
-Every software artefact retains a **headless core** appropriate to its responsibility wherever it provides functional behaviour. A capability, adapter or library with a justified reusable presentation requirement may provide an **optional, separable presentation part**, irrespective of the core's classification or framework. This does not create new functional ownership or require a GUI for an otherwise headless artefact. A framework-independent core exposes its public contract without requiring Nuxt, Nitro, Vue or presentation dependencies; a Nuxt contribution may coexist in its repository without changing the core's classification. No existing screens are moved solely for conformity.
+An artefact providing functional behaviour retains a headless core suited to its responsibility. A justified reusable GUI may be an optional, separable part of a capability, adapter or library, regardless of core framework. This does not grant new ownership or require a GUI.
 
-### Repository and consumption convention (6 December 2026)
+A framework-independent core exposes its contract without Nuxt, Nitro, Vue or presentation dependencies. An optional Nuxt contribution may share the repository without changing core classification. Do not move existing screens solely for conformity.
 
-All software artefacts MUST use the standard `app/`, `server/` and `shared/` source directory convention where applicable, including standalone TypeScript libraries. Use `app/` for client-specific functions, services, components and presentation; `server/` for server-only TypeScript libraries, services, adapters and endpoints; and `shared/` for environment-independent, browser-safe services, utilities, contracts, schemas and types. Do not use a parallel or alternative `src/` source tree. Use only necessary directories. Generated distributable output may occupy a separate directory. This convention does not require Nuxt dependencies, configuration or an artificial host. Server-only SDKs, secrets and privileged operations MUST NOT enter `shared/` or client bundles. Framework-independent functional code MUST NOT import Nuxt-specific runtime APIs. A purely headless artefact requires no artificial Nuxt files or empty directories.
+<a id="repository-and-consumption-convention-6-december-2026"></a>
+
+### Repository and consumption convention
+
+All software artefacts MUST use the applicable `app/`, `server/` and `shared/` source directories, not an alternative or parallel `src/` tree. Apply the detailed placement rules in the [Engineering Standard](../standards/engineering-standard.md#engineering), including standalone TypeScript libraries. Use only necessary directories. Generated distribution output may remain separate.
+
+Server-only SDKs, secrets and privileged operations MUST NOT enter `shared/` or client bundles. Framework-independent code MUST NOT import Nuxt runtime APIs. Headless artefacts need no artificial Nuxt files, empty directories or hosts.
 
 Use the applicable root `docs/`, `help/` and `i18n/` resource directories under [ADR-0011 §9](ADR-0011-content-rich-text-help-and-internationalisation.md#9-resource-directories-and-composition) and the Capability Standard §3. These are separate from Nuxt source directories and do not require a presentation runtime for headless consumption.
 
-Place framework-independent server implementation in `server/` (for example `server/services/` and `server/adapters/`) and browser-safe independent code in `shared/`. Keep Nuxt-specific handlers, plugins, auto-imports and runtime aliases outside the independently compiled core's dependency graph. Use explicit imports and package exports for headless consumption; compile only the intended standalone entry points and their dependencies. Directory placement alone does not establish framework independence; ensure Nuxt discovery does not accidentally register or expose core implementation. Do not create duplicate implementations. Reconcile legacy source layouts through normal reviewed development changes, preserving public exports and runtime compatibility.
+Place independent server code in `server/` and browser-safe independent code in `shared/`. Exclude Nuxt handlers, plugins, auto-imports and runtime aliases from the standalone dependency graph. Use explicit imports and exports. Compile only supported standalone entry points and dependencies. Prevent accidental Nuxt registration or exposure of the core. Do not duplicate implementations. Preserve public exports and runtime compatibility when reconciling nonconforming layouts.
 
-Prefer one owning repository and one package with distinct public entry points: a framework-independent compiled headless export where applicable and an explicit optional Nuxt entry point (for example `./nuxt`). Framework and UI dependencies needed only by the optional contribution MUST remain optional for headless consumers. A separate package or repository requires a documented justification, not a difference in core classification. Preserve supported headless entry points and runtime compatibility. Independent Node.js acceptance MUST prove the headless entry points work without installing or loading Nuxt, Nitro or Vue; separate minimal Nuxt consumer acceptance MUST prove optional composition, security, accessibility and the documented disabled/absence mode. Follow the applicable responsibility standard and ADR-0012 composition limits; do not invent a universal service or manifest requirement.
+Prefer one repository and package with distinct public entry points: compiled headless exports and an explicit optional Nuxt entry (for example `./nuxt`). Keep framework and UI dependencies optional for headless consumers. Justify separate packaging or repositories. Preserve supported exports and runtime compatibility.
+
+Prove independent Node.js consumption without Nuxt, Nitro or Vue. Separately verify optional Nuxt composition, security, accessibility and disabled/absent behaviour. Apply ADR-0012 and the relevant standards. Do not invent a universal service or manifest requirement.
 
 | The headless core offers | The core never offers or depends on |
 |---|---|
@@ -86,25 +76,16 @@ Presentation never holds a guarantee.
 
 - **Risky content is returned in a safe form.** Rich text comes back as structure that cannot be shown unsafely, never as markup.
 - **Rules are enforced by the core's functions.** Permissions, step-up, consent, rate limits and visibility hold whichever screen calls them, the layer's own or an application's.
-- **What a screen must still do is written down.** Each layer's contract has a *Headless surface* section listing it, such as no framing or caching of administration screens, or the right `autocomplete` on credential fields, so an application that draws its own screens can meet it.
+- **Headless surface.** Each contract lists safety requirements for replacement screens. Examples include no framing or caching of administrative screens and correct credential-field `autocomplete`. Host-drawn screens must meet those requirements.
 
 ## Adopting it
 
 | Layer | Adopts it |
 |---|---|
 | New capabilities | A headless core from the start; a presentation part only where the capability's screens are standard. `publisher` stays fully headless: its editing comes from `content-editor` through its editor slot |
-| Existing capabilities with screens | Keep them as their presentation part. Fix nonconforming screens through the normal pull-request and consumer acceptance workflow (ADR-0008); no screen is removed merely because it is a screen |
+| Existing capabilities with screens | Retain conforming artefact-owned presentation. Correct nonconformance through ADR-0008; do not remove a screen merely because it exists |
 
-The earlier migration-plan approach is superseded by this amendment. Any work to remove `ui`'s competing tokens or theme handling belongs in `ui`'s own repository and development plan.
-
-## What follows
-
-| Gains | Costs |
-|---|---|
-| A composed application looks and reads as one product, through the shared theme vocabulary | A layer with a presentation part must maintain and test its screens alongside its services |
-| Standard screens are built and tested once, in the layer, for every application | A layer's screens follow its own layout; an application wanting another draws its own |
-| Applications compose services without competing routes or styles: every presentation part can be moved or switched off | Wording lives in each layer's catalogue, not in one place per application, unless the application overrides it |
-| Any front end can still use a capability: console, website, app or another service | Two places can draw a capability's screens; the contract's *Headless surface* keeps them equally safe |
+`ui` must not provide competing tokens or theme handling. Reconcile any nonconformance in its owning repository.
 
 ## Guardrails
 

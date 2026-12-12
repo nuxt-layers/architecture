@@ -15,12 +15,12 @@ The [Architecture Standard](docs/standards/architecture-standard.md) owns the pl
 | Location | Authoritative content |
 |---|---|
 | `docs/architecture/` | Current platform models, structural relationships, shared operating behaviour and explicit unresolved architectural choices. |
-| `docs/decisions/` | Accepted architectural choices, rationale, alternatives where material, consequences and references to the authoritative detailed requirements. |
+| `docs/decisions/` | Current accepted architectural choices, binding constraints, compatibility requirements, unresolved choices and references to the authoritative detailed requirements. |
 | `docs/standards/` | Current mandatory, applicable and verifiable requirements. The Architecture Standard owns platform invariants and the governing overview. |
 | [Artefact definition](docs/artefact-definition.md) | The common conceptual design format, completeness gate and descriptor requirements. |
 | Conceptual artefact specification sets | Artefact-specific purpose, functionality, boundaries and acceptance conditions; a canonical main record with proportionate standard companion documents under the governing documents. |
 
-Each requirement has one authoritative home. Reference it elsewhere instead of restating it. Accepted decisions retain their authority; a provisional model or proposal does not become normative through relocation or wording changes. Git history and PRs preserve superseded text, approval evidence and rationale; current specifications do not accumulate review or implementation-progress notes.
+Each requirement has one authoritative home. Reference it elsewhere instead of restating it. Accepted decisions retain their authority; a provisional model or proposal does not become normative through relocation or wording changes. Git history and PRs preserve superseded text, rationale, alternatives and approval evidence. Current governing documents state the operative architecture only; they do not accumulate amendment histories, review notes or implementation-progress evidence.
 
 ## Which document wins
 

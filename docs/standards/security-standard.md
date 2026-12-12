@@ -53,11 +53,13 @@ The platform does not claim AAL3 merely because individual AAL3-style controls a
 
 ## 5. Web and session controls
 
-Applications MUST implement applicable ASVS baseline controls. The architecture MUST support, as applicable, secure session cookies, CSRF protection, input validation, context-appropriate output encoding, Content Security Policy and security headers, abuse controls, contemporary password protection where passwords are supported, session expiry, rotation and server-side revocation, reauthentication or step-up authentication for sensitive operations, and protection against account enumeration and credential abuse.
+Applications MUST implement applicable ASVS baseline controls. Support applicable secure cookies, CSRF protection, input validation, context-appropriate output encoding, CSP and security headers. Apply abuse controls and current password protection where passwords are supported. Enforce expiry, rotation and server-side revocation. Require reauthentication or step-up for sensitive operations. Prevent account enumeration and credential abuse.
 
 Client-side access controls are user-experience mechanisms only and MUST NOT constitute the authoritative security boundary.
 
-Hosts with public, authenticated user and privileged administration workspaces MUST enforce the declared access policy before rendering or disclosing protected content, including initial server rendering and client navigation. An unauthenticated request to a protected workspace returns to the public or designated sign-in entry without exposing protected content; an authenticated but unauthorised principal receives a safe denial or permitted destination. Resolve current trusted session and authorisation rather than trusting remembered URLs, browser state or client-provided roles. Enforce session expiry, revocation, sign-out and restart semantics on both navigation and server operations; do not serve cached protected content to an unauthorised principal. Independently verify API and resource enforcement. Explicitly isolated presentation-only demonstrations may show synthetic shells but do not establish security acceptance.
+Hosts MUST enforce public, authenticated and privileged workspace policies before disclosing protected content, including initial server rendering and client navigation. Redirect unauthenticated users to the public or designated sign-in entry. Give authenticated but unauthorised principals a safe denial or permitted destination.
+
+Resolve the current trusted session and access decision. Do not trust remembered URLs, browser state or client-provided roles. Enforce expiry, revocation, sign-out and restart semantics on navigation and server operations. Never disclose cached protected content to an unauthorised principal. Verify APIs and resources independently. Isolated synthetic presentation fixtures cannot prove security acceptance.
 
 ## 6. Authorisation and isolation
 
@@ -71,7 +73,7 @@ Isolation controls MUST have negative tests demonstrating that one principal or 
 
 ## 7. Trust boundaries and threat modelling
 
-Threat modelling MUST consider, as applicable, the browser and other untrusted input, the Nuxt and Nitro server, persistence, identity providers, third parties, CI/CD, source control, package supply chain, deployment platform, administrator boundaries and tenant boundaries.
+Threat modelling MUST consider applicable boundaries: browsers and untrusted input, Nuxt/Nitro, persistence, identity providers and third parties. Include CI/CD, source control, package supply chain, deployment, administrators and tenants.
 
 Security-critical capabilities MUST maintain a threat model proportionate to their risk.
 
@@ -96,15 +98,27 @@ Apply the cryptographic resilience policy in [ADR-0020](../decisions/ADR-0020-cr
 
 Security-relevant events MUST be auditable at a level proportionate to risk without logging credentials, session secrets, unnecessary personal data or other prohibited sensitive values.
 
-Authentication events, authorisation-policy changes, privileged actions and security-control changes SHOULD produce structured audit records. For an operational composition, declare and verify the applicable mandatory security and accountability coverage: successful and unsuccessful authentication attempts, session establishment and termination (including expiry and revocation when detected by the session owner), significant access denials, and risk-selected privileged actions, protected access and state changes. Record the actual observed outcome, source and actor or qualified unknown/anonymous status, safe session/resource references, timestamps and assurance as applicable. Do not retrospectively invent events or identity. The source's capture guarantee and risk policy determine whether an operation must refuse, hold or enter an approved durable pending/reconciliation path when required Audit evidence is unavailable.
+Authentication events, authorisation-policy changes, privileged actions and security-control changes SHOULD produce structured audit records. For operational compositions, declare and verify required coverage: successful and failed authentication; session establishment and termination (including detected expiry/revocation); significant access denials; and risk-selected privileged actions, protected access and state changes.
 
-The originating artefact owns its versioned diagnostic and accountable event definitions, source facts, emission behaviour and applicable outbox; the host owns only its own lifecycle, request and application-specific events, provider bindings and scope/policy decisions. Connect producers to Logging and Audit through documented public contracts with independently trusted producer context, including approved system/background producers that do not require a signed-in human. Never infer tenancy or identity from untrusted input or manufacture human assurance; use explicitly authorised installation/system scopes or qualified unknown actor status where supported. Define bounded, privacy-minimised opaque correlation/causation references across participating sources, without sharing private storage, credentials, bearer tokens or unrestricted session identifiers. Each query remains independently authorised. Logging owns technical diagnostics and delivery, Audit accountable evidence and its integrity/coverage, and Observability metrics and traces; neither Logging acceptance nor transport acknowledgement proves Audit custody or domain success. Error Normalisation provides safe error projections, not evidence custody. Routine Logging failure does not reverse a committed business operation or recursively log its own failure; mandatory Audit guarantees remain separate.
+Record the observed outcome, source, actor (or qualified unknown/anonymous status), safe session/resource references, time and applicable assurance. Never invent events or identities retrospectively. The source capture guarantee and risk policy determine whether absent required Audit evidence causes refusal, a hold or an approved durable pending/reconciliation path.
+
+The source artefact owns versioned diagnostic and accountable event definitions, facts, emission and applicable outbox. The host owns only its own lifecycle, request and application-specific events, provider bindings and scope/policy decisions.
+
+Connect producers to Logging and Audit through public contracts with trusted producer context. Approved system/background producers need not have a signed-in human. Never infer tenancy or identity from untrusted data or manufacture human assurance. Use authorised installation/system scope or qualified unknown actor status where supported.
+
+Use bounded, minimised opaque correlation and causation references. Do not share private stores, credentials, bearer tokens or unrestricted session identifiers. Authorise each query independently.
+
+Logging owns diagnostics and delivery; Audit owns accountable evidence, integrity and coverage; Observability owns metrics and traces. Logging intake or transport acknowledgement proves neither Audit custody nor domain success. Error Normalisation projects safe errors, not evidence. Routine Logging failure does not reverse committed business operations or recursively log itself. Preserve mandatory Audit guarantees.
 
 Acceptance verifies actual source operations and failure paths, not just synthetic diagnostic or evidence intake, with authorised historical queries and applicable correlation, time provenance, persistence/restart and isolation. Declare coverage limits, missing producer integrations and retention; absence of records is not proof that no event occurred. Avoid indiscriminate user tracking; security and privacy obligations govern selection, retention and disclosure.
 
 ## 10. Secure development and supply chain
 
-Repositories and delivery pipelines SHOULD implement proportionate controls including protected default branches and pull-request workflows, dependency and vulnerability scanning, secret scanning, static analysis, SBOM generation where useful, security-header and configuration tests, dynamic web scanning where appropriate, automated authorisation and isolation tests and dependency update discipline.
+Repositories and delivery pipelines SHOULD implement proportionate controls:
+
+- Protected branches and pull requests; dependency scanning, updates and vulnerability scanning.
+- Secret scanning, static analysis and SBOM generation where useful.
+- Security-header and configuration tests, appropriate dynamic web scanning, and automated authorisation and isolation tests.
 
 Security verification MUST be part of normal development rather than a pre-release-only activity.
 
@@ -122,7 +136,7 @@ Paid certification, commercial security products and external assurance are not 
 
 ## 13. Conditional higher-assurance contexts
 
-ISO/IEC 27001 certification, Cyber Essentials certification, NHS DSPT/DTAC, HITRUST, health-sector controls, independent penetration testing, specialist SIEM services or external KMS services become mandatory only when application risk, data classification, contractual obligation or applicable law requires them.
+ISO/IEC 27001, Cyber Essentials, NHS DSPT/DTAC and HITRUST certification or controls, and other health-sector controls, are mandatory only where required by risk, classification, contract or law. The same condition applies to independent penetration testing, specialist SIEM and external KMS services.
 
 This does not apply to hosting and storage providers, whose independent assurance is required before use ([ADR-0014](../decisions/ADR-0014-hosting-and-storage-providers.md)).
 
@@ -171,9 +185,9 @@ Each capability MUST document, in its contract, every store it uses:
 ### 16.3 Authorisation and isolation
 
 1. No store is reachable from the browser. Pre-signed object URLs are the only exception: they MUST be issued after server-side authorisation, scoped to one object and one operation, and expire within 15 minutes.
-2. Every record, document, node, index entry and object key MUST carry its tenant identifier and owning group identifier.
-3. Every query MUST be filtered by the tenant resolved on the server for the request. The filter is applied in the capability's data-access code, which callers cannot bypass.
-4. Where the store cannot evaluate the platform's policy, the query MUST be narrowed by the caller's visible scopes from Authorisation's scopes query, and results MUST be checked per item for permissions whose risk level is `high` or `critical`.
+2. Every tenant-owned record, document, node, index entry and object key MUST carry its tenant identifier and owning group identifier. Genuinely installation-scoped records carry their actual installation ownership and access scope under the Installation Architecture, not invented tenant or group IDs.
+3. Every tenant-scoped query MUST be filtered by the tenant resolved on the server for the request. Installation-scoped queries MUST enforce their explicit installation access scope. Apply filters in owner data-access code; callers cannot bypass them.
+4. If a store cannot evaluate platform policy, narrow the query to visible scopes obtained from Authorisation. The query MUST enforce those scopes. Each result MUST be checked for `high` or `critical` permissions.
 5. On PostgreSQL, tables with tenant- or group-isolated rows SHOULD use row-level security:
    - policies read the tenant and scopes from transaction-local settings set with `SET LOCAL` (or `set_config(..., true)`), never session-level settings that a pooled connection could carry to another request;
    - runtime roles MUST NOT own the tables and MUST NOT have `BYPASSRLS`;
@@ -206,12 +220,13 @@ Each capability MUST document, in its contract, every store it uses:
 
 Each capability's threat model and control register MUST reference this standard and record, per store, the evidence for §16.2 to §16.6. Tests use disposable local instances of each store, as ADR-0002 requires for PostgreSQL.
 
-
 ## 17. Tenant governance, delegated administration and recovery (ADR-0017/ADR-0018)
 
 Tenant parentage, application/platform administration, an organisational role, creation, payment and subscription rights MUST NOT silently confer access to another tenant's resources. Every authorised cross-tenant administrative action requires explicit scope, risk-appropriate assurance, expiry/revocation and attributable records. Routine platform operator access must not act as permanent unrestricted 'god-user' customer access; privileged bootstrap and break-glass procedures remain separate and protected.
 
-Every active tenant requires verified accountable human digital governance, with at least one active owner. Normal last-owner removal must be refused; exceptional loss triggers restricted independently reviewed recovery, not an arbitrary new owner. Contested recovery requires legitimate authority evidence, anti-fraud assessment, appropriate step-up/independent approval, notifications and Audit evidence. Actor and policy version provenance must prevent an administrator weakening an ownership-transfer rule and exploiting that weaker rule immediately. Domain-owned portable exports remain subject to privacy, security, legal holds and scope checks. See [ADR-0017](../decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md).
+Every active tenant requires at least one verified, active human digital governance owner. Refuse ordinary last-owner removal. Exceptional loss triggers restricted, independently reviewed recovery, not an arbitrary new owner. Contested recovery requires evidence of legitimate authority, anti-fraud assessment, appropriate step-up and independent approval, notifications and Audit evidence.
+
+Preserve actor and policy-version provenance. Prevent an administrator weakening an ownership-transfer rule and exploiting it immediately. Domain-owned portable exports remain subject to privacy, security, legal holds and scope. Apply [ADR-0017](../decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md).
 
 Security policy decisions MUST preserve non-configurable floors, source and effective versions, permitted changes, conflict/unknown states and owning enforcement. Pricing/Subscription entitlements and technical resource provision are distinct from Authorisation decisions and must not bypass access checks. Unknown payment/provisioning/required quota-policy outcomes MUST NOT be represented as successful or safe. See [ADR-0018](../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md).
 

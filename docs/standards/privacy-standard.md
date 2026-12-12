@@ -10,7 +10,7 @@ Privacy and data protection are part of the architecture rules. Compliance MUST 
 
 ## 2. Scope
 
-The architecture governs cookies, browser storage and similar technologies; telemetry and analytics; third-party integrations; what personal data is collected and why; consent and preferences, where consent is the basis; retention; access and export; deletion; and a record of people's privacy choices.
+The architecture governs cookies, browser storage and similar technologies, telemetry, analytics and third-party integrations. It covers personal data collection and purpose, applicable consent and preferences, retention, access, export and deletion. Record people's privacy choices.
 
 ## 3. Data minimisation
 
@@ -24,7 +24,16 @@ Technically necessary mechanisms MUST still be documented transparently.
 
 ## 5. Storage register
 
-Every capability that creates or causes persistent storage MUST maintain a root `STORAGE-REGISTER.md`, covering server-side stores, cookies, browser storage, caches and third-party storage. Record each mechanism's name, owner, purpose, exact data or fields, personal-data classification, storage technology, scope and isolation, retention/expiry and deletion, access and security controls, whether it is technically essential for core operation (with justification and behaviour when unavailable), and consent-relevant purpose and necessity. Technical necessity does not automatically establish a legal consent exemption. For cookies include domain, path, first-/third-party status, `Secure`, `HttpOnly` and `SameSite` where applicable. Clearly distinguish implemented storage from proposals; mark unknown properties as unverified rather than guessing.
+Every capability creating or causing persistent storage MUST maintain root `STORAGE-REGISTER.md`. Include server stores, cookies, browser storage, caches and third-party storage.
+
+For each mechanism record:
+
+- Name, owner, purpose, exact data/fields, personal-data classification and technology.
+- Scope, isolation, retention/expiry, deletion, access and security controls.
+- Technical necessity for core operation, justification, absence behaviour and consent-relevant purpose and necessity.
+- For cookies: domain, path, first-/third-party status and applicable `Secure`, `HttpOnly` and `SameSite` attributes.
+
+Technical necessity does not establish a legal consent exemption. Distinguish implemented storage from proposals and mark unknown properties unverified.
 
 The capability owns the factual inventory and keeps it in step with implementation. Its standalone `CONTRACT.md` includes the storage information and host obligations needed for correct integration without requiring the consumer to read the register. The consuming application determines jurisdiction-specific notices, exemptions, consent and withdrawal. The register does not itself establish legal compliance; storage that requires consent MUST remain inactive until valid consent has been obtained.
 
@@ -43,7 +52,6 @@ The architecture SHOULD support access and export, correction, erasure, retentio
 ## 8. Security relationship
 
 Privacy and security overlap, but they are not the same. Authorisation controls who can access data. Privacy also asks whether the data should be collected, processed, retained, disclosed or transferred at all.
-
 
 ## 9. Governance evidence and policy documents (ADR-0017/ADR-0018)
 

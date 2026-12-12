@@ -1,28 +1,8 @@
 # ADR-0012 — Trivial Composition
 
 **Status:** Accepted  
-**Amended:** 2026-11-25: reconcile with ADR-0004, ADR-0010 and ADR-0019.  
-**Amended:** 2026-11-25: ADR-0019 extends the 50-line integration ceiling to framework-independent capability consumers.  
-**Amended (owner-approved design):** 2026-12-06: apply minimal composition to optional Nuxt contributions irrespective of core classification.
-**Amended (owner-approved direction):** 2026-12-07: make complete integration accounting and ownership verification explicit.  
-**Amended (owner-approved):** 2026-12-09: distinguish composition from ordinary public-interface consumption.  
-**Amended:** 2026-12-12: declarative discovery and automated composition of explicitly selected artefacts.  
-**Date:** 2026-10-24  
-**Revised:** 2026-10-25: screens follow the amended ADR-0009; every capability has a one-page host contract  
-**Accepted:** 2026-10-25, with the host contract's limit raised from 150 to 200 lines  
-**Amended:** 2026-10-31: replace the line ceiling with a concise, complete, independently usable consumer contract  
-**Amended:** 2026-11-05: files join the shared shapes, filled by `storage`  
-**Amended:** 2026-11-08: clarified provider-neutral composition and ownership boundaries  
-**Amended:** 2026-11-12: ADR-0016-controlled extension remains subject to the composition budget  
-**Amended:** 2026-11-13: capability responsibility is separate from implementation and deployment
 
-> **Summary:** composing a capability into an application must be trivial and measured. A host installs it, makes one call with what it already has (a database connection, the mail sender, the access decision) and writes no adapters of its own. Every capability fills its own ports by default, every capability asks for the same few things in the same shapes, and its tests prove a minimal host composes it within a fixed budget.
-
-## Why
-
-Applications should remain lightweight composition roots. Without a common contract for ports and composition, each application repeats store configuration, caller resolution, access-decision wiring and operational tasks. This makes capabilities harder to integrate and verify independently.
-
-The cost is both code and coupling: consumers should compose a capability from its public contract without reading private implementation details.
+> **Summary:** Compose a capability through one public operation and no more than 50 lines of capability-specific host wiring. The host supplies its own resources and policy; the capability owns reusable integration logic. Independently verify the public contract and actual host composition.
 
 ## The decision
 
@@ -34,13 +14,19 @@ Composing a **Nuxt capability layer** into a Nuxt host takes:
 - one documented composition call, invoked directly or by reusable composition tooling, passing only what the host already owns;
 - no more than **50 lines** of capability-specific host composition code, measured as defined below.
 
-A framework-independent capability MUST offer one documented composition entry point using declared inputs, with no consumer-written stores, relays or adapters for its own rules. Its independent consumer example MUST meet the same 50-line capability-specific integration ceiling, report integration code size and require no Nitro plugin. Where that capability is integrated through a Nuxt adapter, the **same 50-line budget** applies to the complete capability-specific host integration, including its adapter setup. Any exception to the common ceiling requires a separate accepted decision. Where a non-capability artefact supplies optional Nuxt integration or reusable presentation under ADR-0009, apply the same 50-line artefact-specific ceiling and one documented composition operation to its Nuxt contribution. This does not impose artificial initialisation or a capability manifest on an independently consumed library.
+A framework-independent capability MUST expose one documented composition entry point with declared inputs. The consumer must not write stores, relays or adapters for its rules. Its independent example MUST meet the same 50-line ceiling, report integration size and require no Nitro plugin.
+
+For a Nuxt adapter, count the entire capability-specific integration, including adapter setup. Optional Nuxt integration or reusable presentation from a non-capability artefact follows the same 50-line ceiling and one operation. Direct-use libraries require no artificial initialisation or capability manifest. Exceptions need a separate accepted decision.
 
 Measure the complete capability-specific composition, not just the composition call. Count dependency and layer declarations, configuration, registration, provider bindings, capability-specific wrappers, route and middleware wiring, client/HTTP adapters, store or lifecycle wiring, and all other setup required to make the capability available.
 
-**Composition is not consumption.** Ordinary invocation of documented public functions, HTTP APIs, queries, commands, event interfaces and published presentation components is consumption and does not count towards the ceiling. Genuine consumer-owned business operations, screens, content and data are also excluded. Required integration wiring and reusable capability-specific interaction logic remain counted wherever they appear, including inside consumer-owned screens or services. Calling a public API does not exempt a wrapper or other required integration code. Count composition-specific portions of shared files and attribute shared composition code without concealing required wiring. Report paths, counted lines, the total and justified exclusions. Distinguish ordinary consumption from required runtime setup; generated lockfiles and independent test assertions do not count. Do not compress or relocate code to evade the ceiling. Exceeding it requires a separately accepted exception, not a passing fixture or a renamed file. Reuse genuinely common host providers; the limit is not a universal 50-line ceiling on an entire application.
+**Composition is not consumption.** Exclude ordinary use of public functions, APIs, queries, commands, event interfaces and presentation components. Exclude genuinely consumer-owned business operations, screens, content and data.
 
-What the host passes is limited to: services in the shared shapes of decision 2, connections and secrets ([ADR-0002](ADR-0002-composition-supplied-persistence-and-capability-owned-schemas.md)), configuration values, and decisions that belong to the application, such as which document types it registers. Everything else has a default.
+Count all required integration and reusable capability-specific interaction logic, even inside consumer-owned files or public API wrappers. Count the relevant portions of shared files and attribute shared wiring. Report file paths, counted lines, total and justified exclusions. Generated lockfiles and independent test assertions do not count.
+
+Never compress or relocate code to evade the limit. An exception requires an accepted decision; fixtures or renamed files do not waive it. Reuse genuinely common host providers. The ceiling is per artefact, not per application.
+
+The host supplies only its own shared services (§2), connections, secrets, configuration and application decisions. The owner supplies defaults and reusable implementation where applicable. Required providers cannot be replaced by invented defaults (DEP-01–08).
 
 ### 2. The same shapes everywhere
 
@@ -81,19 +67,23 @@ Each capability ships, in its own package:
 - fakes of every port for tests, refused outside test configuration (ADR-0002, decision 2);
 - a recording mail sender and caller resolver for tests and demonstrations.
 
-Where capabilities belong together, one package wires them once and returns the shared shapes. `iam-integration` becomes that package for the IAM suite: given a pool and a mail sender, it returns `resolveCaller`, `decide` and `tasks`, ready for any capability, IAM or not.
+Where capabilities belong together, one package wires them once and returns the shared shapes. `iam-integration` is the composition package for the IAM suite: given a pool and a mail sender, it returns `resolveCaller`, `decide` and `tasks`, ready for any capability, IAM or not.
 
 ### 4. Proven, not promised
 
-Every **Nuxt capability layer** carries `examples/minimal-host`: a Nuxt application that composes it, and nothing else, within the 50-line budget. CI builds it, runs a smoke test and fails when its composition code exceeds the budget. A framework-independent capability instead carries a minimal independent consumer that proves its documented entry point, required inputs, contract sufficiency and failure behaviour, without pulling in Nuxt. CI also enforces its 50-line integration ceiling. If a Nuxt adapter is published, it also proves Nuxt composition within the 50-line budget. The platform test harness proves composed applications against the latest accepted development revisions. Acceptance results report the measured integration cost. Measure both the independent minimal consumer and the capability-specific wiring in affected actual host compositions. Prove that the standard optional presentation is usable without consumer-written reusable capability behaviour. A compatible upgrade must satisfy the independence evidence in ADR-0008; passing minimal-host CI alone is insufficient to establish operational integration in an actual host.
+Every Nuxt capability layer includes `examples/minimal-host`, which composes it within 50 lines. CI builds it, runs a smoke test and rejects excess wiring. A framework-independent capability provides an independent consumer proving its public entry point, inputs, contract sufficiency and failure behaviour without Nuxt. CI enforces its ceiling. Any optional Nuxt adapter needs separate Nuxt acceptance within the same limit.
+
+Verify actual composed applications against accepted development revisions. Measure integration cost in both minimal and affected real hosts. Prove standard optional presentation without consumer-written reusable capability behaviour. A compatible upgrade must meet ADR-0008's independence evidence. Minimal-host CI alone does not prove operational integration.
 
 ### 5. Screens
 
-[ADR-0009](ADR-0009-headless-capability-layers.md), as amended on 2026-10-25, lets an artefact ship its own reusable screens as an optional presentation part. Using them costs the host only configuration: their paths, wording overrides, or `presentation: false`. That configuration counts against the budget; the screens themselves do not.
+[ADR-0009](ADR-0009-headless-capability-layers.md) permits an artefact to ship its own reusable screens as an optional presentation part. Using them costs the host only configuration: their paths, wording overrides, or `presentation: false`. That configuration counts against the budget; the screens themselves do not.
 
 ### 6. A self-contained consumer contract
 
-Every capability, whether Nuxt-based or framework-independent, has a root `CONTRACT.md` containing the **shortest complete description of its public integration surface**. A consuming person or agent MUST be able to install, configure, compose and use the capability from that document alone, without reading other documentation or private source. There is no fixed line limit: omit repetition, internal design and implementation history, but never omit information required for correct use. Its sections, in this order (mark presentation-specific sections not applicable for packages without screens):
+Every capability has a root `CONTRACT.md`, regardless of framework. It is the shortest complete public integration description. A consumer MUST be able to install, configure, compose and use the capability from that document alone, without private source or other documents. No fixed line limit applies. Exclude repetition, private design and history, not information needed for correct use.
+
+Use these sections in order; mark presentation sections not applicable where no screens exist:
 
 | Section | Holds |
 |---|---|
@@ -114,18 +104,9 @@ Detailed internal specifications stay under `docs/` for maintainers and do not d
 
 ## Adopting it
 
-Each capability implements the common contract and composition requirements in its own repository. Adopt declarative composition progressively during substantive artefact review; preserve existing supported direct composition and manifests until a compatible migration is approved. Establish the actual gaps in existing tooling and validate a representative composition before introducing a new package or universal schema. The separate development register and owner-specific plans determine implementation order; consumers adopt the accepted public surface through protected pull requests and verify integration against current development dependencies (ADR-0008).
+Each capability implements the common contract and composition requirements in its own repository. Apply declarative composition where applicable. Preserve supported direct composition and manifests until a compatible migration is approved. Establish the actual gaps in existing tooling and validate a representative composition before introducing a new package or universal schema. The separate development register and owner-specific plans determine implementation order; consumers adopt the accepted public surface through protected pull requests and verify integration against current development dependencies (ADR-0008).
 
 A suite's integration repository composes its members only after their independent public contracts are established. Capability-specific migration plans, metrics and implementation decisions stay with their owners.
-
-## What follows
-
-| Gains | Costs |
-|---|---|
-| Composing a capability is quick, cheap and predictable, for people and for agents | Stateful capabilities maintain their stores; every capability maintains appropriate test fakes and an example host |
-| One access decision and one caller resolver serve every capability | The shared shapes must be agreed before the pilot, and changing one touches every contract |
-| Applications hold product code, not plumbing | Consumer contracts require review for both completeness and unnecessary detail |
-| Combinations proven in the harness carry straight into applications | Breaking changes require immediate consumer integration and corrections |
 
 ## Guardrails
 
@@ -137,11 +118,15 @@ A suite's integration repository composes its members only after their independe
 - A minimal consumer integration or contract acceptance test MUST demonstrate that the contract is sufficient without reading the capability's other documents or private source; missing necessary information fails acceptance.
 - Public API changes update `CONTRACT.md` in the same change. Consumers receive that document alone as their documentation handover.
 
-## Installation architecture supplement (29 November 2026)
+<a id="installation-architecture-supplement-29-november-2026"></a>
+
+## Installation architecture
 
 Apply [Installation Architecture](../architecture/installation-architecture.md). Reusable first-start orchestration must use documented public contracts, retain the applicable capability-specific integration budget and avoid circular bootstrap dependencies. The host owns overall technical coordination, not other owners' authoritative state. No change to shared shapes or integration ceilings.
 
-## Mandatory dependencies and provider neutrality (29 November 2026)
+<a id="mandatory-dependencies-and-provider-neutrality-29-november-2026"></a>
+
+## Mandatory dependencies and provider neutrality
 
 The following requirements apply to all applicable artefacts; they do not create a shared persistence capability or change the shared port shapes, schema ownership or composition budget.
 

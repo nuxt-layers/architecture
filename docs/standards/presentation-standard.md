@@ -14,13 +14,13 @@ Every host application supplying a user interface MUST compose Theme Manager and
 
 Reusable presentation capabilities MUST use a shared design system built from semantic design tokens. Applications MUST NOT rely on scattered hard-coded presentation values.
 
-Where applicable, the presentation system MUST support semantic colour roles; typography and font preferences; spacing, sizing, density and radius tokens; responsive layouts; light, dark and high-contrast modes; operating-system preferences; user-selectable presentation preferences; and persistence through an appropriate settings contract.
+Where applicable, the presentation system MUST support semantic colour roles, typography and font preferences, and tokens for spacing, size, density and radius. Support responsive layouts, light/dark/high-contrast modes, OS preferences and user-selectable presentation preferences. Persist applicable choices through an appropriate settings contract.
 
 User customisation MUST NOT break mandatory accessibility requirements. Theme and preference implementations MUST constrain, validate, adjust or reject combinations when needed to preserve contrast, readability, visible focus, reflow and usable interaction.
 
 ## 2.1 Adaptive presentation and user experience
 
-**Owner-approved requirements (5 December 2026).** These refine the existing standard without changing ADR-0009 or ownership.
+The following requirements apply under ADR-0009.
 
 | ID | Normative requirement |
 |---|---|
@@ -39,13 +39,19 @@ User customisation MUST NOT break mandatory accessibility requirements. Theme an
 
 Prefer intrinsic sizing and container-aware layout; viewport rules alone cannot account for host navigation or embedded workspaces. Retain readable line lengths, semantic hierarchy, wrapping of long values, accessible names, predictable focus and localised content. Dense specialist tables may scroll within a labelled region when two-dimensional relationships require it; the page itself must reflow. Do not hide required information or actions at narrow widths. Inline expansion, contextual panels or dedicated views may be used as appropriate to the task; preserve a single authoritative workflow and explicit outcomes. Use Theme Manager's public semantic tokens, not a parallel palette or theme. Do not impose an identical visual template on distinct capabilities.
 
-The drawing repository and composed consumer MUST exercise representative widths (reference matrix: 320, 390, 768, 1024, 1440 and 1920 CSS pixels), portrait and landscape tablets, touch and keyboard operation, both colour modes and narrowed host containers. Verify actual reflow and target sizes, authorisation parity, focus movement, errors, cancellation and pending/uncertain outcomes; record manual usability and visual review separately from automated checks. Configuration is the first adaptive presentation reference implementation. Logging is the primary operational workspace composition reference (§2.2). Adopt these requirements in new or revised presentation work; do not reopen completed artefacts solely to impose an identical layout.
+The drawing repository and composed consumer MUST exercise representative widths (320, 390, 768, 1024, 1440 and 1920 CSS pixels), tablet orientations, touch and keyboard, both colour modes and narrow host containers.
+
+Verify reflow, target sizes, authorisation parity, focus, errors, cancellation and pending/uncertain outcomes. Record manual usability and visual review separately from automated checks. Use Configuration as the adaptive reference and Logging as the primary operational workspace reference (§2.2). Do not reopen completed artefacts solely to impose an identical layout.
 
 ### 2.2 Shared visual language
 
 Apply UX-05–12 through the [UI presentation patterns](../presentation/ui/presentation-record.md#shared-visual-language-owner-approved-6-december-2026). Visually distinguish passive classifications from actions, navigation, alerts and confirmed empty states. Use meaning-based public semantic tokens, explicit localised wording, and visible current-page and interaction states. Reuse shared UI primitives and verify composed contrast, responsive reflow and accessibility. No badge colour conveys authority or proves a business outcome. Owners retain domain meaning, routes and decisions; Theme Manager retains colour authority. Apply the guidance in new and revised interfaces.
 
-**Operational workspace reference (owner-approved 6 December 2026).** Use the Logging operational GUI (`nuxt-layers/logging`) at its current accepted revision as the primary reference for new or revised operational screens; Configuration, Clock and Message Queue are supporting references. Inspect the relevant actual presentation implementation rather than assume that adopting shared controls alone establishes consistency. Use a common rounded workspace surface, consistent heading hierarchy and spacing, icon-led section navigation with a neutral selected-state fill and bottom indicator, appropriately grouped toolbars, metrics, records and results. Use shared public UI workspace and navigation primitives where their semantics fit; a destination or document section uses a link with the appropriate current-location state, while in-place selection uses a native button with a suitable selected/pressed state. Do not style passive badges as controls. Keep host-owned protected actions in the appropriate workspace facility without transferring authority to the presenting component. Adapt composition to actual container width and task needs; this is not an identical layout mandate, a new dependency on Logging, or permission to reopen unrelated accepted screens. Compare composed light/dark and responsive presentation against the reference and obtain recorded manual owner approval as well as automated functional and accessibility evidence.
+**Operational workspace reference.** Use the current accepted Logging GUI as the primary reference; Configuration, Clock and Message Queue support it. Inspect actual presentation, not just shared controls.
+
+Use a rounded workspace, consistent headings and spacing, icon-led section navigation with neutral selected fill and bottom indicator. Group toolbars, metrics, records and results appropriately. Use shared UI primitives where they fit. Destinations or document sections use links with current-location state; in-place selections use buttons with suitable selected/pressed state. Passive badges are not controls.
+
+Place host-owned protected actions in the proper workspace without transferring authority to the presenter. Adapt to container width and task. The reference is not a fixed template, dependency on Logging or permission to reopen unrelated screens. Compare light/dark and responsive composition. Record owner visual approval and automated functional/accessibility evidence.
 
 ## 3. Internationalisation
 
@@ -61,7 +67,9 @@ Locale-aware routing and translated metadata SHOULD be supported where public co
 
 ### 3.1 Resource composition
 
-Under ADR-0011, artefacts MUST ship their own namespaced interface messages in `i18n/` and native user help in `help/` where applicable. The application build MUST discover and validate contributions from selected artefacts through public interfaces. Reject namespace collisions and invalid message parameters; detect missing keys, invalid overrides and unsupported locales. Apply explicit host overrides after source defaults. Use a deterministic approved locale fallback and preserve plural and parameter semantics. Consumers MUST NOT copy or register individual messages. Help and internationalisation remain independent. Application composition owns message resource aggregation through its reusable framework integration and the common declaration convention in the Composition Standard; the selected i18n library supplies assembly and formatting. UI owns generic optional presentation slots and lifecycle markers, not Help resolution. Localisation owns translation workflows, not routine catalogue assembly. Help owns its own messages only. Do not require a new service, Help, Localisation or manual host catalogue merging for ordinary internationalisation.
+Under ADR-0011, sources MUST supply applicable namespaced interface messages in `i18n/` and native help in `help/`. The build MUST discover and validate selected contributions through public interfaces. Reject namespace collisions and invalid parameters. Detect missing keys, invalid overrides and unsupported locales. Apply host overrides after source defaults. Use deterministic approved fallback and preserve plural and parameter semantics.
+
+Consumers MUST NOT copy or register individual messages. Help and internationalisation are independent. Application composition aggregates messages through the Composition Standard's public convention. The selected i18n library supplies assembly and formatting. UI supplies generic slots and lifecycle markers; Help resolves help and owns its own messages. Localisation owns translation workflows, not routine catalogue assembly. Ordinary internationalisation requires no new service, Help, Localisation or manual catalogue merge.
 
 Help content MUST use stable source-scoped identifiers, approved locale variants and release-compatible instructions. The Help artefact defines the resource contract, safe resolution and delivery; sources own content accuracy. Apply WCAG 2.2 criterion 3.3.5 to Help in addition to the AA baseline. Essential labels, instructions and error correction MUST remain available without Help. Restricted resources MUST NOT enter public client bundles.
 

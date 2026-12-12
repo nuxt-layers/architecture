@@ -46,7 +46,7 @@ Presentation meets WCAG 2.2 AA as a minimum, supports internationalisation even 
 
 Apply the [Security Standard](security-standard.md) for assurance floors, the security programme, layered controls, secure development, digital identity and risk treatment. Cost must not silently weaken a required control.
 
-Privacy follows data protection by design: storage and access technologies, telemetry and third-party integrations are classified by purpose, never introduced implicitly ([Privacy Architecture](privacy-standard.md)).
+Privacy follows data protection by design: storage and access technologies, telemetry and third-party integrations are classified by purpose, never introduced implicitly ([Privacy Standard](privacy-standard.md)).
 
 ## 6. Change
 

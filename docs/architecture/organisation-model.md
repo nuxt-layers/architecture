@@ -1,6 +1,6 @@
 # Organisation Model — Architecture
 
-**Status:** Owner-approved non-normative conceptual model OM-D01–OM-D06; governing decisions and standards prevail. No independent implementation is authorised.  
+**Status:** Approved non-normative conceptual model OM-D01–OM-D06. Governing decisions and standards prevail; no independent implementation is authorised.  
 **Classification:** Architecture / organisational archetype model (CLS-05). No independent package, service or database is approved. A future definition-owning capability requires a separate evidence-based classification decision.  
 **Authority:** Accepted ADRs and the [Capability Standard](../standards/capability-standard.md) prevail.
 
@@ -8,12 +8,14 @@
 
 Define and validate **reusable organisational archetypes**: company, club, committee, department, office, business and domain-specific variants. Definitions describe typed fields, **position types**, **non-authoritative relationship types**, requested capability/role profiles and proposed configuration defaults. Their meaning, permitted structures and version history can be reused without coupling to Nuxt or a database.
 
-**Classification gate (OM-D01):** Static validation is a stateless schema library responsibility. An organisation's approved archetype selection and overrides are **Configuration-owned**; host application composition provides feature wiring and navigation. Promote a distinct Model definition-owner only if several independent consumers demonstrably need one governed catalogue with authoring, approval, immutable publication, effective-time resolution, compatibility and migration history that existing owners cannot supply. This is a future **evidence and classification gate**, not approval of a standalone capability. The current artefact remains architecture. Prefer a modular monolith and the smallest integration surface.
+**Classification (OM-D01):** A stateless schema library validates definitions. Configuration owns approved archetype selections and overrides (OM-D04). The host composes features and navigation.
+
+A separate definition owner requires evidence that several independent consumers need a governed catalogue which existing owners cannot provide. Its scope would include authoring, approval, immutable publication, effective-time resolution, compatibility and migration history. This model does not approve a new capability. Prefer a modular monolith and a small integration surface.
 
 | Definition semantics conditionally owned by Model | Facts and decisions that Model **never** owns |
 |---|---|
 | Namespaced archetype IDs, fields/constraints, definition versions, provenance and compatibility | **Identity:** tenant/group IDs, group tree, actual memberships, standing and digital ownership |
-| Position/relationship **types** and validation of allowed shapes | Actual appointments, reporting chains, service relationships, real directors or legal entities — the relevant existing governance/domain owner, not an invented Model register |
+| Position/relationship **types** and validation of allowed shapes (OM-D03) | Actual appointments, reporting chains, service relationships, real directors or legal entities — the relevant existing governance/domain owner, not an invented Model register |
 | **Suggested** roles, feature selection and default settings | **Authorisation:** grants/access decisions; **Subscription:** commercial entitlements; **Configuration:** applied selections/settings; **host:** provisioning, enablement and routes |
 | Definition publication/retirement events **only if** Model becomes their durable owner | **Workflow:** approval process; **Audit:** evidence custody; **Metadata:** domain vocabulary/ontology; **Publisher:** human-readable policies/publications; **Legal Compliance/Verification:** qualified legal status |
 
@@ -21,17 +23,27 @@ Define and validate **reusable organisational archetypes**: company, club, commi
 
 ## Native behaviour, versions and lifecycle
 
-If a distinct catalogue is justified, its conceptual information is: `ArchetypeDefinition` (namespace/id, fields and constraints), `Revision` (immutable version/digest, approval/source, effective interval and status), `PositionType`, `RelationshipType` (typed endpoints/direction; expressly **not** an access grant), `SelectionProposal` (suggestions only), and `MigrationDescriptor` (compatibility, affected references and owner actions). These are **business-level values**, not fixed storage types.
+If an independent catalogue is approved, it uses the following conceptual values, not fixed storage types:
 
-**Lifecycle (OM-D02):** draft → validated → awaiting approval where required → published/effective → superseded/retired; rejected/withdrawn drafts remain distinct. Published revisions are immutable, historically resolvable where lawful and versioned by effectivity through Clock. Compare changes for breaking compatibility; a new revision **never silently updates an applied selection**. Migration needs impact preview, proper authorisation, owner sign-off, expected revision, idempotency and recovery. Retiring a referenced version cannot erase its authorised history.
+- `ArchetypeDefinition`: namespace, ID, fields and constraints.
+- `Revision`: immutable version/digest, approval, source, effective interval and status.
+- `PositionType` and `RelationshipType`: types and directed endpoints, not access grants.
+- `SelectionProposal`: suggestions only.
+- `MigrationDescriptor`: compatibility, affected references and owner actions.
 
-**Minimum services:** schema validation (always); type and reference checks; version/compatibility assessment; safe definition lookup/export; and, *only after the classification gate passes*, guarded draft management, publication/retirement, reconciliation and provenance-preserving committed change events. Unknown schema/dialect, untrusted actor/scope, conflicting revisions, invalid or stale approval, unsupported migration and uncertain provider outcomes must fail with explicit safe results. Missing optional UI/Reporting/Metadata must not interrupt core validation.
+**Lifecycle (OM-D02):** Draft → validated → awaiting approval (where required) → published/effective → superseded/retired. Rejected and withdrawn drafts are distinct states. Published revisions are immutable and historically resolvable where lawful. Clock supplies effective-time semantics.
 
-**Provider/infrastructure mode:** no third-party provider is essential. Treat imported catalogues as untrusted, versioned data with verified provenance, licensing, withdrawal, compatibility and exit/export paths. Use existing platform persistence, Clock and event ports; a PostgreSQL-backed Model store and its transactional outbox are **conditional** on independently owned durable publication. Neither a new graph database nor queue/search engine is required.
+Assess breaking changes. Never update an applied selection silently. Migration requires an impact preview, authorisation, owner sign-off, expected revision, idempotency and recovery. Retiring a referenced version cannot erase its authorised history.
+
+**Minimum functionality:** Always provide schema, type and reference validation, compatibility checks and safe definition lookup/export. Guarded draft management, publication, retirement, reconciliation and committed events require approval of an independent definition owner.
+
+Reject unsupported schemas or dialects, untrusted actors/scopes, revision conflicts, invalid or stale approval and unsupported migration. Qualify uncertain provider outcomes. Optional UI, Reporting or Metadata must not block core validation.
+
+**Providers:** No third-party provider is essential. Treat imported catalogues as untrusted, versioned data. Verify provenance, licensing, withdrawal, compatibility and export options. Apply the [Persistence model](persistence.md), Clock and public event ports where needed. A PostgreSQL store and transactional outbox require independently owned durable publication. No separate graph, queue or search engine is required.
 
 ## Approved idealised public input contract
 
-These **eight logical inputs are the planned business contract**, not shipped routes, functions or `CONTRACT.md` exports. Sources must supply trusted evidence where required; merely receiving an event is not authorisation.
+The eight logical inputs describe the model, not implemented APIs. Durable operations apply only if the independent owner is approved. Sources supply trusted evidence where required; an event alone grants no permission.
 
 | ID | Incoming information / source | Validation and absence behaviour |
 |---|---|---|
@@ -56,7 +68,9 @@ These **eight logical inputs are the planned business contract**, not shipped ro
 | **OM-O06** Committed lifecycle facts → subscribers/Audit/Reporting | Published/superseded/retired definition events, source revision, provenance, tenant scope; **only if Model owns the durable commit/outbox** |
 | **OM-O07** Inventory/history/export → authorised consumers | Scope-limited definitions, immutable revisions and lineage with completeness, freshness and disclosure rules; **not** foreign tenant data |
 
-**Interaction guarantees:** Commands are server-authorised, revision-conditional, idempotent and explicit about uncertain completion. Queries enforce scope, effective time, provenance, version, freshness and completeness; invisible records are not asserted absent. Events follow committed source-owned changes, through the owner's outbox and Message Queue transport; delivery can be delayed, repeated or out of order. Consumers deduplicate and recheck permissions; no exactly-once cross-system guarantee. If Model remains a library/composition, it has **no Model-owned durable publication commands/events**.
+**Interaction guarantees:** Commands require server authorisation, expected revisions and idempotency. Report uncertain completion explicitly. Queries enforce scope and effective time, with provenance, version, freshness and completeness. Do not assert that invisible records are absent.
+
+Publish committed changes through the source owner's outbox and Message Queue. Delivery may be delayed, repeated or out of order. Consumers deduplicate and recheck permissions. There is no cross-system exactly-once guarantee. A library or composition has no Model-owned durable publication commands or events.
 
 Carry tenant/group reference, caller/assurance, owner resource, source version/digest, applicable policy and Clock time, expected revision, correlation/idempotency and provider evidence **only where relevant**; no universal envelope. Never expose private database or SDK types. Breaking public changes require contract/version compatibility review.
 
@@ -82,7 +96,9 @@ These are **public-interface relationships**, not necessarily imports, Nuxt `ext
 
 **Operation-specific requirements:** Pure schema validation requires no live IAM, Subscription or database. Protected publication/binding requires Identity context, Authentication assurance, Authorisation and Configuration as applicable. Commercial features need independent Subscription/host facts. Workflow is conditional on governed approvals; legal/privacy/verification constraints apply to the particular jurisdiction/operation. Reporting, GUI and ordinary technical diagnostics remain optional. If Model definition metadata is absent, the Console hides or marks only the dependent archetype view unavailable; it must never invent organisational rights, feature enablement or a substitute group state. Mandatory risk-based Audit evidence may require an operation to hold/fail closed when its receipt guarantee is unavailable. Unknown mandatory input never silently becomes permission.
 
-**Separate outcomes:** Model owns business error meanings, revision and recovery truth. Error Normalisation only maps errors; its retry advice never initiates retries. Logging receipt proves diagnostic intake only; Audit receipt proves qualified evidence acceptance only; Reporting output is derived and cannot rewrite source facts. If Configuration owns the actual selection change, **Configuration** emits its source events and evidence; Model must not invent a publication success. Reporting absence or sink outages do not invalidate otherwise completed Model operations. Preserve tenant isolation, minimised disclosure, revisions, uncertainty and deduplication across all four.
+**Separate outcomes:** The actual owner defines errors, revisions and recovery outcomes. Error Normalisation maps errors; retry advice does not initiate retries. Logging receipts confirm diagnostic intake, not Audit custody. Audit receipts confirm qualified evidence acceptance. Reporting derives results without changing source facts.
+
+Configuration emits events and evidence for its own selection changes. No other owner may claim publication success. Reporting and optional sink failures do not invalidate completed source operations. Apply isolation, minimised disclosure, revision checks, uncertainty and deduplication.
 
 ## Security, policy, privacy and resilience
 
@@ -117,13 +133,13 @@ Use source revisions and effective dates for reproducibility, bounded retries, i
 | [uuid](../../RESOURCES.md#uuid), [Graphology](../../RESOURCES.md#graphology) | MIT | Optional IDs (reuse platform UUID service first) and **in-memory** structural/graph checks; no shadow group graph |
 | [PostgreSQL](../../RESOURCES.md#postgresql) + [node-postgres](../../RESOURCES.md#node-postgres--pg), optionally [Drizzle ORM](../../RESOURCES.md#drizzle-orm) | PostgreSQL licence + MIT; Drizzle Apache-2.0 | **Only** after a justified durable definition lifecycle; use existing Persistence/Infrastructure boundaries |
 
-**Minimal approach:** Ajv for JSON schemas; optionally TypeBox and format validation. Use existing platform Clock, UUID, Persistence, IAM and Audit functions. Do not introduce Neo4j, Redis, Elasticsearch, another search/graph/cache server, an unrelated policy engine, or a dedicated workflow engine. Open-source availability, upstream activity, exact version, all transitive licences, notices, SBOM, security advisories and Node/TypeScript compatibility require verification **at adoption**; this shortlist is not a completed dependency audit. No untrusted remote schema fetch or arbitrary executable extension.
+**Technology:** Prefer Ajv for JSON Schema validation; TypeBox and format validation are optional. Use public Clock, UUID, IAM and Audit contracts and apply the Persistence model where needed. Do not introduce an additional graph, search, cache, policy or workflow engine without approved need. Verify upstream maintenance, exact versions, all licences, notices, SBOM, security advisories and Node/TypeScript compatibility before adoption. Prohibit untrusted remote schema fetches and arbitrary executable extensions.
 
 ## Optional GUI and host presentation
 
 **Approved OM-D05: headless by default; only an optional authorised definition-administration interface.** Organisation Console remains the presentation for **actual** organisations, memberships, settings, services and governance. Do not create a second organisation-management dashboard.
 
-**Verified reference pattern:** `nuxt-layers-test/application-test-template` on `master` provides `/`, `/admin`, responsive/collapsible/mobile **Capabilities** sidebar, Theme Manager at `/theme-manager`, branded top bar, Theme Manager Appearance controls and a **Not signed in** placeholder. Its `nuxt.config.ts` uses `extends: ['@nuxt-layers/theme-manager']` and `themeManager.mode: 'test'`. This is a **local-only, unauthenticated test mode**, never a production authorisation pattern. Derived hosts configure their own navigation and acceptance; Theme Manager's [root contract](../../RESOURCES.md#theme-manager--contractmd) describes semantic styling and known ADR-0012 gaps.
+**Reference consumer:** Use the current accepted application test template for the shared shell, navigation and Theme Manager integration. A local unauthenticated presentation fixture cannot prove protected operation or be used in production. Apply the [Composition Standard](../standards/composition-standard.md#acceptance) and the [Presentation Standard](../standards/presentation-standard.md) to the actual independent consumer.
 
 | Optional screen / illustrative host route | Purpose and conceptual interface |
 |---|---|
@@ -136,7 +152,9 @@ Use source revisions and effective dates for reproducibility, bounded retries, i
 | Migration impact `/:id/migration` | **Conditional** preview and owner-controlled migration; OM-I08/O02/O05 |
 | Export/history (detail action) | Scoped export/provenance; OM-O07, no mandatory separate page |
 
-**Host integration:** Add an optional, labelled `Organisation Models` sidebar item under **Capabilities**, beside Theme Manager; link to its dashboard. Host owns paths, route guards, branding, context, navigation, feature availability and theming assembly. Future separately packaged Nuxt presentation must publish route disable/override, presentation entry points, permissions and headless behaviour in its own `CONTRACT.md`; meet ADR-0012's **one composition operation and ≤50 lines** host integration. A schema-library/Configuration implementation can instead use a **host-rendered** editor with the same public validation outcomes; hide unsupported publish/migration actions rather than simulate them.
+**Host integration:** An optional Organisation Models entry under Capabilities links to its dashboard. The host controls routes, guards, branding, context, navigation, feature selection and theme integration. A reusable Nuxt presentation must declare public entry points, route disabling/override, permissions and headless behaviour in its own `CONTRACT.md`. Apply ADR-0012's one composition operation and 50-line integration ceiling.
+
+A schema library or Configuration may instead support a host-rendered editor using the same validation outcomes. Hide unsupported publication or migration actions; do not simulate them.
 
 **Accessibility and safety:** WCAG 2.2 AA, keyboard/reader-friendly forms and structural diffs, responsive layout, reduced motion, Theme Manager semantic styling (no second theme engine), i18n-ready en-GB messages. Server-side checks for each distinct read/create/edit/approve/publish/retire/migrate/export action, assurance and separation of duties. Clear empty/loading/denied/stale/conflict/unavailable/unknown states; safe error messages, unsaved-draft warnings, retry/reconciliation and tenant-switch cache invalidation. No secrets in client storage; document any added browser persistence in its owner STORAGE-REGISTER.
 
@@ -158,15 +176,15 @@ Use source revisions and effective dates for reproducibility, bounded retries, i
 | Host sidebar/edit/screens in local test template | Correct guarded dashboard, accessible navigation, Theme Manager styling, per-action denial and responsive states; production IAM cannot use local unauthenticated test mode |
 | Attempt to create real reporting link, appointment, legal officer or access grant | Unsupported by Model; refer to authoritative governance/domain owner |
 
-**Independent challenge:** The proposed design does not justify separate storage or a second IAM/metadata/permissions/organisation registry. Relationships with Configuration, host, Console, Workflow and other services remain directional and public. Risk controls, event commitment, reporting and GUI do not introduce private access or a package cycle. Conceptual acceptance is **not** test evidence.
+The model does not approve separate storage or a second IAM, metadata, permission or organisation registry. All cooperation uses public contracts; risk controls, events, reporting and GUI must preserve ownership and avoid dependency cycles.
 
-## Approved decisions, open gates and handover
+<a id="approved-decisions-open-gates-and-handover"></a>
 
-**Owner-approved 22 November 2026:** **OM-D01** provisional Platform boundary/no default new service; **OM-D02** immutable definition revisions, effective-time compatibility and separately approved migration; **OM-D03** Model owns type definitions, **not** real posts or reporting chains; **OM-D04** Configuration owns applied archetype selections; **OM-D05** headless core and optional restricted editor, with everyday organisation management in Organisation Console; **OM-D06** durable lifecycle events **only** for state genuinely owned by Model. Standards, open-source evaluation, reciprocal error/Logging/Audit/Reporting boundaries and representative GUI pattern refine those approved principles.
+## Conditional implementation and acceptance
 
-**Resolved conceptual authority:** No further owner decision is needed for those six choices. **Conditional future engineering gate:** evidence that multiple consumers need an independent versioned publication catalogue; identify an existing governance/domain owner for any actual appointments *before* expanding those records. Neither is permission to invent a new capability.
+OM-D01–OM-D06 govern this model: conditional classification, immutable versions, type-definition ownership, Configuration-owned selections, headless validation with optional restricted editing, and durable events only for source-owned committed state.
 
-**Conditional implementation acceptance:** If a separate implementation is authorised, publish its root `CONTRACT.md` and establish contract compatibility, independent composition under ADR-0012, eligible dependencies/licences, threat model, schema safety, tenant isolation, migration and applicable WCAG/i18n conformance. No separate service, package or implementation claim follows from the model.
+An independent definition catalogue requires evidence of reuse across consumers and separate classification approval. Establish the owner of real appointments and reporting chains before extending the model. If implementation is authorised, apply the Artefact Definition and Composition, Engineering, Security and Presentation Standards, including independent consumption and acceptance. No independent package, service or database is implied.
 
 ## Architectural relationships
 

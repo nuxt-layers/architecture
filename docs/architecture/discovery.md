@@ -12,15 +12,23 @@ The [Artefact Definition](../artefact-definition.md) owns descriptor profiles, c
 
 ## Application discovery (CD-01–08)
 
-Generate a read-only application-owned inventory at build/composition time from explicitly selected trusted package instances, versioned public implementation metadata and checked host declarations. Apply [ADR-0012 §2b](../decisions/ADR-0012-trivial-composition.md#2b-declarative-composition) and the [Composition Standard](../standards/composition-standard.md#declarative-artefact-composition). This inventory supports deterministic assembly; no separate persistent registry capability, runtime scan of repositories or package installation. Validate identifiers, duplicate contributions, supported versions, required providers, optional absence, and combined directed acyclic dependencies under ADR-0016. Service dependencies and Nuxt extends are separate edges; declarative specialisation counts where it creates actual dependencies. Events, typed resource references and composition alone do not imply reverse code dependencies. An actual imported contract still counts.
+At build or composition time, generate a read-only, application-owned inventory. Use explicitly selected trusted package instances, versioned public metadata and validated host declarations. Apply [ADR-0012 §2b](../decisions/ADR-0012-trivial-composition.md#2b-declarative-composition) and the [Composition Standard](../standards/composition-standard.md#declarative-artefact-composition).
 
-Record defined, available, installed, selected/composed, configured/initialised, operational, enabled and authorised independently; public/restricted resource publication is another dimension. Owner-provided scoped health with observation time establishes readiness, not installation. Evaluate permission per actor/action/tenant/resource/assurance at request time; no global authorised flag. Identity may operate refusal-only when providers are absent; Publisher owns registered document types, schema and allowed actions; Configuration owns declarations and effective values; external connector installation does not establish a tenant connection. Runtime archetype activation and publication remain with owners.
+Validate IDs, contribution uniqueness, supported versions, required providers and optional absence modes. Check the combined acyclic dependency graph under ADR-0016. Service dependencies and Nuxt extension are distinct edges. Count specialisation where it creates actual dependencies. Events, resource references and assembly alone create no reverse dependency; actual imported contracts count. Do not introduce a persistent registry, repository scan or package installer.
 
-Discovery itself reads and validates metadata; it cannot install code, execute untrusted declarations, reveal secrets/private exports or grant permissions. Reusable composition tooling may register explicitly enabled public routes, navigation and other declared contributions after validation under host policy; discovery alone never exposes a route. Host owns navigation and placement; permission checks remain server-side. Optional authenticated diagnostics expose only redacted scoped metadata. Generate/hash once per build/deployment where possible; invalidate on deployment changes, reuse authorised request-scoped feature queries and SSR hydration without global user state or repeated menu network calls. Support headless/offline/non-Nuxt use without a new hosting service.
+Record these states independently: defined, available, installed, selected/composed, configured/initialised, operational, enabled and authorised. Public or restricted resource publication is a separate dimension. Scoped owner health with observation time establishes readiness; installation alone does not.
+
+Evaluate permissions for each actor, action, tenant, resource and assurance at request time. Do not use a global authorised flag. Identity may operate in refusal-only mode when providers are absent. Publisher owns registered document types, schemas and allowed actions. Configuration owns declarations and effective values. Connector installation does not establish a tenant connection. Actual owners control archetype activation and publication.
+
+Discovery reads and validates metadata. It cannot install code, execute untrusted declarations, expose secrets/private exports or grant access. Reusable composition tooling may register explicitly enabled public contributions after validation. The host controls navigation and placement; server-side permission checks remain mandatory.
+
+Restrict authenticated diagnostics to redacted scoped metadata. Generate and hash the inventory once per build/deployment where possible; invalidate it on deployment change. Reuse authorised request-scoped feature queries and SSR hydration. Do not use global user state or repeated menu network calls. Support headless, offline and non-Nuxt consumption without a new service.
 
 ### Assembly inventory
 
-Derive a checked composition plan from the inventory: selected instances/releases, public contract versions and entry points, resolved required and optional bindings, enabled features, scoped resource references, contribution identifiers and dependency-safe lifecycle order. Record unresolved requirements and optional absence explicitly; do not include secret values, protected resource contents or per-user decisions in public inventory output. Keep the plan distinct from actual readiness and runtime authorisation. Use the plan to drive the common composition mechanism; domain and provider behaviour remains with the owners. No reverse dependency arises merely from resource contribution or host assembly; preserve actual contract and extension dependencies and validate their cycles under ADR-0016.
+Derive a checked composition plan from the inventory. Include selected instances/releases, public contract versions and entry points, required and optional bindings, enabled features, scoped resource references, contribution IDs and lifecycle order. Record unresolved requirements and optional absence explicitly. Do not publish secrets, protected resource contents or per-user decisions.
+
+The plan drives reusable assembly; actual readiness and runtime authorisation remain distinct. Domain and provider behaviour belongs to the owners. Resource contribution and host assembly create no reverse dependency by themselves. Validate actual contract and extension dependencies under ADR-0016.
 
 ## Acceptance
 
@@ -36,7 +44,7 @@ Discovery requirements CD-01–08 apply in the approved scope; the adopted conce
 
 ## FAC-10 — Conceptual dependency evidence and validation
 
-The catalogue and generated index identify the current conceptual graph; use the owning descriptors and public contracts rather than a manually maintained subset of historical implementation edges. Direction is consumer → provider. Conceptual relationships are not an implementation dependency lockfile or proof of an acyclic selected host. Validate the actual selected contract, package and extension graph under ADR-0016 and the Composition Standard.
+The catalogue and generated index identify the current conceptual graph; use the owning descriptors and public contracts. Direction is consumer → provider. Conceptual relationships are not an implementation dependency lockfile or proof of an acyclic selected host. Validate the actual selected contract, package and extension graph under ADR-0016 and the Composition Standard.
 
 ### Host-bound operation dependencies
 
@@ -53,7 +61,7 @@ The host declares and validates selected providers for each operation: trusted c
 | Process, Workflow, Task, Project, Scheduler, Message Queue | Source business decision, approval evidence, accountable work, timed attempt and transport acknowledgement; no completion inference |
 | Privacy, Legal Compliance, Audit, Logging, Observability, Reporting | Qualified rules/rights and independent evidence/diagnostics/analytics; no synchronous universal interception or private stores |
 | Presentation and compositions | Host-selected source public contracts; no reverse mandatory dependency from headless owner to UI; no automatic privileged routes |
-| Libraries and adapters | Pure input/output contracts and provider-specific ports; no domain state acquisition or reverse mandatory imports |
+| Libraries and adapters | Direct stateless library contracts or declared provider-specific ports and lifecycle as applicable; no transfer of source domain authority or reverse mandatory imports |
 
 ### Runtime cycles and acceptance
 

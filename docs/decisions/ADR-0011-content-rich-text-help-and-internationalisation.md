@@ -1,21 +1,8 @@
 # ADR-0011 — Content, Rich Text, Help and Internationalisation
 
 **Status:** Accepted  
-**Date:** 2026-10-21  
-**Amended:** 2026-10-21: plain text is not rich text; `rich-text` is a library, not a layer; the editor is used only where formatting is allowed  
-**Amended and accepted:** 2026-10-22: `ui` draws safe trees; wording keys placed; Profile and Configuration adopt it in their headless releases  
-**Amended:** 2026-10-26: in line with the amended ADR-0009 (layers keep their screens) and content-editor's design  
-**Amended:** 2026-11-13: capability responsibility is separate from implementation and deployment
 
-> **In short:** every piece of copy is data. Plain text is an ordinary string in an ordinary form control. Formatted text is written in one shared format, checked by the layer that stores it, and edited, where a screen wants it, through one editor that offers exactly what the field allows.
-
-**Amended:** 2026-12-09: artefact-owned help and internationalisation resources
-
-## Why
-
-Copy appears everywhere: published articles, a person's bio, a site's notices, a button's label. If each layer chose its own format and safety rules, the same text would behave differently in each place, and one weak spot would put every reader at risk. Copy written into code cannot be changed without a code change.
-
-Most copy needs no formatting at all. A name or a label is a string, and a standard input edits it perfectly well. Only text that carries formatting, such as emphasis, links, lists or tables, needs a shared format and an editor.
+> **Summary:** every piece of copy is data. Plain text is an ordinary string in an ordinary form control. Formatted text is written in one shared format, checked by the layer that stores it, and edited, where a screen wants it, through one editor that offers exactly what the field allows.
 
 ## The decision
 
@@ -86,11 +73,13 @@ Use separate repository directories where applicable:
 | `/help/` | Artefact-owned user help, metadata and language variants |
 | `/i18n/` | Artefact-owned interface message catalogues and translations |
 
-Distribute applicable resources with the corresponding artefact release. The consuming build discovers and validates resources from explicitly composed artefacts through documented public contribution interfaces. Aggregate them logically into generated application resources; do not copy or merge source directories, scan unrelated installed packages, or require consumers to register individual topics or messages. The host may contribute its own resources under the same rules. Reject ambiguous identities and unauthorised namespace collisions. Compatible artefact upgrades must not require consumer source changes.
+Distribute resources with their artefact release. The consuming build discovers explicitly composed artefacts through public contribution interfaces. Validate and logically aggregate resources into generated application resources. Do not copy source directories, scan unrelated packages or require manual topic/message registration. Hosts may contribute their own resources under the same rules. Reject ambiguous identities and unauthorised namespace collisions. Compatible upgrades need no consumer source changes.
 
 ### 10. Language and identity
 
-Each source owns stable, namespaced help identifiers and message keys. A topic retains its identity across translations. Use BCP 47 language tags and the governing Presentation Standard for locale-aware formatting. The host supplies the effective locale and approved fallback policy; Help and message resolution use it without maintaining competing preferences. Fallback must be deterministic, use compatible approved resources and identify the actual language of help content. Validate message parameters and translation coverage; detect missing keys and reject invalid overrides. The host may explicitly override interface wording under section 6, but another artefact must not silently replace a source's resources.
+Each source owns stable, namespaced help identifiers and message keys. Topics retain identity across translations. Use BCP 47 language tags and the Presentation Standard's formatting rules. Hosts supply the effective locale and approved fallback; Help and message resolution use them without competing preferences.
+
+Use deterministic fallback to compatible approved resources; identify the actual help language. Validate parameters and translation coverage. Detect missing keys and reject invalid overrides. The host may explicitly override interface wording under section 6. Other artefacts must not silently replace source resources.
 
 ### 11. Safe, independent delivery
 
@@ -100,24 +89,7 @@ Help and internationalisation are independent: neither requires the other. Both 
 
 ## Adopting it
 
-| Layer | Adopts it |
-|---|---|
-| `rich-text` | Created from the publisher's existing dialect, with the three profiles added |
-| `publisher` | Uses `rich-text` for formatted fields; removes its own dialect as part of the development integration |
-| `content-editor` | Built on `ui` and `rich-text` as a presentation layer ([ADR-0009](ADR-0009-headless-capability-layers.md)) |
-| Profile and Configuration | Migrate formatted fields to `rich-text` through a reviewed contract change and immediate consumer integration; plain fields stay as they are |
-| Others | Adopt `rich-text` for formatted fields through normal development changes and affected-consumer acceptance testing |
-
-Apply the resource conventions to new or revised artefacts where relevant. The Presentation and Nuxt Layer Standards define detailed composition and validation requirements; Help's conceptual design defines its public contribution and resolution boundaries. Existing artefacts migrate through their normal reviewed development changes.
-
-## What follows
-
-| Gains | Costs |
-|---|---|
-| Formatted text behaves and is protected the same everywhere | Every capability with formatted fields depends on one library, so cross-repository compatibility must be tested |
-| Plain fields stay simple: a string and a standard control | Each field must be classed as plain or formatted, and a profile chosen for the formatted ones |
-| Content changes without a code change | Interface wording needs translation resources the application can edit |
-| One editor to learn, build and test, used only where it earns its place | `content-editor` must serve a caption and an article equally well |
+`rich-text` owns the shared format and profiles; Publisher uses it for formatted fields, and Content Editor uses it with `ui`. Profile, Configuration and other artefacts use the same library for formatted fields; plain text remains plain. Apply resource conventions and reviewed compatibility changes under ADR-0008, the Presentation and Nuxt Layer Standards and the Help conceptual design.
 
 ## Guardrails
 

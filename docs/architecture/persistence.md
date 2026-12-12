@@ -1,6 +1,6 @@
 # Persistence — approved architectural boundary
 
-**Status:** Approved conceptual architecture (PERS-01–03 and subsequent refinements). Persistence is a cross-capability responsibility, not an independent capability, service, library or GUI. Each data-owning artefact publishes its own public contract.
+**Status:** Approved conceptual architecture (PERS-01–03). Persistence is a cross-capability responsibility, not an independent capability, service, library or GUI. Each data-owning artefact publishes its own public contract.
 
 **Governing authority:** [ADR-0002](../decisions/ADR-0002-composition-supplied-persistence-and-capability-owned-schemas.md), [ADR-0006](../decisions/ADR-0006-polyglot-persistence-and-data-store-security.md), ADR-0012, ADR-0015, the Capability Standard and the Security Standard govern this model.
 
@@ -12,7 +12,7 @@ Persistence is the practice of retaining and recovering capability-owned informa
 |---|---|
 | **PERS-01 — classification** | No standalone Persistence capability or public contract. Each stateful capability owns its authoritative data, schema, migrations, transactions, indexes, store port, outbox, lifecycle, retention, erasure and storage register. |
 | **PERS-02 — operations** | The host/Infrastructure provides validated resources, connections, credentials, TLS, region, deployment and recovery. Optional administrative screens belong to Infrastructure, not Persistence. |
-| **PERS-03 — documentation** | Retire `docs/capabilities/persistence/capability-record.md`; maintain this reference under `docs/architecture/`. Neither working nor governing capability catalogue lists Persistence. |
+| **PERS-03 — documentation** | Persistence is documented under `docs/architecture/`, not in the software artefact catalogue. |
 | **Supplementary safeguards** | Tenant isolation, server-side authorisation, least privilege, fail-closed absent resources, recoverable migrations, verified restores, source authority, provider-neutral ports and capability-owned durable outboxes. |
 
 Each piece of information has **one authoritative owner and system of record**; caches, indexes and replicas are derived, rebuildable, scope-filtered and subject to retention, revocation, legal holds and erasure. Where PostgreSQL is used, give each owner its own schema and migrations, restricted roles and relevant row-level security; no direct cross-owner schema access or shared foreign keys. Other stores must preserve equivalent isolation and ownership.
@@ -54,7 +54,7 @@ These are **directional information exchanges**, not mandatory package imports.
 
 ### Error Normalisation, Logging, Audit and Reporting
 
-The [Error Normalisation library contract](../libraries/error-normalisation/stateless-library-record.md#conceptual-public-contract-inputs-and-outputs) is **approved conceptually**, not verified as a shipped package root `CONTRACT.md`. Logging is conceptually approved, while Audit and Reporting interfaces cited here are conceptual and subject to their own reviews. None consumes an imaginary Persistence API.
+Use the [Error Normalisation conceptual design](../libraries/error-normalisation/stateless-library-record.md) and the canonical Logging, Audit and Reporting designs. Consume actual public interfaces through their owning `CONTRACT.md`. None requires a shared Persistence API.
 
 | Recipient | Source/host supplies (input) | Recipient returns (output) | Limit |
 |---|---|---|---|
@@ -67,15 +67,17 @@ A provider timeout may be classified and logged, with a separately qualifying Au
 
 ## Security, privacy, provider and recovery controls
 
-- **Security:** OWASP ASVS 5 Level 2 baseline (Level 3 for critical flows), per-owner database roles, encrypted connections and backups, strong secret/key custody, least privilege, prevention of tenant/group inference and server-side checks on each protected read and write. Use non-bypass PostgreSQL row-level security and transaction-local tenant context where appropriate; never rely on an unsanitised client-supplied tenant label.
+- **Security:** Apply ASVS 5 Level 2 and applicable Level 3 controls for critical flows. Use per-owner database roles, encrypted connections and backups, protected secrets and keys, and least privilege. Prevent tenant/group inference and authorise every protected read or write on the server. Where appropriate, use non-bypass PostgreSQL row security and transaction-local tenant context. Never trust an unsanitised client-supplied tenant label.
 - **Privacy:** privacy-by-design, lawful purpose, scoped retention, holds and erasure across derived copies/backups under assessed effective policy. Privacy/Legal Compliance own legal interpretation; technical architecture alone is not certification or GDPR compliance. Authentication retains its approved credential-ID exception.
 - **Provider neutrality:** PostgreSQL is the default relational store, but justified polyglot storage is permitted. The host may share a cluster while keeping private schemas or deploy independent databases. No proprietary SaaS, platform-wide ORM, direct vendor SDK in owner public contracts or automatic extra datastore is required.
 - **Deployment:** owner declares requirements → host provisions validated least-privilege resources/region → approved rollout applies owner-authored migrations → schema/tenant/isolation/readiness checks → operate, monitor, back up and **test restore** → reconcile source/outbox state on recovery. A partially applied migration blocks unsafe writes; backups without restore exercises are not proven recoverable. Agree and measure RPO/RTO for each deployment; distinguish desired, observed and unknown status.
 - **Failure:** missing/wrong-version/wrong-region provider fails closed, with in-memory fallback only in explicit local/test mode. Mark remote-commit uncertainty, stale caches and incomplete event/audit/report coverage; do not invent durability or exactly-once distributed delivery.
 
-## Established standards and regulatory guidance — approved conceptual mapping (22 November 2026)
+<a id="established-standards-and-regulatory-guidance--approved-conceptual-mapping-22-november-2026"></a>
 
-The following references guide **data-owning capabilities and host Infrastructure**, not a non-existent central Persistence service. **Status:** owner-approved standards-selection recommendations for the blueprint; standards publication is verified against primary publishers, but implementation conformity, third-party certification and legal applicability are **not** established. Apply them proportionately to processing purpose, jurisdiction, threat model and provider. Accepted Nuxt Layers ADR-0002/0006/0012, the Capability Standard, OWASP ASVS 5 L2 (L3 for critical operations) and WCAG 2.2 AA remain governing platform floors; an external standard does not silently override a binding ADR.
+## Standards and regulatory guidance
+
+The following references guide **data-owning capabilities and host Infrastructure**, not a non-existent central Persistence service. These are approved standards-selection recommendations, not evidence of implementation conformity, certification or legal applicability. Apply them proportionately to processing purpose, jurisdiction, threat model and provider. Accepted Nuxt Layers ADR-0002/0006/0012, the Capability Standard, OWASP ASVS 5 L2 (L3 for critical operations) and WCAG 2.2 AA remain governing platform floors; an external standard does not silently override a binding ADR.
 
 | Authority / reference | Use within this architecture | Owner / applicability |
 |---|---|---|
@@ -101,9 +103,11 @@ The following references guide **data-owning capabilities and host Infrastructur
 4. **Operator presentation:** any datastore health/admin screen is an Infrastructure function accessible only to explicitly authorised **host super-administrators** under INF-02, meeting WCAG 2.2 AA; it cannot expose domain tables or privileged generic SQL.
 5. **Version governance:** track the published edition and later amendments at each implementation review; new standards are assessed for relevance instead of automatically becoming new mandatory package dependencies.
 
-## Complete-source, commercially permissive open-source technology selection (22 November 2026)
+<a id="complete-source-commercially-permissive-open-source-technology-selection-22-november-2026"></a>
 
-**Owner-approved selection criteria:** prefer mature maintained projects whose entire *recommended component* is publicly available at current upstream revisions under an OSI-compatible permissive licence, free for commercial deployment, modification and self-hosting; no open-core dependencies, feature-locked community distributions, delayed community-only releases or compulsory proprietary managed control planes. Licence, dependency and release reviews must be performed on the exact pinned revision before adoption. Commercial support sold separately does not disqualify a fully free community codebase. **This is an approved technology shortlist, not a mandatory cross-capability package or a claim of implemented integration.**
+## Open-source technology selection
+
+**Selection criteria:** Prefer maintained projects with complete public source and OSI-compatible permissive licences. The selected component must permit free commercial deployment, modification and self-hosting. Exclude open-core dependencies, feature-locked community distributions, delayed community-only releases and compulsory proprietary managed control planes. Verify licences, dependencies and releases at the exact pinned revision. Optional paid support does not disqualify a fully free codebase. The shortlist approves candidates, not mandatory packages or implemented integrations.
 
 ### Primary minimal stack and placement
 
@@ -140,7 +144,7 @@ The following references guide **data-owning capabilities and host Infrastructur
 
 ## GUI and test-host integration
 
-**No Persistence menu, routes, dashboard or screens.** Ordinary business data is managed through its owning capability. Operational presentation, if needed, belongs to Infrastructure under approved INF-02; even its status pages and deep links are visible only to **explicitly authorised host-application super-administrators**, never ordinary users, tenant/group administrators or lesser host administrators. The role does not bypass tenant business-data protection.
+**No Persistence screens or routes.** Source artefacts present their own business data. Operational infrastructure presentation belongs to Infrastructure under INF-02. Access to actual infrastructure controls requires Domain 1 authority under the [Installation Architecture](installation-architecture.md#2-three-security-domains). Restrict any host-exposed status pages or deep links to explicitly authorised installation super-administrators; they grant no Domain 1 privilege or tenant business-data access. Ordinary users, tenant/group administrators and lesser host administrators cannot access them.
 
 The actual [application-test-template](../../RESOURCES.md#application-test-template-2) supplies homepage `/`, an admin/test area `/admin`, responsive sidebar and Theme Manager `/theme-manager`. Its [Nuxt config](../../RESOURCES.md#nuxt-config) enables **local-only** unauthenticated Theme Manager test mode, which must never serve production operations.
 
@@ -152,7 +156,7 @@ The actual [application-test-template](../../RESOURCES.md#application-test-templ
 | **Backups and recovery** | Host backup/restore evidence, RPO/RTO, test result and retention | Verified vs unverified recovery and evidence links; sensitive actions only under recent strong assurance and recorded approvals |
 | **Diagnostics / controlled maintenance** (optional) | Independently authorised Logging/Observability/Audit context and specific host maintenance requests | Scoped links or approved pending/completed/failed/unknown workflow; no general table explorer or arbitrary queries |
 
-Host controls sidebar/menu and routes; Infrastructure owns future operating status/management interfaces; Theme Manager supplies semantic styling. Server-side authorisation applies to menu, APIs, deep links and exports. Require responsive design, keyboard support, WCAG 2.2 AA, localisation, safe redaction and accurate partial/missing evidence. CLI/bootstrap and recovery **must** remain usable without a GUI.
+The host controls its menu and routes. Infrastructure owns its operational interfaces; Theme Manager supplies semantic styling. Enforce server-side authorisation for menus, APIs, deep links and exports. Apply the Presentation Standard for accessibility, responsive design and internationalisation. Redact sensitive facts and report missing or partial evidence accurately. CLI bootstrap and recovery MUST remain usable without a GUI.
 
 ## Conceptual acceptance criteria
 
@@ -174,7 +178,9 @@ Host controls sidebar/menu and routes; Infrastructure owns future operating stat
 
 These are **design acceptance requirements**, not executed test results.
 
-## Completion and implementation handover
+<a id="completion-and-implementation-handover"></a>
+
+## Independent acceptance
 
 Persistence remains an architectural boundary, not a separate artefact or public contract. Each data owner establishes the applicable public contract, provider compatibility, licensing/SBOM, tenant isolation, migration, source outbox and restore acceptance against its actual selected providers. Apply the [Artefact Definition](../artefact-definition.md#conceptual-design-completeness-criteria) and governing standards to each software artefact; implementation evidence stays with the owner.
 

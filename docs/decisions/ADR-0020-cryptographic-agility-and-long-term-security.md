@@ -1,11 +1,6 @@
 # ADR-0020 — Cryptographic agility and long-term security
 
-**Status:** Accepted  
-**Accepted:** 2026-12-09
-
-## Why
-
-Long-lived confidential information faces harvest-now-decrypt-later risk. Advances in quantum computing, classical algorithms and automated attacks may invalidate today's cryptographic assumptions. Algorithm replacement must be an architectural property rather than an emergency redesign.
+**Status:** Accepted
 
 ## Decision
 

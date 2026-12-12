@@ -1,11 +1,6 @@
 # ADR-0019 — Framework-independent software architecture
 
-**Status:** Accepted  
-**Accepted:** 2026-11-25
-
-## Why
-
-Responsibility, packaging, composition and deployment are independent. Nuxt-specific rules do not fit every reusable service, library or composition.
+**Status:** Accepted
 
 ## The decision
 
@@ -19,7 +14,7 @@ Responsibility, packaging, composition and deployment are independent. Nuxt-spec
 
 ## Adopting it
 
-The architecture and applicable engineering requirements are accepted. The [Common Engineering Standard](../standards/engineering-standard.md), [Nuxt Layer Standard](../standards/nuxt-layer-standard.md), [Composition Standard](../standards/composition-standard.md) and [TypeScript Package Standard](../standards/typescript-package-standard.md) apply cumulatively. The [Artefact Definition](../artefact-definition.md) and conceptual schema are adopted through the consolidation PR under ADR-0004 and ADR-0010. Implementation descriptor compatibility migration remains separately gated.
+The [Common Engineering Standard](../standards/engineering-standard.md), [Nuxt Layer Standard](../standards/nuxt-layer-standard.md), [Composition Standard](../standards/composition-standard.md) and [TypeScript Package Standard](../standards/typescript-package-standard.md) apply cumulatively. Apply the [Artefact Definition](../artefact-definition.md) and conceptual schema under ADR-0004 and ADR-0010. Implementation descriptor compatibility migration remains separately gated.
 
 ## Guardrails
 

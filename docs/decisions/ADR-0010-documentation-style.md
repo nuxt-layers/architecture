@@ -1,6 +1,7 @@
 # ADR-0010 — Documentation Style
 
 **Status:** Accepted  
+**Amended (owner-approved direction):** 2026-12-12: require the common conceptual completeness gate, single-source governing documentation and modular artefact specification formats.  
 **Date:** 2026-10-21  
 **Accepted:** 2026-10-22  
 **Amended:** 2026-10-25: documents that stay true without upkeep; one file for external links, one for plans  
@@ -33,7 +34,7 @@ Every document in the ecosystem follows these rules:
 | **Bold for key terms** | Sparingly, so the eye can scan |
 | **British spelling** | Throughout |
 
-An ADR reads in this order: **Summary**, **Why**, **The decision**, **Adopting it**, **What follows** (gains and costs, as a table), and **Guardrails** where needed. Omit the summary if it adds nothing.
+An ADR reads in this order: **Summary**, **Why** (including material alternatives), **The decision**, **Adopting it**, **What follows** (gains and costs, as a table), and **Guardrails** where needed. Omit the summary if it adds nothing. Apply the document responsibilities in ADR-0004; retain only decision rationale and necessary decision-level requirements in ADRs. Keep architecture models and standards current, remove superseded review commentary, and preserve material decisions and unresolved scope. Git history and PRs retain historical evidence.
 
 ### Documents that stay true
 
@@ -47,7 +48,7 @@ Keeping versions, pins and status up to date across many files costs time and to
 | `CHANGELOG.md` | Major changes, newest first, with dates; formal release versions resume when the release lifecycle is approved | Plans, status, reasoning or links |
 | `STORAGE-REGISTER.md` | Actual storage mechanisms owned or caused by the capability, including cookies, browser storage and server stores: purpose, contents, operational essentiality and fallback, retention, scope, controls and consent-relevant facts. Required when storage exists (Privacy §5) | Plans, proposed storage presented as implemented, or jurisdiction-specific legal conclusions |
 | `CONTRACT.md` | An independently consumable artefact's concise, self-contained implemented public integration contract in its owning repository ([ADR-0012](ADR-0012-trivial-composition.md) §6); a suite describes the members it composes without release pins during development | Development plans or duplicated progress tracking; any other repository's versions, plans or links; what it needs from elsewhere is named through `RESOURCES.md` |
-| Conceptual design record and `artefact.json` | Approved intended responsibility, boundaries and relationships; descriptor follows the adopted common schema | Actual development progress, release or operational status, implementation verification evidence or copied live contracts |
+| Conceptual specification set and `artefact.json` | Approved intended responsibility, boundaries and relationships; main record plus cohesive applicable companion documents; descriptor follows the adopted common schema | Actual development progress, release or operational status, implementation verification evidence or copied live contracts |
 | Common schema and generated architecture index | Shared validation vocabulary and derived discovery; schema may define development-status vocabulary for external use | Actual progress values or independent architectural claims in generated views |
 | Implementation descriptor | Actual public metadata in the owning implementation repository, subject to approved schema migration | Competing conceptual authority or verification claims unsupported by evidence |
 
@@ -57,7 +58,7 @@ Every other document refers to an external document by its entry in `RESOURCES.m
 
 ## Conceptual artefact designs
 
-Every software artefact follows the seven-section conceptual design format and applicable content and table requirements in the [Artefact Definition](../artefact-definition.md#conceptual-design-specification). The format applies to all six artefact kinds under ADR-0019. It standardises the specification, not the implementation or deployment. Apply each section proportionately; explain non-applicability rather than inventing functionality. Preserve accepted requirements and the distinction between intended design and implemented contracts under ADR-0004. Complete descriptor and derived index reconciliation as required by the Artefact Definition before owner approval.
+Every software artefact follows the seven logical coverage sections and standard [modular specification documents and shapes](../artefact-definition.md#modular-specification-documents). Keep one authoritative specification set; split cohesive subjects proportionately, preserve the main record and reference rather than duplicate definitions. Small artefacts may retain one record. Do not create files for inapplicable subjects or impose a fixed file count. The format applies to all six artefact kinds under ADR-0019. It standardises the specification, not the implementation or deployment. Apply the mandatory [conceptual design completeness criteria](../artefact-definition.md#conceptual-design-completeness-criteria) for every artefact. State **Not Applicable** with a reason for each inapplicable criterion; optional functionality is not automatically inapplicable. Do not invent functionality to fill a heading. Preserve accepted requirements and the distinction between intended design and implemented contracts under ADR-0004. Complete descriptor and derived index reconciliation as required by the Artefact Definition before owner approval.
 
 ## Adopting it
 

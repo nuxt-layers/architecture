@@ -22,6 +22,25 @@ The artefact ID selects the approved design, not a package, deployment or permis
 
 ## Development protocol
 
+### Four acceptance gates
+
+Apply the following cumulative gates to every artefact and its applicable operating modes. They distinguish deliverables and evidence, not mandatory separate interactions. The owner determines the authorised scope and accepts the applicable gates; an earlier gate is not evidence of a later one.
+
+| Gate | Entry condition | Required outcome and evidence | Progression |
+|---|---|---|---|
+| G1 — Conceptual design acceptance | Current governing requirements, intended scope and available design/implementation evidence established. | Complete the [Artefact Definition completeness criteria](docs/artefact-definition.md#conceptual-design-completeness-criteria) (CDC-01–38); reconcile the complete canonical specification set, descriptor and index; resolve material design decisions; obtain owner acceptance through the protected architecture PR. | Accepted design authorises build-out within the agreed scope. |
+| G2 — Implementation completion | G1 accepted; current implementation, public contracts, dependencies and applicable resources established. | Implement all agreed behaviour, including applicable presentation, help, messages, configuration, permissions, errors, persistence and lifecycle. Preserve encapsulation and required dependencies. Reconcile actual public contracts, package declarations, technical specifications, storage register and required distributable outputs with the code. Map every applicable requirement to implementation and prepared verification; no placeholders, unauthorised deviations or unfinished required functionality. | Complete implementation candidate is eligible for independent verification; code inspection alone does not establish functional compliance. |
+| G3 — Independent artefact acceptance | G2 complete for the candidate and conforming required providers available. | Execute and assess applicable build, type, static, unit, contract, security, functional, real-provider, failure/recovery, performance and presentation checks. Demonstrate independent consumption from root CONTRACT.md alone, supported modes, applicable composition ceiling and visual acceptance. Use a dedicated independent consumer/minimal host where applicable, or direct public consumption for a library. Record exact candidate and provider revisions, measured evidence, coverage and owner acceptance. | Independently accepted artefact is eligible for integration into consuming host applications. |
+| G4 — Integrated application acceptance | G3 accepted for the artefact and its applicable dependencies; target host scope and accepted provider revisions established. | Integrate through published contracts; verify actual provider bindings, declarative contributions, applicable IAM, Audit, Logging, Help, internationalisation, cross-artefact events and complete user journeys, including negative paths, tenant isolation, recovery, accessibility and upgrade independence. Exercise real source operations rather than fixtures alone; measure actual composition cost. Record exact host/dependency revisions, results and owner acceptance under the [Composition Standard](docs/standards/composition-standard.md#acceptance). | Integrated acceptance applies only to the verified host composition and operating modes. Production readiness and release remain separate. |
+
+Verification preparation and isolated candidate integration experiments may proceed in parallel where authorised, but do not substitute for independent acceptance or prematurely activate an unaccepted artefact in the reference or operational host. A candidate pin is permitted only under §5; final affected-host acceptance uses accepted upstream revisions under ADR-0008. Existing accepted evidence may be reused when its scope, revision, dependencies and conditions remain valid; re-evaluate affected gates when those inputs change. Do not require unnecessary repeated tests or approvals for unchanged evidence.
+
+Use the existing requirement-to-evidence mapping and owning PRs or designated acceptance records, not a new progress register. For each applicable gate record the agreed scope, exact revision(s), criterion, evidence reference, disposition and outstanding action/owner. For G1 use the Artefact Definition dispositions. For G2 distinguish Complete, Incomplete and Not Applicable. For G3 and G4 distinguish Passed, Failed, Pending, Not Run and Not Applicable. Justify every Not Applicable disposition; missing functionality, unavailable required providers or unexecuted verification are not non-applicability. A gate is accepted only when all required conditions are satisfied and owner acceptance is recorded; partial delivery does not waive outstanding conditions. A gate may be Not Applicable only where the agreed artefact purpose and scope genuinely exclude that stage (for example, no intended host integration); record the reason, not a pass. No scope limitation removes mandatory governing requirements.
+
+The existing development protocol below governs execution within these gates. Tests and builds are executed by CI or the project owner's local environment under §5; the gates do not authorise AI execution or a protected merge.
+
+### Coordinated execution stages
+
 Target six coherent stages, not six separate interactions:
 
 1. Establish the accepted architecture, contract, repository and dependency baselines (§§1–3).
@@ -33,6 +52,8 @@ Target six coherent stages, not six separate interactions:
 
 This is a productivity target, not a fixed interaction limit or permission to omit checks. Prepare related stages together and reuse valid evidence; do not require a separate handover for each stage. Apply §7 whenever evidence requires an architectural correction. Complete the largest safe, coherent batch per interaction; do not stop after planning when authorised implementation can proceed. Ask for a decision only when a genuine blocker, scope change or owner-reserved decision requires it. Continue unaffected work and report actual changes, evidence and remaining blockers rather than repeatedly listing intentions.
 
+For conceptual design creation or substantive review, apply G1 and the [specification-set review and change control](docs/artefact-definition.md#specification-set-review-and-change-control). Adopt the modular format proportionately; preserve approved requirements and distinguish relocation from genuine design changes. Preserve the full criterion assessment in the architecture PR; no implementation verification claim follows from conceptual acceptance.
+
 ### 1. Establish current baselines
 
 - Retrieve and record the current accepted architecture `master` commit. Resolve the target in [the architecture index](docs/architecture-index.json); check its canonical ID, kind, classification, descriptor and design record. Resolve ambiguity before making ownership or implementation assumptions.
@@ -41,7 +62,7 @@ This is a productivity target, not a fixed interaction limit or permission to om
 
 ### 2. Retrieve relevant architectural context
 
-- Read the target `artefact.json` and canonical design record. Use the index's required contracts and outgoing/incoming relationships to identify relevant neighbouring owners and affected consumers. Follow referenced accepted ADRs and applicable standards; retrieve additional records only where needed to resolve an actual boundary or integration question.
+- Read the target `artefact.json` and canonical main record; follow its specification contents to retrieve applicable authoritative companion documents at the same revision. For G1 review account for the whole set; for focused changes retrieve affected subjects and their actual dependencies. Use the index's required contracts and outgoing/incoming relationships to identify relevant neighbouring owners and affected consumers. Follow referenced accepted ADRs and applicable standards; retrieve additional records only where needed to resolve an actual boundary or integration question.
 - Treat conceptual interface identifiers as discovery labels, not shipped APIs. Information exchange, composition and specialisation do not imply direct imports; distinguish required contracts, optional absence behaviour and actual runtime/build/extension dependencies. Missing graph edges do not prove independence. Check unresolved relationships relevant to the task.
 - Retrieve current published root `CONTRACT.md` files from relevant implementation owners at their accepted revisions. Use those contracts for consumption; do not ingest their private source or entire repositories unless wider inspection is expressly authorised. Inspect the target repository's own relevant files, symbols and tests selectively.
 - If a required contract is missing, insufficient or inconsistent, identify the gap and affected work. Do not invent exports, bypass ownership, fabricate providers or claim integration. Implement independent portions or use documented host ports and test-only fakes where valid; escalate a genuinely blocking gap.
@@ -50,7 +71,7 @@ This is a productivity target, not a fixed interaction limit or permission to om
 
 Apply [ADR-0012 DEP-01–08](docs/decisions/ADR-0012-trivial-composition.md#mandatory-dependencies-and-provider-neutrality-29-november-2026). For infrastructure-dependent work, declare resource requirements in `infrastructure-requirements.json`, retrieve the selected environment's canonical infrastructure consumer contract, and use its provisioned compatible services in integrated development. Document specific missing dependencies, not artificial substitutes. Resolve the environment via the canonical catalogue in [AGENTS.md](AGENTS.md) and trace applicable acceptance-register gate IDs into the owning artefact's implementation and acceptance evidence. The [development-readiness milestone](docs/infrastructure/infrastructure/infrastructure-record.md#docker-desktop-development-readiness-29-november-2026) does not discharge real-provider integration or installation-wide gates. Host composition coordinates the applicable installation gates; do not defer a mandatory dependency beyond the point at which it is needed for functional acceptance.
 
-Derive a bounded implementation specification and acceptance criteria from the approved design, applicable ADRs, actual public contracts and baseline. Cover responsibility, exclusions, public inputs/outputs and failure semantics, owned state and lifecycle where applicable, required and optional ports, configuration, security/privacy risks, presentation where relevant, performance and affected consumers. Trace requirements to their governing source. Reuse existing specifications when sufficient; do not create duplicate plans or documents.
+Derive a bounded implementation specification and acceptance criteria from the complete applicable approved specification set, applicable ADRs, actual public contracts and baseline. Do not treat the main record alone as sufficient when it delegates coverage to companion documents. Cover responsibility, exclusions, public inputs/outputs and failure semantics, owned state and lifecycle where applicable, required and optional ports, configuration, security/privacy risks, presentation where relevant, performance and affected consumers. Trace requirements to their governing source. Reuse existing specifications when sufficient; do not create duplicate plans or documents.
 
 Use a compact requirement-to-evidence mapping in the owning PR or existing implementation specification: governing decision, required behaviour, implementation location, applicable verification and unresolved gap. Include repository ownership and directory convention, complete host composition cost, public-contract compatibility, and operational journeys that exercise the approved purpose. Identify the applicable source-owned diagnostic and accountable event coverage and workspace access policies. Do not invent additional scope merely to satisfy an inapplicable gate. Reuse it through acceptance; a design review is not behavioural proof.
 
@@ -100,28 +121,19 @@ Remove local and remote development branches only after confirming their actual 
 
 ### Completion gate
 
-Before declaring the assigned implementation scope complete, establish:
+Assess the authorised scope against the [four acceptance gates](#four-acceptance-gates). Report each gate separately, including any gate not yet reached, and do not claim overall acceptance from an earlier gate. The applicable architecture and implementation requirements, independent consumption and actual host verification belong to G1–G4 respectively; use their evidence rather than duplicate assessments.
 
-- Every applicable approved requirement is assessed against implementation and verification evidence; gaps and non-applicable requirements are explicit.
-- Public contracts, technical specifications and applicable storage register agree with actual behaviour; generated artefacts and lockfiles are reproducible.
-- Applicable implementation, independent consumption, integration, security, privacy, accessibility, performance and composition checks have passed; unverified behaviour and external-provider limitations are disclosed without claiming production readiness.
-- Required CI and branch protection are satisfied for the actual merge candidate; the owner has approved the merge. Provider changes are merged before final affected-consumer acceptance against current master, and affected consumer changes are accepted under ADR-0008.
-- Relevant local and remote repositories are synchronised, or any remaining housekeeping is explicitly reported. No unrelated changes are discarded.
+Retain the following cross-cutting completion conditions:
 
-Report the following completion dimensions separately, using the existing requirement-to-evidence mapping rather than a new progress register. They are cumulative where applicable, not a requirement for separate review interactions:
-
-| Gate | Required evidence |
+| Condition | Required evidence |
 |---|---|
-| Architecture conformant | Ownership, directory/dependency boundaries, public contracts and applicable composition ceiling verified; approved exceptions explicit. |
-| Implementation complete | All approved in-scope behaviour implemented; limitations and outstanding requirements identified. |
-| Independently accepted | Applicable minimal consumer, headless/presentation, real-provider and security checks passed. |
-| Integration accepted | Actual affected host journeys and dependency revisions verified with owner acceptance. |
-| Upgrade independent | Compatible upgrade proves unchanged consumer application implementation under ADR-0008; necessary contract/policy changes or non-applicability explicitly justified. |
-| Operationally complete | Approved purpose exercised through real application/artefact source paths, with required access controls, diagnostic/evidence coverage, persistence and failure behaviour where applicable; gaps are not masked by fixture results. |
-| Repository complete | Protected merges, canonical dependency reconciliation, verified lockfiles and housekeeping complete. |
-| Production ready | Separate applicable operational, infrastructure, security/privacy, deployment and owner assurance gates satisfied for the target environment. Local or independent acceptance is not production readiness. |
+| Architectural conformance | Ownership, directory and dependency boundaries, contracts, applicable composition ceiling and approved exceptions established across the applicable gates. |
+| Upgrade independence | Compatible changes demonstrate unchanged consumer application implementation under ADR-0008; necessary contract/policy changes or non-applicability explicitly justified. |
+| Operational purpose | Real source paths exercise the approved purpose, access controls, required diagnostic/evidence production, persistence and failure behaviour; fixture-only evidence does not mask gaps. |
+| Repository completion | Required CI and branch protection satisfied for the actual merge candidate; owner-approved protected merges, verified generated outputs and lockfiles, canonical dependency reconciliation and repository housekeeping. Report outstanding housekeeping explicitly; never discard unrelated changes. Provider changes precede final affected-consumer acceptance against current master. |
+| Production readiness | Separate applicable operational, infrastructure, security/privacy, deployment and owner assurance gates satisfied for the target environment. Neither local nor integrated acceptance alone establishes production readiness. |
 
-The authorised scope may stop earlier, but the overall artefact is not complete merely because an earlier stage passed. Report passed, failed, pending, not run and not applicable honestly for the exact assessed scope. Acceptance complete requires the applicable independent and integrated evidence and owner approval. Record exact revisions, results and unresolved risks in the owning PR or designated acceptance record. A qualified standalone completion does not close outstanding ecosystem integration or production assurance obligations. Do not equate completion with a formal release.
+Record revisions, results, exceptions and unresolved risks in the owning PR or designated acceptance record. A qualified standalone completion does not close outstanding ecosystem integration or production assurance obligations. Formal release remains a separate lifecycle decision.
 
 The project owner accepts changes through the protected-branch workflow. Use squash merges under repository policy; never bypass protection, force-push accepted history or treat AI output as approval. Do not continuously poll PRs by default. Follow [ADR-0008](docs/decisions/ADR-0008-independent-layer-delivery.md) for immediate affected-consumer propagation, acceptance testing and fixing forward. Formal releases require a separately accepted lifecycle.
 

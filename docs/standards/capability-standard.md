@@ -105,21 +105,21 @@ Independently developed packages retain applicable root documents:
 | `PLAN.md` | Planned work while needed |
 | `STORAGE-REGISTER.md` | Storage created or caused, when applicable |
 
-Detailed implementation specifications and threat models belong under the owning implementation repository's `docs/`. Approved conceptual designs belong in the architecture repository after blueprint reconciliation and migration. Security-critical packages maintain the required threat model and control evidence. Documentation follows ADR-0004 and ADR-0010.
+Detailed implementation specifications and threat models belong under the owning implementation repository's `docs/`. Approved conceptual designs belong in the architecture repository and follow the [Artefact Definition](../artefact-definition.md#conceptual-design-specification), including its [mandatory completeness criteria](../artefact-definition.md#conceptual-design-completeness-criteria). Security-critical packages maintain the required threat model and control evidence. Documentation follows ADR-0004 and ADR-0010.
 
 ### Canonical capability documentation
 
-**Each capability record must present one coherent, current specification.** Relevant approved decisions, cross-capability interactions and use cases must be integrated into their appropriate sections. Superseded, contradictory, redundant and irrelevant material must be removed. Historical evolution is preserved through version control and decision records, not accumulated within the canonical capability specification.
+**Each capability must have one coherent, current conceptual specification set.** Its existing record is the entry point; use standard companion documents where appropriate under the [Artefact Definition](../artefact-definition.md#modular-specification-documents). Relevant approved decisions, cross-capability interactions and use cases must be integrated into their appropriate sections. Superseded, contradictory, redundant and irrelevant material must be removed. Historical evolution is preserved through version control and decision records, not accumulated within the canonical capability specification.
 
-Preserve the **substance and status** of accepted decisions; resolve contradictions against governing architecture instead of deleting valid authoritative requirements. Canonical conceptual records follow the seven-section format and applicable table and content requirements in the [Artefact Definition](../artefact-definition.md#conceptual-design-specification) under ADR-0010. Tailor subsections to the responsibility and explain non-applicability; do not remove required coverage or invent functionality to fill the format. Conceptual records govern intended design, while implementation specifications govern technical detail and must be reconciled with the approved design. This applies to blueprint capability records as well as maintained capability specifications; it does not authorise rewriting previously accepted ADRs or deleting another active review's unmerged work.
+Apply the [Artefact Definition](../artefact-definition.md#conceptual-design-specification) and its completeness gate under ADR-0010. Preserve accepted decisions and reconcile implementation specifications with approved conceptual boundaries. Keep unresolved proposals explicit and preserve other active reviews' unmerged work.
 
 ### Canonical stateless library records in the working blueprint
 
-The working architecture blueprint records a genuine stateless library at `docs/libraries/<library-name>/stateless-library-record.md`, using its established catalogue name. The record states purpose, public inputs and outputs, validation, errors, security boundaries, consumers and outstanding evidence. Library candidates remain candidates; a record does not establish an implemented or published package.
+The architecture repository records a genuine stateless library at `docs/libraries/<library-name>/stateless-library-record.md` using its established catalogue name. Apply the common conceptual specification-set format and completeness gate; a single record may suffice. Specify structured inputs and results even without owned persistence. A candidate remains a candidate; a record does not establish an implemented or published package.
 
 Classify by **responsibility**, not by whether code uses a database or Nuxt. A service owning business rules, authoritative decisions or an independent lifecycle remains a capability even without durable storage. A stateless library instead supplies reusable transformations, validation or generation without its own business-state authority, durable stores, owned infrastructure/provider ports or screens. Inputs such as authorised data, resource bytes or optional adapters may be supplied by callers without transferring ownership to the library. Infrastructure integration libraries and connectors retain their distinct classifications.
 
-The working blueprint record remains conceptual pending governing reconciliation and migration. Once adopted, the canonical conceptual record governs intended boundaries, not a package's implemented public integration contract. Independently developed packages continue to maintain applicable root documentation under this standard, including a usable `CONTRACT.md` where required. Implemented behaviour and acceptance evidence are verified separately. This path convention applies to the blueprint, **not** to implementation repositories.
+The canonical approved record governs intended boundaries; the owning implementation repository publishes its actual public contract and separate acceptance evidence. This path convention applies to the architecture repository, not implementation repositories.
 
 Packages use the `@nuxt-layers/` scope where applicable and declare every imported dependency. Public entry points and compatibility requirements must be explicit. The repository's default branch is protected; material changes use pull requests.
 
@@ -140,7 +140,7 @@ Every independently developed **Nuxt capability layer** retains `capability.json
 
 The `requires` entries are contract dependencies, not Nuxt inheritance. Direct `extends` edges are declared separately as ADR-0016 requires. Metadata agrees with `CONTRACT.md` and package metadata but cannot replace or override them.
 
-A framework-independent capability declares its provided contracts, dependencies and entry points in `CONTRACT.md` and package exports. **No new universal manifest schema is imposed here.** A future machine-readable capability registry needs separate schema approval; infrastructure integration libraries remain governed by ADR-0015 and do not need `capability.json`.
+A framework-independent capability declares its provided contracts, dependencies and entry points in `CONTRACT.md` and package exports. Apply the public implementation declaration rules in [Artefact Definition](../artefact-definition.md#implementation-profiles) for automated composition; reuse existing metadata and preserve approved manifest compatibility. No new universal manifest or runtime registry is implied. Infrastructure integration libraries remain governed by ADR-0015 and do not need `capability.json`.
 
 Artefacts requiring infrastructure publish a root `infrastructure-requirements.json` conforming to the [infrastructure requirements schema](../../schemas/infrastructure-requirements.schema.json). This separate resource declaration complements existing capability/artefact descriptors without migrating them; infrastructure is not an artefact graph node. Requirements name neutral resource kinds, contract ports and compatibility constraints, not environment-specific endpoints or secrets. Keep the declaration consistent with `CONTRACT.md` and the selected mode; host composition resolves it against the canonical infrastructure catalogue and verifies readiness.
 
@@ -158,7 +158,7 @@ A contract change updates `CONTRACT.md` in the same change. Consumers receive on
 
 ## 6. Composition and specialisation
 
-A Nuxt capability must satisfy ADR-0012: one package installation, one composition call in a server plugin and **at most 50 lines of capability-specific host code**. Host-supplied values remain limited to documented shared services, connections, secrets, configuration and application decisions. A published Nuxt adapter for a framework-independent capability also meets that budget. Optional technical presentation for a non-capability artefact follows the same minimal-composition principle, with a 50-line artefact-specific Nuxt integration ceiling for its optional contribution; do not impose artificial initialisation on direct headless library consumption.
+Apply [ADR-0012](../decisions/ADR-0012-trivial-composition.md) for composition entry points, host-supplied inputs and the complete 50-line artefact-specific ceiling, including applicable optional Nuxt contributions. Follow the [Composition Standard](composition-standard.md) for declarative assembly; directly consumed libraries need no artificial initialisation.
 
 A framework-independent capability provides one documented entry point and a minimal independent consumer example. That example reports integration cost and proves the contract without requiring Nuxt. The same 50-line capability-specific integration ceiling applies under ADR-0012 and ADR-0019.
 
@@ -168,7 +168,9 @@ Declarative specialisation may use validated, published extension points without
 
 ## 7. Testing
 
-A capability proves its published contract, business rules, dependency integration, security boundaries and consumption. Tests are appropriate to its implementation:
+Apply the [four acceptance gates](../../CONTRIBUTING.md#four-acceptance-gates). G2 requires a complete implementation and prepared verification, not a test pass inferred from code. G3 requires independent evidence of the implemented contract, owned rules, security boundaries, dependency integration and public consumption. A reference or operational host consumes independently accepted artefacts at G4 under the Composition Standard. Isolated candidate verification under the development protocol does not establish either gate in advance.
+
+Tests are appropriate to the implementation:
 
 | Evidence | Proves |
 |---|---|
@@ -177,7 +179,7 @@ A capability proves its published contract, business rules, dependency integrati
 | Security tests | Trust boundaries, permissions and fail-closed behaviour |
 | Minimal consumer | Independent composition from `CONTRACT.md` |
 | Nuxt minimal host | The 50-line budget, Nuxt integration and presentation controls |
-| Application acceptance | Correct operation when capabilities are combined |
+| Application acceptance (G4) | Correct operation when capabilities are combined; see the [Composition Standard](composition-standard.md#acceptance) |
 
 Functional acceptance of infrastructure-dependent artefacts uses conforming real providers, including disposable services in CI where appropriate. Test fixtures are not acceptance substitutes. Exercise mandatory provider absence, readiness and compatibility, durable restart/recovery where applicable, and GUI reads/commands against real services via public interfaces. Report fixture-only and real-provider evidence separately.
 

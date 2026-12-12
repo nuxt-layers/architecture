@@ -1,6 +1,6 @@
 # Artefact discovery and register
 
-**Status:** Approved conceptual direction (ARCH-01–24), subject to accepted governing ADRs and standards. Conceptual schema adoption does not establish implemented interfaces.
+**Status:** Approved architectural model (ARCH-01–24). Apply accepted ADRs and standards; the conceptual inventory does not establish implemented interfaces.
 
 ## Authority and inventory
 
@@ -8,7 +8,7 @@ The [catalogue](../catalogue.md) and [architecture index](../architecture-index.
 
 ## Machine-readable definition
 
-Use the adopted centrally versioned JSON Schema Draft 2020-12 for conceptual software artefact descriptors. Governing architectural definitions and the infrastructure specification remain Markdown documents outside the descriptor inventory. Retain required Nuxt capability.json and published CONTRACT.md/package exports until implementation compatibility migration is separately approved. Do not create a competing blueprint schema. Descriptor metadata must agree with contracts; package.json owns installation dependencies. Conceptual entries need not imply published packages. Contract IDs/versions, required/optional providers, stable identities and separate inheritance edges support validation, not installation or access.
+The [Artefact Definition](../artefact-definition.md) owns descriptor profiles, compatibility and the distinction between conceptual and implemented metadata. The descriptor identifies the canonical main record; follow its specification contents to discover authoritative companion documents without a separate manifest. Contract IDs/versions, required/optional providers, stable identities and separate inheritance edges support discovery and validation, not installation or access.
 
 ## Application discovery (CD-01–08)
 
@@ -32,22 +32,11 @@ Derive a checked composition plan from the inventory: selected instances/release
 - Inventory reports contract provenance and uncertainty without claiming runtime verification.
 - A representative selected composition is assembled through public declarations without manual per-resource registration, with explicit provider choices or unique approved bindings, deterministic registration and qualified readiness; the host remains independently consumable through direct public contracts.
 
-CD-01/03/04/06/07/08 are now aligned with the approved discovery direction; CD-02's earlier no-universal-schema recommendation is superseded by the adopted conceptual schema. CD-05 remains accepted ADR-0016. Exact descriptor compatibility and implementation acceptance remain outstanding. Potential independent model/metamodel definitions, procedure/case responsibilities and BPMN/DMN/CMMN/flowchart support require separate ownership evidence; do not infer new packages from discovery.
+Discovery requirements CD-01–08 apply in the approved scope; the adopted conceptual schema governs CD-02, and ADR-0016 governs CD-05. Potential independent model/metamodel definitions, procedure/case responsibilities and BPMN/DMN/CMMN/flowchart support require separate ownership evidence; do not infer new packages from discovery.
 
 ## FAC-10 — Conceptual dependency evidence and validation
 
-The catalogue and index identify 93 software artefacts; the five governing architectural definitions and infrastructure specification are documented separately. This is a conceptual graph, not a lockfile or declaration of delivered package dependencies. The record review identified the following specific required contract/implementation edges; the direction is consumer → provider.
-
-| Consumer | Provider | Evidence / edge type |
-|---|---|---|
-| authorisation | clock | reported current package requirement |
-| iam-integration | identity | required member contract |
-| iam-integration | authentication | required member contract |
-| iam-integration | authorisation | required member contract |
-| iam-integration | profile | required member contract |
-| export | rich-text | required safe-tree input contract |
-
-All endpoints exist in the inventory; the above explicit subgraph was checked by depth-first traversal across the former conceptual inventory and has no directed cycle. No mandatory Nuxt inheritance edge was established by this conceptual review. This does **not** prove the eventual combined package/extension graph acyclic. Unlisted nodes have no extracted fixed edge in this limited subgraph, not a claim that they have no dependencies.
+The catalogue and generated index identify the current conceptual graph; use the owning descriptors and public contracts rather than a manually maintained subset of historical implementation edges. Direction is consumer → provider. Conceptual relationships are not an implementation dependency lockfile or proof of an acyclic selected host. Validate the actual selected contract, package and extension graph under ADR-0016 and the Composition Standard.
 
 ### Host-bound operation dependencies
 
@@ -70,7 +59,7 @@ The host declares and validates selected providers for each operation: trusted c
 
 IAM bootstrap must use separately authorised host operations, not require a normal authenticated session to establish the first principal. Revocation and evidence receipt must not synchronously depend on their own source change; use source outbox and bounded reconciliation. Audit capture rules distinguish required durable evidence from independent custody acknowledgement; no recursive Audit-of-Audit call chain. Workflow and source transitions use version-bound outcomes rather than each waiting for the other's commit. Billing/Invoice/Accounting acknowledgements and Privacy disposition receipts are asynchronous or independently read back; deduplicate by source revision and operation identity. Event feedback loops require explicit causation, consumer-effect deduplication, bounded retries and termination conditions.
 
-Before implementation acceptance, require a complete per-selected-host manifest of actual required/optional contract IDs and versions, provider bindings, package imports and Nuxt extends; reject unknown mandatory providers, incompatible versions and combined cycles. Validate bootstrapping, synchronous calls and event feedback separately. No root implementation contracts were re-audited for this conceptual pass, so full package/extension and runtime validation remains an explicit acceptance gate rather than a claimed result.
+Before implementation acceptance, require a complete per-selected-host manifest of actual required/optional contract IDs and versions, provider bindings, package imports and Nuxt extends; reject unknown mandatory providers, incompatible versions and combined cycles. Validate bootstrapping, synchronous calls and event feedback separately. Full package/extension and runtime validation is an implementation acceptance gate; conceptual discovery cannot establish it.
 
 ## Architectural relationships
 

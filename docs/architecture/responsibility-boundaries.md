@@ -1,6 +1,6 @@
 # Responsibility boundaries — final completeness resolution
 
-**Status:** FAC-02–05 and FAC-07 review authorised by owner, 24 November 2026. FAC-D01–08 subsequently explicitly owner-approved. Existing EMP-02/03 decisions remain approved. FAC-D06 resolves current general agreement scope; any future native general agreement owner remains evidence-gated. No implementation repository or package is authorised. Governing baseline: `architecture-rules@2af6fc23f54a`; blueprint baseline: `7f3b6c39f3b38`.
+**Status:** Approved responsibility boundaries FAC-D01–08, including existing EMP-02/03 decisions. FAC-D06 resolves current general agreement scope; any future independent general agreement owner remains evidence-gated. No implementation repository or package is authorised by this specification.
 
 ## FAC-02 — Party
 
@@ -40,7 +40,7 @@ Order can own purchase/sale framework terms directly related to its commercial c
 
 **FAC-D08 approved — Accounting:** native minimum is opening balances, balanced journals, corrections, AR/AP, reconciliation, period close, qualified financial reports/export and approved budgets/allocations. Accounting owns recognition, capitalisation/expense, revenue timing, valuation and cost allocation according to the entity's approved applicable reporting basis; Inventory/Manufacturing supply operational quantity and cost evidence, Payroll supplies approved liabilities, Party supplies qualified counterparties. No universal accounting/tax rules, payroll calculation, or duplicate external ledger. Explicit per-entity/book/fact/period authority, controlled cutover, unknown reconciliation and qualified reporting basis are mandatory; unsupported regimes fail closed. Exact jurisdiction, technical provider capabilities and conformance are deployment gates. Reconcile CW-10 against these boundaries without claiming historical decision approval not evidenced.
 
-FAC-12 already resolved in Workflow: no independent emergency bypass of mandatory approvals. FAC-D06–08 are explicitly owner-approved. Canonical Order, Attendance, Training and Accounting specifications implement the approved boundaries.
+FAC-12 already resolved in Workflow: no independent emergency bypass of mandatory approvals. FAC-D06–08 are explicitly owner-approved. The canonical Order, Attendance, Training and Accounting conceptual specifications must reflect these boundaries; this is not an implementation claim.
 
 ## Architectural relationships
 

@@ -1,9 +1,8 @@
 # Organisation Model — Architecture
 
-**Catalogue name:** `organisation-model` · **Canonical record:** `docs/architecture/organisation-model.md`  
-**Status:** Owner-approved **conceptual design**, OM-D01–OM-D06 (22 November 2026); **non-normative**, not an implemented or released artefact. No separate implementation repository or published root `CONTRACT.md` was verified.  
-**Artefact classification:** architecture / organisational archetype model (CLS-05, owner-approved 24 November 2026). No independent package, service or database is approved. A future definition-owning capability requires a separate evidence-based classification decision.  
-**Authority:** Accepted ADRs and normative [Capability Standard](../standards/capability-standard.md) prevail. Opening `architecture/master` `d7f7c2ee051244b8c81325f5ff1267568d99aab1`; blueprint `master` `361566988ac53c55f6135e8acfa46cd5b013d7a0`. Review protocol (former document: review protocol).
+**Status:** Owner-approved non-normative conceptual model OM-D01–OM-D06; governing decisions and standards prevail. No independent implementation is authorised.  
+**Classification:** Architecture / organisational archetype model (CLS-05). No independent package, service or database is approved. A future definition-owning capability requires a separate evidence-based classification decision.  
+**Authority:** Accepted ADRs and the [Capability Standard](../standards/capability-standard.md) prevail.
 
 ## Purpose, classification and ownership
 
@@ -167,7 +166,7 @@ Use source revisions and effective dates for reproducibility, bounded retries, i
 
 **Resolved conceptual authority:** No further owner decision is needed for those six choices. **Conditional future engineering gate:** evidence that multiple consumers need an independent versioned publication catalogue; identify an existing governance/domain owner for any actual appointments *before* expanding those records. Neither is permission to invent a new capability.
 
-**Implementation/acceptance work (not completed):** Create/publish a root `CONTRACT.md` **only if** a separate implementation is authorised; prove public contract compatibility and ADR-0012 host composition; verify exact dependencies and licences, threat model, schema attacks, tenant isolation, migrations and GUI WCAG/i18n via CI/user testing. Reconcile overlapping unmerged reviews, especially Organisation Console, and current catalogue/register against accepted governing changes. Recheck current `master`, Git conflicts, checks and changed files immediately before merge. No implementation edits, tests/builds or merge have been performed here. **Conceptual record is complete for owner review, not certified implementation or merge approval.**
+**Conditional implementation acceptance:** If a separate implementation is authorised, publish its root `CONTRACT.md` and establish contract compatibility, independent composition under ADR-0012, eligible dependencies/licences, threat model, schema safety, tenant isolation, migration and applicable WCAG/i18n conformance. No separate service, package or implementation claim follows from the model.
 
 ## Architectural relationships
 

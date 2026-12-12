@@ -1,8 +1,8 @@
 # Nuxt Layers Architecture
 
-> **Summary:** the authoritative platform architecture, governing rules and approved conceptual artefact designs. Implemented contracts and technical detail remain with their owning repositories.
+> **Summary:** The authoritative platform architecture, governing rules and approved conceptual designs. Implementation repositories own their public contracts and technical specifications.
 
-> **AI-driven development.** Nuxt Layers is an experimental initiative in which AI does the principal architecture, development, testing, security assessment and documentation, under human direction. The project owner decides requirements, governance, acceptance and releases. Every contribution meets the same standards, whatever its origin. See [Contributing](CONTRIBUTING.md).
+> **AI-driven development.** Nuxt Layers is an experimental open-source initiative that develops software with AI under human direction. The project owner decides requirements, governance, acceptance and releases. All contributions meet the same standards. See [Contributing](CONTRIBUTING.md).
 
 Machine-assisted development follows [ADR-0021 — Outcome-directed machine-assisted development](docs/decisions/ADR-0021-outcome-directed-machine-assisted-development.md) and the root [machine-facing instructions](AGENTS.md).
 
@@ -39,7 +39,7 @@ Reconcile conflicts between conceptual intent and implemented contracts; consume
 
 ## Where things live
 
-This repository holds governing architecture and approved conceptual designs. Each implementation repository owns its root `CONTRACT.md`, detailed technical specifications and implementation. Suite implementation processes stay with the integration owner. Only software artefacts have conceptual artefact descriptors; governing architecture and infrastructure specifications remain Markdown documents. Conceptual descriptors and generated indexes help developers and tools find the relevant designs ([ADR-0004](docs/decisions/ADR-0004-documentation-placement.md)). Reviewed external references are listed in [Resources](RESOURCES.md). Development plans, progress and implementation verification evidence remain outside this repository ([ADR-0010](docs/decisions/ADR-0010-documentation-style.md)).
+This repository holds governing architecture and approved conceptual designs. Each implementation repository owns its root `CONTRACT.md`, detailed technical specifications and implementation. Suite implementation processes stay with the integration owner. Only software artefacts have conceptual artefact descriptors; governing architecture and infrastructure specifications remain Markdown documents. Conceptual descriptors and generated indexes help developers and tools find the relevant designs ([ADR-0004](docs/decisions/ADR-0004-documentation-placement.md)). External references and their revision status are recorded in [Resources](RESOURCES.md). Only reviewed, accessible revisions may establish authority. Development plans, progress and implementation verification evidence remain outside this repository ([ADR-0010](docs/decisions/ADR-0010-documentation-style.md)).
 
 ## Documents
 
@@ -60,5 +60,16 @@ This repository holds governing architecture and approved conceptual designs. Ea
 | [Nuxt Layer Standard](docs/standards/nuxt-layer-standard.md) | Nuxt-specific requirements |
 | [Composition Standard](docs/standards/composition-standard.md) | Host assembly requirements |
 | [TypeScript Package Standard](docs/standards/typescript-package-standard.md) | Package-specific requirements |
-| [Decisions](docs/decisions/) | One file per Architecture Decision Record, in number order; ADR-0008 governs development integration, ADR-0013 the development toolchain baseline, ADR-0014 hosting and storage providers, ADR-0015 infrastructure integration libraries, and ADR-0016 controlled specialisation |
-| [Resources](RESOURCES.md) | Verified, accessible external documents relied on |
+| [Decisions](docs/decisions/) | Accepted architectural decisions and applicable constraints |
+| [Resources](RESOURCES.md) | External references, including entries requiring review |
+
+## Repository guidance
+
+| Document | Purpose |
+|---|---|
+| [AGENTS.md](AGENTS.md) | Entry point for machine-assisted work |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Development, verification and acceptance process |
+| [SECURITY.md](SECURITY.md) | Private reporting of security concerns |
+| [LICENSE](LICENSE) | Licence terms |
+
+See [ADR-0010](docs/decisions/ADR-0010-documentation-style.md) for documentation rules and change history.

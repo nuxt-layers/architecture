@@ -73,11 +73,13 @@ Use separate repository directories where applicable:
 | `/help/` | Artefact-owned user help, metadata and language variants |
 | `/i18n/` | Artefact-owned interface message catalogues and translations |
 
-Distribute applicable resources with the corresponding artefact release. The consuming build discovers and validates resources from explicitly composed artefacts through documented public contribution interfaces. Aggregate them logically into generated application resources; do not copy or merge source directories, scan unrelated installed packages, or require consumers to register individual topics or messages. The host may contribute its own resources under the same rules. Reject ambiguous identities and unauthorised namespace collisions. Compatible artefact upgrades must not require consumer source changes.
+Distribute resources with their artefact release. The consuming build discovers explicitly composed artefacts through public contribution interfaces. Validate and logically aggregate resources into generated application resources. Do not copy source directories, scan unrelated packages or require manual topic/message registration. Hosts may contribute their own resources under the same rules. Reject ambiguous identities and unauthorised namespace collisions. Compatible upgrades need no consumer source changes.
 
 ### 10. Language and identity
 
-Each source owns stable, namespaced help identifiers and message keys. A topic retains its identity across translations. Use BCP 47 language tags and the governing Presentation Standard for locale-aware formatting. The host supplies the effective locale and approved fallback policy; Help and message resolution use it without maintaining competing preferences. Fallback must be deterministic, use compatible approved resources and identify the actual language of help content. Validate message parameters and translation coverage; detect missing keys and reject invalid overrides. The host may explicitly override interface wording under section 6, but another artefact must not silently replace a source's resources.
+Each source owns stable, namespaced help identifiers and message keys. Topics retain identity across translations. Use BCP 47 language tags and the Presentation Standard's formatting rules. Hosts supply the effective locale and approved fallback; Help and message resolution use them without competing preferences.
+
+Use deterministic fallback to compatible approved resources; identify the actual help language. Validate parameters and translation coverage. Detect missing keys and reject invalid overrides. The host may explicitly override interface wording under section 6. Other artefacts must not silently replace source resources.
 
 ### 11. Safe, independent delivery
 

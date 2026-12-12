@@ -54,7 +54,7 @@ These are **directional information exchanges**, not mandatory package imports.
 
 ### Error Normalisation, Logging, Audit and Reporting
 
-The [Error Normalisation library contract](../libraries/error-normalisation/stateless-library-record.md#conceptual-public-contract-inputs-and-outputs) is **approved conceptually**, not verified as a shipped package root `CONTRACT.md`. Logging is conceptually approved, while Audit and Reporting interfaces cited here are conceptual and subject to their own reviews. None consumes an imaginary Persistence API.
+Use the [Error Normalisation conceptual design](../libraries/error-normalisation/stateless-library-record.md) and the canonical Logging, Audit and Reporting designs. Consume actual public interfaces through their owning `CONTRACT.md`. None requires a shared Persistence API.
 
 | Recipient | Source/host supplies (input) | Recipient returns (output) | Limit |
 |---|---|---|---|
@@ -107,7 +107,7 @@ The following references guide **data-owning capabilities and host Infrastructur
 
 ## Open-source technology selection
 
-**Selection criteria:** prefer mature maintained projects whose entire *recommended component* is publicly available at current upstream revisions under an OSI-compatible permissive licence, free for commercial deployment, modification and self-hosting; no open-core dependencies, feature-locked community distributions, delayed community-only releases or compulsory proprietary managed control planes. Licence, dependency and release reviews must be performed on the exact pinned revision before adoption. Commercial support sold separately does not disqualify a fully free community codebase. **This is an approved technology shortlist, not a mandatory cross-capability package or a claim of implemented integration.**
+**Selection criteria:** Prefer maintained projects with complete public source and OSI-compatible permissive licences. The selected component must permit free commercial deployment, modification and self-hosting. Exclude open-core dependencies, feature-locked community distributions, delayed community-only releases and compulsory proprietary managed control planes. Verify licences, dependencies and releases at the exact pinned revision. Optional paid support does not disqualify a fully free codebase. The shortlist approves candidates, not mandatory packages or implemented integrations.
 
 ### Primary minimal stack and placement
 
@@ -144,7 +144,7 @@ The following references guide **data-owning capabilities and host Infrastructur
 
 ## GUI and test-host integration
 
-**No Persistence menu, routes, dashboard or screens.** Ordinary business data is managed through its owning capability. Operational presentation, if needed, belongs to Infrastructure under approved INF-02; even its status pages and deep links are visible only to **explicitly authorised host-application super-administrators**, never ordinary users, tenant/group administrators or lesser host administrators. The role does not bypass tenant business-data protection.
+**No Persistence screens or routes.** Source artefacts present their own business data. Operational infrastructure presentation belongs to Infrastructure under INF-02. Access to actual infrastructure controls requires Domain 1 authority under the [Installation Architecture](installation-architecture.md#2-three-security-domains). Restrict any host-exposed status pages or deep links to explicitly authorised installation super-administrators; they grant no Domain 1 privilege or tenant business-data access. Ordinary users, tenant/group administrators and lesser host administrators cannot access them.
 
 The actual [application-test-template](../../RESOURCES.md#application-test-template-2) supplies homepage `/`, an admin/test area `/admin`, responsive sidebar and Theme Manager `/theme-manager`. Its [Nuxt config](../../RESOURCES.md#nuxt-config) enables **local-only** unauthenticated Theme Manager test mode, which must never serve production operations.
 
@@ -156,7 +156,7 @@ The actual [application-test-template](../../RESOURCES.md#application-test-templ
 | **Backups and recovery** | Host backup/restore evidence, RPO/RTO, test result and retention | Verified vs unverified recovery and evidence links; sensitive actions only under recent strong assurance and recorded approvals |
 | **Diagnostics / controlled maintenance** (optional) | Independently authorised Logging/Observability/Audit context and specific host maintenance requests | Scoped links or approved pending/completed/failed/unknown workflow; no general table explorer or arbitrary queries |
 
-Host controls sidebar/menu and routes; Infrastructure owns future operating status/management interfaces; Theme Manager supplies semantic styling. Server-side authorisation applies to menu, APIs, deep links and exports. Require responsive design, keyboard support, WCAG 2.2 AA, localisation, safe redaction and accurate partial/missing evidence. CLI/bootstrap and recovery **must** remain usable without a GUI.
+The host controls its menu and routes. Infrastructure owns its operational interfaces; Theme Manager supplies semantic styling. Enforce server-side authorisation for menus, APIs, deep links and exports. Apply the Presentation Standard for accessibility, responsive design and internationalisation. Redact sensitive facts and report missing or partial evidence accurately. CLI bootstrap and recovery MUST remain usable without a GUI.
 
 ## Conceptual acceptance criteria
 

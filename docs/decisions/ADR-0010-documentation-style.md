@@ -45,7 +45,9 @@ Every other document refers to an external document by its entry in `RESOURCES.m
 
 ## Conceptual artefact designs
 
-Every software artefact follows the seven logical coverage sections and standard [modular specification documents and shapes](../artefact-definition.md#modular-specification-documents). Keep one authoritative specification set; split cohesive subjects proportionately, preserve the main record and reference rather than duplicate definitions. Small artefacts may retain one record. Do not create files for inapplicable subjects or impose a fixed file count. The format applies to all six artefact kinds under ADR-0019. It standardises the specification, not the implementation or deployment. Apply the mandatory [conceptual design completeness criteria](../artefact-definition.md#conceptual-design-completeness-criteria) for every artefact. State **Not Applicable** with a reason for each inapplicable criterion; optional functionality is not automatically inapplicable. Do not invent functionality to fill a heading. Preserve accepted requirements and the distinction between intended design and implemented contracts under ADR-0004. Complete descriptor and derived index reconciliation as required by the Artefact Definition before owner approval.
+All six kinds follow the [Artefact Definition](../artefact-definition.md#modular-specification-documents) and its [completeness criteria](../artefact-definition.md#conceptual-design-completeness-criteria). Keep seven logical coverage sections in one specification set. Split cohesive subjects only where useful; preserve the main record. Do not duplicate definitions, require a fixed file count or invent functionality.
+
+State Not Applicable with a reason. Optional functionality is not automatically inapplicable. Preserve accepted requirements and distinguish conceptual intent from implemented contracts. Reconcile descriptors and the generated index before owner approval.
 
 ## Adopting it
 

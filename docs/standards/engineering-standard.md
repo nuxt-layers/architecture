@@ -6,7 +6,7 @@ All maintained artefacts declare their purpose, public boundary, dependencies, c
 
 ## Documentation
 
-Keep one current canonical specification per responsibility. Integrate approved changes into that specification; remove obsolete wording, repeated review notes, superseded proposals and duplicate status narratives. Preserve current constraints, unresolved decisions and required evidence. Use Git commits and pull requests for history, not archive directories or pointer files. Keep active implementation plans only while needed, outside the architecture repository. Documentation ownership and evidence placement follow ADR-0004 and ADR-0010. Do not confuse conceptual approval with implemented or verified behaviour. Retain applicable legal, security, operational and audit records; this is a source documentation rule, not a retention override.
+Keep one current specification per responsibility. Apply ADR-0004 and ADR-0010 for authority, current-state documentation and evidence placement. Keep active implementation plans outside the architecture repository. Distinguish conceptual approval from implemented and verified behaviour. Retain required legal, security, operational and audit records; the documentation rule does not override retention.
 
 Use plain British English, short sections and concise contracts. Independently consumable artefacts publish a root CONTRACT.md in their owning implementation repository and a validated artefact.json after descriptor migration is approved. A contract is sufficient for consumption without private source. Package metadata is authoritative for installation dependencies; the artefact descriptor declares architectural relationships.
 
@@ -14,6 +14,14 @@ All six software artefact kinds MUST follow the canonical conceptual specificati
 
 ## Engineering
 
-All software artefacts MUST use the standard `app/`, `server/` and `shared/` source directory convention where applicable, including standalone TypeScript libraries. Use `app/` for client-specific functions, services, components and presentation; `server/` for server-only TypeScript libraries, services, adapters and endpoints; and `shared/` for environment-independent, browser-safe services, utilities, contracts, schemas and types. Do not use a parallel or alternative `src/` source tree. Use only necessary directories. Generated distributable output may occupy a separate directory. This convention does not require Nuxt dependencies, configuration or an artificial host. Apply ADR-0009 and the applicable specialised standards.
+All software artefacts MUST use the applicable source directories, including standalone TypeScript libraries:
+
+| Directory | Responsibility |
+|---|---|
+| `app/` | Client-specific functions, services, components and presentation |
+| `server/` | Server-only libraries, services, adapters and endpoints |
+| `shared/` | Environment-independent, browser-safe services, utilities, contracts, schemas and types |
+
+Use only necessary directories. No alternative or parallel `src/` source tree. Generated distribution output may use a separate directory. The convention does not require Nuxt, framework configuration or an artificial host. Apply ADR-0009 and the specialist standards.
 
 Declare public dependencies and prevent cycles. Use supported toolchains, protected branches, pull requests, reproducible CI and current accepted development revisions under ADR-0008 and ADR-0013. Test public behaviour, independent consumption, compatibility, security and operational failure modes proportionate to risk. Prefer permissively licensed maintained dependencies; avoid unnecessary repositories and frameworks. Apply existing Security, Privacy and Presentation standards where relevant. Document performance requirements and verify them at appropriate boundaries.

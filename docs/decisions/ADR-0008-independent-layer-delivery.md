@@ -19,9 +19,13 @@ During pre-release development:
 
 ### Artefact upgrade independence
 
-An internal or otherwise backward-compatible artefact change MUST be consumable without changes to an existing consumer's application implementation. Preserve documented public contracts, behaviour, security guarantees and supported extension points. A normal compatible upgrade changes dependency selection/resolution and generated lockfiles where required; it may require rebuild, restart, migration execution and verification, not consumer-written replacement capability logic. Optional feature adoption, genuinely changed host-owned policy, or a deliberately changed public contract or mandatory prerequisite may require explicit consumer changes. Classify and justify those changes, assess affected consumers, and follow the existing approval and fix-forward rules; do not conceal a breaking contract change as a compatible upgrade.
+An internal or backward-compatible change MUST work without changing an existing consumer's application implementation. Preserve public contracts, behaviour, security and supported extension points. Compatible upgrades may update dependencies and lockfiles, rebuild, restart, run migrations and verify behaviour. They must not require consumer-written replacement capability logic.
 
-For a compatible change, verify a representative existing consumer against the proposed packaged revision using its unchanged application implementation and existing supported composition. Record the consumer baseline, dependency resolution, application-source diff (none), applicable migration and relevant checks. Tests may be extended separately without disguising a consumer implementation change. Verify final affected consumers against accepted master as required above. Where no previous compatible baseline exists, establish one through independent consumption and mark the upgrade comparison not yet applicable. If the available evidence cannot establish independence, report it as unverified rather than passing the gate. This requirement does not freeze development contracts or create a release lifecycle.
+Optional features, changed host policy or deliberately changed contracts/prerequisites may require explicit consumer changes. Classify and justify the change, assess affected consumers and apply approval and fix-forward rules. Never describe a breaking contract change as compatible.
+
+Verify a representative existing consumer using the candidate package and unchanged application implementation and supported composition. Record its baseline, resolved dependencies, absence of application-source changes, migrations and checks. Tests may be extended separately; they do not conceal application changes.
+
+Verify affected consumers against accepted master. If no compatible baseline exists, establish one through independent consumption; mark upgrade comparison not yet applicable. Report insufficient evidence as unverified. This does not freeze contracts or establish a release lifecycle.
 
 When formal releases are approved, a separate accepted decision will define versioning, release compatibility, publishing and migration requirements.
 

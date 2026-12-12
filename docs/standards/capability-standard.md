@@ -73,7 +73,14 @@ Validate untrusted inputs at runtime. Removing a public member, changing its mea
 
 ### Native interrogation and data export
 
-Applicable data-owning artefacts MUST provide authorised interrogation and native CSV and JSON export of their supported owned-data projections, independently of Reporting. Exceptions (e.g. stateless libraries, secret-bearing or non-disclosable data) must be justified in the public contract. Provide bounded, deterministic queries; enforce explicit tenant, purpose, resource and field-level disclosure, applicable privacy/classification, retention and legal constraints, independent export authority, qualified observation and provenance, and risk-appropriate durable Audit accountability before release. Do not infer export authority from view permission. Never export private payloads or credentials merely because they exist in storage. Disclose scope, filters, limits, freshness, completeness and snapshot consistency; refuse oversized requests or explicitly identify partial results, never silently truncate. CSV must protect spreadsheet consumers against formula injection; JSON preserves authorised structured values. Do not introduce shared private stores or mandatory Reporting dependencies. Headless contracts are required; applicable optional operational GUI exposes equivalent export controls. Reporting owns derived analytical reports, templates, cross-source reconciliation, scheduling and distribution; any rendering uses its authorised public integrations. Source owners retain their source query and disclosure decisions.
+Applicable data-owning artefacts MUST provide authorised queries and native CSV and JSON export of supported owned-data projections, independently of Reporting. Justify exceptions in the public contract (for example, stateless libraries, secrets or non-disclosable data).
+
+- Bound queries and make them deterministic. Enforce tenant, purpose, resource and field scope, privacy classification, retention, legal constraints and independent export authority. Apply risk-appropriate durable Audit accountability before release.
+- Do not infer export authority from view permission or disclose private payloads or credentials merely because they are stored.
+- State scope, filters, limits, freshness, completeness, snapshot consistency, qualified observation and provenance. Refuse excessive requests or explicitly qualify partial results; never silently truncate.
+- Protect CSV consumers against formula injection. JSON preserves authorised structured values.
+
+Provide a headless contract and equivalent controls in applicable optional operational screens. Do not require Reporting or share private stores. Reporting owns derived analytical reports, templates, reconciliation across sources, scheduling and distribution. Source owners retain query and disclosure decisions.
 
 ## 3. Repository and documentation
 
@@ -92,7 +99,9 @@ nuxt.config.ts
 capability.json
 ```
 
-Under [ADR-0011 §9](../decisions/ADR-0011-content-rich-text-help-and-internationalisation.md#9-resource-directories-and-composition), every artefact that supplies native user help MUST maintain it in the repository-root `/help/` directory; every artefact that owns user-facing interface messages MUST maintain its message catalogues and translations in repository-root `/i18n/`. Artefacts with user-facing presentation MUST provide both applicable resource sets, including help for their screens and translatable interface and error messages. These requirements apply independently of Nuxt, including headless artefacts that contribute applicable resources. Do not create empty directories or invent user-facing functionality for artefacts with no applicable resources. Keep developer documentation in `/docs/`, separate from live help. Distribute and compose resources through the documented public contribution interfaces under ADR-0011 and the Presentation Standard; apply the Nuxt Layer Standard where relevant.
+Follow [ADR-0011 §9](../decisions/ADR-0011-content-rich-text-help-and-internationalisation.md#9-resource-directories-and-composition). Artefacts supplying native help MUST use root `help/`; those owning interface messages MUST use root `i18n/`. User-facing presentation requires both applicable resource sets, including screen help and translatable interface and error messages.
+
+Apply these rules independently of Nuxt, including applicable headless resources. Do not create empty directories or invent functionality. Developer documentation belongs in `docs/`. Distribute resources through the public contribution interfaces under the Composition and Presentation Standards; apply the Nuxt Layer Standard where relevant.
 
 A purely framework-independent capability or library requires neither Nuxt files nor an artificial Nuxt host. An optional Nuxt contribution may coexist with its compiled headless exports in the same repository and package; the core remains independent and the optional contribution does not change its responsibility classification. The illustrated capability manifest is applicable only where already required; an infrastructure integration library does not acquire a capability.json requirement merely by providing optional Nuxt integration.
 
@@ -111,7 +120,7 @@ Detailed implementation specifications and threat models belong under the owning
 
 ### Canonical capability documentation
 
-**Each capability must have one coherent, current conceptual specification set.** Its existing record is the entry point; use standard companion documents where appropriate under the [Artefact Definition](../artefact-definition.md#modular-specification-documents). Relevant approved decisions, cross-capability interactions and use cases must be integrated into their appropriate sections. Superseded, contradictory, redundant and irrelevant material must be removed. Historical evolution is preserved through version control and decision records, not accumulated within the canonical capability specification.
+**Each capability has one current conceptual specification set.** Follow the [Artefact Definition](../artefact-definition.md#modular-specification-documents) for its entry record and companion documents. Apply ADR-0004 and ADR-0010: integrate operative requirements into their authoritative sections; keep historical reasoning and review evidence in Git and pull requests.
 
 Apply the [Artefact Definition](../artefact-definition.md#conceptual-design-specification) and its completeness gate under ADR-0010. Preserve accepted decisions and reconcile implementation specifications with approved conceptual boundaries. Keep unresolved proposals explicit and preserve other active reviews' unmerged work.
 
@@ -197,9 +206,14 @@ During active development, dependencies use the latest accepted `master` under A
 
 Package releases remain suspended pending the approved release lifecycle. Contract changes are documented and tested, including breaking changes. Completed capabilities are not repackaged or migrated solely because another implementation form is now permitted.
 
-
 ## 9. Policy ownership, commercial scope and digital governance (ADR-0017/ADR-0018)
 
-A capability's public contract MUST distinguish immutable invariants, permitted configurable policies, applicable legal/Privacy constraints, governing instruments and merely published policy documents when they affect its operations. The owning capability MUST validate and enforce its own business and security rules; Configuration may manage scoped, approved settings and provenance but cannot override mandatory security floors or take over domain rule interpretation. A policy's effective version, authorised source/scope, approval, applicability, failure behaviour and auditable lifecycle MUST be documented proportionate to risk. Publisher publication does not establish either legal compliance or executable enforcement. Legal Compliance supplies legally qualified applicability/constraint evidence; affected domain owners perform their own actions. Do not invent a generic policy service merely for classification ([ADR-0018](../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md)).
+A capability's public contract MUST distinguish immutable invariants, configurable policies, applicable legal/privacy constraints, governing instruments and published policy documents where they affect operations.
 
-Host/tenant/organisational ownership, bill-to party, service entitlement, technical provisioning/enablement and person's authorisation are different concepts. Paid self-service provisioning is a host/application workflow consuming owned contracts, not a new universal Business capability. Parents in the Identity-owned tenant tree do not inherit child-data access. The tenant tree is distinct from Identity's group tree, and verified human tenant governance follows [ADR-0017](../decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md). Public contracts for commercial, resource or governance integrations MUST distinguish successful owner-state transitions from requested/pending or unverifiable provider outcomes; uncertain critical outcomes fail safely. ADR-0012's composition budget and ADR-0016's acyclic graph remain binding; no direct package import cycles or substitute shared persistence follow from reciprocal information flows.
+The owner validates and enforces its business and security rules. Configuration manages scoped approved settings and provenance; it cannot override security floors or interpret domain rules. Document policy source, scope, effective version, approval, applicability, failure and auditable lifecycle proportionate to risk.
+
+Publisher publication proves neither legal compliance nor enforcement. Legal Compliance supplies qualified applicability and constraint evidence; domain owners perform their actions. No generic policy service is approved. Apply [ADR-0018](../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md).
+
+Distinguish installation, tenant and organisational ownership, payer, service entitlement, provisioning, enablement and individual authorisation. Paid self-service provisioning is host orchestration through source contracts, not a universal Business capability.
+
+Identity owns separate tenant and group trees. Tenant parentage grants no child-data access. Apply [ADR-0017](../decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md) for verified human tenant governance. Commercial, resource and governance contracts MUST distinguish source-state success from pending or unverifiable provider results. Critical unknowns fail safely. Apply ADR-0012's budget and ADR-0016's acyclic graph. Information exchange grants no private access or shared persistence.

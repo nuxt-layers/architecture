@@ -10,7 +10,9 @@ An installation is an independently provisioned instance of a host application a
 
 One operational installation MUST have one exclusive physical or virtual infrastructure environment, or an exclusive set of environments for capacity, resilience or availability. No such environment may support two independent operational installations. Dedicated virtual hardware qualifies where provider isolation is appropriate; shared underlying cloud-provider physical hardware is permitted. Separate containers on one VPS do not qualify as separate exclusive environments.
 
-Each installation independently controls its runtime, deployment management, database, messaging, workflow, storage, ingress, credentials, configuration, identity and authorisation authority, operational state, monitoring, backup and recovery. Independent installations MUST NOT share internal service instances, including database, workflow and deployment-management instances, or application storage resources. External provider facilities may be consumed through isolated installation-scoped resources and credentials, subject to applicable provider assurance, region and privacy requirements. Provisioning, upgrade, migration, recovery and decommissioning MUST be independently possible. The costs are increased infrastructure resources and operational overhead.
+Each installation controls its own runtime, deployment, database, messaging, workflow, storage, ingress, credentials and configuration. Its identity, authorisation, operational state, monitoring, backup and recovery are independent.
+
+Independent installations MUST NOT share internal service instances or application storage. External provider facilities require isolated installation-scoped resources and credentials. Apply provider assurance, region and privacy requirements. Each installation MUST support independent provisioning, upgrade, migration, recovery and decommissioning.
 
 Non-operational development and capability acceptance environments may support multiple test applications using isolated resources and scoped credentials. This exception does not permit operational installations to share infrastructure.
 
@@ -24,15 +26,17 @@ These are levels of operational abstraction, not inherited privilege levels.
 | 2 — Installation | Installation owner and appointed administrators | Permanently operate, configure, manage and support the host application; application health, operational policy, capability management, administrative appointments, tenant oversight, recovery and user support | Authorised application administration interfaces |
 | 3 — Application | Account holders, tenant administrators, guests and anonymous visitors | Use application services within authorised tenant or public scope; self-service onboarding and account management | Application interfaces |
 
-Domain 1 privileges do not imply Domain 2 or 3 authority. Domain 2 does not imply infrastructure access or unrestricted tenant business-data access. Technical ability of a privileged infrastructure operator to inspect underlying data is not business permission; restrict, monitor and audit such access. Domain 3 tenant administrators have only authorised tenant scope. One person may occupy several domains but administrative and business contexts MUST be separately authorised. Support independent assignment of duties, including owner, delegated administrator, security, operations and read-only oversight where needed.
+Authority does not flow between domains. Domain 1 privileges grant no Domain 2 or 3 authority. Domain 2 grants neither infrastructure access nor unrestricted tenant data access. Restrict, monitor and audit infrastructure operators' technical access to underlying data. Technical access is not business permission.
 
-Domain 3 escalates application problems to Domain 2; Domain 2 resolves application-level problems and escalates infrastructure issues to Domain 1. Domain 2 MUST have sufficient application-level operational tooling for routine resolution without infrastructure privileges. Provider outages, deployment, container, networking and TLS faults belong to Domain 1; application configuration, workflow and installation-wide access faults belong to Domain 2; tenant-scoped permission management and business operations belong to authorised Domain 3 actors.
+Domain 3 administrators act only within authorised tenant scope. One person may hold roles in several domains, but each context MUST be separately authorised. Support independent duties for ownership, delegation, security, operations and read-only oversight as needed.
+
+Domain 3 escalates application problems to Domain 2. Domain 2 MUST have sufficient application-level tooling for routine resolution without infrastructure privileges. Escalate provider, deployment, container, network and TLS faults to Domain 1. Domain 2 handles application configuration, workflow and installation-wide access faults. Authorised Domain 3 actors handle tenant permissions and business operations.
 
 ## 3. Identity authorities and infrastructure provisioning
 
 Domain 1 is independent of application IAM. OS-managed accounts are the primary infrastructure identity authority; infrastructure management interfaces may use separately managed infrastructure accounts or an integrated infrastructure identity provider where OS integration is unavailable. Infrastructure access and recovery remain available when the application or its IAM fails.
 
-Provision the OS and initial authorised administrator; configure administrative groups, secure authentication and controlled elevation; provision infrastructure services and management interfaces; establish scoped service identities, credentials, auditing, monitoring and emergency recovery; then enable authorised application deployment. Additional infrastructure administrators are administratively assigned, never self-service.
+Provision the OS and initial authorised administrator. Configure groups, secure authentication and controlled elevation. Provision infrastructure services and management interfaces. Establish scoped service identities, credentials, audit, monitoring and emergency recovery before enabling authorised application deployment. Assign additional infrastructure administrators administratively, never through self-service.
 
 Domain 2 and Domain 3 may share application IAM services but MUST retain separate provisioning pathways, authorisation contexts, privilege and assurance rules. Workloads, services, workers, jobs and automation have independent scoped non-human identities, not a fourth human domain; never reuse human administrator credentials.
 
@@ -55,7 +59,7 @@ The host application composition owns overall initialisation and durable technic
 
 The initial administrator is assigned to the host application owner and primary user. This is a persistent operational role, not a temporary bootstrap account. No default password or permanent public administrator creation mechanism.
 
-Initialisation MUST be resumable, idempotent, concurrency-safe and fail closed on missing prerequisites, unknown outcomes or interrupted operations. Protect against duplicate owners and replay. Coordinate capability-owned transactions through their public contracts and reconcile partial completion; no cross-owner transaction or private schema access. Record attributable evidence and never expose activation secrets. Bootstrap closure and operational activation must be guarded against races and retries.
+Initialisation MUST resume safely, be idempotent and handle concurrent requests. Fail closed when prerequisites are absent, outcomes unknown or operations interrupted. Prevent duplicate owners and replay. Reconcile partial completion through owner public contracts, not cross-owner transactions or private schemas. Record attributable evidence without exposing activation secrets. Protect activation and bootstrap closure against races and retries.
 
 | Durable lifecycle state | Meaning |
 |---|---|
@@ -78,7 +82,9 @@ Retain at least one active, recoverable Installation Administrator in ordinary o
 
 ## 6. Application user lifecycle and tenant isolation
 
-Domain 3 users create their own accounts through host-provided self-service onboarding, governed by host operational policies. The host coordinates registration eligibility, identity verification, credentials, tenant membership, permissions, consent, activation, suspension, recovery and closure. Identity owns identities and memberships; Authentication owns credentials and sessions; Authorisation owns decisions; Profile owns personal data; Audit records security-relevant activity. Account creation grants neither tenant membership nor protected access automatically. Guests and anonymous visitors need not have accounts or tenant membership and may access only explicitly permitted resources.
+Domain 3 users create accounts through policy-driven host onboarding. The host coordinates eligibility, verification, credentials, membership, permission, consent, activation, suspension, recovery and closure. Identity owns identities and membership; Authentication owns credentials and sessions; Authorisation owns decisions; Profile owns personal data; Audit records security-relevant activity.
+
+Account creation does not grant membership or protected access. Guests and anonymous visitors need neither an account nor tenant membership. They may access only explicitly permitted resources.
 
 Tenant isolation applies to identities, memberships, access decisions, data, storage, search, messaging, background work, configuration, logs, audit and integrations, including publicly published tenant-owned resources. Explicit, scoped, risk-appropriate, attributable cross-tenant administration is permitted only under governing policy; no implicit access from ownership, parentage or administrative title. If independent infrastructure, ownership and security authority are required, provision a separate installation rather than another tenant.
 
@@ -133,9 +139,11 @@ Federation is optional collaboration between independently owned and operated in
 
 Public contracts and conceptual designs must conform; no new implemented API is asserted.
 
-## 11. Approved decision register
+<a id="11-approved-decision-register"></a>
 
-The approved decision identifiers below map to the installation model and consolidated SEC requirements. The operative requirements remain in sections 1–10; the identifiers preserve traceability.
+## 11. Decision identifiers
+
+The identifiers below refer to the current requirements in sections 1–10. They are not a second source of requirements.
 
 | Ref | Decision |
 |---|---|
@@ -158,4 +166,13 @@ The approved decision identifiers below map to the installation model and consol
 
 ## 12. Conformance
 
-Demonstrate exclusive infrastructure and scoped credentials; independent Domain 1 recovery; secure initialisation, replay/concurrency refusal, partial-failure recovery, restart/restore safety and bootstrap closure; invitation-only administration, last-admin protection, revocation and ownership recovery; self-service onboarding and guest/public policy; negative cross-domain and cross-tenant access tests; independent workload identities, audit and escalation; independent upgrade, restoration and retirement; and federated trust/revocation and standalone operation where applicable. Verify public-contract consumption, accessibility and applicable integration budget. Record actual evidence and unknowns; this specification does not establish implementation readiness or production assurance.
+Demonstrate the following in the applicable acceptance environment:
+
+- Exclusive infrastructure, scoped credentials and independent Domain 1 recovery.
+- Secure initialisation, concurrency and replay refusal, partial-failure recovery, restart/restore safety and bootstrap closure.
+- Invitation-only administration, last-administrator protection, revocation and ownership recovery.
+- Self-service onboarding, guest/public access policy, and refusal of unauthorised cross-domain and cross-tenant access.
+- Independent workload identities, audit and escalation; independent upgrade, restoration and retirement.
+- Where applicable, federated trust, revocation and standalone operation.
+
+Verify public-contract consumption, accessibility and the applicable integration budget. Record evidence and unknowns under the development protocol. Architecture approval is not operational or production acceptance.

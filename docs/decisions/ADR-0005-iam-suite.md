@@ -12,7 +12,7 @@ The Identity and Access Management (IAM) suite has five members. The four founda
 
 | Member | Owns | Never owns |
 |---|---|---|
-| `authentication` | Credentials, sign-in identifiers, authenticated sessions, step-up and reauthentication | Groups, personal data other than sign-in identifiers ([ADR-0006](ADR-0006-polyglot-persistence-and-data-store-security.md) §6), access decisions |
+| `authentication` | Credentials, sign-in identifiers, authenticated sessions, step-up and reauthentication | Groups, access decisions and general personal profiles; purpose-specific personal data follows ADR-0006 §6 |
 | `identity` | Opaque identity identifiers and their lifecycle; personal groups; groups, the single-parent hierarchy and tenants; memberships and their states; group governance settings | Names, contact details or any other personal data; credentials; access decisions |
 | `profile` | The personal data that describes a person, keyed by an opaque Identity identifier; what each context may see; the person's access, correction, export and erasure requests; anonymisation by unlinking | Credentials, sign-in identifiers, memberships, access decisions |
 | `authorisation` | Roles, assignments, grants and server-side access decisions | Groups, memberships, personal data |
@@ -29,7 +29,7 @@ Members meet only through public contracts and host-supplied ports. `iam-integra
 5. **Membership states.** `active`; `paused` (chosen by the member); `suspended` (imposed by others); `ended`. Only `active` memberships confer membership-derived access. Roles held under a paused or suspended membership are kept but inactive; ended memberships confer no effective assignments. Suspension remains subject to applicable independent access restrictions.
 6. **Pausing.** A member may pause one membership or their whole account. A paused membership confers no access, including read access through its retained roles. A separately valid, independently authorised grant may still confer access, subject to account standing, tenant isolation and applicable restrictions; it must not depend on the paused membership. A paused member is hidden from other members and receives no group notifications or assignments through that membership. A group may restrict pausing within the group; it cannot prevent a person pausing their whole account.
 7. **Departure.** On leaving a group, all access derived from that membership ends ([Identity and Access](../standards/identity-and-access-standard.md)). Each group sets what happens to the leaver's attribution in its information: keep the name, pseudonymise or anonymise. The leaver may always require anonymisation, within the law.
-8. **Anonymisation by unlinking.** Members store opaque identifiers, never personal data. Anonymisation removes the link from an identifier to Profile's record; it does not rewrite other capabilities' data.
+8. **Anonymisation by unlinking.** Members other than Profile use opaque references to personal data, subject to the documented purpose-specific exceptions in [ADR-0006 §6](ADR-0006-polyglot-persistence-and-data-store-security.md). Anonymisation removes the link from an identifier to Profile's record; it does not rewrite other capabilities' data.
 9. **Revocation reaches sessions.** Suspending, pausing an account or closing an identity revokes its sessions in Authentication. Membership changes reach Authorisation within its directory consistency bound.
 10. **Durable events.** Lifecycle changes that other members must act on are published through a transactional outbox, carrying opaque identifiers and correlation identifiers only.
 
@@ -40,7 +40,7 @@ Following [ADR-0004](ADR-0004-documentation-placement.md), the approved conceptu
 ## Guardrails
 
 - Identity and Authorisation own durable pending approval state for their respective governance and role/grant changes. Verify that paused and suspended memberships confer no membership-derived access.
-- A member that stores personal data outside Profile, or imports another member, fails review.
+- A foundational member fails review if it imports another foundational member or retains personal data outside Profile without a documented ADR-0006 exception. IAM Integration composes public contracts; it does not acquire their data ownership.
 - Changes to these invariants require a new ADR.
 - Tenant records and governance remain Identity-owned; the composition root securely orchestrates authorised provisioning. [ADR-0017](ADR-0017-tenant-hierarchy-and-accountable-digital-control.md) establishes a distinct tenant tree and accountable human tenant-owner invariants without an independently approved `tenancy-service`. The founding **group** owner requirement in §2 remains unchanged and must not be treated as proof of legal-company authority or automatic tenant-wide permissions.
 

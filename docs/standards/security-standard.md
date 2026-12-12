@@ -158,11 +158,11 @@ Certification, penetration testing and external assurance MAY provide additional
 
 ## 16. Data stores
 
-This section applies to every capability that stores data, in any type of store, with [Privacy](privacy-standard.md) §3 and §6.
+This section applies to every artefact and host application that owns or uses server-side data stores, including technical and installation-scoped state. Apply the relevant requirements to each store under the actual owner's public contract and responsibilities. Apply the [Privacy Standard](privacy-standard.md) to server and client storage.
 
 ### 16.1 Inventory
 
-Each capability MUST document, in its contract, every store it uses:
+Each owner MUST document every server-side store it uses in its public contract where applicable, or its owning host specification:
 
 | Field | Meaning |
 |---|---|
@@ -176,15 +176,15 @@ Each capability MUST document, in its contract, every store it uses:
 
 ### 16.2 Connections and credentials
 
-1. The host supplies every client. A capability MUST NOT create its own connection from environment variables or embed credentials.
-2. Each capability SHOULD receive credentials limited to its own schema, keyspace, index, bucket or prefix. Where the store supports it, the credential MUST NOT be able to read another capability's data.
+1. The host supplies scoped connections to consuming artefacts. A consuming artefact MUST NOT create its own connection from environment variables or embed credentials. Host-owned stores follow the same secret management and isolation rules.
+2. Each owner SHOULD receive credentials limited to its own schema, keyspace, index, bucket or prefix. Where the store supports it, runtime credentials MUST NOT permit access to another owner's data.
 3. Connections MUST use TLS outside a single trusted host, with certificate verification enabled.
-4. Credentials MUST be rotatable without a capability release.
+4. Credentials MUST be rotatable without a software release.
 5. Administrative credentials (migrations, index creation) SHOULD be separate from runtime credentials and unavailable to request handling.
 
 ### 16.3 Authorisation and isolation
 
-1. No store is reachable from the browser. Pre-signed object URLs are the only exception: they MUST be issued after server-side authorisation, scoped to one object and one operation, and expire within 15 minutes.
+1. Browsers must not access server-side data stores directly. Pre-signed object URLs are the only exception: they MUST be issued after server-side authorisation, scoped to one object and one operation, and expire within 15 minutes.
 2. Every tenant-owned record, document, node, index entry and object key MUST carry its tenant identifier and owning group identifier. Genuinely installation-scoped records carry their actual installation ownership and access scope under the Installation Architecture, not invented tenant or group IDs.
 3. Every tenant-scoped query MUST be filtered by the tenant resolved on the server for the request. Installation-scoped queries MUST enforce their explicit installation access scope. Apply filters in owner data-access code; callers cannot bypass them.
 4. If a store cannot evaluate platform policy, narrow the query to visible scopes obtained from Authorisation. The query MUST enforce those scopes. Each result MUST be checked for `high` or `critical` permissions.
@@ -200,25 +200,25 @@ Each capability MUST document, in its contract, every store it uses:
 ### 16.4 Encryption and secrets
 
 1. Stores SHOULD be encrypted at rest by the provider or the host.
-2. Secrets and credentials MUST be stored only by the capability that owns them, hashed or encrypted as its threat model requires, and never copied to derived stores.
+2. Secrets and credentials MUST be stored only by their responsible owner, hashed or encrypted as its threat model requires, and never copied to derived stores.
 3. Application-managed keys follow §8: owner, rotation, revocation and recovery stated.
 
 ### 16.5 Integrity and events
 
-1. Writes that other capabilities must learn about MUST be published through a transactional outbox in the system of record, so that the event exists if and only if the write committed.
+1. Writes that other artefacts must learn about MUST record their event in a transactional outbox atomically with the authoritative write. Select a store that supports this guarantee. Any alternative to the transactional outbox requirement needs a separately accepted architectural decision that preserves the same guarantee. A transport acknowledgement is not proof of commitment.
 2. Derived copies MUST be idempotent under redelivery and tolerate out-of-order events, using a version or timestamp from the system of record.
-3. Events and logs carry opaque identifiers and a correlation identifier only, never personal data, secrets or query text containing them.
+3. Event and diagnostic records carry opaque identifiers, bounded correlation references and the minimum approved non-personal structured facts needed for the documented contract (such as event type, revision, time, category and outcome). Never include personal details, secrets or query text containing them in these records. Treat linkable opaque identifiers as personal data wherever applicable; minimise, protect and retain them accordingly. Apply the stricter IAM lifecycle-event payload rule in ADR-0005 §2.10. Preserve the separate Audit evidence and diagnostic responsibilities in §9.
 
 ### 16.6 Privacy lifecycle
 
-1. Erasure and anonymisation MUST reach every store, including derived copies, caches and search indexes, within the capability's documented period. Backups age out on a documented schedule.
-2. Anonymisation of a person is by unlinking ([ADR-0005](../decisions/ADR-0005-iam-suite.md)): stores outside Profile hold only opaque identifiers, so removing Profile's link is sufficient unless a capability documents personal data of its own.
-3. Retention periods MUST be documented per store and enforced by the capability.
+1. Erasure and anonymisation MUST reach every applicable store, including derived copies, caches and search indexes, within the owner's documented period, subject to lawful retention and holds. Backups age out on a documented schedule. Restore procedures must prevent erased or revoked information from becoming available again contrary to current obligations.
+2. Apply unlinking under [ADR-0005](../decisions/ADR-0005-iam-suite.md) and the purpose-specific exceptions and erasure duties in ADR-0006 §6. Verify whether retained information remains identifiable through other facts or links; do not claim anonymisation solely because the Profile link was removed.
+3. Retention periods MUST be documented per store and enforced by its responsible owner.
 4. A tenant's data region MUST be honoured by every store holding that tenant's data, including derived copies and backups. A capability that cannot honour a region refuses to store that tenant's data rather than storing it elsewhere. Providers outside the UK follow [ADR-0014](../decisions/ADR-0014-hosting-and-storage-providers.md).
 
 ### 16.7 Verification
 
-Each capability's threat model and control register MUST reference this standard and record, per store, the evidence for §16.2 to §16.6. Tests use disposable local instances of each store, as ADR-0002 requires for PostgreSQL.
+Each owner's threat model and control register MUST reference this standard and record, per store, the evidence for §16.2 to §16.6. Use isolated conforming instances for verification under ADR-0002 and ADR-0012 DEP-05; fixtures alone cannot establish real-provider acceptance.
 
 ## 17. Tenant governance, delegated administration and recovery (ADR-0017/ADR-0018)
 

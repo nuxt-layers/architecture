@@ -8,7 +8,7 @@
 
 | Part | Does |
 |---|---|
-| **Capabilities** | Own bounded responsibilities, state and rules through published contracts; implementation and deployment are separate decisions (ADR-0001). Classified Foundation, Platform or Domain |
+| **Capabilities** | Own bounded responsibilities, state and rules through published contracts; implementation and deployment are separate decisions (ADR-0001). Responsibility classification follows the [Capability Standard](capability-standard.md#classification) |
 | **Nuxt Layers and presentation** | Integrate capability services into Nuxt, with optional separable screens where applicable (ADR-0009); presentation contributions own no domain state |
 | **Framework-independent capabilities** | Implement public business or platform contracts without requiring Nuxt; may expose a Nuxt adapter (ADR-0001, ADR-0012) |
 | **Stateless libraries** | Provide reusable stateless functionality such as `rich-text` without owning a capability (ADR-0011) |

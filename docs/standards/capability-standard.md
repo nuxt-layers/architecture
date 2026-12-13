@@ -67,7 +67,7 @@ A public contract may offer:
 | Presentation | Optional public screens, components and message catalogues |
 | Errors | Stable codes and `messageKey` values, not display wording |
 
-Contracts use domain language and documented export maps or entry points such as `/contracts`. They must not expose replaceable provider SDK types unless an accepted decision makes the provider part of the contract.
+Contracts use domain language and documented export maps or entry points such as `/contracts`. Apply the [canonical public contract requirements](../architecture/information.md#canonical-public-contracts) for recurring information and interface definitions. They must not expose replaceable provider SDK types unless an accepted decision makes the provider part of the contract.
 
 Validate untrusted inputs at runtime. Removing a public member, changing its meaning or shape, or narrowing its accepted inputs is breaking; additions also need compatibility review.
 
@@ -204,15 +204,15 @@ Nuxt capability layers retain `examples/minimal-host` and CI smoke testing under
 
 Check the [Capability Catalogue](../catalogue.md) before building overlapping functionality. Read a dependency's root `CONTRACT.md`; do not inspect or copy its private implementation to integrate it.
 
-During active development, dependencies use the latest accepted `master` under ADR-0008. Workspaces may help locally, but acceptance uses current upstream revisions. Committed lockfiles record tested resolution without freezing development to stale revisions. Consumers test compatibility and fix forward.
+During active development and acceptance, use the recorded compatible accepted dependency baseline under ADR-0008. Workspaces may help locally; acceptance records exact resolved revisions and compatibility. Review affected consumers and adopt compatible updates without forced immediate propagation.
 
-Package releases remain suspended pending the approved release lifecycle. Contract changes are documented and tested, including breaking changes. Completed capabilities are not repackaged or migrated solely because another implementation form is now permitted.
+Apply ADR-0008 for owner-approved releases, versioning, compatibility, migration and recovery. Contract changes are documented and verified, including breaking changes. Completed capabilities are not repackaged or migrated solely because another implementation form is now permitted.
 
 ## 9. Policy ownership, commercial scope and digital governance (ADR-0017/ADR-0018)
 
 A capability's public contract MUST distinguish authority, governed policies, procedural conditions, domain invariants, applicable legal/privacy constraints and accountable evidence under ADR-0018. Technical settings, governing instruments and published policy documents are distinct.
 
-The owner validates and enforces its business and security rules. Document the policy authority, scope, effective version, applicability, amendments, lifecycle and failure behaviour. Consume governed policies through their published contracts, not hard-coded approval rules or ordinary application settings.
+The owner validates and enforces its business and security rules. Declare supported policy definitions, typed facts, admissible outcomes, applicability and constraints; consume applicable governed policies and evaluation through the designated public contract under ADR-0018, not duplicated policy engines, hard-coded approval rules or ordinary technical settings. Document policy version, provenance, validity, failure and lifecycle interactions.
 
 ### Procedural conditions and execution
 
@@ -222,7 +222,7 @@ Bind completion evidence to the intended operation, scope, relevant participants
 
 Declare only the policy and procedure dependencies actually required. Where the procedure or policy owner itself requires the operation owner's services, use independently verifiable, current policy and completion evidence through public interfaces rather than a reciprocal runtime dependency. Establish the actual acyclic boundary under ADR-0016; a host adapter cannot conceal a mutual dependency. No mandated procedure may be bypassed because its provider is unavailable. Demonstrate both direct authorised execution when no procedure is required and refusal of absent, invalid, stale or replayed completion evidence where one is required.
 
-Publication proves neither legal compliance nor enforcement. The designated legal authority supplies evidence of applicable legal duties and constraints, including limitations; domain owners perform their actions. No generic policy service is approved. Apply [ADR-0018](../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md).
+Publication proves neither legal compliance nor enforcement. The designated legal authority supplies evidence of applicable legal duties and constraints, including limitations; domain owners perform their actions. Policy provides the approved bounded policy-management and evaluation capability; it is not a general legal, access or domain authority. Apply [ADR-0018](../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md).
 
 Distinguish installation, tenant and organisational ownership, payer, service entitlement, provisioning, enablement and individual authorisation. Paid self-service provisioning is host orchestration through source contracts, not a universal Business capability.
 

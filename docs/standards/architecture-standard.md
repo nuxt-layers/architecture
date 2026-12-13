@@ -18,7 +18,7 @@ The six software artefact types are defined in [Artefact definition](../artefact
 | **Stateless libraries** | Provide reusable stateless functionality without owning a capability (ADR-0011) |
 | **Infrastructure integration libraries** | Framework-independent packages for shared external-system integration; not Nuxt capability cores or business capabilities; optional co-maintained Nuxt presentation is permitted under ADR-0009 ([ADR-0015](../decisions/ADR-0015-infrastructure-integration-libraries.md)) |
 | **Suites** | Related capabilities wired once through a dedicated composition contract ([ADR-0005](../decisions/ADR-0005-iam-suite.md), [ADR-0012](../decisions/ADR-0012-trivial-composition.md)) |
-| **Applications** | Composition roots: select the latest accepted development revisions, pass connections, secrets, configuration and application decisions, set routes and branding, and deploy. Domain behaviour never defaults to the application |
+| **Applications** | Composition roots: select compatible accepted revisions under ADR-0008, pass connections, secrets, configuration and application decisions, set routes and branding, and deploy. Domain behaviour never defaults to the application |
 
 ## 2. Invariants
 
@@ -40,10 +40,11 @@ Apply [ADR-0022](../decisions/ADR-0022-cohesive-domain-architecture-and-shared-i
 13. Prefer shared infrastructure within an installation when beneficial, with owner-controlled logical isolation. Apply [Information architecture](../architecture/information.md) for common models and resource contributions, [Persistence](../architecture/persistence.md) for controlled public data interfaces, and [Search architecture](../architecture/search.md) for shared discovery. No shared private business schema or indiscriminate persistence.
 14. Select efficient interactions, including direct typed calls, published read interfaces, and justified asynchronous delivery. Avoid unnecessary network boundaries, copying, transformations and fallback implementations. Verify functional completeness, security and representative operational performance.
 15. Keep authority, policy, procedure, execution and accountability under their distinct responsible owners. Apply [ADR-0018](../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md#separation-of-authority-policy-procedure-execution-and-accountability) and the Capability Standard §9. No additional procedural requirement arises solely from risk classification.
+16. Preserve human-approved conceptual boundaries and traceable implementation scopes independently of package and deployment choices under ADR-0021. Consume canonical public contract definitions under the Information architecture; verify semantic as well as structural compatibility.
 
 ## 3. Deployment
 
-The default is a modular monolith: capability separation is logical and contractual, not network distribution. A capability becomes a separate service only when operations, scale, security or ownership justify the cost of distribution.
+The default is an asynchronous, event-enabled modular monolith: capability separation is logical and contractual, not network distribution. Apply the Composition Standard for runtime interaction and Persistence for durable coordination and resource isolation. A capability becomes a separate service only when operations, scale, security or ownership justify the cost of distribution.
 
 ## 4. Routes and presentation
 
@@ -59,7 +60,7 @@ Privacy follows data protection by design: storage and access technologies, tele
 
 ## 6. Change
 
-A change to an invariant, the contract model, a dependency rule or an ecosystem-wide standard needs an ADR or a revision of the governing document. Compatibility and migration are always explicit; during development consumers integrate the latest accepted `master` under ADR-0008.
+A change to an invariant, the contract model, a dependency rule or an ecosystem-wide standard needs an ADR or a revision of the governing document. Compatibility and migration are always explicit; consumers adopt compatible accepted baselines and controlled upgrades under ADR-0008.
 
 ## Installation independence
 

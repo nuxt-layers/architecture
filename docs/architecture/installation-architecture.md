@@ -131,6 +131,7 @@ Federation is optional collaboration between independently owned and operated in
 | Identity / Authentication / Authorisation | Account, tenant and group security boundaries and authority under ADR-0005 |
 | IAM Integration | Reusable IAM composition and administrative activation/delegation/recovery coordination |
 | Configuration | Approved technical settings; not organisational policy, ownership or applied lifecycle state |
+| Policy | Governed account/organisational policy management and evaluation under ADR-0018; not account authority or procedural execution |
 | Profile | Personal information |
 | Workflow | Applicable durable procedures and completion under ADR-0018 without circular bootstrap dependency |
 | Notifications / Mailer | Applicable invitation and lifecycle delivery; no authority to activate accounts |
@@ -164,6 +165,10 @@ The identifiers below refer to the current requirements in sections 1–10. They
 | P_SEC-15 | Federation preserves installation independence |
 | P_SEC-16 | Controlled non-operational development/acceptance exception |
 
+## Shared capacity and installation recovery
+
+Apply the [Persistence architecture](persistence.md#shared-capacity-and-coordinated-recovery) for allocation, workload isolation, recovery objectives, fencing, coordinated restore and reconciliation. The installation operator supplies and monitors sufficient compatible resources; host composition validates requirements and readiness; artefacts manage their own resource use and authoritative recovery. Independently scale workload execution or separate services only where operational requirements justify it. No individual component's health or successful backup alone establishes installation readiness.
+
 ## 12. Conformance
 
 Demonstrate the following in the applicable acceptance environment:
@@ -172,7 +177,7 @@ Demonstrate the following in the applicable acceptance environment:
 - Secure initialisation, concurrency and replay refusal, partial-failure recovery, restart/restore safety and bootstrap closure.
 - Invitation-only administration, last-administrator protection, revocation and ownership recovery.
 - Self-service onboarding, guest/public access policy, and refusal of unauthorised cross-domain and cross-tenant access.
-- Independent workload identities, audit and escalation; independent upgrade, restoration and retirement.
+- Independent workload identities, audit and escalation; independent upgrade, restoration and retirement. Demonstrate controlled shared-resource contention, coordinated recovery, prevention of stale authority and repeated external effects, and applicable end-to-end recovery objectives.
 - Where applicable, federated trust, revocation and standalone operation.
 
 Verify public-contract consumption, accessibility and the applicable integration budget. Record evidence and unknowns under the development protocol. Architecture approval is not operational or production acceptance.

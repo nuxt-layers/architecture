@@ -6,7 +6,7 @@
 
 Search owns reusable discovery, source registration, projection validation, ingestion, indexing, relevance, full-text and multilingual processing, optional semantic enrichment, query/filter/facet/suggestion operations, freshness, suppression, rebuild and recovery. It maintains its own derived datastore and indexes. Search does not own source records, prices, stock, publications, permissions, diagnostic records or evidence. Domain owners retain authoritative queries, current details, actions and domain-specific operational filtering. Logging and Audit retain specialist diagnostic and evidence query semantics; no automatic global indexing of their private contents.
 
-Use Search for reusable free-text discovery in Help and other consuming domains; a full-text feature that requires Search declares it as required for that mode. Contextual lookup, exact reference resolution and browsing need not depend on Search. Do not implement a duplicate search engine to satisfy artificial independence. Source contributions are data/public interfaces, not reverse dependencies on Search. Validate actual bootstrap, calls and event feedback under ADR-0016.
+Use Search for reusable free-text discovery in Help and other consuming domains; a full-text feature that requires Search declares it as required for that mode. Contextual lookup, exact reference resolution and browsing need not depend on Search. Do not implement a duplicate search engine to satisfy artificial independence. Source contributions are data/public interfaces, not reverse dependencies on Search. Validate actual bootstrap, calls and event feedback under ADR-0016. In particular, Help's compiler and corpus projection must initialise without Search query readiness; Search can register and ingest the approved projection, then enable query service and Help's free-text surface. Search must not call a Help operation that requires Search during registration or retrieval. Where an actual required service cycle exists, redraw the contract boundary rather than hiding it in the host.
 
 ## Source contributions
 
@@ -35,7 +35,7 @@ A source must expose sufficient current authority to support discovery before re
 4. Apply revisioned, idempotent updates and tombstones; distinguish queued, applied, rejected and uncertain. Persist checkpoints consistently with applied state. Reconcile gaps and prioritise withdrawal, correction and erasure.
 5. Build replacement index generations from authoritative projections, validate access, coverage and compatibility, activate atomically for the applicable release/scope and retire old generations. Restore or rollback cannot revive prohibited information.
 
-Search-owned derived persistence is the default for efficient cross-domain retrieval, relevance and pagination. Domain-scoped authoritative queries remain separate. Do not synchronously fan out over all sources for every global query. Justified scoped live reads or provider alternatives must preserve security, ranking semantics, freshness and bounded cost.
+Search-owned derived persistence is the default for efficient cross-domain retrieval, relevance and pagination. Apply one index lifecycle to common discovery; the physical number of tables, partitions, collections and indexes remains an implementation decision. Domain-scoped authoritative queries remain separate. Do not synchronously fan out over all sources for every global query. Justified scoped live reads or provider alternatives must preserve security, ranking semantics, freshness and bounded cost.
 
 ## Retrieval and security
 

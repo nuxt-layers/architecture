@@ -140,7 +140,7 @@ The following references guide **data-owning capabilities and host Infrastructur
 | [Postgres.js](../../RESOURCES.md#postgresjs) | Unlicense | Alternative driver; not the ADR-0012 default `pg`-compatible pool, so avoid imposing it on consumers |
 | [Drizzle ORM](../../RESOURCES.md#drizzle-orm) | Apache-2.0 | Alternative owner-local SQL/ORM tooling; choose it **instead of**, not automatically alongside, Kysely; assess tooling/dependency licences separately |
 | [pgvector](../../RESOURCES.md#pgvector) | PostgreSQL License | Standard provision under ADR-0022; owner-authorised vector indexing only, with permission, lifecycle and invalidation controls |
-| [pg_textsearch](https://github.com/timescale/pg_textsearch) | PostgreSQL License | Standard provision for BM25, subject to exact-version provider acceptance |
+| pg_textsearch | PostgreSQL License | Standard provision for BM25, subject to exact-version provider acceptance |
 | PostgreSQL FTS, pg_trgm, unaccent and ICU | PostgreSQL / applicable permissive Unicode licence | Standard lexical, fuzzy and multilingual search facilities under ADR-0022; verify actual build and dependencies |
 | [Apache AGE](../../RESOURCES.md#apache-age) | Apache-2.0 | Optional graph extension for genuine graph workloads; verify exact PostgreSQL-major-version support and source/packaging compatibility |
 | [pg_cron](../../RESOURCES.md#pg_cron) | PostgreSQL License | Database-local housekeeping or TTL under Infrastructure/owner policy; not platform Scheduler's business workflow |

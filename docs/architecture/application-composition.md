@@ -140,7 +140,9 @@ The table defines how exchanging artefacts must interpret information consistent
 - [publisher](../capabilities/publisher/capability-record.md): The host can use menu definitions supplied by the responsible artefact and optional discovery.
 - [metadata](../capabilities/metadata/capability-record.md): The host can use menu definitions supplied by the responsible artefact and optional discovery.
 - [discovery](discovery.md): Host validates selected artefacts and declared relationships without inferring readiness or permissions.
-- [persistence](persistence.md): Host supplies provider connections; source owners retain persistence responsibility.
+- [information](information.md): Compose common resource contributions and owner-managed runtime representations.
+- [persistence](persistence.md): Host supplies provider connections; source owners retain persistence responsibility and publish approved data interfaces where justified.
+- [search](search.md): Compose registered source projections and Search-owned retrieval without duplicating domain logic.
 
 ### Unresolved matters
 

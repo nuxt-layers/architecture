@@ -64,7 +64,7 @@ FAC-12: Workflow cannot independently waive a binding procedural condition. Appl
 
 ## Authority, policy, procedure, execution and accountability
 
-Apply [ADR-0018](../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md#separation-of-authority-policy-procedure-execution-and-accountability) as the authoritative ownership allocation. Keep business state transitions distinct from procedural approval: for example, an authorised payroll release or ownership transfer may require a policy-defined procedure, but the procedure result does not release payroll or change ownership. The operation owner retains the authoritative transition and result. No procedural state is transferred into the authority or business owner merely to integrate the procedure.
+Apply [ADR-0018](../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md#separation-of-authority-policy-procedure-execution-and-accountability) as the authoritative ownership allocation, including Policy's management and evaluation boundary. Keep business state transitions distinct from procedural approval: for example, an authorised payroll release or ownership transfer may require a policy-defined procedure, but the procedure result does not release payroll or change ownership. The operation owner retains the authoritative transition and result. No procedural state is transferred into the authority or business owner merely to integrate the procedure.
 
 ## Native interrogation and cross-domain reporting
 

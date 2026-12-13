@@ -18,8 +18,20 @@ Use common, versioned logical models where information types recur. Do not stand
 | Assets | Responsible record owner; Storage/Media for their public interfaces | Stable reference, ownership, media type, classification and scope |
 | Errors | Originating owner; Error Normalisation for shared result shapes | Stable code, category, message key, disclosure and outcome certainty |
 | Diagnostics, evidence and telemetry | Logging, Audit and Observability respectively | Separate approved diagnostic, accountable evidence, metric and trace models; no common record master |
+| Caller, access and assurance | IAM member responsible for the relevant contract | Trusted principal, executing service, scope, delegation, assurance, decision and validity |
+| Time and temporal interpretation | Clock | Instant, local date, time zone, effective interval and temporal provenance |
+| Policy and procedure | Policy for governed policy/evaluation; Workflow for procedural evidence; operation owner for execution | Applicable revisions, scope, facts, conditions, completion and validity, distinct from authority and execution |
+| Operation outcomes, pagination, money and quantities | Responsible domain owner; common interoperability semantics governed by this model and Application Composition | Outcome certainty and operation identity; bounded continuation and completeness; currency/unit, exact representation, precision and rounding |
 
 Specific field types, cardinality, limits and compatibility belong in the responsible conceptual specification and actual public contract. Do not create a universal data model package, central CRUD service or shared business schema.
+
+## Canonical public contracts
+
+For recurring public interfaces and information shapes, identify one responsible contract authority, including a governing common definition where no individual domain owns the shared semantics. Approve meaning, invariants, constraints, compatibility and failure behaviour before deriving implementation definitions. The responsible owner publishes a versioned machine-readable representation where applicable: a schema for serialisable data (for example JSON Schema), public TypeScript types/signatures for callable interfaces, and protocol schemas for external exchanges. No single schema language is imposed on non-serialisable behaviour.
+
+Derive types, runtime validation, documentation extracts and conformance fixtures reproducibly from the canonical definitions where the formats support it. Where derivation is not possible, verify equivalence against the authoritative definitions. Retain self-contained human-readable public contracts and independently consumable exports. Declare exact supported schema and contract versions, semantic constraints and compatibility; a TypeScript assignment, generated type or passing schema check does not establish behaviour. Use representative positive, negative, version-compatibility and failure/outcome fixtures across independent providers and consumers. Prevent handwritten incompatible copies and detect drift during acceptance.
+
+Owner-published public contract exports or small independently versioned, dependency-light contract packages may be used where they materially reduce divergence. Keep contract definitions free of private runtime state and provider SDKs; avoid importing an implementation solely for types, and assess actual package and runtime graphs under ADR-0016. Reuse existing approved definitions before creating packages; no universal shared package, duplicate schema authority or mandatory runtime registry. Select and record compatible contract definitions under ADR-0008. Establish actual definitions and distribution in the responsible artefact reviews; the governing model is not a claim of implemented schemas.
 
 ## Resource contributions and activation
 
@@ -35,6 +47,10 @@ Use direct typed calls by default; use approved database read interfaces, HTTP o
 
 For mutable sources, provide consistent bounded snapshots and committed change positions where consumers require incremental maintenance. Apply the transactional outbox requirements in [Security Standard §16.5](../standards/security-standard.md#165-integrity-and-events) to changes other artefacts must learn about. Release-bound resources reconcile on deployment; do not invent per-file events. Consumers maintain their own checkpoints, retry, deduplication and recovery state. No host-specific domain mapping or global data ingestion service is required.
 
+## Cross-owner information lifecycle
+
+Each owner controls its records and reference validity. Publish applicable creation, correction, supersession, withdrawal, erasure and restriction changes using approved source contracts. Consumers preserve provenance, scope and effective revision, handle unavailable or withdrawn references without inventing replacement facts, and reconcile derived copies and dependent effects within documented bounds. A reference to another owner's record is not authority to delete it; retention, legal holds and lawful erasure are independently evaluated by each responsible owner. Keep durable status of incomplete, blocked and uncertain lifecycle actions where required; transport delivery is not completion. Apply current access and retention obligations on restore under the Persistence architecture.
+
 ## Acceptance
 
-Demonstrate that the common model is consumable by independent contributors, that selected releases reconcile without manual per-record wiring, that authoritative and derived representations remain distinguishable, and that corrections, access changes, withdrawal, erasure, failure and recovery preserve owner and installation boundaries. Measure representative ingestion cost, resource use and runtime latency against justified targets. Apply the four acceptance gates; the architecture does not establish an implemented schema or provider.
+Demonstrate canonical contract conformity and behavioural interoperability between independent providers and consumers. Demonstrate that the common model is consumable by independent contributors, that selected releases reconcile without manual per-record wiring, that authoritative and derived representations remain distinguishable, and that corrections, access changes, withdrawal, erasure, failure and recovery preserve owner and installation boundaries. Measure representative ingestion cost, resource use and runtime latency against justified targets. Apply the four acceptance gates; the architecture does not establish an implemented schema or provider.

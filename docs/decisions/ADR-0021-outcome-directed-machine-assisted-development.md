@@ -8,6 +8,12 @@ Apply this protocol to all machine-assisted development across the ecosystem, re
 
 Architectural integrity, security, privacy, delegated authority and independent acceptance are mandatory boundaries, not trade-offs against delivery speed. The owner retains scope, architectural decisions, risk acceptance, merges and releases. This ADR supplements the existing development protocol; it does not supersede its verification or acceptance gates.
 
+### Human-directed design and bounded implementation
+
+The project owner establishes intended functionality and accepts conceptual design. Machine assistance may investigate, propose and reconcile designs; it must not autonomously redefine approved intent or substitute unattended generation for G1 acceptance. Preserve individually specified responsibilities irrespective of their packaging or runtime deployment. Implement in cohesive, reviewable scopes derived from the approved specification set, governing requirements and public contracts. Resolve routine implementation choices independently; escalate material changes to purpose, behaviour, authority, public contract or acceptance criteria before relying on them. Do not invent functionality or weaken a requirement to simplify delivery.
+
+Use the existing requirement-to-evidence mapping from G1 through G4 to preserve intent, including the precise governing and design revisions, public behaviour, implementation location and verification. Canonical machine-readable contracts and conformance evidence constrain interface interpretation under the Information architecture. Split implementation work at meaningful responsibility boundaries where it improves understanding or verification, not by fixed code size, model capability or number of interactions. Complete the approved cohesive scope without unnecessary handovers.
+
 ### Governing principles
 
 | Ref | Principle |

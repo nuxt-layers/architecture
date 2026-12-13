@@ -6,17 +6,17 @@
 
 ## The decision
 
-A **capability** is defined by the responsibility and rules it owns and the public contract it offers, not by its framework, package or deployment. A user-facing feature need not be a separate capability or repository. Responsibility, implementation and deployment are separate decisions.
+A **capability** is defined by the responsibility and rules it owns and the public contract it offers, not by its framework, package or deployment. A user-facing feature need not be a separate capability or repository. Conceptual, implementation, package, runtime and deployment boundaries are distinct decisions. Preserve individually human-approved functional specifications even where implementation or deployment is co-located. Do not consolidate identified responsibilities merely to reduce package count or introduce arbitrary code-size limits.
 
 A capability MAY use a Nuxt Layer, a framework-independent TypeScript implementation with a Nuxt adapter, or another justified form. A Nuxt Layer remains a framework integration mechanism, not the definition of a capability. Stateless libraries (ADR-0011) and infrastructure integration libraries (ADR-0015) remain distinct: using TypeScript alone does not make a package a capability.
 
 The `nuxt-layers` organisation will host separate repositories for cohesive bounded capabilities where independent development provides material value.
 
-Applications will remain lightweight composition roots, whether Nuxt-based or framework-independent. They integrate the latest accepted development revisions of capabilities, provide application and deployment configuration, connect infrastructure and own application-specific routing and branding.
+Applications will remain lightweight composition roots, whether Nuxt-based or framework-independent. They integrate compatible accepted capability revisions under ADR-0008, provide application and deployment configuration, connect infrastructure and own application-specific routing and branding.
 
 Cross-capability interaction occurs through declared public contracts. Repository separation does not permit consumers to depend upon another capability's private implementation.
 
-The default runtime remains a modular monolith. A separate repository does not mean that the capability must run as a separate service.
+The default runtime remains an asynchronous, event-enabled modular monolith. A separate repository does not mean that the capability must run as a separate service. Apply the Composition Standard for runtime interactions and the Persistence architecture for durable multi-owner execution.
 
 ## Guardrails
 

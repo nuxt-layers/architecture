@@ -10,7 +10,7 @@
 
 Composing a **Nuxt capability layer** into a Nuxt host takes:
 
-- one package install, following current accepted `master` during development;
+- one package install, using the compatible accepted baseline under ADR-0008;
 - one documented composition call, invoked directly or by reusable composition tooling, passing only what the host already owns;
 - no more than **50 lines** of capability-specific host composition code, measured as defined below.
 
@@ -30,7 +30,7 @@ The host supplies only its own shared services (§2), connections, secrets, conf
 
 ### 2. The same shapes everywhere
 
-Each capability uses the applicable shared structural shapes below and includes their required details in its self-contained contract. The shared shapes are governed here; consumer contracts must remain consistent with them. There is no shared runtime package: TypeScript's structural typing makes one provider fit every capability, and repository ownership does not couple to another ([ADR-0008](ADR-0008-independent-layer-delivery.md)).
+Each capability uses the applicable shared structural shapes below and includes their required details in its self-contained contract. Apply the authoritative machine-readable definitions, semantic compatibility and conformance rules in the [Information architecture](../architecture/information.md#canonical-public-contracts). Consume owner-published public definitions or reproducibly generated representations; structural typing alone is not behavioural compatibility. Small focused contract packages or public contract exports are permitted when justified; no universal shared runtime package is required.
 
 | Need | Shape |
 |---|---|
@@ -104,7 +104,7 @@ Detailed internal specifications stay under `docs/` for maintainers and do not d
 
 ## Adopting it
 
-Each capability implements the common contract and composition requirements in its own repository. Apply declarative composition where applicable. Preserve supported direct composition and manifests until a compatible migration is approved. Establish the actual gaps in existing tooling and validate a representative composition before introducing a new package or universal schema. The separate development register and owner-specific plans determine implementation order; consumers adopt the accepted public interfaces through protected pull requests and verify integration against current development dependencies (ADR-0008).
+Each capability implements the common contract and composition requirements in its own repository. Apply declarative composition where applicable. Preserve supported direct composition and manifests until a compatible migration is approved. Establish the actual gaps in existing tooling and validate a representative composition before introducing a new package or universal schema. The separate development register and owner-specific plans determine implementation order; consumers adopt the accepted public interfaces through protected pull requests and verify integration against the selected compatible baseline (ADR-0008).
 
 A suite's integration repository composes its members only after their independent public contracts are established. Capability-specific migration plans, metrics and implementation decisions stay with their owners.
 

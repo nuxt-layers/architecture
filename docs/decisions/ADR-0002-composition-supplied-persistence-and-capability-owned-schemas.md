@@ -45,5 +45,5 @@ Automated tests and CI SHOULD use a disposable local PostgreSQL instance rather 
 ## Guardrails
 
 - A capability's persistence port is documented in its `CONTRACT.md`, including the expected connection type and the migration procedure.
-- Migrations preserve existing data and support safe forward migration. Destructive changes require an explicit migration and recovery plan, with affected consumers tested against current `master` (ADR-0008).
+- Migrations preserve existing data and support safe forward migration. Destructive changes require an explicit migration and recovery plan, with affected consumers verified against the proposed compatible baseline (ADR-0008).
 - Each artefact requiring persistence includes a negative acceptance check showing that affected operations fail safely when its required provider is absent.

@@ -48,6 +48,16 @@ Under [ADR-0022](../decisions/ADR-0022-cohesive-domain-architecture-and-shared-i
 
 **Context and errors:** Carry proportionate trusted identity/tenant/resource, assurance, correlation, idempotency, version, time/Clock interpretation, policy/provenance and results with their certainty stated, without imposing a universal request object. Treat missing evidence and unverified provider state as unknown; preserve useful safe error codes without exposing credentials or database details. Cross-capability distributed transactions and `migrateAll()` are unsupported; coordinate multi-owner actions through public contracts and workflows.
 
+## Durable multi-owner execution
+
+Owner-local transactions protect authoritative state; do not share write transactions across private schemas. A multi-owner operation is not globally atomic merely because it uses asynchronous calls, a queue or a workflow. Identify the owner of the initiating business obligation, the participating authorities and the owner of durable coordination. Use the designated Workflow contract when durable multi-stage coordination is required and the message transport where recoverable delivery is justified; do not duplicate their reusable functions. Each participant retains its business rules, transactions and authoritative result.
+
+Define prerequisites, expected revisions, reservation/commit/release semantics where required, stable operation and idempotency identities, causal ordering, expiry, deadlines and retry responsibility. Persist the accepted work and required dispatch intent before acknowledging durable acceptance. Use atomic source-state/outbox changes when notifying other owners; use recoverable claims, deduplication and idempotent effects, with documented handling of duplicates, reordering, interrupted work and uncertain external outcomes. Do not claim exactly-once delivery. Resolve unknown commitment from the authoritative source before repeating consequential effects; propagate the initiating and executing authority and revalidate current requirements at execution.
+
+Distinguish request acceptance, reservation, execution, committed outcome, partial completion, failed/unknown state and reconciliation. Record outstanding obligations and their owner; completion requires the actual necessary authoritative results. Define authorised compensating business operations (release, reversal, refund or corrective action as applicable), including failure of compensation and irreversible effects. A compensation is not a rollback of another owner's transaction. Preserve original facts and provenance. Expose safe status and recovery operations through public contracts; clients need not hold open a request for lengthy work. No mandatory queue or Workflow dependency for simple immediate operations.
+
+Verify concurrency, competing reservations, duplicate messages, crash between commit and delivery, lost response, uncertain external effect, partial completion, compensation failure, cancellation and recovery where applicable. Select representative multi-owner journeys at integrated acceptance; do not treat a transport receipt, Promise resolution or workflow completion as proof of business commitment.
+
 <a id="reciprocal-capability-relationships"></a>
 
 ## Relationships between capabilities
@@ -87,6 +97,14 @@ A provider timeout may be classified and logged, with a separately qualifying Au
 - **Failure:** missing/wrong-version/wrong-region provider fails closed, with in-memory fallback only in explicit local/test mode. Mark remote-commit uncertainty, stale caches and incomplete event/audit/report coverage; do not invent durability or exactly-once distributed delivery.
 
 <a id="established-standards-and-regulatory-guidance--approved-conceptual-mapping-22-november-2026"></a>
+
+## Shared capacity and coordinated recovery
+
+The installation owner budgets shared database connections, CPU, memory, I/O, storage, network and worker capacity against selected artefact requirements. Each artefact declares applicable workload, connection/concurrency limits, bounded query and job sizes, timeouts, retry/backpressure behaviour and capacity needs; enforce its own limits. Infrastructure and host configure scoped resource allocations and monitor actual contention. Prevent bulk indexing, reporting, background work or noisy tenants from exhausting capacity needed by primary operations. Use bounded queues, controlled retries, failed-work isolation and backlog/age monitoring; scale workers or separate deployment only where justified by measured requirements. No universal pool size, quota or service split is prescribed.
+
+Installation recovery coordinates authoritative databases, object storage, durable execution, outboxes, transport checkpoints, security/key material and relevant derived state. Define recovery objectives and consistent recovery points or explicit reconciliation of differing points. Fence or quiesce affected writers and external effects before restoring where needed; verify provider and schema compatibility, ownership, authority, policy and key validity. Reconcile committed outcomes and external effects before resuming retries; retain or re-establish deduplication and prevent replay of settled work. Reapply current revocations, withdrawals, erasures, holds and other obligations using authoritative evidence before protected access resumes. If necessary current evidence cannot be established, hold affected operations rather than revive stale rights or data. Rebuild or reconcile derived representations from approved sources. A successful restore of one store is not proof of installation recovery.
+
+The host coordinates recovery readiness; owners retain migration, integrity, domain reconciliation and lifecycle responsibilities. Verify representative restoration, partial recovery, workload contention, failure isolation and RPO/RTO at installation acceptance. Apply the [Installation Architecture](installation-architecture.md) for deployment responsibility.
 
 ## Standards and regulatory guidance
 

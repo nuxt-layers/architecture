@@ -44,7 +44,7 @@ Canonical specifications: [Party](../capabilities/party/capability-record.md), [
 
 Order owns purchase/sale framework terms tied to its commercial commitments: versioned counterparties, approved price/quantity/validity, call-off limits, amendment, cancellation and resulting orders. Subscription, Employment and Membership retain their specialist agreements.
 
-Other agreements, including leases, licences, service levels, financing, partnerships and settlements, retain their designated authority. Source owners may consume evidenced terms without acquiring general agreement authority. Publisher owns documents, Workflow owns approval evidence and Party owns counterparty evidence. None proves contractual assent.
+Other agreements, including leases, licences, service levels, financing, partnerships and settlements, retain their designated authority. Source owners may consume evidenced terms without acquiring general agreement authority. Publisher owns documents, Workflow owns procedural approval outcomes, Audit owns accountable evidence custody and Party owns counterparty evidence. None proves contractual assent.
 
 **FAC-D06:** No independent general Contracts capability is approved. Outside Order's framework terms, retain external agreement references with their authority and limitations stated until a justified cross-domain native lifecycle is approved. Require explicit authority, accepted immutable term revisions, parties and representation, scope, effective period, provenance, amendments and expiry/withdrawal. Never invent a local agreement master. Fail closed on unsupported native operations or use the designated external authority. Reassess only when actual multi-domain obligation management, lease, licensing or financing needs justify it.
 
@@ -60,7 +60,11 @@ Accounting owns recognition, capitalisation and expense, revenue timing, valuati
 
 Identify the authoritative owner for each entity, book, fact and period. Control migration between authorities, resolve uncertain results through reconciliation, and state the applicable reporting basis and limitations. Refuse unsupported regimes. Verify jurisdiction, provider capabilities and conformance before deployment. Reconcile CW-10 against these boundaries.
 
-FAC-12: Workflow permits no independent emergency bypass of mandatory approvals. The canonical Order, Attendance, Training and Accounting conceptual specifications must reflect these boundaries; this is not an implementation claim.
+FAC-12: Workflow cannot independently waive a binding procedural condition. Apply ADR-0018 for policy, procedure and execution boundaries and ADR-0007 for the explicitly constrained emergency authority. The canonical Order, Attendance, Training and Accounting conceptual specifications must reflect these boundaries; this is not an implementation claim.
+
+## Authority, policy, procedure, execution and accountability
+
+Apply [ADR-0018](../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md#separation-of-authority-policy-procedure-execution-and-accountability) as the authoritative ownership allocation. Keep business state transitions distinct from procedural approval: for example, an authorised payroll release or ownership transfer may require a policy-defined procedure, but the procedure result does not release payroll or change ownership. The operation owner retains the authoritative transition and result. No procedural state is transferred into the authority or business owner merely to integrate the procedure.
 
 ## Native interrogation and cross-domain reporting
 
@@ -83,7 +87,7 @@ Source owners retain authorised native interrogation, export, query semantics an
 - [order](../capabilities/order/capability-record.md): Owns purchase and sale framework agreements.
 - [attendance](../capabilities/attendance/capability-record.md): Owns generic participation and presence evidence.
 - [training](../capabilities/training/capability-record.md): Owns specialist educational determination.
-- [workflow](../capabilities/workflow/capability-record.md): Cannot bypass mandatory approvals.
+- [workflow](../capabilities/workflow/capability-record.md): Owns procedural execution and completion; cannot waive binding procedural conditions.
 
 ### Unresolved matters
 

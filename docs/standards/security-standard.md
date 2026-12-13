@@ -63,7 +63,7 @@ Resolve the current trusted session and access decision. Do not trust remembered
 
 ## 6. Authorisation and isolation
 
-Every protected operation MUST receive authoritative server-side authorisation.
+Every protected operation MUST receive authoritative server-side authorisation. Account standing, authentication assurance, tenant and group isolation, delegated scope, revocation and prevention of unauthorised privilege escalation are intrinsic security controls. They cannot be waived by policy or procedure. Apply ADR-0018 for the separate procedural responsibility; risk classification alone does not mandate human approval or delay.
 
 Multi-user and multi-tenant resources MUST clearly define ownership, tenancy and access rules. A tenant or resource identifier supplied by the client MUST NOT, by itself, grant access.
 
@@ -102,7 +102,7 @@ Authentication events, authorisation-policy changes, privileged actions and secu
 
 Record the observed outcome, source, actor (or explicitly identified unknown or anonymous status), safe session/resource references, time and applicable assurance. Never invent events or identities retrospectively. The originating artefact's evidence capture guarantee and risk policy determine whether absent required accountable evidence causes refusal, a hold or an approved durable pending/reconciliation path.
 
-The source artefact owns versioned diagnostic and accountable event definitions, facts, emission and applicable outbox. The host owns only its own lifecycle, request and application-specific events, provider bindings and scope/policy decisions.
+The source artefact owns versioned diagnostic and accountable event definitions, facts, emission and applicable outbox. The evidence owner preserves durable, attributable and integrity-protected accountable records, including applicable authority decisions, policy revisions, procedural outcomes and actual operation results. An approval or diagnostic receipt does not prove execution. The host owns only its own lifecycle, request and application-specific events, provider bindings and scope/policy decisions.
 
 Connect producers to the designated diagnostic and accountable evidence owners through public contracts with trusted producer context. Approved system/background producers need not have a signed-in human. Never infer tenancy or identity from untrusted data or manufacture human assurance. Use authorised installation/system scope or explicitly identified unknown actor status where supported.
 
@@ -224,9 +224,9 @@ Each owner's threat model and control register MUST reference this standard and 
 
 Tenant parentage, application/platform administration, an organisational role, creation, payment and subscription rights MUST NOT silently confer access to another tenant's resources. Every authorised cross-tenant administrative action requires explicit scope, risk-appropriate assurance, expiry/revocation and attributable records. Routine platform operator access must not act as permanent unrestricted 'god-user' customer access; privileged bootstrap and break-glass procedures remain separate and protected.
 
-Every active tenant requires at least one verified, active human digital governance owner. Refuse ordinary last-owner removal. Exceptional loss triggers restricted, independently reviewed recovery, not an arbitrary new owner. Contested recovery requires evidence of legitimate authority, anti-fraud assessment, appropriate step-up and independent approval, notifications and accountable evidence.
+Every active tenant requires at least one verified, active human digital governance owner. Refuse ordinary last-owner removal. Exceptional loss triggers restricted recovery, not an arbitrary new owner. Contested recovery requires independently evidenced legitimate authority, anti-fraud assessment, appropriate step-up, notifications and accountable evidence under ADR-0017. Procedural approvals and review follow ADR-0018.
 
-Preserve actor and policy-version provenance. Prevent an administrator weakening an ownership-transfer rule and exploiting it immediately. Domain-owned portable exports remain subject to privacy, security, legal holds and scope. Apply [ADR-0017](../decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md).
+Preserve actor and policy-version provenance. Apply ADR-0018 to authorised policy amendments, binding procedural conditions and in-flight changes; a policy change cannot confer authority or retrospectively validate an unfulfilled procedure. Domain-owned portable exports remain subject to privacy, security, legal holds and scope. Apply [ADR-0017](../decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md).
 
 Security policy decisions MUST preserve non-configurable floors, source and effective versions, permitted changes, conflict/unknown states and owning enforcement. Pricing/Subscription entitlements and technical resource provision are distinct from Authorisation decisions and must not bypass access checks. Unknown payment/provisioning/required quota-policy outcomes MUST NOT be represented as successful or safe. See [ADR-0018](../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md).
 

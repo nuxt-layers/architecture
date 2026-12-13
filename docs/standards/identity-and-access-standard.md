@@ -37,7 +37,9 @@ Every domain resource has an explicit ownership and access model for its domain 
 
 ## 7. Authorisation
 
-Authorisation considers the resource: `actor + action + resource + context → decision`, using active memberships, roles and permissions, explicit grants and domain policy. Global roles alone are never the only control where resources have owners or scopes, and membership alone grants nothing unrestricted. Any inheritance rule states its direction, scope, exceptions and revocation, with negative tests. Tenant and resource isolation are separate checks, and a client-supplied group or tenant identifier is never proof of authority.
+The IAM responsibility boundary is defined in ADR-0005. Access decisions establish authority, not completion of organisational procedures (ADR-0018).
+
+Authorisation considers the resource: `actor + action + resource + context → decision`, using active memberships, roles and permissions, explicit grants and applicable resource access rules. Global roles alone are never the only control where resources have owners or scopes, and membership alone grants nothing unrestricted. Any inheritance rule states its direction, scope, exceptions and revocation, with negative tests. Tenant and resource isolation are separate checks, and a client-supplied group or tenant identifier is never proof of authority.
 
 Every protected operation is authorised on the server. Route middleware and hidden controls are for the experience only; row-level security is extra containment.
 
@@ -77,7 +79,7 @@ An active tenant MUST have at least one verified, active human digital governanc
 
 Refuse ordinary removal of the last valid human owner. If all owners become unavailable, enter restricted and reviewed recovery. Never invent an owner or permit an ordinary operator bypass. Identity owns digital owner state. Establish real-world control through approved legal/governance evidence, not role labels.
 
-Sensitive tenant creation, reparenting, delegation, ownership transfer and recovery MUST pass trusted Authentication and Authorisation checks, suitable independent approval/assurance, attributable provenance and evidence, with fail-closed uncertainty. Authorised corporate recovery and export MUST not depend upon a former contractor's cooperation, but fraudulent claims, data-subject rights and legal holds MUST remain protected. The application MAY provide paid self-service organisation requests only through a secure orchestration boundary, **not by exposing Identity's privileged tenant provisioning pool**. No new tenant-tree API is claimed to be present in current implementations.
+Sensitive tenant creation, reparenting, delegation, ownership transfer and recovery MUST establish trusted authentication, appropriate assurance, authoritative access decisions, applicable legitimate ownership evidence and attributable provenance, with fail-closed uncertainty. Procedural requirements follow ADR-0018; IAM owns security and digital ownership state, not organisational approval procedures. Authorised corporate recovery and export MUST not depend upon a former contractor's cooperation, but fraudulent claims, data-subject rights and legal holds MUST remain protected. The application MAY provide paid self-service organisation requests only through a secure orchestration boundary, **not by exposing Identity's privileged tenant provisioning pool**. No new tenant-tree API is claimed to be present in current implementations.
 
 ## 13. Installation security domains
 

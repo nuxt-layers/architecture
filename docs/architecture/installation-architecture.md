@@ -78,7 +78,7 @@ Installation ownership is distinct from delegated authority and from tenant owne
 
 Appointment: authorised administrator selects recipient and bounded privileges; issue identity-bound, single-use, expiring, revocable invitation; recipient accepts and establishes/verifies identity and privileged authentication assurance; activate assigned authority only after checks; durably audit appointment. Support suspension, revocation, reassignment, transfer and succession.
 
-Retain at least one active, recoverable Installation Administrator in ordinary operation; refuse normal removal of the last valid administrator. Exceptional loss enters restricted, independently reviewed recovery with legitimate ownership evidence, anti-fraud checks, suitable independent approval, step-up assurance, notification and audit. Recovery and emergency access must be controlled and must not create permanent authentication bypasses. Tenant ownership rules remain separately governed by ADR-0017.
+Retain at least one active, recoverable Installation Administrator in ordinary operation; refuse normal removal of the last valid administrator. Exceptional loss enters restricted recovery with independently evidenced legitimate ownership, anti-fraud checks, step-up assurance, notification and audit. Where a claim requires adjudication, establish authority through the appropriate competent authority. Applicable procedural requirements follow ADR-0018. Recovery and emergency access must be controlled and must not create permanent authentication bypasses. Tenant ownership rules remain separately governed by ADR-0017.
 
 ## 6. Application user lifecycle and tenant isolation
 
@@ -101,7 +101,7 @@ Federation is optional collaboration between independently owned and operated in
 | Ref | Requirement | Rule |
 |---|---|---|
 | SEC-01 | Security domain separation | Three domains; no implicit privilege inheritance |
-| SEC-02 | Separation of duties | Independently assignable administrative responsibilities |
+| SEC-02 | Administrative responsibility boundaries | Independently assignable administrative responsibilities; procedural separation of duties is defined by applicable policy |
 | SEC-03 | Workload identities | Independent scoped non-human identities |
 | SEC-04 | Emergency access | Controlled break-glass infrastructure and installation recovery |
 | SEC-05 | Administrative continuity and recovery | Active recoverable installation administration; no permanent bypass |
@@ -128,11 +128,11 @@ Federation is optional collaboration between independently owned and operated in
 | Infrastructure | Exclusive environment, Domain 1 administration, deployment and scoped resources |
 | Site Hosting | Verified hostname/site binding and ingress readiness and its limitations; not infrastructure deployment or identity ownership |
 | Host composition | Initialisation, lifecycle coordination, operational interfaces, onboarding and escalation |
-| Identity / Authentication / Authorisation | Identity owns identities and memberships; Authentication owns credentials and assurance; Authorisation owns access decisions |
+| Identity / Authentication / Authorisation | Account, tenant and group security boundaries and authority under ADR-0005 |
 | IAM Integration | Reusable IAM composition and administrative activation/delegation/recovery coordination |
-| Configuration | Approved settings and policy values; not ownership or applied lifecycle state |
+| Configuration | Approved technical settings; not organisational policy, ownership or applied lifecycle state |
 | Profile | Personal information |
-| Workflow | Applicable durable execution without circular bootstrap dependency |
+| Workflow | Applicable durable procedures and completion under ADR-0018 without circular bootstrap dependency |
 | Notifications / Mailer | Applicable invitation and lifecycle delivery; no authority to activate accounts |
 | Audit / Logging / Observability | Audit owns accountability evidence; Logging owns diagnostics; Observability reports health and its limitations |
 | Federation | Peer trust and controlled inter-installation exchange |

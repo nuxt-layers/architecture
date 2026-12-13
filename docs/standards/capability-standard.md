@@ -210,9 +210,17 @@ Package releases remain suspended pending the approved release lifecycle. Contra
 
 ## 9. Policy ownership, commercial scope and digital governance (ADR-0017/ADR-0018)
 
-A capability's public contract MUST distinguish immutable invariants, configurable policies, applicable legal/privacy constraints, governing instruments and published policy documents where they affect operations.
+A capability's public contract MUST distinguish authority, governed policies, procedural conditions, domain invariants, applicable legal/privacy constraints and accountable evidence under ADR-0018. Technical settings, governing instruments and published policy documents are distinct.
 
-The owner validates and enforces its business and security rules. The designated configuration owner manages scoped approved settings and provenance; it cannot override security floors or interpret domain rules. Document policy source, scope, effective version, approval, applicability, failure and auditable lifecycle proportionate to risk.
+The owner validates and enforces its business and security rules. Document the policy authority, scope, effective version, applicability, amendments, lifecycle and failure behaviour. Consume governed policies through their published contracts, not hard-coded approval rules or ordinary application settings.
+
+### Procedural conditions and execution
+
+Where no procedure is required, execute authorised operations without introducing a procedural approval state, artificial delay or Workflow dependency. Distinguish confirmed absence of a requirement from unknown or unavailable required policy. Where a procedure is required, its execution uses the designated procedure owner's public contract. The operation owner MUST establish that the applicable conditions are fulfilled before committing the affected operation, including direct typed and HTTP invocations. Do not accept client assertions, a workflow status alone or an unrelated approval as sufficient evidence.
+
+Bind completion evidence to the intended operation, scope, relevant participants, request identity or consequential inputs, applicable policy and procedure revisions, and the relevant domain revision or preconditions. Verify provenance, applicability, current validity and protection against replay or substitution. Apply the governing policy's in-flight change rules and the current domain preconditions at execution. Preserve idempotency and distinguish procedural completion from the committed domain outcome. The procedure owner retains pending state; the domain owner retains its own requests, records and execution results where needed without duplicating the procedure lifecycle.
+
+Declare only the policy and procedure dependencies actually required. Where the procedure or policy owner itself requires the operation owner's services, use independently verifiable, current policy and completion evidence through public interfaces rather than a reciprocal runtime dependency. Establish the actual acyclic boundary under ADR-0016; a host adapter cannot conceal a mutual dependency. No mandated procedure may be bypassed because its provider is unavailable. Demonstrate both direct authorised execution when no procedure is required and refusal of absent, invalid, stale or replayed completion evidence where one is required.
 
 Publication proves neither legal compliance nor enforcement. The designated legal authority supplies evidence of applicable legal duties and constraints, including limitations; domain owners perform their actions. No generic policy service is approved. Apply [ADR-0018](../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md).
 

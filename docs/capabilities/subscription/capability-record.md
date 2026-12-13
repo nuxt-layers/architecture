@@ -194,4 +194,10 @@ Party supplies qualified counterparty, payer and beneficiary references; Subscri
 
 ## FAC-06/FAC-11 — shared consumption evidence
 
-Apply the [shared conceptual interoperability and usage evidence specification](../../architecture/application-composition.md#shared-conceptual-interoperability-and-usage-evidence-fac-06-fac-11). The resource owner retains measurement truth; Subscription owns allowances and allocations, Billing owns rating/charges, Reporting owns derived projections. Preserve exact source revision, unit, interval, quality, correction and independently qualified receipt. No separate Usage capability or mandatory universal request object.
+Apply the [shared conceptual interoperability and usage evidence specification](../../architecture/information.md#shared-interoperability-semantics-fac-06-fac-11). The resource owner retains measurement truth; Subscription owns allowances and allocations, Billing owns rating/charges, Reporting owns derived projections. Preserve exact source revision, unit, interval, quality, correction and independently qualified receipt. No separate Usage capability or mandatory universal request object.
+
+## Host composition — architectural integration
+
+The host may mount authorised subscriber, administrator and exception screens through its capability navigation and dashboard. Separate tenant-commercial and operator permissions and assurance. Public enrolment and cancellation may form customer-facing journeys. Subscription retains headless agreement/entitlement state; no universal route strings or duplicate subscription records.
+
+Apply [Application Composition](../../architecture/application-composition.md).

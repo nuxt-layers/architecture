@@ -18,7 +18,7 @@ Help has no content store of its own. It does not publish articles or run busine
 | Application help, selected artefacts, trusted release and caller context, feature enablement, locale policy, routes and branding | Host |
 | Optional independently managed help: content, revisions, publication, withdrawal, addresses and visibility | Publisher |
 | Generic editing of Publisher content | Content Editor |
-| General discovery across sources; optional wider discovery of eligible help | Search |
+| Full-text help discovery and wider discovery of eligible help | Search |
 | Trusted identity, session and access decisions | Identity, Authentication and Authorisation |
 | Settings and personal preferences; the host resolves the effective locale | Configuration and Profile |
 | Optional translation workflow; the source approves its own translations | Localisation |
@@ -26,7 +26,7 @@ Help has no content store of its own. It does not publish articles or run busine
 
 Help owns resource checks, the derived registry and index, topic resolution, help-only discovery, guided assistance, safe delivery and reusable presentation. It owns its own native help and interface messages, not those of other sources. Its goal is to give every permitted user the right guidance without disrupting the task. Consumers include hosts, source artefacts, readers and authorised maintainers.
 
-A source can work without Help. Help can work without Publisher or Search. Native help needs no database, queue or scheduler. Each owner keeps its own rules, data and public contract.
+A source can work without Help. Help's contextual lookup, exact retrieval and browse work without Publisher or Search. Full-text help discovery requires Search; supplementary help requires Publisher. Basic native compilation and lookup need no mandatory database, queue or scheduler. Each owner keeps its own rules, data and public contract.
 
 ### Governing standards
 
@@ -49,7 +49,7 @@ Help is one presentation artefact. It has three parts.
 | Part | Role |
 |---|---|
 | Compiler | Finds and checks help files. Builds a safe set of topics and links (the corpus). |
-| Help Engine | Finds the right topic. Checks its release, language and access. Provides browse and search. |
+| Help Engine | Finds the right topic. Checks its release, language and access. Provides browse and source-qualified search through Search when selected. |
 | Help System | Shows the help to the user. Owns all Help screens and controls. |
 
 The compiler and engine use TypeScript and work without Nuxt. The Help System is an optional Nuxt layer. The host (the app that joins the parts) composes Help once. It does not need to write Help code.

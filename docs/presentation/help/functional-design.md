@@ -47,7 +47,7 @@ Check the file schema and source history (provenance). Check unique keys, source
 
 Use the Rich Text document profile. Check Markdown before use. Give readers safe trees. Reject raw HTML, code that can run and unsafe links. Use only approved assets. Do not fetch undeclared remote files. Check host and Publisher content in the same way.
 
-Build a list of topics and links, with search data. Keep the source, release and revision on each entry. Place the result in the app build, not in a source folder. Never copy or change source folders. The new build replaces the old corpus as a whole. Do not activate a part-built or mixed-release corpus after a failed check. A rollback restores the matching app and corpus. No database is needed.
+Build a list of topics and links, with approved Search projection data where selected. Keep the source, release and revision on each entry. Place the result in the app build, not in a source folder. Never copy or change source folders. The new build replaces the old corpus as a whole. Do not activate a part-built or mixed-release corpus after a failed check. A rollback restores the matching app and corpus. The compiler and basic lookup do not require a database; a durable compiled corpus or indexed topic/context mappings may be used where justified, without becoming a second editorial authority.
 ### Content changes and host extensions
 
 Ship native fixes in an approved source release. Use a patch release when needed. Rebuild the matching app and corpus and switch to them as a whole. Do not edit installed files or patch articles inside Help. Do not add a new native publishing process.
@@ -86,26 +86,17 @@ A version picker can show only approved versions that fit the installed source. 
 
 ### Search and browse
 
-Search only the active help corpus. No other artefact is needed for native search. Use the title, summary, approved keywords and body text. Rank matches in this order:
+Context lookup, exact topic retrieval, group browsing, contents, related topics and direct links use Help's independently available corpus and topic/context mappings. They do not require Search.
 
-1. Exact key.
-2. Exact title.
-3. Words in the title.
-4. Approved keywords and synonyms.
-5. Words in the summary.
-6. Words in the body.
+For the selected full-text feature, Help consumes Search's public query contract. Search the authorised active help projection, including title, summary, approved keywords and body text. Ask the Search provider to support the following relevance requirements: exact key, exact title, title words, approved keywords and synonyms, summary words, then body words; prefer the requested language and permitted current context within each class, with stable topic ID ordering where supported. Use language-aware tokenisation, case folding and stemming, bounded spelling tolerance after exact and normal matches, and safe approved suggestions. Do not add an independent Help ranking, full-text index or external spelling service.
 
-Within each rank, prefer the requested language and current permitted context, then use topic ID order. The context boosts rank but does not hide other results. Use language-aware case folding, word splitting and stemming where supported. Keep scripts that need other word rules intact. Allow bounded spelling tolerance only after exact and normal matches. Use approved terms and permitted words. Do not send queries to an outside spelling service by default.
+Offer scope and topic-type filters, bounded pages, safe match highlights and actual search language. Search enforces approved access before ranking, counting, snippets, suggestions and pagination; Help independently checks source revision, current access, suppression and effective release before returning or opening results. No hidden titles, counts or snippets. A valid empty result differs from unavailable or partial coverage. Missing or failed Search disables affected free-text discovery, not browsing or direct lookup.
 
-Offer search across the app, by source or group. Filter by topic type. Use bounded pages and safe match highlights. State the actual search language. If no match is found, suggest approved terms or groups and allow filter clearing. Check access for all results and suggestions. Do not search forbidden data or reveal hidden titles, counts or snippets. Recheck access when a topic opens.
+### Search integration
 
-Keep group browsing, contents, section links, related topics and stable direct links working when search fails. Show a failed or partial search as such, not as zero results.
+Help supplies an approved, independently consumable release-bound projection or authorised snapshot as data: stable source/topic IDs, release, revision, language, permitted fields, access and withdrawal/rebuild rules. Protected content remains server-only. The compiler and projection generation initialise independently of Search; the host binds the selected contribution through the public contracts. Search owns full-text indexing, relevance and derived index lifecycle, and ingests the approved generation before free-text readiness. Search must not depend on invoking Help behaviour that requires Search. An optional authorised projection retrieval interface does not justify a reverse required service dependency; assess actual selected contract edges under ADR-0016.
 
-### General Search
-
-Help does not run a general index service. It does not crawl, register arbitrary data sources, keep a durable index, own a record lifecycle or rank across business domains. Search owns those tasks.
-
-If the host selects wider discovery, Help supplies an approved projection: the stable source and topic IDs, release, revision, language, allowed fields, visibility and withdrawal and rebuild rules. Source rights and access set what can be indexed. Do not put protected help in a public projection. Search can return candidates. Help checks the real source, version and current scope before showing them. Search does not own the text or grant rights. Mark the sources and completeness if native and wider hits are shown together. A wider outage does not block native help.
+Where wider discovery is selected, Search may return eligible supplementary or other approved help candidates. Help rechecks source, revision and current rights and labels provenance and completeness. Publisher remains independently responsible for supplementary publication. No Search result is an access grant or editorial authority. Help may maintain a justified compiled corpus and topic/context mappings, not a competing general search index.
 
 ### Publisher
 
@@ -113,7 +104,7 @@ Publisher is optional. Help provides a reusable help document type through the P
 
 Accept only approved articles with source, version and language facts that fit. Use explicit links to native topics where needed. Label this as extra guidance. It must not silently replace native instructions.
 
-Check current publication and access on each read, including search hits and direct links. Withdrawal or loss of rights blocks further reads. Change notices can clear old references but do not prove rights. If Publisher is down, native help still works. Show the extra source as unavailable. Never serve stale protected articles. Use a neutral read port for publication and access facts and a separate optional port for wider search candidates. Keep adapters inside Help.
+Check current publication and access on each read, including search hits and direct links. Withdrawal or loss of rights blocks further reads. Change notices can clear old references but do not prove rights. If Publisher is down, native help still works. Show the extra source as unavailable. Never serve stale protected articles. Use a neutral read port for publication and access facts and the selected Search query port for full-text or wider discovery. Keep adapters inside Help.
 
 ## Guided help
 

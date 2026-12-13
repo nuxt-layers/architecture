@@ -96,7 +96,7 @@ A topic ID is common to its translations. Each variant is uniquely identified by
 | CacheEntry | derived result, generation, scope, locale, access policy, expiry | 1 each | Bounded; never an access grant; invalidate on relevant source/policy change |
 | CoverageFinding | source, release, locale, context or topic, issue kind, required/optional, safe reason | applicable fields | Derived, scoped; not factual certification |
 | ReadinessObservation | function/provider, state, qualified observation time if available, safe reason | 1 each except time | Derived; no fabricated time or provider readiness |
-| SearchProjection | source/topic/revision, release, locale, allowed fields, scope and withdrawal state | 1 each | Derived approved projection, not source authority |
+| SearchProjection | source/topic/revision, release, locale, allowed fields, scope and withdrawal state | 1 each | Derived approved projection independent of Search query readiness, not source authority or an independently owned Help index |
 | Suppression | source/topic/variant target, policy revision and active restriction | 1 each | Trusted host policy, external to release corpus; no Help-owned editorial record |
 
 ### Public request and result models

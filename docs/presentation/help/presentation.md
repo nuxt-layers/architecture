@@ -18,7 +18,7 @@ Place one global Help button at the top right of the top navigation bar. Use the
 
 Keep optional local Help controls beside fields, actions, sections and errors. These give direct access to the topic for that context. Sources declare context keys and use shared UI slots; Help supplies the controls. Give each control a clear accessible name. Do not rely on hover alone. A key shortcut may invoke the global action.
 
-The global button opens the best permitted guide for the current context. A local control opens the guide for its own key. Both use the same Help Engine, access checks, panel and article renderer. If no global topic fits, open the permitted Help Centre. Omit local controls for topics that cannot be shown, without revealing why. Search, browse and the full-page view are available from within Help. Approved article links and error correction references may also open a topic.
+The global button opens the best permitted guide for the current context. A local control opens the guide for its own key. Both use the same Help Engine, access checks, panel and article renderer. If no global topic fits, open the permitted Help Centre. Omit local controls for topics that cannot be shown, without revealing why. Browse and the full-page view are available from within Help; show the search feature when selected and indicate unavailable Search readiness without preventing direct lookup. Approved article links and error correction references may also open a topic.
 
 The global button stays in the same place as a user signs in or out. The set of allowed topics and local controls changes with the app area and current rights. With Help off, remove all Help controls and routes. Keep vital labels, task notes and error fixes in the source screen.
 
@@ -28,10 +28,10 @@ Use the following views in every host. The layout fits the space it has, not jus
 
 | View | Layout and task |
 |---|---|
-| Help Centre | A clear page title and search box. A subject menu, getting started links and topic groups lead to the guides. Show only permitted content. |
+| Help Centre | A clear page title and search box when full-text discovery is selected. A subject menu, getting started links and topic groups lead to the guides. Show only permitted content. |
 | Search results | Show the query, scope and filters, then the ranked list. Each hit has a title, short extract, source and language when relevant. Provide page controls and a way to clear filters. |
 | Article | Show the title, short summary, source, release and language. Place the body below these. Offer contents and section links, a back action and related guides. |
-| Context panel | Open help beside the current task. Show a Help heading, close action, search box, topic path and article. Offer back and forward and a link to the full page. |
+| Context panel | Open help beside the current task. Show a Help heading, close action, search box when full-text discovery is selected, topic path and article. Offer back and forward and a link to the full page. |
 | Inline help | A short note or optional local disclosure beside a field or action. Use the shared Help renderer and link to the full guide. |
 | Error help | An optional local Help control or approved link beside the safe error and immediate fix. Open the guide in the shared Help view. Do not read raw errors. |
 | Guided help | Show the current step, progress, task note, target when present, back, next and exit. Offer the full text guide. |

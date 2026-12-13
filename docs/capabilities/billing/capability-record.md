@@ -642,4 +642,4 @@ Party supplies qualified issuer, payer, debtor and supplier references, with eff
 
 ## FAC-06/FAC-11 — shared consumption evidence
 
-Apply the [shared conceptual interoperability and usage evidence specification](../../architecture/application-composition.md#shared-conceptual-interoperability-and-usage-evidence-fac-06-fac-11). The resource owner retains measurement truth; Subscription owns allowances and allocations, Billing owns rating/charges, Reporting owns derived projections. Preserve exact source revision, unit, interval, quality, correction and independently qualified receipt. No separate Usage capability or mandatory universal request object.
+Apply the [shared conceptual interoperability and usage evidence specification](../../architecture/information.md#shared-interoperability-semantics-fac-06-fac-11). The resource owner retains measurement truth; Subscription owns allowances and allocations, Billing owns rating/charges, Reporting owns derived projections. Preserve exact source revision, unit, interval, quality, correction and independently qualified receipt. No separate Usage capability or mandatory universal request object.

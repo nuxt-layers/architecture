@@ -89,7 +89,7 @@ Actual SQL/DDL, indexes, schema migrations, ORM definitions, runtime validation 
 
 ### Specification-set review and change control
 
-For G1, retrieve the main record, applicable companion documents and descriptor at the same accepted or candidate revision. Retrieve governing requirements and available implementation and consumer evidence. Assess all CDC-01–38 criteria across the specification, including references, ownership, behaviour when dependencies are unavailable, completeness and effects on related specifications. Apply the [conceptual dependency assessment](architecture/discovery.md#fac-10--conceptual-dependency-evidence-and-validation) to each supported operating mode. Record the assessment in the PR.
+For G1, retrieve the main record, applicable companion documents and descriptor at the same accepted or candidate revision. Retrieve governing requirements and available implementation and consumer evidence. Assess all CDC-01–38 criteria across the specification, including references, ownership, behaviour when dependencies are unavailable, completeness and effects on related specifications. Apply the [conceptual dependency assessment](architecture/artefact-discovery.md#fac-10--conceptual-dependency-evidence-and-validation) to each supported operating mode. Record the assessment in the PR.
 
 For a focused change, establish the complete set and assess impact; retrieve only affected subjects and their actual dependencies. Reuse valid evidence under the four acceptance gates. A whole-set G1 pass still requires accounting for every criterion.
 

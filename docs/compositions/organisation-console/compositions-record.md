@@ -184,3 +184,9 @@ These are **conceptual tests**, not assertions that implementation or CI has pas
 | Acceptance | Section 7 and functional design |
 
 Apply the [organisational responsibility allocations](../../architecture/responsibility-boundaries.md#organisational-positions-appointments-and-reporting-relationships). Job supplies position definitions for employed and non-employed contexts. Console resolves actual appointments and reporting relationships through designated source authorities, showing provenance, effective dates and limitations. Where no existing owner or external authority supports the requested lifecycle, refuse native creation or amendment; do not substitute a Console or IAM record. Office and other organisational specialisations reuse the public composition contract for common functionality. Exact provider contracts, schema versions, error definitions, performance targets and composition packaging require the complete individual conceptual design review. This consolidation does not certify G1 or any implementation gate.
+
+## Host composition — architectural integration
+
+The representative host supplies an authorised capability link and optional dashboard card. Host controls routes, branding and shell; Console contributes reusable workspace and archetype composition through its public contract. Preserve tenant isolation on context change and source-side assurance, access and business decisions. Local unauthenticated fixtures cannot establish protected acceptance.
+
+Apply [Application Composition](../../architecture/application-composition.md).

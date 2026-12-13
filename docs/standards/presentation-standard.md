@@ -41,15 +41,19 @@ Prefer intrinsic sizing and container-aware layout; viewport rules alone cannot 
 
 The drawing repository and composed consumer MUST exercise representative widths (320, 390, 768, 1024, 1440 and 1920 CSS pixels), tablet orientations, touch and keyboard, both colour modes and narrow host containers.
 
-Verify reflow, target sizes, authorisation parity, focus, errors, cancellation and pending/uncertain outcomes. Record manual usability and visual review separately from automated checks. Use the approved [reference presentation evidence](../architecture/application-composition.md#reference-presentation-evidence). Do not reopen completed artefacts solely to impose an identical layout.
+Verify reflow, target sizes, authorisation parity, focus, errors, cancellation and pending/uncertain outcomes. Record manual usability and visual review separately from automated checks. Apply the [reference presentation evidence](#reference-presentation-evidence). Do not reopen completed artefacts solely to impose an identical layout.
 
 ### 2.2 Shared visual language
 
-Apply UX-05–12 through the approved shared presentation patterns identified by the [application composition model](../architecture/application-composition.md#reference-presentation-evidence). Visually distinguish passive classifications from actions, navigation, alerts and confirmed empty states. Use meaning-based public semantic tokens, explicit localised wording, and visible current-page and interaction states. Reuse shared UI primitives and verify composed contrast, responsive reflow and accessibility. No badge colour conveys authority or proves a business outcome. Owners retain domain meaning, routes and decisions; the designated theme owner retains colour authority. Apply the guidance in new and revised interfaces.
+Apply UX-05–12 through the approved shared presentation patterns identified by the [reference presentation evidence](#reference-presentation-evidence). Visually distinguish passive classifications from actions, navigation, alerts and confirmed empty states. Use meaning-based public semantic tokens, explicit localised wording, and visible current-page and interaction states. Reuse shared UI primitives and verify composed contrast, responsive reflow and accessibility. No badge colour conveys authority or proves a business outcome. Owners retain domain meaning, routes and decisions; the designated theme owner retains colour authority. Apply the guidance in new and revised interfaces.
 
 Use a rounded workspace, consistent headings and spacing, icon-led section navigation with neutral selected fill and bottom indicator. Group toolbars, metrics, records and results appropriately. Use shared UI primitives where they fit. Destinations or document sections use links with current-location state; in-place selections use buttons with suitable selected/pressed state. Passive badges are not controls.
 
 Place host-owned protected actions in the proper workspace without transferring authority to the presenter. Adapt to container width and task. Reference presentation evidence is not a fixed template, runtime dependency or permission to reopen unrelated screens. Compare light/dark and responsive composition. Record owner visual approval and automated functional/accessibility evidence.
+
+### Reference presentation evidence
+
+For adaptive presentation, use the accepted Configuration interface as the reference. For operational workspaces, use the accepted Logging interface as the primary reference, supported by Configuration, Clock and Message Queue. Apply the general Presentation Standard and the [shared UI presentation patterns](../presentation/ui/presentation-record.md#shared-visual-language-owner-approved-6-december-2026). Inspect actual accepted presentation rather than isolated shared controls. These references are visual acceptance guidance, not runtime dependencies, fixed templates or grounds to reopen unrelated screens solely for conformity.
 
 ## 3. Internationalisation
 

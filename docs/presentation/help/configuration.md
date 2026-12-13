@@ -10,7 +10,8 @@ The following are conceptual setting identifiers. Help defines and validates its
 | presentationEnabled | boolean / false until selected | Installation; requires UI and Theme Manager | Host selects; core remains independent |
 | httpEnabled | boolean / selected for clients needing HTTP | Installation; protected GUI needs safe server reads | Host selects validated transport; no public corpus bypass |
 | protectedEnabled | boolean / false until selected | Installation/app area; trusted IAM and secure delivery required | Host selects; source and IAM rules cannot be weakened |
-| supplementaryEnabled / widerDiscoveryEnabled | boolean / false | Selected Publisher / Search integration only | Host selects; required ports checked for each feature |
+| supplementaryEnabled | boolean / false | Selected Publisher integration | Host selects; required publication port checked |
+| fullTextSearchEnabled / widerDiscoveryEnabled | boolean / false until selected | Selected Search integration; wider discovery requires full-text mode | Host selects; require compatible Search query port and approved contribution readiness before affected search operations |
 | selectedResources | inventory / required when enabled | Resolved release and public declarations | Host supplies; validate and activate matching corpus together |
 | effectiveLocalePolicy | trusted policy / required | Supported locales and ordered approved fallback | Host resolves; source variants authoritative |
 | routes / toolbarSlot | placement declaration / defaults in presentation | Host workspace and scope | Host selects; validate conflicts and disabled state |

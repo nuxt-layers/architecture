@@ -46,7 +46,7 @@ Check how a file ships before checking how the app shows it. Public packages may
 
 Ship truly private help through an approved private release channel or a protected resource provider set by the host. Keep private keys and hints out of public declarations. The source still owns the content, its history and its version rules.
 
-Build a server-only corpus and index for private files. Keep them out of client bundles, static exports, source maps, public packages and public search. Refuse protected files if the host cannot keep them safe. A static public-only app cannot offer private help.
+Build a server-only corpus and approved private Search projection for private files. Search owns any selected full-text index; apply the same source disclosure, current access and withdrawal rules to all derived results. Keep them out of client bundles, static exports, source maps, public packages and public search. Refuse protected files if the host cannot keep them safe. A static public-only app cannot offer private help.
 
 Check all requests and provider replies. Limit input and work. Give safe output and safe links. Use least privilege and server-side access checks. Keep private bodies, titles, keys, counts, media and indexes out of public bundles and source maps.
 

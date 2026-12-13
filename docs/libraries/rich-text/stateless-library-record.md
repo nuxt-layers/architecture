@@ -1,104 +1,134 @@
-# Rich Text — Stateless Library Record
+# Rich Text — Conceptual design
 
-**Name:** `rich-text`  
-**Classification:** Framework-independent **stateless library**, not a responsibility-owning capability, Nuxt layer or service.  
-**Status:** Agreed architecture under accepted ADR-0011 and the normative Capability Standard. This record is a conceptual reconciliation of a **documented, not independently tested** implementation contract; it is not a claim of runtime acceptance.  
-**Canonical implementation repository:** [`nuxt-layers/rich-text`](../../../RESOURCES.md#nuxt-layersrich-text).  
-**Authority:** [Accepted ADR-0011](../../decisions/ADR-0011-content-rich-text-help-and-internationalisation.md) and [Capability Standard](../../standards/capability-standard.md).  
-**Review:** Draft conceptual PR #104; previous library relocation #102 and standardisation #103.
+Rich Text provides the platform's single restricted Markdown format. It lets source owners accept formatted text consistently and lets authorised consumers present it safely without interpreting executable markup.
 
-## Purpose, authority and exclusions
+## 1. Purpose and ownership
 
-Provide a single restricted Markdown dialect, declared field profiles, deterministic normalisation, validation, a safe structured content tree and discoverable format rules for callers that expressly support **formatted** text. The format is CommonMark with GFM tables/strikethrough, subject to the accepted profiles. A plain name, title, label or other unformatted field stays a normal length-bounded string and ordinary form control.
+Rich Text is a framework-independent stateless library under [ADR-0011](../../decisions/ADR-0011-content-rich-text-help-and-internationalisation.md). It owns the dialect, profiles, normalisation, validation, field discovery, reference extraction and safe tree semantics. Plain names, titles, labels and settings remain ordinary length-bounded strings.
 
-The library owns only **format syntax and deterministic transformation rules**, not content, documents, document identifiers, permissions, tenants, moderation decisions, configuration values or operational evidence. It has **no durable records, domain decisions, lifecycle, storage, outbox, events, provider ports, background jobs, routes, screens, independent GUI or host composition call**. It cannot publish, approve, retain, disclose, authorise or attest content. It **never emits rendered HTML**. The source owner validates every save on the server, controls its own revisions/lifecycle and authorises operations. `ui` (or the consuming host) draws the safe tree; `content-editor` optionally edits formatted fields. A capability may import the package without treating it as another capability.
+Source owners, including Publisher, Profile and Configuration where they support formatted fields, own the source, field declarations, authorisation, revision, storage, publication and disclosure. Content Editor owns editing; UI owns rendering, including browser, server and applicable non-page presentation; Export owns document conversion. Page Builder supplies field context and preserves accessibility information in accordance with PB-01–16 and STD-PB-01–07 in its [design](../../presentation/page-builder/presentation-record.md). Media and document owners resolve their references. Content Security and Moderation own additional safety assessment and decisions. Rich Text neither duplicates these responsibilities nor certifies content, destinations, reference existence or permission. It never emits HTML.
 
-## Public inbound contract — published functions and conceptual meaning
+## 2. Functional design and lifecycle
 
-The existing [root implementation `CONTRACT.md`](../../../RESOURCES.md#rich-text--contractmd) documents these exports; their actual execution was not tested in this review.
+### Format
 
-| Function or input | Caller supplies | Expected interpretation / failure |
+Use CommonMark with GFM tables and double-tilde strikethrough only, subject to these profiles. Text is always allowed. Each formatted field declares exactly one profile and a maximum length.
+
+| Profile | Permitted constructs |
+|---|---|
+| `inline` | One paragraph with emphasis, strong emphasis, ordinary links and line breaks; read as phrasing without a paragraph wrapper. |
+| `block` | Inline constructs, multiple paragraphs, headings, lists and block quotes. |
+| `document` | Block constructs, strikethrough, inline and block code, tables, horizontal rules, document links and asset images. |
+
+Normalise to Unicode NFC and LF line endings before validating or saving. Preserve text and semantic formatting; do not translate, trim or reinterpret ordinary content. Reject control characters other than tab and LF, private-use characters and unpaired surrogates at validation. Raw HTML is literal text, never executable markup. Unsupported link destinations are inert label text, not active links; this is not a destination safety assessment.
+
+Allow credential-free HTTPS, syntactically valid mailto addresses, site-relative paths with one leading slash and no whitespace or backslash, and the existing `asset:<id>` link form. Reject activation of HTTP, protocol-relative, executable, data and other unsupported destinations. Resolve CommonMark reference-style links using their definitions. A document link is `doc:<uuid>` with a canonical lowercase UUIDv7; an image requires `asset:<id>` and non-blank alternative text. Asset identifiers contain 1–200 ASCII letters, digits, dots, underscores or hyphens, beginning with a letter or digit. Reference identifiers are opaque to the library. Neither parsing nor rendering initiates retrieval.
+
+### Processing
+
+- **Save:** the owner selects its authoritative field declaration and normalises and validates every proposed value on the server, irrespective of input channel. Rich Text checks original syntax before any tolerant conversion, reports disallowed constructs and deduplicates references. A failed or incomplete check never permits saving. The owner separately checks access, referenced resources, applicable content policy and revision preconditions before committing.
+- **Read:** convert source into the profile's safe tree. Preserve permitted semantics; degrade unsupported, invalid-link and over-depth constructs to inert text where representable, with explicit degradation status. Never activate a rejected destination or treat tolerant reading as evidence of save validity. If a safe bounded result cannot be produced, report failure and return no renderable content. Validate external trees against the same structural, profile and safety invariants before use.
+- **Discovery:** derive formatted-field paths and declarations from the supplied public schema, including nested objects, arrays and supported schema references and alternatives. Exclude plain strings. Conflicting declarations, unsupported schema features or incomplete traversal must be explicit failures or qualified incomplete results, never an apparently complete field inventory. Consumers must not infer save authority from discovery.
+
+### Bounds and compatibility
+
+Calls are synchronous, deterministic and independent of time, identity, network and mutable shared state. Equivalent inputs and compatible format rules yield equivalent results. Bound work before parsing or recursively validating untrusted input; enforce limits during processing, including failure and text fallback. Apply limits to raw and normalised source (1,000,000 UTF-16 code units), field maximum (1–1,000,000), structural depth (64 nested node levels), each collection (10,000 entries), table columns (100), link destinations (2,048 code units) and image alternative text (2,000 code units). A complete tree or schema traversal may contain at most 100,000 nodes and 1,000,000 aggregate string code units; reject cyclic input and over-budget work. Table rows must agree with the declared columns, and all output must satisfy the same canonical validation contract. Do not silently truncate and represent the result as complete. These limits apply to valid, invalid and adversarial inputs, not just successful outputs.
+
+No state survives a call. There are no owned records, transactions, caches, background work, retention, recovery jobs or migration routines. Callers may repeat a failed operation with corrected input; identical deterministic failures are not retryable. Source owners coordinate document compatibility and migration. Widening the dialect or loosening a profile requires a new ADR; tightening is a breaking change under ADR-0011 and ADR-0008. Version the public format, profile, tree, declarations and diagnostics together; reject unsupported versions at exchange boundaries rather than silently reinterpreting stored content.
+
+## 3. Public interfaces
+
+Expose typed root-package operations and canonical reusable schemas and types; consumers do not duplicate them. The [implemented contract](../../../RESOURCES.md#rich-text--contractmd) documents actual exports. The following specifies intended semantic behaviour, not an implementation signature.
+
+| Operation | Input | Result |
 |---|---|---|
-| `richTextSchema({ profile, max })` | Declared formatted-field profile and maximum source length | Zod string schema normalises and checks source; invalid declaration or invalid text fails validation; maximum supported length is `RICH_TEXT_MAX_LENGTH` (1,000,000) |
-| `normaliseRichText(source)` | Source Markdown string | Unicode NFC and LF line endings; normalise before standalone checks |
-| `checkRichText(source, { profile, max })` | **Normalised** source, supported profile and field maximum | Detect profile violations, unsafe characters and length issues before a save; check is not an authorisation decision |
-| `parseRichText(source, profile)` | Source string and supported profile | Produces safe `RichTextNode[]` for reading, including degradation of unsupported syntax to text; **reading tolerance never permits storing rejected input** |
-| `richTextFields(schema)` | A caller's Zod schema | Discover formatted field path, profile and maximum, including nested array path notation; plain strings excluded |
-| `richTextFieldSchema`, `richTextTreeSchema`, `richTextNodeSchema` | Field declaration or externally received tree | Validate metadata and tree shape; maximum declared tree depth `RICH_TEXT_MAX_DEPTH` (64) |
-| `safeHref(href)` | Candidate link destination | Report whether the format keeps a link; does not certify destination integrity, permission or trust |
-| Public format/profile constants and types | Package consumers | Declared supported syntax, schemes, limits and stable structural shapes; use documented package-root exports, not private internals |
+| Normalise | Source string | Canonical source, or explicit invalid-input/limit failure. |
+| Validate declaration / construct field schema | Field declaration | Validated declaration or reusable string validator that normalises then checks; invalid declaration fails. |
+| Check | Normalised source and declaration | Complete format check, diagnostics, disallowed constructs and unique document/asset references; explicitly distinguish rejection from incomplete processing. |
+| Parse | Source and profile | Bounded safe tree with complete, degraded or failed status; preserve the existing tree-only read contract through compatibility review, without using it as a save check. |
+| Validate tree / node | Untrusted structured value and applicable profile | Canonical validated tree/node or explicit rejection; reject unknown fields, invalid child placement, unsafe destinations and exceeded budgets. |
+| Discover fields | Public field schema | Unique field descriptors with completeness status; no silent omission or conflicting path declaration. |
+| Inspect format / check destination | Published profile, construct, scheme and limit definitions; candidate destination | Immutable rules and deterministic permitted-destination result, without authorising retrieval. |
 
-**Profiles:** `inline` permits a single paragraph's emphasis, strong, links and line breaks; `block` adds headings, lists and quotations; `document` additionally permits tables, strikethrough, code, rules, `asset:` images and `doc:` links. Every formatted field declares **both** a profile and maximum source length. Disallowed constructs are refused at save time even where tolerant reading represents them as text. Raw HTML is always text.
+### Information models
 
-**Links:** the published format permits credential-free `https:`, `mailto:`, site-relative `/path`, `doc:<uuid>` and `asset:<id>` for images with alt text. Unsafe/unsupported schemes such as `javascript:`, `data:`, `http:` and protocol-relative links are not activated. **A safe syntax is not proof that a referenced page, document or asset is authorised or available.** Owning capabilities/hosts must resolve references through their authorised public contracts.
+All values are transient and caller-owned except the library-owned format definitions. They have no independent record identity, tenant, timestamp or persistence. Inputs are untrusted; outputs derive solely from supplied values and the compatible format version. Reference targets retain their source owner's identity. Unless marked optional, fields are required; lists may be empty unless constrained below.
 
-## Public outbound contract
+| Model | Fields, meaning and validation |
+|---|---|
+| Source | String, normalised as in §2; field owner supplies its declared maximum. |
+| Field declaration | `profile`: one supported profile; `max`: integer in the stated range. Metadata identifies rich-text fields under the canonical `x-rich-text` key. |
+| Field descriptor | `path`: unique schema-relative field path (object segments and `[]` array segments, e.g. `blocks[].body`); `profile`, `max`: declaration values. Ambiguous paths or conflicting alternatives cannot be asserted as complete. |
+| Check | `problems`: unique stable codes; `outside`: unique disallowed constructs; `documentIds`, `assetIds`: unique syntactically valid referenced identifiers allowed by the profile; explicit completeness/result status. A complete check without problems confirms format acceptance only. Partial references are not authoritative. |
+| Read result | Status (complete, degraded, failed), tree and applicable safe diagnostic codes; a failed result has no usable tree. |
+| Safe tree | Ordered sequence of discriminated nodes, whose required fields and child rules follow below; no markup, executable properties or unknown kinds. |
 
-| Output | Consumer and permitted conclusion | Provenance, authority and limitations |
-|---|---|---|
-| Normalised Markdown source / Zod validation result | Source-owning capability, form integration | Deterministic format check only; owner still authorises, versions and persists |
-| `RichTextCheck`: `problems`, `outside`, `documentIds`, `assetIds` | Owners/editors; identify invalid source, disallowed syntax and references requiring independent resolution | Diagnostics and extracted identifiers **do not** establish reference existence, safety, ownership or permission |
-| `RichTextNode[]` safe tree | `ui`, host, authorised export consumer | Structured non-HTML tree; it is not a publication or disclosure permission. Text values are always rendered as text |
-| `richTextFields` descriptors | `content-editor`, generic schema-driven forms | Paths, allowed profile and maximum are UI hints; server retains enforcement |
-| Field/tree schemas, profiles, types, constants | Consumers implementing parsers, viewers and validation | Versioned compatibility boundary; no implicit widening of supported format |
+| Node kind | Fields in addition to kind |
+|---|---|
+| Text | `value`: literal string. |
+| Paragraph, emphasis, strong, delete, blockquote, list-item | `children`: ordered node sequence. |
+| Heading | `depth`: integer 1–6; `children`: phrasing sequence. |
+| List | `ordered`: boolean; `start`: integer 0–999,999,999 for ordered lists, null otherwise; `children`: list items. |
+| Code | `value`: literal string; `inline`: boolean. |
+| Link | `href`: permitted ordinary destination; `children`: phrasing, without nested links. |
+| Document link | `documentId`: canonical UUIDv7; `children`: phrasing, without nested links. |
+| Image | `assetId`: valid asset identifier; `alt`: non-blank literal string. |
+| Table | `align`: one left/right/centre/null value per column (canonical centre token `center`); `rows`: ordered rows of equally sized arrays of phrasing sequences; at least one header row. |
+| Break, rule | No additional fields. |
 
-**Published problem codes:** `too-long`, `unsafe-characters`, `not-in-profile`, `more-than-one-paragraph`, `image-without-alt`, `image-not-asset`. Consumers map codes to their own localised messages; do not interpolate rejected untrusted source into diagnostics, logs or HTML. Unexpected inputs, malformed declarations, unsupported versions and failed schema validation must return or surface explicit typed/validated failure via the owning caller. The current root contract documents actual named exports but **does not document a separate format version negotiation API**; future interoperability/version negotiations are an implementation-alignment matter, not a shipped feature.
+Phrasing comprises text, emphasis, strong, permitted deletion, inline code, links, images and breaks within profile constraints. Paragraphs and phrasing containers accept phrasing only; list items and block quotes accept permitted block content (tight list items may contain phrasing directly). A list item cannot occur outside a list. Inline output is phrasing only. Block and document trees preserve valid semantic block structure, allowing literal text for safe degradation. Tree validation also applies the character, destination, cardinality and aggregate limits; the renderer still escapes every literal value in its output context.
 
-## Processing and safety invariants
+### Diagnostics
 
-1. **Save path:** owning capability chooses field profile/maximum from its authoritative schema; receives untrusted source; normalises/checks on the server; checks caller and operation authorisation, tenant isolation, content policy, references, revision preconditions and any required external decisions; then alone accepts/persists the revision and emits domain events/outbox where warranted. A `rich-text` check cannot bypass any of those gates.
-2. **Read path:** owner authorises scope/disclosure and supplies content for parsing; `rich-text` yields a safe tree; `ui` or host safely renders only recognised node kinds, never raw node text as markup. Consumer revalidates externally supplied trees. A missing/withdrawn `doc:` or `asset:` reference is resolved or withheld by the owner, never guessed by this library.
-3. **Limits:** bound source length and tree depth; reject forbidden characters and over-profile constructs for saving. `parseRichText` is documented never to throw and may present unsupported/deep syntax as text, which is different from the save-time validation rule. Do not claim computational resource limits beyond the documented bounds without evidence.
-4. **Statelessness:** same inputs and library format version have equivalent output independent of caller, tenant, time, network or hidden configuration. No retries, idempotency keys, background recovery or provider failures exist inside the library; callers handle concurrent revisions and external failures.
-5. **Versioning:** document source dialect, tree compatibility, declaration/profile changes, public problem codes and migrations in `CONTRACT.md` and release metadata. **Widening permitted syntax or loosening a profile requires a new ADR** (ADR-0011); tightening is a breaking change requiring consumer compatibility review. Existing stored documents must not be silently reinterpreted under a new policy.
-6. **Assurance:** syntactic safety does not perform phishing detection, URL reputation, sensitive-data classification, copyright/legal analysis, malware scanning, moderation or access control. Editors and displays remain subject to WCAG 2.2 AA, localisation and Theme Manager semantics at the presentation boundary.
+Preserve the existing stable problem codes. Extend the public diagnostic contract where necessary to distinguish invalid inputs and processing failure. Codes are scoped to the library; no rejected content, raw destination, exception, identifiers or stack trace belongs in a diagnostic message. Safe parameters are limited to declared bounds, profile and construct identifiers. Presentation owners map codes to localised keys, for example `rich-text.too-long`. All rejections below are definite failures of the requested operation, with no external side effect; retry only after input, declaration or version correction unless an unexpected processing failure is independently resolved.
 
-**Page Builder (approved PB-01–16 and STD-PB-01–07):** [Page Builder](../../presentation/page-builder/presentation-record.md) supplies text/field profile and validation context and consumes validated safe trees; preserve accessibility metadata during composition/import/export. No new rich-text format, implicit trust of template output or reverse dependency.
+| Code | Category and meaning |
+|---|---|
+| `too-long` | Validation: field/source length exceeded. |
+| `unsafe-characters` | Validation: forbidden characters. |
+| `not-in-profile` | Validation: disallowed construct(s). |
+| `more-than-one-paragraph` | Validation: inline source has multiple paragraphs/blocks. |
+| `image-without-alt` | Validation: missing non-blank alternative text. |
+| `image-not-asset` | Validation: invalid image target. |
+| `invalid-declaration`, `invalid-input`, `invalid-tree` | Validation: malformed declaration, source/input or tree. |
+| `unsupported-schema`, `ambiguous-field`, `unsupported-version` | Compatibility/validation: unsupported or conflicting public definitions. |
+| `limit-exceeded` | Validation: structural or aggregate work budget exceeded. |
+| `processing-failed` | Internal failure: no complete check or safe result established; fail closed. |
 
-## Cross-capability relationships and reciprocal public interfaces
+Tolerant read degradation is explicitly distinguishable from success and rejection. Ordinary disallowed destinations remain inert, not a new save-time error solely for their scheme. The caller maps library diagnostics to its own operation errors through the designated Error Normalisation contract at its application boundary; Rich Text neither emits transport errors nor requires a normalisation provider for local validation. No HTTP API, events, scheduled work, file import/export, durable receipt or reporting interface is justified. Source and tree exchange use the canonical versioned value contracts; document and file conversion belongs to the relevant owner.
 
-| Partner | Information supplied **to** Rich Text | Output received / who remains authoritative | Dependency |
-|---|---|---|---|
-| `publisher` | Markdown, declared schema/profile and max | Validation diagnostics and safe trees; Publisher owns document, references, revisions, permissions, publication and outbox | Package use for formatted fields; no reverse dependency |
-| `profile`, `configuration`, other domain owners | Their formatted-field sources and declarations, if adopted | Same format/validation; source owners retain values, policy, persistence and tenancy | Conditional package use; adoption per owner contract |
-| `content-editor` | Source being edited; profile, maximum and schema-derived descriptors | Allowed formatting controls and validated edit intent; editor owns no stored document or approval | Consumer package use, no library dependency on editor |
-| `ui` / host | Safe-tree output from a permitted source, including validated external trees | Accessible rendering; viewer/host resolves links, media, locale and Theme Manager styles | Consumer-only |
-| `export` | Authorised safe tree, selected format and caller-supplied options | Export library makes output bytes; source owner controls disclosure, retention and delivery | Consumer-only; no durable file in Rich Text |
-| `media` / asset provider, source domain | No direct provider interaction | Host resolves `asset:` and `doc:` references under independent access checks | Via caller only |
-| `content-security` / `moderation` | No mandatory bidirectional call | Domain owner may seek additional safety verdicts/case decisions independently of format validation | Optional owner orchestration only |
-| `authorisation`, `audit`, `logging`, `reporting` | No runtime library calls required | Owning capability enforces permissions, produces accountable audit evidence, emits bounded operational logs and supplies authorised reporting data. Rich Text creates none | No direct runtime edges |
+## 4. Roles, permissions and data protection
 
-There is **no** mandatory dependency on Identity, Clock, Configuration, Scheduler, Workflow, Message Queue, external integrations or infrastructure from within `rich-text`. These may matter to the **owning capability**, not to a pure parse/check library. The platform's publisher/editor/UI/export edges must remain directional, public and acyclic.
+Rich Text has no roles, grants, credentials, tenant context or authority to read or modify external resources. It operates on values the caller supplies. Source owners enforce current authentication, authorisation, tenant isolation, applicable assurance, approvals, entitlements, privacy, legal holds and retention at their boundaries. Successful validation grants none of these. Renderers resolve only authorised references and withhold unresolved, withdrawn or inaccessible targets; they escape literal values, apply context-appropriate URL and output handling and never fetch an arbitrary destination on the library's behalf.
 
-## Presentation and GUI
+Treat source, schema and trees as potentially hostile and sensitive. Reject unsafe shapes and bound resource use, including deep, cyclic and oversized input. Never interpret HTML, execute content, retrieve remote resources or disclose input through errors. The library neither stores, logs, transmits nor tracks content and has no storage register, encryption keys or audit events. Owners retain responsibility for privacy actions and operational evidence; only safe diagnostic categories and bounded counts may be recorded by callers. Apply the applicable [Security](../../standards/security-standard.md) and [Privacy](../../standards/privacy-standard.md) standards, including dependency integrity.
 
-**No Rich Text dashboard, sidebar menu, admin screen, setting, route or independent GUI is justified.** The representative host (`nuxt-layers-test/application-test-template`) may expose *Content Editor* from its sidebar and display formatted-field tools contextually. The field editor restricts controls to the declared profile; a normal `textarea` is also valid. `ui`/host renders safe-tree previews and views. Host navigation, theme, i18n, responsive layout and keyboard/screen-reader accessibility belong to those presentation owners. A Rich Text test/demo page, if ever added, is not a production-facing library screen.
+## 5. Dependencies and composition
 
-## Conceptual acceptance cases (not locally run tests)
+All operations use direct public package imports in supported server and browser runtimes, without Nuxt, Vue, configuration, registration, provider ports, infrastructure, initialisation, readiness handshake or shutdown. The field-schema integration uses the documented compatible Zod contract; parser and validation implementation dependencies belong to the library package. No platform artefact is required in any mode. Missing or incompatible package prerequisites prevent consumption; there is no alternative dialect or unsafe fallback.
 
-| Input / context | Expected result and output | Authority |
-|---|---|---|
-| Plain title/name | Normal string; no Rich Text profile or parser use | Field-owning capability |
-| Inline source with emphasis and valid `https:` link | Normalised source accepted; safe phrasing tree | Rich Text syntax; owner save decision |
-| Inline heading/table or multiple paragraphs | `not-in-profile` or `more-than-one-paragraph`; save refused | Rich Text check; owner |
-| Document image without alt or without an `asset:` target | `image-without-alt` or `image-not-asset`; save refused | Rich Text check; owner |
-| Unsafe link scheme, raw HTML or forbidden characters | Unsafe destinations are not activated; raw HTML is inert text rather than executable markup; forbidden characters cause a save validation problem. Do not confuse rendering safety with permission to save. | Rich Text + owner |
-| CRLF source before direct check | Caller normalises first or uses `richTextSchema`; direct check on unnormalised input may flag characters | Library/owner |
-| Valid syntax, unauthorised tenant or stale revision | No committed change despite successful format check; source returns denied/conflict | Owning capability |
-| `doc:` or `asset:` reference to withdrawn/private resource | Extracted reference is not authority to disclose; host/owner resolves or withholds it | Referenced owner |
-| Missing optional editor/export/safety provider | Library parse/check remains available; optional feature disabled/fails in caller's own contract | Caller |
-| Repeated parsing and read of over-depth syntax | Deterministic bounded safe tree; unsupported/deep constructs treated as text, no implicit save permission | Library |
-| Required format widened or existing public behaviour narrowed | Explicit architectural approval/compatibility process before change, no silent migration | Governance and package owner |
+Source owners, Content Editor, UI, Page Builder, Help and Export consume Rich Text or its canonical definitions where their selected features require them; none is required by Rich Text. Media/document resolution, content safety, access control, evidence, localisation and discovery remain outside the library and are not reverse dependencies. When a consumer's optional editor, renderer or export feature is unavailable, the library's direct operations remain available; the consumer must disable or fail the affected feature according to its own contract. Host composition is direct use, not a capability composition call. The host selects compatible accepted package versions and records actual resolution; compatible upgrades require no consumer implementation changes (ADR-0008). The [TypeScript Package Standard](../../standards/typescript-package-standard.md), ADR-0012, ADR-0016 and ADR-0019 apply.
 
-## Review decisions and evidence status
+## 6. Presentation, help and internationalisation
 
-- **Established/accepted:** ADR-0011, Capability Standard; library classification, three profiles, no HTML output, per-field save validation, contextual editor, separate renderer and no stored library state.
-- **Documented but not executed here:** implementation root `CONTRACT.md` names API exports, problem codes, concrete dialect and hard limits; runtime behaviour, package builds, automated tests and cross-consumer integration are **unverified**.
-- **Agreed earlier:** canonical stateless library record classification and location through merged PRs #102/#103.
-- **Proposed in draft #104:** this detailed contract alignment and reciprocal notes, pending project-owner review.
-- **Implementation alignment:** clarify package format/version compatibility, unsupported-schema failure semantics and acceptance evidence in the implementation's future public contract/release lifecycle; no change authorised here.
-- **Open architectural decisions:** none newly required for existing scope. Any future profile widening or new provider/business responsibility requires a separate governing decision; it must not be smuggled into this review.
+**Presentation:** no independent UI, workspace, routes, navigation or embedding entry point. Content Editor restricts formatting controls to the declared profile; a standard textarea remains valid. UI/host presents authorised trees with semantic headings, lists, tables, links and alternative text; accessible keyboard, screen-reader, responsive and theme behaviour belongs to the presenting owner under the [Presentation Standard](../../standards/presentation-standard.md). Export and Page Builder preserve accessible structure and alternative text.
 
-## UI renderer reciprocity — 23 November 2026 (draft PR #146)
+**Native help:** not applicable; no end-user interface or workflow is owned by the library. Its developer contract explains format, profiles and diagnostics. Editing and rendering help belongs to the respective presentation and source owners.
 
-**Status: proposed UI conceptual interface, not a change to accepted ADR-0011 or shipped Rich Text functions.** [UI conceptual record](../../presentation/ui/presentation-record.md) treats validated `RichTextNode[]` as data to draw through semantic escaped rendering, with owner-authorised resolution of `doc:` and `asset:` references. Rich Text alone owns syntax/format/profile validation; UI never asserts publication, permission, safety of an external reference or saving authority. Host and source capabilities remain responsible for disclosure and server checks. Renderer availability and exact exports require implementation alignment.
+**Internationalisation:** no user-facing messages or locale-dependent processing are owned by Rich Text. Stable diagnostic codes and typed safe parameters enable consumers to localise the message, with their approved language variants, fallback and accessible wording under ADR-0011. Do not translate source content or require Help, Localisation or a message catalogue in the headless library.
+
+## 7. Acceptance criteria
+
+G2 establishes complete implementation and contract traceability; G3 verifies independently installed root-package consumption and all behaviours below with reproducible evidence; G4 verifies applicable consuming journeys against exact accepted revisions. These are requirements, not execution results.
+
+| Ref | Observable outcome and evidence |
+|---|---|
+| RT-01 | Each profile permits exactly its stated constructs, rejects out-of-profile saves, keeps plain fields plain, normalises equivalent Unicode/line endings, and produces deterministic profile-conforming trees; contract and positive/negative behaviour checks (G2–G3). |
+| RT-02 | Raw HTML and unsafe destinations are inert; malformed images, references, forged trees, unknown fields and invalid nesting are handled as specified. Parser and externally supplied trees agree on canonical safety; adversarial and structural contract checks (G2–G3). |
+| RT-03 | All input, depth, collection and aggregate budgets are enforced before excessive work or recursion; malformed, cyclic, oversized and failed processing never produces false acceptance. On the accepted reference runtime, measure typical 10,000-code-unit and maximum permitted inputs: normalise/check/parse each complete within 100 ms and 5 s respectively, or return a defined safe limit result for over-budget input; record measured latency and peak memory under representative concurrent load (G3). |
+| RT-04 | Valid declarations are discoverable through supported nested, referenced and alternative schemas; ambiguity and incomplete discovery are explicit; every failure has its documented stable safe diagnostic. Contract and negative checks (G2–G3). |
+| RT-05 | A clean server and browser consumer installs compatible packages and uses only the root contract, with no framework, provider, settings, I/O or retained state. Repeated/concurrent calls are isolated; compatible upgrades require no consumer source changes. Independent consumer and dependency evidence (G3). |
+| RT-06 | An actual source owner rejects invalid or unauthorised saves even through a bypassed editor; accepted source yields authorised safe trees; revoked or missing references remain withheld; plain fields remain plain. Independently verify the relevant owner and renderer/export journeys, localisation, accessible presentation and optional-feature absence (G4). |
+| RT-07 | Contract versions, canonical schema/type semantics, public diagnostics and consumer compatibility agree; breaking changes and stored-source migrations are approved before adoption. No unapproved format widening or duplicate rules (G2–G4). |
+
+No unresolved decision within the proposed Rich Text responsibility boundary; new or tightened safety limits and explicit result semantics require owner acceptance of this design before implementation. Neighbouring consumer contracts and their dependency declarations must be reconciled by their owners before claiming integrated acceptance.

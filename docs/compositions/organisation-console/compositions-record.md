@@ -12,9 +12,34 @@ Provide one accessible, role-aware organisational dashboard and authorised journ
 
 **Critical distinctions:** installation ≠ tenant ≠ group ≠ real-world organisation ≠ payer; organisational parentage gives no implicit access; payment ≠ entitlement ≠ technical enablement ≠ authorisation; a published legal notice does not prove applicable compliance. Routine platform-operator authority is not permission to browse customer data.
 
+### Applicability and unresolved matters
+
+No Console-owned durable domain records or independent domain HTTP API; host and source contracts provide applicable transport. Exact composition transport and export signatures remain for design reconciliation. Source errors retain source ownership; Console-owned validation and presentation error definitions require completion during G1. Effective settings are owned by Configuration. Quantitative operational targets require G1 reconciliation.
+
+Apply the [organisational responsibility allocations](../../architecture/responsibility-boundaries.md#organisational-positions-appointments-and-reporting-relationships). Job supplies position definitions for employed and non-employed contexts. Console resolves actual appointments and reporting relationships through designated source authorities, showing provenance, effective dates and limitations. Where no existing owner or external authority supports the requested lifecycle, refuse native creation or amendment; do not substitute a Console or IAM record. Office and other organisational specialisations reuse the public composition contract for common functionality. Exact provider contracts, schema versions, error definitions, performance targets and composition packaging require the complete individual conceptual design review. This consolidation does not certify G1 or any implementation gate.
+
 ## 2. Functional design and lifecycle
 
-[Archetypes and composition behaviour](functional-design.md) defines the release-bound model, compatibility, selection and lifecycle. The following presentation lifecycle applies to the workspace.
+### Archetype composition
+
+OM-D01–06 and OC-01: Console owns reusable release-versioned declarative composition definitions and their framework-independent validation. No separately installed model service, arbitrary executable definition code, tenant-authored durable publication catalogue, second dashboard, shadow IAM graph or independent database is introduced. Office and other organisational specialisations reuse common validation and workspace assembly through the published composition contract and may contribute their own definitions; the host selects compatible contributions. An organisation may choose and override permitted settings through Configuration; no template grants access, entitlement, actual appointment, legal status or enablement.
+
+| Model | Meaning and lifecycle |
+|---|---|
+| ArchetypeDefinition | Namespaced stable ID, release/version, schema/dialect, label/message references, typed structural fields and constraints, optional position and relationship types, requested role/feature profiles, proposed defaults, provenance and compatibility. Source contribution owns its content; Console owns common composition shape and validation. |
+| DefinitionRevision | Immutable release-bound version/digest, source, applicability/effective interval if declared, withdrawal/retirement and compatibility. Retain authorised provenance; no runtime publication state or separate durable master. |
+| PositionType and RelationshipType | Declarative names, allowed endpoint types, direction and structural constraints only; no actual position assignment, reporting relation or access inheritance. Use Job for authoritative organisational position definitions, including employed and non-employed positions; archetype types are not position records. |
+| SelectionProposal | Definition/version, applicable target scope, proposed modules/defaults, unmet prerequisites and warnings; transient, never applied state. |
+| MigrationPreview | Old/new version, compatibility, affected setting/reference categories, required owner actions, conflicts and limitations; transient, no automatic mutation. |
+| EffectiveSelection | Configuration-owned selected definition reference/version and approved overrides, scope and revision; Console reads through public contract. |
+
+Validate schema, types, references, contribution identity, duplicate/conflicting declarations, permitted modules, compatibility and bounded complexity. Reject untrusted code, unsafe remote references, prototype pollution, recursive/excessive structures and unsupported dialects. Resolve selected release definitions deterministically; missing, withdrawn or incompatible definitions give explicit unavailable/conflict status and do not silently replace an applied version. Use canonical public schema and typed definitions under Information architecture. JSON Schema 2020-12 and permissively licensed Ajv are candidate validation foundations; preserve licence/security qualification. No external provider or datastore is essential for pure validation.
+
+Preview proposed composition and distinguish requested capability, entitled, installed, provisioned, enabled, ready and authorised states using applicable source evidence. Unknown is not enabled. Role and position hints remain suggestions. Host selects and binds actual compatible providers; no duplicate owner rules. Apply effective selections only through Configuration's authorised operation with expected revision and idempotency. Recheck applicable policy/procedural conditions and domain preconditions at the responsible owner. Migration requires impact preview, authorised owner actions, explicit compatible version selection and recoverable outcomes. No silent changes, cross-owner writes or rollback assumptions. Configuration owns its own committed events and evidence; Console may produce accountable evidence for its own protected access or composition action, not fabricated publication events. Source owners retain original authoritative facts.
+
+Use bounded batching and concurrent independent reads, minimise sensitive disclosure and distinguish pending, accepted, completed, refused and unknown outcomes. No optional section, Logging or Reporting outage blocks unrelated operations; required authority or policy evidence fails closed. Clear scope-bound presentation state on context change and reject late responses. Preserve historical version references where lawful and qualify missing source evidence. Apply governing lifecycle, dependency and security requirements.
+
+### Workspace lifecycle
 
 1. The host supplies a trusted **candidate** organisation/tenant/group context and supported public adapters. Identity and Authorisation supply **permitted** context choices and access decisions; the console never derives them from a raw login or a client-provided identifier.
 2. Selecting a context clears earlier scoped view models, forms, caches, cursors, action tokens and in-flight results. Late responses must not repaint the new context. Restored context is revalidated.
@@ -26,7 +51,23 @@ Presentation views may be `loading`, `available`, `empty`, `partial`, `denied` o
 
 ## 3. Public interfaces
 
-The [archetype public interfaces](functional-design.md#archetype-public-interfaces) complement the workspace interfaces below. No independent durable definition publication API is provided.
+### Archetype public interfaces
+
+Conceptual operations, not implemented export names. Retained OM identifiers describe applicable semantics; durable Model-only operations are explicitly excluded.
+
+| ID | Operation / information | Result and constraints |
+|---|---|---|
+| OM-I01 / OM-O02 | Validate definition or proposed contribution | Bounded structural and compatibility results, safe field diagnostics; no live provider needed for pure validation. |
+| OM-O01 / OM-O04 / OM-O07 | Resolve, list or export selected release definitions and type vocabulary | Version/digest, provenance, scope, applicability and compatibility; no actual group or appointment records. Protect non-public contribution disclosure. |
+| OM-I03 / OM-I04 | Resolve trusted organisation context and effective selection | Identity owns actual context; Configuration owns selected version and overrides. Unknown protected context refuses affected operation. |
+| OM-I05 / OM-I06 / OM-O03 | Preview role/feature/default proposals | Authorisation, Subscription, host and source facts independently qualify suggestions; no grant or provisioning. |
+| OM-I07 | Obtain applicable legal/privacy/verification constraints where required | Qualified owner evidence only; no independent legal decision. |
+| OM-I08 / OM-O05 | Preview migration and forward authorised selection/change intent | Configuration or relevant owner validates and commits; preserve pending/unknown and status reference. |
+| OM-I02 / OM-O06 | Definition publication and committed lifecycle events | No Console-owned durable publication operation or outbox. Release contribution activation follows host release selection; effective setting events belong to Configuration. |
+
+Pure validation must be independently consumable without GUI or IAM; protected workspace, applied configuration and selected features require their actual contracts. No arbitrary universal request envelope. Use stable revision and operation identity, authorised scope and provenance where applicable. Source owner validates direct commands, not Console presentation.
+
+The [archetype public interfaces](#archetype-public-interfaces) complement the workspace interfaces below. No independent durable definition publication API is provided.
 
 ### Workspace inputs
 
@@ -101,6 +142,12 @@ Pure archetype validation and preview do not require live IAM, Configuration or 
 - **Providers and infrastructure:** no separate database, external provider, search engine, queue or service is needed for native UI composition. External payment/identity/storage systems remain behind their owner adapters. Display effective/reconciled timestamps and uncertainty. Underlying headless owner capabilities operate when the console is disabled.
 - **Performance:** avoid N+1 dashboard reads and unbounded sensitive data fetches. Bound, defer and paginate optional sections; isolate failures; ensure useful initial render, safe caching and accessible live status without sacrificing authorisation, freshness or SEO/UX requirements.
 
+### Host composition — architectural integration
+
+The representative host supplies an authorised capability link and optional dashboard card. Host controls routes, branding and shell; Console contributes reusable workspace and archetype composition through its public contract. Preserve tenant isolation on context change and source-side assurance, access and business decisions. Local unauthenticated fixtures cannot establish protected acceptance.
+
+Apply [Application Composition](../../architecture/application-composition.md).
+
 ## 6. Presentation, help and internationalisation
 
 **A GUI is the primary deliverable.** Read-only inspection of [`nuxt-layers-test/application-test-template`](../../../RESOURCES.md#application-test-template) `master` tree `8b7b142b84b5ec2379d4e2e727914fe344187d64`: `/` is the public-style homepage, `/admin` is a host-owned capability test dashboard, and the collapsible sidebar's **Capabilities → Theme Manager** link opens `/theme-manager` in the same shell. The host supplies branding, mobile overlay, Theme Manager-backed Appearance and an explicit **Not signed in** status.
@@ -121,9 +168,17 @@ Pure archetype validation and preview do not require live IAM, Configuration or 
 
 **Minimum useful first composition:** Overview + authorised context selection + links to capability-owned screens. Add other screens only with actual public owner contracts, need and permissions. Use one accessible responsive shell, keyboard/focus/dialog semantics, screen-reader announcements, no sensitive flash on SSR, theme tokens and internationalisation. A no-GUI host still uses the domain capabilities directly.
 
-Native help and interface messages are owned by Organisation Console: [help](help.md) and [internationalisation](internationalisation.md). Domain screens retain their own resources.
+Native help and interface messages are owned by Organisation Console. Domain screens retain their own resources.
 
-## Standards and complete-source open-source libraries
+### Native help
+
+Supply release-versioned native help for overview, context switching, archetype preview and selection, compatibility and migration, source-directed actions, permissions, pending and uncertain outcomes, and applicable workspace sections. Stable context identifiers follow the Console namespace and selected screen/action. Public help contains only approved public material; protected organisational and administrative help is scoped to authorised audiences. Domain-specific help remains with source owners. Contribute through ADR-0011; applicable contextual and global Help entry points use host composition. Free-text discovery uses the designated Search contract when enabled. Initial en-GB content; supported locale variants follow release and audience declarations.
+
+### Internationalisation
+
+Own release-versioned `organisation-console` message keys for navigation, section labels, archetype labels and compatibility diagnostics, context switching, proposed/effective states, source outcome and recovery wording, loading/empty/denied/partial/stale/unavailable states, accessible labels and confirmation messages. Use approved typed parameters for names, counts, dates and revisions; no secrets or raw private errors. Initial en-GB; validate selected locale variants, fallback, formatting, pluralisation and RTL under ADR-0011 and the Presentation Standard. Domain messages remain source-owned; no duplicated translations or mandatory translation-service call per render.
+
+### Standards and complete-source open-source libraries
 
 **Mandatory governing floors:** [W3C WCAG 2.2 AA](../../../RESOURCES.md#w3c-wcag-22) (also ISO/IEC 40500:2025); [OWASP ASVS 5 Level 2](../../../RESOURCES.md#owasp-asvs-500) and relevant Level 3 requirements for sensitive administration; accepted ADRs, security/privacy and presentation rules. Follow WAI-ARIA 1.2 for appropriate custom widgets; [ARIA Authoring Practices](../../../RESOURCES.md#aria-apg) are guidance, not an additional mandatory certification.
 
@@ -147,7 +202,13 @@ Native help and interface messages are owned by Organisation Console: [help](hel
 
 ## 7. Acceptance criteria
 
-Apply the [archetype acceptance conditions](functional-design.md#acceptance-conditions) alongside the workspace conditions below. The complete current G1 assessment remains subject to all 38 criteria.
+The complete current G1 assessment remains subject to all 38 criteria.
+
+### Archetype acceptance conditions
+
+Demonstrate valid/invalid bounded definitions, hostile schema refusal, deterministic release resolution, compatibility and migration preview, missing/withdrawn versions, no silent replacement or unauthorised scope disclosure, independently usable validation, Office contribution without duplicate organisational dashboard logic, and Configuration-owned selection with actual version and outcome. Verify suggested roles/features never confer grants or entitlements; actual domain appointments and records remain outside Console. Verify direct owner command enforcement, stale revisions, idempotent retry, uncertainty, optional-section failure and no fabricated publication events. G3 verifies reusable composition contract and applicable dependencies; G4 verifies representative authorised host, selected archetype, source-backed actions, context switching, accessibility and end-to-end performance under governing requirements. No operational acceptance is asserted.
+
+### Workspace acceptance conditions
 
 | Scenario | Required behaviour and authority |
 |---|---|
@@ -165,28 +226,3 @@ Apply the [archetype acceptance conditions](functional-design.md#acceptance-cond
 | Console disabled; unsupported section; mobile/keyboard/locale modes | Underlying domain APIs still work; no fake functionality; accessible WCAG 2.2 AA responsive themed and localised screen. Host and owners |
 
 These are **conceptual tests**, not assertions that implementation or CI has passed.
-
-## Specification contents and unresolved matters
-
-| Area | Authoritative location or applicability |
-|---|---|
-| Purpose and ownership | Section 1 |
-| Functional design and data model | [Archetypes and composition](functional-design.md); workspace lifecycle in section 2. No Console-owned durable domain records. |
-| Public interfaces | Section 3 and [archetype interfaces](functional-design.md#archetype-public-interfaces) |
-| HTTP API | No independent domain HTTP API; host and source contracts provide applicable transport. Exact composition transport and export signatures remain for design reconciliation. |
-| Error catalogue | Source errors retain source ownership; Console-owned validation and presentation error definitions require completion during G1. |
-| Security | Section 4 |
-| Composition and configuration | Section 5; effective settings owned by Configuration |
-| Operational requirements | Sections 2 and 5, functional design; quantitative targets require G1 reconciliation |
-| Presentation | Section 6 |
-| Help | [help.md](help.md) |
-| Internationalisation | [internationalisation.md](internationalisation.md) |
-| Acceptance | Section 7 and functional design |
-
-Apply the [organisational responsibility allocations](../../architecture/responsibility-boundaries.md#organisational-positions-appointments-and-reporting-relationships). Job supplies position definitions for employed and non-employed contexts. Console resolves actual appointments and reporting relationships through designated source authorities, showing provenance, effective dates and limitations. Where no existing owner or external authority supports the requested lifecycle, refuse native creation or amendment; do not substitute a Console or IAM record. Office and other organisational specialisations reuse the public composition contract for common functionality. Exact provider contracts, schema versions, error definitions, performance targets and composition packaging require the complete individual conceptual design review. This consolidation does not certify G1 or any implementation gate.
-
-## Host composition — architectural integration
-
-The representative host supplies an authorised capability link and optional dashboard card. Host controls routes, branding and shell; Console contributes reusable workspace and archetype composition through its public contract. Preserve tenant isolation on context change and source-side assurance, access and business decisions. Local unauthenticated fixtures cannot establish protected acceptance.
-
-Apply [Application Composition](../../architecture/application-composition.md).

@@ -122,7 +122,7 @@ Detailed implementation specifications and threat models belong under the owning
 
 ### Canonical capability documentation
 
-**Each capability has one current conceptual specification set.** Follow the [Artefact Definition](../artefact-definition.md#modular-specification-documents) for its entry record and companion documents. Apply ADR-0004 and ADR-0010: integrate operative requirements into their authoritative sections; keep historical reasoning and review evidence in Git and pull requests.
+**Each capability has one current conceptual design document.** Follow the [Artefact Definition](../artefact-definition.md#conceptual-design-specification) for its canonical record. Apply ADR-0004 and ADR-0010: integrate operative requirements into their authoritative sections; keep historical reasoning and review evidence in Git and pull requests.
 
 Apply the [Artefact Definition](../artefact-definition.md#conceptual-design-specification) and its design completeness criteria under ADR-0010. Preserve accepted decisions and ensure implementation specifications respect the approved design boundaries. Keep unresolved proposals explicit and preserve other active reviews' unmerged work.
 
@@ -130,7 +130,7 @@ Apply the [Artefact Definition](../artefact-definition.md#conceptual-design-spec
 
 ### Canonical stateless library specifications
 
-The architecture repository records a genuine stateless library at `docs/libraries/<library-name>/stateless-library-record.md` using its established catalogue name. Apply the common conceptual specification-set format and completeness gate; a single record may suffice. Specify structured inputs and results even without owned persistence. A candidate remains a candidate; a record does not establish an implemented or published package.
+The architecture repository records a genuine stateless library at `docs/libraries/<library-name>/stateless-library-record.md` using its established catalogue name. Apply the common conceptual specification format and completeness gate. Specify structured inputs and results even without owned persistence. A candidate remains a candidate; a record does not establish an implemented or published package.
 
 Classify by **responsibility**, not by whether code uses a database or Nuxt. A service owning business or platform capability rules remains a capability even without durable storage. An artefact with a bounded technical responsibility may instead be a service or adapter under ADR-0019. A stateless library instead supplies reusable transformations, validation or generation without its own business-state authority, durable stores or owned infrastructure/provider lifecycle. Its core does not require screens; a justified optional presentation contribution may be supplied separately from that core under ADR-0009. Inputs such as authorised data, resource bytes or optional adapters may be supplied by callers without transferring ownership to the library. Infrastructure integration libraries and connectors retain their distinct classifications.
 

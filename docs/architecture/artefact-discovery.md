@@ -16,7 +16,7 @@ Whether an artefact is running and ready to use must be established from the dep
 
 The [Artefact Definition](../artefact-definition.md) explains how artefacts describe themselves in a machine-readable descriptor. It defines separate formats for conceptual designs and implementations.
 
-The conceptual descriptor identifies the main design document, from which the rest of the specification can be found.
+The conceptual descriptor identifies the complete authoritative design document.
 
 Artefacts, public contracts and contributions must have stable identifiers so they can be recognised reliably. Record contract versions, dependencies and framework inheritance separately so that each can be checked.
 

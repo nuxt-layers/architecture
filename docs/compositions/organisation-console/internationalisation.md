@@ -1,3 +1,0 @@
-# Organisation Console — Internationalisation
-
-Own release-versioned `organisation-console` message keys for navigation, section labels, archetype labels and compatibility diagnostics, context switching, proposed/effective states, source outcome and recovery wording, loading/empty/denied/partial/stale/unavailable states, accessible labels and confirmation messages. Use approved typed parameters for names, counts, dates and revisions; no secrets or raw private errors. Initial en-GB; validate selected locale variants, fallback, formatting, pluralisation and RTL under ADR-0011 and the Presentation Standard. Domain messages remain source-owned; no duplicated translations or mandatory translation-service call per render.

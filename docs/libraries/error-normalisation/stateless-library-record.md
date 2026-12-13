@@ -28,9 +28,9 @@ Validate the complete catalogue before resolving a code. A validated immutable c
 | Catalogue | 256 definitions; dense list, including an empty list |
 | Token | 96 ASCII characters, at least one; starts alphanumeric, followed only by alphanumeric characters, underscore, dot, colon or hyphen |
 | Message parameters | 16 distinct named entries |
-| Problem Details | Finite published limits for title, detail and URI references; fixed allowlist of bounded extensions |
+| Problem Details | Title: 256 UTF-16 code units; detail and each URI reference: 2,048 code units; fixed allowlist of bounded extensions |
 
-Preserve schema version 1 bounds and compatible behaviour. Publish all limits, including explicit numeric formatting bounds, in the root contract and public definitions. Reject oversized inputs before performing unbounded work. Read only own data properties of trusted data; do not coerce values, invoke accessors, traverse prototypes or inspect arbitrary raw errors, including proxies, cyclic values, causes and aggregates. Caller policy objects must be plain trusted data; executable objects and proxies are outside that trust boundary.
+Preserve schema version 1 bounds and compatible behaviour. Publish all limits in the root contract and public definitions. Reject oversized inputs before performing unbounded work. Read only own data properties of trusted data; do not coerce values, invoke accessors, traverse prototypes or inspect arbitrary raw errors, including proxies, cyclic values, causes and aggregates. Caller policy objects must be plain trusted data; executable objects and proxies are outside that trust boundary.
 
 On invalid or unsupported input, return the specified safe result without exposing protected information or recursively invoking error handling. A failed projection cannot change the underlying operation or its known outcome. The library has no persistent or shared mutable state, transaction, retention, expiry, asynchronous work, provider recovery or operational lifecycle.
 
@@ -120,7 +120,7 @@ Return matched details only for recognised lookups. Lookup certainty and outcome
 
 Every view carries the supported schema version. The generic projection has code and category `unclassified`, message key `error.unclassified` and retry `unknown`, with no optional or mapped fields. The diagnostic view also retains the valid supplied outcome, or `unknown`.
 
-Default to generic projections. For a recognised mapping, explicit public approval permits mapped code, category, message key and qualified retry together. Field, correction and parameters each require further public approval. Independent diagnostic approval permits mapped code, category, source, revision, message key, severity and qualified retry, together with outcome; field, correction and parameters each require further diagnostic approval. Correlation and cause each require diagnostic approval and their own explicit permission; never include them in the public view. Preserve combined correlation approval only for legacy callers, subject to explicit denial taking precedence.
+Default to generic projections. For a recognised mapping, explicit public approval permits mapped code, category, message key and qualified retry together. Field, correction and parameters each require further public approval. Independent diagnostic approval permits mapped code, category, source, revision, message key, severity and qualified retry, together with outcome; field, correction and parameters each require further diagnostic approval. Correlation and cause each require diagnostic approval and their own explicit permission; never include them in the public view. For legacy callers, combined correlation approval applies to each reference only when its separate choice is absent; any explicit non-true choice denies that reference.
 
 Only boolean true grants an approval. Withhold optional details if the enclosing approval is absent. On unrecognised, invalid or incompatible mappings return generic views with the actual resolution and valid outcome. On projection failure return safe generic views and an invalid resolution without losing a validated outcome. The source may deliberately use identical generic public views for forbidden and not-found cases.
 
@@ -138,10 +138,10 @@ Format only approved public information and trusted, caller-selected response fa
 |---|---|
 | `type` | Approved URI reference; defaults to `about:blank` |
 | `status` | Required integer in the HTTP error range 400–599 |
-| `title` | Safe short problem title; for `about:blank`, use the recommended status phrase or approved translation where defined |
+| `title` | Required safe short problem title; for `about:blank`, use the recommended status phrase or approved translation where defined |
 | `detail` | Optional approved plain text for this occurrence |
 | `instance` | Optional approved URI reference that reveals no protected information |
-| Extensions | Documented allowlist of validated public fields only; no arbitrary extension objects |
+| Extensions | Only the approved public view's schema version, code, category, message key, retry, optional field, correction key and parameters; omit unapproved or absent values. No arbitrary extensions |
 
 Validate types, published length limits, URI syntax and control characters without fetching resources. The source approves the disclosure and meaning of every value, including response text and status. Invalid formatting inputs return only `type: about:blank`, `status: 500` and `title: Internal Server Error`. The transport owner sends the returned status with `application/problem+json`; context-appropriate output encoding remains with the presenter.
 
@@ -165,7 +165,7 @@ Preserve compatible public values, calls, result fields and default behaviour, i
 
 ## 6. Presentation, help and internationalisation
 
-**Presentation — Not Applicable:** no screens, routes, rendering or embedding. Consumers own accessible error presentation under the [Presentation Standard](../../standards/presentation-standard.md) and [WCAG 2.2](../../../RESOURCES.md#wcag-22), including error identification, suggestions, prevention and status announcements.
+**Presentation — Not Applicable:** no screens, routes, rendering or embedding. Consumers own accessible error presentation under the [Presentation Standard](../../standards/presentation-standard.md) and [WCAG 2.2](../../../RESOURCES.md#wcag-22), including applicable Level A and AA error identification (3.3.1), suggestions (3.3.3), prevention (3.3.4) and status announcements (4.1.3).
 
 **Native help — Not Applicable:** no user-facing operation or help contribution. Developer integration guidance belongs in the root public contract and applicable developer documentation.
 

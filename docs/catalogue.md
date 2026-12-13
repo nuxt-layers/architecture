@@ -116,7 +116,6 @@ These governing and operational specifications are not software artefacts and ha
 - [organisation-model](architecture/organisation-model.md)
 - [information](architecture/information.md)
 - [persistence](architecture/persistence.md)
-- [search architecture](architecture/search.md)
 - [responsibility-boundaries](architecture/responsibility-boundaries.md)
 
 ## Scope and boundary references

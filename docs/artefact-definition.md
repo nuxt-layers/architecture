@@ -99,7 +99,7 @@ Keep main record and descriptor paths stable. Update the descriptor and generate
 
 ### Conceptual design completeness criteria
 
-Apply ADR-0022 and the [Information](architecture/information.md), [Persistence](architecture/persistence.md) and [Search](architecture/search.md) architectural models as applicable. Verify common information contracts, efficient authorised contributions and legitimate prerequisites; no additional acceptance criteria are created.
+Apply ADR-0022 and the [Information](architecture/information.md) and [Persistence](architecture/persistence.md) architectural models as applicable, including shared discovery and derived retrieval under Information. Verify common information contracts, efficient authorised contributions and legitimate prerequisites; no additional acceptance criteria are created.
 
 The criteria below define the mandatory conditions for approval of the conceptual design (G1 in the [four acceptance gates](../CONTRIBUTING.md#four-acceptance-gates)). Apply them to the complete specification for every artefact type and intended operating mode. Use the seven-section format; the criteria do not require extra headings or repeated text. Applicability follows the approved purpose and governing requirements, not the current implementation or artefact type.
 

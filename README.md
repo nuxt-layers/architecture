@@ -18,7 +18,7 @@ The [Architecture Standard](docs/standards/architecture-standard.md) defines the
 | `docs/decisions/` | Current accepted architectural choices, binding constraints, compatibility requirements, unresolved choices and references to the authoritative detailed requirements. |
 | `docs/standards/` | Current mandatory, applicable and verifiable requirements. The Architecture Standard defines platform-wide rules. |
 | [Artefact definition](docs/artefact-definition.md) | The common conceptual design format, completeness gate and descriptor requirements. |
-| Conceptual artefact specification sets | Artefact-specific purpose, functionality, boundaries and acceptance conditions; a main design document with standard companion documents where useful. |
+| Conceptual artefact specifications | Artefact-specific purpose, functionality, boundaries and acceptance conditions in one canonical record per artefact. |
 
 Each requirement has one authoritative document. Reference it elsewhere instead of restating it. Accepted decisions retain their authority; a provisional model or proposal does not become normative through relocation or wording changes. Git history and PRs preserve superseded text, rationale, alternatives and approval evidence. Current governing documents state the operative architecture only; they do not accumulate amendment histories, review notes or implementation-progress evidence.
 

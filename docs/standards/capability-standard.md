@@ -48,11 +48,11 @@ These forms are not mutually exclusive implementation components, but **not ever
 
 ## 2. Ownership, dependencies and contracts
 
-A capability owns its state, business rules and lifecycle. Repositories are separate only when ownership, reuse, testing, security or independent development warrant it.
+A capability owns its state, business rules and lifecycle. Apply ADR-0022 and the Architecture Standard to all artefact types: preserve cohesion, domain constraints and loose coupling; do not duplicate another owner's functionality for artificial independence. Repositories are separate only when ownership, reuse, testing, security or independent development warrant it.
 
-A capability exposes deliberate public interfaces and keeps private implementation replaceable. Consumers must not import another capability's internal files, persistence adapters or database schemas.
+A capability exposes deliberate public interfaces and keeps private implementation replaceable. Consumers must not import another capability's internal files, persistence adapters or private database schemas. Explicitly published read-only data interfaces follow [Persistence](../architecture/persistence.md#published-database-read-interfaces).
 
-Declare all required and optional dependencies, including Nuxt inheritance, and identify which artefact depends on which. Dependencies must not form cycles. Document behaviour when optional dependencies are unavailable. Refuse affected operations when a required dependency is unavailable. Apply [ADR-0012 DEP-01–08](../decisions/ADR-0012-trivial-composition.md#mandatory-dependencies-and-provider-neutrality-29-november-2026). Use persistent storage whenever the artefact's responsibilities require durable data; operation without a GUI does not remove this requirement. Nuxt inheritance grants no ownership or access to private implementation (ADR-0016).
+Declare all required and optional dependencies, including Nuxt inheritance, and identify which artefact depends on which. Dependencies must not form cycles. Document behaviour when optional dependencies are unavailable. Refuse affected operations when a required dependency is unavailable. Apply [ADR-0012 DEP-01–08](../decisions/ADR-0012-trivial-composition.md#mandatory-dependencies-and-provider-neutrality-29-november-2026). Use persistent storage whenever the artefact's responsibilities require durable data, including justified derived runtime stores. Operation without a GUI does not remove this requirement. Apply [Information architecture](../architecture/information.md) and [Search architecture](../architecture/search.md) to eligible information and resource contributions. Nuxt inheritance grants no ownership or access to private implementation (ADR-0016).
 
 A public contract may offer:
 

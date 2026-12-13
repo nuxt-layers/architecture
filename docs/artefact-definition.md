@@ -85,7 +85,7 @@ Define where identifiers must be unique, how many related records are permitted,
 
 For stateful artefacts, define atomicity, consistency, idempotency, concurrency, migration compatibility, outbox/data ownership and recovery. Refer to security for disclosure and authority, and operational requirements for recovery and performance targets. Use the tables below; add diagrams only when useful.
 
-Actual SQL/DDL, indexes, schema migrations, ORM definitions, runtime validation schemas, OpenAPI definitions and implemented types remain in the owning implementation repository. Conceptual model shapes may identify required logical entities, keys, relationships and integrity rules without prescribing private tables or storage technology unnecessarily. The data owner remains responsible for schema, migrations, transactions and storage under ADR-0002, ADR-0006 and [Persistence](architecture/persistence.md); no cross-owner joins, shared business schemas or private-store contracts are implied. The root implemented `CONTRACT.md` remains independently sufficient for consumers; modular conceptual documents do not replace it.
+Actual SQL/DDL, indexes, schema migrations, ORM definitions, runtime validation schemas, OpenAPI definitions and implemented types remain in the owning implementation repository. Conceptual model shapes may identify required logical entities, keys, relationships and integrity rules without prescribing private tables or storage technology unnecessarily. The data owner remains responsible for schema, migrations, transactions and storage under ADR-0002, ADR-0006 and [Persistence](architecture/persistence.md); no private cross-owner joins, shared business schemas or private-store contracts are implied. Approved read-only public data interfaces follow ADR-0022 and [Persistence](architecture/persistence.md#published-database-read-interfaces). The root implemented `CONTRACT.md` remains independently sufficient for consumers; modular conceptual documents do not replace it.
 
 ### Specification-set review and change control
 
@@ -99,17 +99,19 @@ Keep main record and descriptor paths stable. Update the descriptor and generate
 
 ### Conceptual design completeness criteria
 
+Apply ADR-0022 and the [Information](architecture/information.md), [Persistence](architecture/persistence.md) and [Search](architecture/search.md) architectural models as applicable. Verify common information contracts, efficient authorised contributions and legitimate prerequisites; no additional acceptance criteria are created.
+
 The criteria below define the mandatory conditions for approval of the conceptual design (G1 in the [four acceptance gates](../CONTRIBUTING.md#four-acceptance-gates)). Apply them to the complete specification for every artefact type and intended operating mode. Use the seven-section format; the criteria do not require extra headings or repeated text. Applicability follows the approved purpose and governing requirements, not the current implementation or artefact type.
 
 | ID | Criterion | Required design coverage | Section |
 |---|---|---|---|
 | CDC-01 | Purpose and objectives | Problem, value, users/consumers, intended outcomes and scope. | 1 |
 | CDC-02 | Ownership and exclusions | Owned responsibilities and information, explicit exclusions and responsible owners. | 1 |
-| CDC-03 | Architectural encapsulation | Private/public boundaries; no duplicated provider behaviour, private cross-artefact access or host-owned reusable artefact logic. | 1, 5 |
+| CDC-03 | Architectural encapsulation | High cohesion, domain constraints, loose coupling and private/public boundaries; no duplicated provider behaviour, artificial independence, private cross-artefact access or host-owned reusable artefact logic. | 1, 5 |
 | CDC-04 | Functional completeness | Each required function: what it does, why it exists, how it operates, business/technical invariants and supported modes. | 2 |
 | CDC-05 | Functional and data lifecycle | Applicable state transitions, preconditions, ownership, commitment, cancellation, correction, expiry and disposal; qualify pending or uncertain outcomes. | 2 |
 | CDC-06 | Information model and provenance | Inputs, outputs, canonical meaning, types, identity, source, scope, version, validation, trust, timestamps, Clock/identifier contract use and lineage where relevant. | 2, 3 |
-| CDC-07 | Persistence and data management | Owned schemas/stores, transaction boundaries, migrations, concurrency, retention, erasure, backup/restoration and reconciliation; explicitly distinguish stateless/derived data. | 2, 4, 5 |
+| CDC-07 | Persistence and data management | Justified owned schemas/stores, transaction boundaries, migrations, concurrency, retention, erasure, backup/restoration and reconciliation; distinguish authoritative, stateless and derived data and applicable published data interfaces. | 2, 4, 5 |
 | CDC-08 | Public typed interfaces | Complete intended functions, commands, queries, data/resource contracts and public presentation entry points; inputs, outputs, validation, permissions, outcomes, limits and compatibility. | 3 |
 | CDC-09 | HTTP and external protocols | Applicable endpoint methods/paths, protocol mappings, authentication, validation, status/error semantics and equivalent behaviour; no artificial transport for direct-use libraries. | 3 |
 | CDC-10 | Events, messaging and asynchronous work | Applicable events and outbox owned by the originating artefact, subscriptions, schema/version, acceptance by the transport provider, deduplication, retries, uncertainty and task/schedule boundaries. | 2, 3, 5 |
@@ -121,12 +123,12 @@ The criteria below define the mandatory conditions for approval of the conceptua
 | CDC-16 | Privacy and legal constraints | Data minimisation, purpose, disclosure, storage/retention, applicable rights and holds, legal/policy authority and explicit results of privacy and legal actions; no invented legal conclusions. | 4 |
 | CDC-17 | Accountable evidence and diagnostics | Applicable Audit evidence, Logging diagnostics and Observability signals; source ownership, safe payloads, distinct receipts, mandatory evidence gates and non-recursive failure handling. | 2, 4, 5 |
 | CDC-18 | Policy, commercial and approval controls | Applicable policy authority, entitlements, limits, approval, governance, and results with their certainty stated; no implicit access or duplicated authority. | 4, 5 |
-| CDC-19 | Dependencies and integration | Required/optional public contracts, actual dependency direction, provider ownership, compatibility, behaviour when unavailable or failing and resource and event exchanges distinguished from actual dependencies. | 5 |
+| CDC-19 | Dependencies and integration | Genuine required/optional public contracts, actual dependency direction, provider ownership, compatibility, safe failure and resource/event exchanges distinguished from dependencies; no artificial optionality or fallback. | 5 |
 | CDC-20 | Infrastructure and deployment | Applicable scoped resource types, constraints, supported deployment/operating modes and provider neutrality; no unverified provisioning or readiness claims. | 5 |
 | CDC-21 | Configuration and settings | Owned schema, defaults, limits, scope, effective revisions, responsible authority, validation, activation, compatibility and safe changes. | 5 |
 | CDC-22 | Composition and discovery | Public contribution/entry-point requirements, selected host binding and automatic registration where applicable; independent consumption and applicable composition budget. | 5 |
 | CDC-23 | Initialisation and shutdown | Applicable startup, migrations, readiness, safe recovery, orderly stopping and resource release; no artificial lifecycle for pure functions. | 2, 5 |
-| CDC-24 | Framework independence | Core responsibility, appropriate implementation/deployment boundary and separable optional framework/presentation integration; no needless framework requirement. | 1, 5, 6 |
+| CDC-24 | Framework independence | Core responsibility, appropriate implementation/deployment boundary and separable optional framework/presentation integration; no needless framework requirement or inference of database/service independence. | 1, 5, 6 |
 | CDC-25 | Performance and capacity | Applicable latency, throughput, bounded inputs/work, resource budgets, contention, capacity and measurable acceptance targets proportionate to the purpose. | 2, 7 |
 | CDC-26 | Reliability and recovery | Failure isolation, availability/degradation, retry/reconciliation, idempotency, concurrency, recovery and truthful uncertainty as applicable. | 2, 5 |
 | CDC-27 | Scalability and compatibility | Applicable scaling, workload isolation, versioning, supported upgrades, mixed-version behaviour and migration without consumer breakage. | 2, 3, 5 |

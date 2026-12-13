@@ -59,7 +59,7 @@ A capability may depend on a `nuxt-layers` library that holds no state, no ports
 
 ### 8. Help content belongs to its source
 
-Each artefact owns the accuracy, meaning, context identifiers, translations and release compatibility of its native user help. The host owns help about its own application. Help owns reusable discovery, validation, resolution and presentation, not the source's subject matter. A source must remain usable without Help.
+Each artefact owns the accuracy, meaning, context identifiers, translations and release compatibility of its native user help. The host owns help about its own application. Help owns reusable resource discovery, validation, contextual resolution, browsing and presentation, not the source's subject matter. Search owns reusable free-text discovery under [ADR-0022](ADR-0022-cohesive-domain-architecture-and-shared-information.md); Help requires the Search query provider for that operating mode. A source must remain usable without Help.
 
 Publisher remains the owner of independently managed publications, including optional supplementary help that needs an editorial lifecycle. Native help does not require Publisher. Help must respect Publisher's publication, revision and access decisions when that provider is enabled.
 
@@ -73,7 +73,7 @@ Use separate repository directories where applicable:
 | `/help/` | Artefact-owned user help, metadata and language variants |
 | `/i18n/` | Artefact-owned interface message catalogues and translations |
 
-Distribute resources with their artefact release. The consuming build discovers explicitly composed artefacts through public contribution interfaces. Validate and logically aggregate resources into generated application resources. Do not copy source directories, scan unrelated packages or require manual topic/message registration. Hosts may contribute their own resources under the same rules. Reject ambiguous identities and unauthorised namespace collisions. Compatible upgrades need no consumer source changes.
+Distribute resources with their artefact release. The consuming build discovers explicitly composed artefacts through public contribution interfaces. Validate and aggregate resources into owner-managed runtime representations, including persistent compiled resources when justified, under [Information architecture](../architecture/information.md#resource-contributions-and-activation). Do not copy source directories, scan unrelated packages or require manual topic/message registration. Hosts may contribute their own resources under the same rules. Reject ambiguous identities and unauthorised namespace collisions. Compatible upgrades need no consumer source changes.
 
 ### 10. Language and identity
 
@@ -85,7 +85,7 @@ Use deterministic fallback to compatible approved resources; identify the actual
 
 Only eligible resources may enter the composed application. Developer documentation, secrets and restricted content must not leak into client bundles, generated indexes or public downloads. Protected help requires current server-side authorisation; hiding a link is not access control. Apply sections 1–5 to formatted help: validate source content at build or intake and render safe trees through UI, never arbitrary HTML or executable document components.
 
-Help and internationalisation are independent: neither requires the other. Both use public contracts and the existing composition rules. Native help needs no independent authoritative content database. Framework-specific tools such as Nuxt Content and Nuxt i18n are implementation candidates, not mandated dependencies; verify their compatibility with these requirements before adoption.
+Help and internationalisation are independent: neither requires the other. Both use public contracts and the existing composition rules. Native help retains source-owned release resources as its authority; a Help-owned derived runtime datastore is permitted when justified. Search owns the derived discovery index. Framework-specific tools such as Nuxt Content and Nuxt i18n are implementation candidates, not mandated dependencies; verify their compatibility with these requirements before adoption.
 
 ## Adopting it
 

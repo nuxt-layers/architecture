@@ -177,7 +177,7 @@ Each owner MUST document every server-side store it uses in its public contract 
 ### 16.2 Connections and credentials
 
 1. The host supplies scoped connections to consuming artefacts. A consuming artefact MUST NOT create its own connection from environment variables or embed credentials. Host-owned stores follow the same secret management and isolation rules.
-2. Each owner SHOULD receive credentials limited to its own schema, keyspace, index, bucket or prefix. Where the store supports it, runtime credentials MUST NOT permit access to another owner's data.
+2. Each owner SHOULD receive credentials limited to its own schema, keyspace, index, bucket or prefix. Runtime credentials MUST NOT permit access to another owner's private data. An explicitly approved published read interface MAY be accessed using a separately scoped server-side binding under ADR-0022 and [Persistence](../architecture/persistence.md#published-database-read-interfaces); no private-table or write entitlement is permitted.
 3. Connections MUST use TLS outside a single trusted host, with certificate verification enabled.
 4. Credentials MUST be rotatable without a software release.
 5. Administrative credentials (migrations, index creation) SHOULD be separate from runtime credentials and unavailable to request handling.
@@ -193,7 +193,7 @@ Each owner MUST document every server-side store it uses in its public contract 
    - runtime roles MUST NOT own the tables and MUST NOT have `BYPASSRLS`;
    - row-level security is containment only and never replaces application authorisation.
 6. Graph traversals MUST be bounded in depth and MUST NOT cross a tenant boundary. A relationship between nodes of different tenants is refused on write.
-7. Search and vector indexes MUST apply the tenant and scope filter inside the query, not by post-filtering a top-N result, so that results neither leak nor silently drop authorised items.
+7. Search and vector indexes MUST constrain candidate selection, ranking, facets, suggestions and counts to the currently authorised tenant, item, field and scope, not by post-filtering global top-N. Apply [Search architecture](../architecture/search.md#retrieval-and-security), including approximate-index and shared-statistics leakage/recall controls, current revocation and fail-closed behaviour.
 8. Caches MUST key entries by tenant and by every input that affects the result, including the caller's scopes where results differ by caller. Authorisation decisions MUST NOT be cached beyond the consistency bound Authorisation's contract allows.
 9. Isolation tests MUST show, for each store, that one tenant cannot read or infer another tenant's data.
 

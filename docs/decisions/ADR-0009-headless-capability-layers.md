@@ -6,7 +6,7 @@
 
 ## The decision
 
-An artefact providing functional behaviour retains a headless core suited to its responsibility. A justified reusable GUI may be an optional, separable part of a capability, adapter or library, regardless of core framework. This does not grant new ownership or require a GUI.
+An artefact providing functional behaviour retains a headless core suited to its responsibility. Headless excludes mandatory presentation, not required functional or infrastructure providers (ADR-0012 and ADR-0022). A justified reusable GUI may be an optional, separable part of a capability, adapter or library, regardless of core framework. This does not grant new ownership or require a GUI.
 
 A framework-independent core exposes its contract without Nuxt, Nitro, Vue or presentation dependencies. An optional Nuxt contribution may share the repository without changing core classification. Do not move existing screens solely for conformity.
 

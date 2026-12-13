@@ -13,32 +13,47 @@
     {
       "id": "attachment-validation",
       "type": "service",
-      "description": "attachment validation within the stated ownership boundary."
+      "description": "Pure file rule, metadata, upload intent, technical observation and transition validation."
     },
     {
       "id": "attachment-reference",
       "type": "service",
-      "description": "attachment reference within the stated ownership boundary."
+      "description": "Versioned attachment reference and delivery description validation."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "error-normalisation",
+      "optional": false,
+      "rationale": "Use the canonical schema-1 public catalogue type and semantics for source-owned error definitions; no runtime projection service or initialisation is required.",
+      "scope": "Error catalogue contract (design/type only)"
+    }
+  ],
   "relationships": [
     {
-      "target": "storage",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
-    },
-    {
-      "target": "content-security",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "rationale": "Conform to the designated public error catalogue contract; callers perform runtime error projection independently."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0004",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0010",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0019",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": []
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript"
+  ],
+  "deployment": [
+    "in-process"
+  ],
+  "presentation": "none"
 }

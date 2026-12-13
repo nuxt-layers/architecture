@@ -50,10 +50,10 @@ The host application composition owns overall initialisation and durable technic
 | 2 | Domain 1 nominates the initial owner and initiates secure activation |
 | 3 | Host reads persistent installation state; if uninitialised, enters restricted initialisation mode and denies ordinary access |
 | 4 | Nominated owner accepts identity-bound, single-use, expiring activation |
-| 5 | Identity establishes persistent identity and required personal group; Authentication establishes credentials and privileged assurance |
-| 6 | Applicable source owners establish installation ownership and explicitly scoped Domain 2 authority through authorised contracts; Profile owns personal data |
-| 7 | Configuration establishes initial operational settings and policies, subject to security floors |
-| 8 | Host validates required providers, ownership, authority and configuration; Audit durably records establishment |
+| 5 | The digital identity authority establishes persistent identity and required personal group; the authentication authority establishes credentials and privileged assurance |
+| 6 | Applicable source owners establish installation ownership and explicitly scoped Domain 2 authority through authorised contracts; the personal information authority retains descriptive personal facts |
+| 7 | The technical settings authority establishes initial operational settings; the governed policy authority establishes applicable policies, subject to security floors and authorised approval |
+| 8 | Host validates required providers, ownership, authority and configuration; the accountable evidence authority durably records establishment |
 | 9 | Host closes bootstrap, revokes temporary credentials and transitions to operational status only after required outcomes are confirmed |
 | 10 | Domain 2 assumes ongoing operations; Domain 3 onboarding becomes available according to policy |
 
@@ -82,7 +82,7 @@ Retain at least one active, recoverable Installation Administrator in ordinary o
 
 ## 6. Application user lifecycle and tenant isolation
 
-Domain 3 users create accounts through policy-driven host onboarding. The host coordinates eligibility, verification, credentials, membership, permission, consent, activation, suspension, recovery and closure. Identity owns identities and membership; Authentication owns credentials and sessions; Authorisation owns decisions; Profile owns personal data; Audit records security-relevant activity.
+Domain 3 users create accounts through policy-driven host onboarding. The host coordinates eligibility, verification, credentials, membership, permission, consent, activation, suspension, recovery and closure. The respective authorities retain digital identity and membership, credentials and sessions, access decisions, descriptive personal data and accountable evidence. Apply ADR-0005, ADR-0017 and the [responsibility allocations](responsibility-boundaries.md#installation-and-shared-service-authorities).
 
 Account creation does not grant membership or protected access. Guests and anonymous visitors need neither an account nor tenant membership. They may access only explicitly permitted resources.
 
@@ -90,7 +90,7 @@ Tenant isolation applies to identities, memberships, access decisions, data, sto
 
 ## 7. Privileged controls and accountability
 
-Apply the Security and Identity standards, including phishing-resistant MFA for privileged access, authentication recency, least privilege, temporary elevation where appropriate, server-side enforcement, revocation, independent duties and controlled break-glass access. Record privileged account creation, invitation, assignment, revocation, elevation, ownership transfer, initialisation, recovery, policy changes and authorised cross-tenant access. Distinguish Audit evidence from diagnostic Logging and Observability; exclude credentials and unnecessary personal data. Monitor privileged actions proportionately to risk.
+Apply the Security and Identity standards, including phishing-resistant MFA for privileged access, authentication recency, least privilege, temporary elevation where appropriate, server-side enforcement, revocation, independent duties and controlled break-glass access. Record privileged account creation, invitation, assignment, revocation, elevation, ownership transfer, initialisation, recovery, policy changes and authorised cross-tenant access. Distinguish accountable evidence custody from diagnostic records and operational telemetry; exclude credentials and unnecessary personal data. Monitor privileged actions proportionately to risk.
 
 ## 8. Federation
 
@@ -125,24 +125,11 @@ SEC-01–20 identify the operative requirements above; the references are not a 
 | SEC-19 | [Independent lifecycle](#1-installation-model) |
 | SEC-20 | [Initialisation ownership](#4-installation-initialisation-and-lifecycle) |
 
-## 10. Capability responsibilities
+## 10. Responsibility boundaries
 
-| Owner | Responsibility |
-|---|---|
-| Infrastructure | Exclusive environment, Domain 1 administration, deployment and scoped resources |
-| Site Hosting | Verified hostname/site binding and ingress readiness and its limitations; not infrastructure deployment or identity ownership |
-| Host composition | Initialisation, lifecycle coordination, operational interfaces, onboarding and escalation |
-| Identity / Authentication / Authorisation | Account, tenant and group security boundaries and authority under ADR-0005 |
-| IAM Integration | Reusable IAM composition and administrative activation/delegation/recovery coordination |
-| Configuration | Approved technical settings; not organisational policy, ownership or applied lifecycle state |
-| Policy | Governed account/organisational policy management and evaluation under ADR-0018; not account authority or procedural execution |
-| Profile | Personal information |
-| Workflow | Applicable durable procedures and completion under ADR-0018 without circular bootstrap dependency |
-| Notifications / Mailer | Applicable invitation and lifecycle delivery; no authority to activate accounts |
-| Audit / Logging / Observability | Audit owns accountability evidence; Logging owns diagnostics; Observability reports health and its limitations |
-| Federation | Peer trust and controlled inter-installation exchange |
+The infrastructure authority provisions and recovers the exclusive environment and scoped resources. The host owns installation-specific orchestration and durable technical coordination. The source authorities retain identity, access, personal information, technical settings, governed policy, procedural completion, accountable evidence, diagnostics, health and other source facts. Invitation delivery does not activate authority. Hostname and ingress readiness do not establish ownership or business readiness. Independently authorised peer exchange does not transfer installation authority.
 
-Public contracts and conceptual designs must conform; no new implemented API is asserted.
+Apply the [installation and shared service allocations](responsibility-boundaries.md#installation-and-shared-service-authorities) and accepted ADRs for designated owners. Public contracts and conceptual designs must conform; no new implemented API is asserted.
 
 <a id="11-approved-decision-register"></a>
 

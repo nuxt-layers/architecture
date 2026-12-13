@@ -2,7 +2,7 @@
 
 **Summary:** Defines conceptual information, provenance, identity, state and storage constraints. Physical schemas, migrations and implemented types remain with Logging's implementation.
 
-### Diagnostic input (DiagnosticInput)
+## Diagnostic input (DiagnosticInput)
 
 Logging validates this source-owned, transient input against the trusted producer and current policy before accepting it. Required unless marked optional; lists and maps are bounded.
 
@@ -15,7 +15,7 @@ Logging validates this source-owned, transient input against the trusted produce
 | occurrenceTime | UTC timestamp | Required | Time of the source event |
 | occurrenceTimeEvidence | TimeEvidence | Optional | Source-supplied quality and provenance; not an assertion of Logging-observed time |
 | context | object | Required | Required operation code; optional process and execution IDs |
-| references | ResourceReference[] | Optional | Associated resources |
+| references | ResourceReference[] | Optional; 0 or more | Associated resources |
 | correlationId | opaque ID | Optional | Links related diagnostics across sources |
 | category | code | Required | Approved technical category |
 | classification | code | Required | Approved data classification |
@@ -23,7 +23,7 @@ Logging validates this source-owned, transient input against the trusted produce
 | retention | PolicyReference + UTC expiry | Required | Retention policy and requested expiry |
 | disclosure | PolicyReference + destination ID[] | Required | Disclosure policy and permitted destinations |
 | preservation | PolicyReference | Required | Applicable preservation policy |
-| attributes | map of number or boolean | Optional | Approved diagnostic fields |
+| attributes | map of number or boolean | Optional; bounded entries | Approved diagnostic fields |
 
 A ResourceReference contains ownerArtefact, resourceType, resourceId and relation (subject, related or cause). These are opaque public identifiers, not embedded business data or access grants. Validate their scope and disclosure through the applicable source policy. Reject unverified or disallowed references.
 
@@ -31,13 +31,13 @@ A PolicyReference contains a policy ID and revision. All codes, IDs, lists, maps
 
 The producer prepares minimised data and selects approved policies before diagnostic submission. Logging verifies these against trusted producer context and applicable policy. Missing, conflicting or unverified required policy prevents diagnostic acceptance. Metadata cannot widen approved permissions, destinations or retention.
 
-### Timestamp quality and provenance
+## Timestamp quality and provenance
 
 A `TimeEvidence` value contains a quality (`verified`, `degraded` or `unknown`), provenance kind (contributing source, trusted host time source or external provider), opaque source reference when known, and optional permitted qualification evidence reference. A `TimeObservation` contains a canonical UTC instant when available and its TimeEvidence; if no instant is available, quality is unknown and the absence is explicit. Quality describes the particular reading, not the record as a whole. A verified source timestamp requires evidence of source trust, not merely successful Clock validation. Do not store credentials, private provider responses or sensitive infrastructure identifiers in provenance.
 
 Associate each Logging-owned observation with its own time evidence at the point it is obtained: receipt, acceptance, commit, delivery attempt, acknowledgement, lifecycle transition, operation start and completion, import, export and query/health observation. Preserve original source and imported timestamp evidence separately from new observations. Provider-reported event time is distinct from the time Logging observes the provider response. Unknown evidence does not invalidate a syntactically valid occurrence timestamp, but cannot support effects requiring verified time. A required lifecycle instant must be established before confirming a transition that depends on it. Use a missing observation only for qualified pending, unavailable or incomplete results, not as a fabricated committed timestamp. Expose permitted quality and provenance in queries and archives, including explicit omissions. Maintain existing published timestamp representations through compatible extensions where applicable.
 
-### Stored diagnostic record (LoggingRecord)
+## Stored diagnostic record (LoggingRecord)
 
 Logging creates the record from the validated input and trusted context. Original diagnostic content and provenance are immutable after acceptance except for authorised data-protection transformations and disposal. Protect against unauthorised alteration with authenticated integrity protection and verify integrity before use; restrict suspect records and report discrepancies. Record lifecycle transitions separately, retaining only lawful evidence of transformations and disposal.
 
@@ -45,7 +45,7 @@ Logging creates the record from the validated input and trusted context. Origina
 |---|---|---|---|
 | id | opaque ID | Required | Logging-generated record identity |
 | recordVersion | integer | Required | Logging record schema version, initially 1 |
-| diagnostic | DiagnosticInput | Required | Validated source event, context, associations and submitted policies |
+| diagnostic | DiagnosticInput | Required while retained; absent after authorised removal | Validated source event, context, associations and submitted policies; never reconstruct disposed payload |
 | origin | object | Required | Verified artefact ID, producer principal ID and principal kind |
 | scope | object | Required | Trusted installation and security domain; tenant and owning group IDs where applicable |
 | receiptTime | TimeObservation | Required | Logging receipt time and its individual quality/provenance |
@@ -61,7 +61,7 @@ DeliveryAttempt contains destinationId, attempt number, attempt TimeObservation,
 
 A durable record has a committed persistence state; an unconfirmed write is not returned as a stored record. Expiry and erasure remove the diagnostic payload and associations as required. Retain only independently permitted lifecycle evidence and minimal deduplication markers. No credential, authentication token or private provider response enters a record.
 
-### Common API values
+## Common API values
 
 | Value | Required contents |
 |---|---|
@@ -109,6 +109,20 @@ A handler receives its registered name, registration identity/revision, trusted 
 ## Portable archive
 
 An archive contains an archive ID, schema version, originating installation, authorised scope, export TimeObservation, coverage, original record identities, diagnostic data, timestamps, references, policy provenance and permitted delivery and lifecycle history. A manifest binds the contents and identifies the integrity and authenticity protection. Apply approved encryption, trusted signer verification and key handling appropriate to the classification. A disclosure-limited archive must identify omissions; it cannot claim complete reconstruction.
+
+## Owned work and custody state
+
+These are logical data requirements, not mandated physical tables. Store only the information necessary to establish each qualified result, and protect it under [security](security.md).
+
+| Model | Identity and required information | Lifetime and integrity |
+|---|---|---|
+| Receipt / deduplication evidence | Scoped installation, domain, source and event identity; canonical content identity or safe conflict-detection evidence; receipt/durability state, available record reference, time observations, approved retry disposition | Policy-bounded; identical repeats retrieve known outcomes; conflicting reuse refused. No retained payload beyond lawful need. |
+| Delivery work | Scoped record and destination, stable work identity, revision/claim validity, bounded attempt number and deadline, delivery state, approved next eligible action and qualified provider evidence | Persist enough to fence stale workers, recover interrupted work and reconcile uncertainty. Recheck current disclosure before any effect. |
+| Lifecycle operation | Scoped operation/request identity, action and target reference, effective expected revision and required approval/policy references, status, time evidence, qualified result/continuation | Idempotent per scoped request; retain permitted operation evidence and conflict detection, not disposed payload. |
+| Committed outbox item | Stable scoped event ID, envelope version, source-owned payload or approved reference, commit evidence, applicable policy, qualified custody/checkpoint state | Commit before external claim. Protect against conflicting reuse; retain until proven custody or lawful disposition. Pending local hand-off is a separate volatile state. |
+| Relay claim / checkpoint | Registered relay identity and scope, bounded event set, claim request identity, token, validity, checkpoint, qualified custody result | Claims expire without asserting custody; acknowledge idempotently; recover unconfirmed events and reject stale/conflicting claims. |
+| Scheduled work | Registered handler/revision, execution identity and scope, occurrence and affected-work identity, attempt ID, deadline, qualified result and permitted evidence | Repeated attempts do not duplicate effects; retain enough for reconciliation and current-authority checks within approved retention. |
+| Temporary export/import material | Scoped operation and export/import ID, bounded format/size, authorised purpose, validation/coverage/protection state, expiry and original provenance where applicable | Stage safely; release only after fresh access and mandatory evidence; withdraw and remove expired or prohibited material without resurrecting records. |
 
 ## Logical relationships and storage
 

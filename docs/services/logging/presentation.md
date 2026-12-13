@@ -2,7 +2,7 @@
 
 **Summary:** Defines the optional workspace, six public screen components and their authorised interactions (LOG-07).
 
-### Embeddable presentation
+## Embeddable presentation
 
 Under [ADR-0009](../../decisions/ADR-0009-headless-capability-layers.md), publish the complete Logging workspace and each of its six screens as independently consumable public Vue components through the optional Nuxt presentation entry point. A host may render the workspace, render a single screen in an existing page or panel, or use the supplied default routes. Default pages compose the same public screen components; do not maintain a second implementation. Allow default page registration to be disabled independently of component availability, and disable the entire presentation part independently of the headless service and explicitly enabled API.
 
@@ -10,7 +10,7 @@ Once Logging is composed, ordinary component invocation must be sufficient to re
 
 Document public component entry points, inputs, emitted events, context and navigation configuration, page registration, disabling and minimal workspace and single-screen composition examples in root `CONTRACT.md`. Ordinary component invocation is consumption, not composition, under ADR-0012; required host wiring still counts towards the 50-line ceiling.
 
-### Common workspace behaviour
+## Common workspace behaviour
 
 Design intuitive, visually appealing and readily understandable screens: purpose, information hierarchy, available actions and navigation must be visually evident without reliance on colour or icons alone. Use a responsive operational workspace with consistent icon-led, labelled section navigation, clear headings, semantic status indicators, grouped filters and controls, and accessible record views. Prioritise task completion, legibility, discoverability and predictable interactions across devices and input methods; avoid unnecessary complexity. Use UI Library components and Theme Manager's semantic tokens under the [Presentation Standard](../../standards/presentation-standard.md), including conformance to the governing published WCAG Level AA baseline (currently WCAG 2.2), keyboard and touch operation, assistive technology, localised messages and formatting, light/dark modes and container-aware reflow. Review the published standard at release; adopt successor requirements through the governing Presentation Standard, never treat a working draft as a conformance standard. Preserve equivalent authorised functionality at desktop, tablet and mobile widths. The host controls route placement, navigation and branding and may disable the workspace without disabling the core.
 
@@ -20,11 +20,11 @@ Each screen presents its permitted scope, observation time, coverage and freshne
 
 Protected commands show target scope, purpose, consequences, applicable preservation constraints, required assurance and approval before submission. Use explicit confirmation for consequential changes, stable request identity and revision checks. Show pending, completed, refused, blocked, unavailable and uncertain outcomes; track authorised results with bounded refresh and allow safe reconciliation rather than blind resubmission. Recheck access before displaying results or downloading data.
 
-### Screen definitions
+## Screen definitions
 
 The following routes are defaults under the protected administration namespace. All screens require `logging.presentation.read` plus the applicable operation permissions in [Public interfaces](public-interfaces.md); the permission column identifies the additional grants. Partial grants expose only the relevant permitted panels and actions.
 
-#### Overview — `/admin/logging`
+### Overview — `/admin/logging`
 
 | Aspect | Requirement |
 |---|---|
@@ -36,7 +36,7 @@ The following routes are defaults under the protected administration namespace. 
 | Help resources | Context `logging.overview`; see [native help](help.md). |
 | Internationalisation resources | Message family `logging.overview.*`; see [internationalisation](internationalisation.md). |
 
-#### Diagnostic explorer — `/admin/logging/records`
+### Diagnostic explorer — `/admin/logging/records`
 
 | Aspect | Requirement |
 |---|---|
@@ -48,7 +48,7 @@ The following routes are defaults under the protected administration namespace. 
 | Help resources | Context `logging.explorer`; see [native help](help.md). |
 | Internationalisation resources | Message family `logging.explorer.*`; see [internationalisation](internationalisation.md). |
 
-#### Record detail — `/admin/logging/records/:id`
+### Record detail — `/admin/logging/records/:id`
 
 | Aspect | Requirement |
 |---|---|
@@ -60,7 +60,7 @@ The following routes are defaults under the protected administration namespace. 
 | Help resources | Context `logging.record`; see [native help](help.md). |
 | Internationalisation resources | Message family `logging.record.*`; see [internationalisation](internationalisation.md). |
 
-#### Delivery and destinations — `/admin/logging/delivery`
+### Delivery and destinations — `/admin/logging/delivery`
 
 | Aspect | Requirement |
 |---|---|
@@ -72,7 +72,7 @@ The following routes are defaults under the protected administration namespace. 
 | Help resources | Context `logging.delivery`; see [native help](help.md). |
 | Internationalisation resources | Message family `logging.delivery.*`; see [internationalisation](internationalisation.md). |
 
-#### Settings — `/admin/logging/settings`
+### Settings — `/admin/logging/settings`
 
 | Aspect | Requirement |
 |---|---|
@@ -84,7 +84,7 @@ The following routes are defaults under the protected administration namespace. 
 | Help resources | Context `logging.settings`; see [native help](help.md). |
 | Internationalisation resources | Message family `logging.settings.*`; see [internationalisation](internationalisation.md). |
 
-#### Data management — `/admin/logging/data-management`
+### Data management — `/admin/logging/data-management`
 
 | Aspect | Requirement |
 |---|---|

@@ -2,7 +2,7 @@
 
 **Summary:** Defines bounded operation, lifecycle management, recovery, performance and scalability.
 
-### Capacity and workload isolation
+## Capacity and workload isolation
 
 Apply configurable finite limits to payloads, batch size and age, local diagnostic hand-off capacity, concurrent work, storage, connection use, retries, timeouts and shutdown. Enforce producer and tenant quotas and fair acceptance and processing; use approved source-side filtering and severity priorities without overriding mandatory controls. On saturation, return explicit backpressure or refusal within a bounded time; never block the source, silently discard work or create unbounded retries. Report loss, throttling, backlog age, coverage gaps and degraded or unknown health through an independent, bounded emergency health path. Logging and its dependencies must not recursively submit diagnostics arising from failure of the same diagnostic processing chain; propagate a recursion guard across participating interfaces and suppress recursive submission without concealing degraded health.
 

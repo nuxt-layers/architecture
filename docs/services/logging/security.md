@@ -4,7 +4,7 @@
 
 Apply the [Security](../../standards/security-standard.md), [Privacy](../../standards/privacy-standard.md) and [Identity and Access](../../standards/identity-and-access-standard.md) standards.
 
-### Roles and permissions
+## Roles and permissions
 
 Logging declares the following source-owned action permissions to Authorisation's permission catalogue and enforces the decisions it receives. Identity owns principal registration and standing; Authentication verifies caller and producer identity; Authorisation owns permission policy, roles, grants and access decisions. Logging does not implement authentication, role management, permission evaluation or independent access decisions. Installation alone grants no permission.
 
@@ -51,7 +51,7 @@ At each diagnostic submission, query, command and protected page, request Author
 
 Apply [ADR-0017](../../decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md): explicit descendant read grants only; no upward or sibling access by implication. Independent roles in other tenants require separate decisions. Preserve installation, infrastructure, tenant and group isolation. Infrastructure logs require explicit operator authority.
 
-### Data protection
+## Data protection
 
 - Never log credentials, secrets, session tokens, private keys or payment instruments. Exclude raw requests, responses, documents, free text, private policy data and personal identifiers by default.
 - Allow linkable opaque identifiers only where necessary, lawful and expressly governed; treat them as personal data where applicable. Do not include personal details, secrets or query text containing them in event or diagnostic payloads. Numeric and boolean attributes must not encode forbidden data.

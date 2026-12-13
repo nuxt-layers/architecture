@@ -72,7 +72,7 @@ The framework-independent TypeScript service owns the complete diagnostic lifecy
 
 **Not Applicable — mandatory Nuxt, remote HTTP, broker or external destination:** the minimum headless deployment uses direct typed calls and real persistence. Optional supported modes remain fully specified, not waived.
 
-No conceptual scope decision or unresolved relationship remains identified within the agreed Logging design. Exact shipped signatures, configuration values within approved limits, storage implementation and provider compatibility evidence belong to implementation and acceptance. This is an intended design, not an implementation status or G1 approval.
+No outstanding conceptual scope decision or unresolved contract relationship is identified within the agreed Logging design. The independent host composition of Help resolves the previous reciprocal declaration; actual provider and package compatibility must be demonstrated at G2–G4. Exact shipped signatures, configuration values within approved limits, storage implementation and provider compatibility evidence belong to implementation and acceptance. This is an intended design, not an implementation status or G1 approval.
 
 ## 2. Diagnostic lifecycle (LOG-02, LOG-05, LOG-06)
 

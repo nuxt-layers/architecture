@@ -14,7 +14,7 @@ Every document in the ecosystem follows these rules:
 | **Brevity** | Cut every word that does not change the meaning |
 | **Plain language** | Use natural British English. Explain necessary specialist terms where they first appear; avoid invented jargon and compressed phrases that obscure meaning |
 | **Say it once** | Every rule a reader needs is stated once, in one place; elsewhere, link to it |
-| **Principles first** | Examples only where they help |
+| **Principles first** | State general requirements in terms of responsibilities; use named artefacts only within the exceptions in [ADR-0004 §4](ADR-0004-documentation-placement.md#the-decision). Examples must not create unstated dependencies or duplicate specifications |
 | **Short sections** | One idea each, under a clear heading |
 | **Tables for comparisons** | Options, owners, gains and costs side by side |
 | **Lists for steps and sets** | Numbered for order, bullets otherwise |

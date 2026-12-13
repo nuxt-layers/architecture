@@ -17,7 +17,7 @@ Use common, versioned logical models where information types recur. Do not stand
 | Events | Originating owner; Message Queue for transport envelope | Stable origin and event identity, committed revision, type, correlation, minimal approved facts |
 | Assets | Responsible record owner; Storage/Media for their public interfaces | Stable reference, ownership, media type, classification and scope |
 | Errors | Originating owner; Error Normalisation for shared result shapes | Stable code, category, message key, disclosure and outcome certainty |
-| Diagnostics and evidence | Logging and Audit respectively | Separate approved diagnostic and accountable evidence models; no common record master |
+| Diagnostics, evidence and telemetry | Logging, Audit and Observability respectively | Separate approved diagnostic, accountable evidence, metric and trace models; no common record master |
 
 Specific field types, cardinality, limits and compatibility belong in the responsible conceptual specification and actual public contract. Do not create a universal data model package, central CRUD service or shared business schema.
 
@@ -27,7 +27,7 @@ Selected artefacts declare their public resources through the [Composition Stand
 
 The responsible consumer validates schema, identities, source provenance, version, language, access and compatibility, then compiles or ingests into its owned runtime representation. Bulk load and reconcile by stable keys and revisions. Stage and validate a complete generation before switching; distinguish removed, changed, unchanged and newly contributed resources. Failed validation cannot activate a partial or incompatible required generation. Rollback restores matching releases and representations without reviving current suppression, withdrawal or revoked access. Where multiple application releases coexist, isolate or filter representations by applicable release.
 
-Use persistent runtime stores where they improve query, lifecycle or operational behaviour. Help may own a durable compiled corpus with indexed topic/context mappings; it is not an independent editorial authority. Interface messages may be compiled and cached for rendering; persist runtime catalogues only where lifecycle or operational requirements justify it. Do not query a database for every label. Independently managed translations or publications retain their own designated authority. Protected resources stay outside public distributions, client bundles and public caches.
+Use persistent runtime stores where they improve query, lifecycle or operational behaviour. A compiled resource representation does not become a competing editorial authority. Cache read-mostly resources where beneficial; justify runtime persistence and avoid repeated store access for individual static values. Independently managed translations and publications retain their designated authority. The [application composition model](application-composition.md#help) defines the approved native-help and message resource integration boundaries. Protected resources stay outside public distributions, client bundles and public caches.
 
 ## Published information exchange
 

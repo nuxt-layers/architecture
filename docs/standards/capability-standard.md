@@ -22,14 +22,14 @@ The default deployment is a **modular monolith**. Separate services require an o
 
 ### Classification
 
-| Class | Responsibility | Examples |
-|---|---|---|
-| Foundation | Shared cross-cutting capabilities | Identity, Authentication, Authorisation |
-| Platform | Reusable platform services | Publisher, Notifications |
-| Domain | Business-specific functionality | Inventory, Bookings |
-| Presentation | Reusable user-facing presentation or composition; no business-state ownership | `ui`, `content-editor`, `gallery` |
-| Technical | Reusable technical processing, integration or transport | `error-normalisation`, `rich-text`, `temporal-gateway` |
-| Governance | Software with an explicitly approved governance responsibility | Reserved where applicable; no separate artefact is implied |
+| Class | Responsibility |
+|---|---|
+| Foundation | Shared cross-cutting capabilities |
+| Platform | Reusable platform services |
+| Domain | Business-specific functionality |
+| Presentation | Reusable user-facing presentation or composition; no business-state ownership |
+| Technical | Reusable technical processing, integration or transport |
+| Governance | Software with an explicitly approved governance responsibility; no separate artefact is implied |
 
 These classifications follow the common descriptor schema. They describe responsibility, not artefact type, technology or deployment. The governance classification does not classify governing architecture documents as software.
 
@@ -75,14 +75,14 @@ Validate untrusted inputs at runtime. Removing a public member, changing its mea
 
 ### Native interrogation and data export
 
-Applicable data-owning artefacts MUST provide authorised queries and native CSV and JSON export of supported owned-data projections, independently of Reporting. Justify exceptions in the public contract (for example, stateless libraries, secrets or non-disclosable data).
+Applicable data-owning artefacts MUST provide authorised queries and native CSV and JSON export of supported owned-data projections, without requiring the cross-domain reporting service for native interrogation or export. Justify exceptions in the public contract (for example, stateless libraries, secrets or non-disclosable data).
 
-- Bound queries and make them deterministic. Enforce tenant, purpose, resource and field scope, privacy classification, retention, legal constraints and independent export authority. Apply risk-appropriate durable Audit accountability before release.
+- Bound queries and make them deterministic. Enforce tenant, purpose, resource and field scope, privacy classification, retention, legal constraints and independent export authority. Apply risk-appropriate durable accountable evidence requirements before disclosure.
 - Do not infer export authority from view permission or disclose private payloads or credentials merely because they are stored.
 - State scope, filters, limits, freshness, completeness, snapshot consistency, when the information was observed, its source and any limitations. Refuse excessive requests or state explicitly when results are partial; never silently truncate.
 - Protect CSV consumers against formula injection. JSON preserves authorised structured values.
 
-Provide a headless contract and equivalent controls in applicable optional operational screens. Do not require Reporting or share private stores. Reporting owns derived analytical reports, templates, reconciliation across sources, scheduling and distribution. Source owners retain query and disclosure decisions.
+Provide a headless contract and equivalent controls in applicable optional operational screens. Do not share private stores or duplicate cross-domain reporting responsibilities. Source owners retain native query and disclosure decisions; apply [Responsibility boundaries](../architecture/responsibility-boundaries.md#native-interrogation-and-cross-domain-reporting) for the approved ownership allocation.
 
 ## 3. Repository and documentation
 
@@ -212,10 +212,10 @@ Package releases remain suspended pending the approved release lifecycle. Contra
 
 A capability's public contract MUST distinguish immutable invariants, configurable policies, applicable legal/privacy constraints, governing instruments and published policy documents where they affect operations.
 
-The owner validates and enforces its business and security rules. Configuration manages scoped approved settings and provenance; it cannot override security floors or interpret domain rules. Document policy source, scope, effective version, approval, applicability, failure and auditable lifecycle proportionate to risk.
+The owner validates and enforces its business and security rules. The designated configuration owner manages scoped approved settings and provenance; it cannot override security floors or interpret domain rules. Document policy source, scope, effective version, approval, applicability, failure and auditable lifecycle proportionate to risk.
 
-Publisher publication proves neither legal compliance nor enforcement. Legal Compliance supplies evidence of applicable legal duties and constraints, including limitations; domain owners perform their actions. No generic policy service is approved. Apply [ADR-0018](../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md).
+Publication proves neither legal compliance nor enforcement. The designated legal authority supplies evidence of applicable legal duties and constraints, including limitations; domain owners perform their actions. No generic policy service is approved. Apply [ADR-0018](../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md).
 
 Distinguish installation, tenant and organisational ownership, payer, service entitlement, provisioning, enablement and individual authorisation. Paid self-service provisioning is host orchestration through source contracts, not a universal Business capability.
 
-Identity owns separate tenant and group trees. Tenant parentage grants no child-data access. Apply [ADR-0017](../decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md) for verified human tenant governance. Commercial, resource and governance contracts MUST distinguish source-state success from pending or unverifiable provider results. Critical unknowns fail safely. Apply ADR-0012's budget and ADR-0016's acyclic graph. Information exchange grants no private access or shared persistence.
+Separate tenant and group trees under the designated identity authority; tenant parentage grants no child-data access. Apply [ADR-0017](../decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md) for verified human tenant governance. Commercial, resource and governance contracts MUST distinguish source-state success from pending or unverifiable provider results. Critical unknowns fail safely. Apply ADR-0012's budget and ADR-0016's acyclic graph. Information exchange grants no private access or shared persistence.

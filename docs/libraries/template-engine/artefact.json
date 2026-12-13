@@ -24,9 +24,31 @@
       "id": "expand-template",
       "type": "service",
       "description": "expand template within the stated ownership boundary."
+    },
+    {
+      "id": "describe-profile",
+      "type": "service",
+      "description": "Describe supported syntax, filters, contexts and limits."
+    },
+    {
+      "id": "evaluate-expression",
+      "type": "service",
+      "description": "Evaluate a validated expression against explicit typed bindings."
+    },
+    {
+      "id": "template-error-catalogue",
+      "type": "service",
+      "description": "Publish the immutable canonical source error catalogue."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "error-normalisation",
+      "optional": false,
+      "rationale": "Use canonical schema-1 source error catalogue types and semantics; no runtime projection dependency.",
+      "scope": "Error catalogue contract (design/type only)"
+    }
+  ],
   "relationships": [
     {
       "target": "publisher",
@@ -37,6 +59,11 @@
       "target": "configuration",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "rationale": "Conform to the designated public error catalogue contract; callers project errors independently."
     }
   ],
   "governingDecisions": [

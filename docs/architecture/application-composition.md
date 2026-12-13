@@ -72,11 +72,11 @@ Logging may contribute native help and context identifiers without invoking Help
 
 ## Organisation Console
 
-**[Organisation Console](../presentation/organisation-console/presentation-record.md) (OC-01):** The host supplies a shared shell, trusted organisation context, routes, owner adapters, locale and theme. Console presents a non-authoritative overview, contextual navigation, optional section/dashboard descriptors, context-switch intent, commands passed to the responsible artefacts and their results, including limitations.
+**[Organisation Console](../compositions/organisation-console/compositions-record.md) (OC-01):** The host supplies a shared shell, trusted organisation context, routes, owner adapters, locale and theme. Console supplies reusable organisational composition, release-versioned declarative archetypes and validation, non-authoritative overview, contextual navigation, section/dashboard descriptors and source-directed operations. Configuration owns effective selections and settings.
 
-Preserve tenant isolation during context changes. Source owners enforce access, step-up and business decisions. No new host business API, authoritative event stream, menu registry or data service is implied. Separate presentation packaging requires evidence of reuse. Provide an authorised Capabilities link and optional dashboard card in a representative host (for example, `/organisation-console`). Local unauthenticated fixtures cannot prove protected acceptance or be deployed publicly.
+Preserve tenant isolation during context changes. Source owners enforce access, step-up and business decisions. No new host business API, authoritative event stream, menu registry or data service is implied. Independent composition packaging follows OC-01 and the applicable acceptance gates; no separate service or domain datastore. Provide an authorised Capabilities link and optional dashboard card in a representative host (for example, `/organisation-console`). Local unauthenticated fixtures cannot prove protected acceptance or be deployed publicly.
 
-Apply the Presentation and Security Standards and applicable UK public-sector accessibility obligations. See the [Console standards mapping](../presentation/organisation-console/presentation-record.md#standards-and-complete-source-open-source-libraries) and [library selection](../presentation/organisation-console/presentation-record.md#standards-and-complete-source-open-source-libraries). Prefer shared UI and Theme Manager. Other libraries must not own source state or duplicate component systems.
+Apply the Presentation and Security Standards and applicable UK public-sector accessibility obligations. See the [Console standards mapping](../compositions/organisation-console/compositions-record.md#standards-and-complete-source-open-source-libraries) and [library selection](../compositions/organisation-console/compositions-record.md#standards-and-complete-source-open-source-libraries). Prefer shared UI and Theme Manager. Other libraries must not own source state or duplicate component systems.
 
 <a id="process-optional-gui--approved-reciprocal-composition-22-november-2026"></a>
 
@@ -149,7 +149,7 @@ The table defines how exchanging artefacts must interpret information consistent
 ## Architectural relationships
 
 - [page-builder](../presentation/page-builder/presentation-record.md): Host supplies trusted context and routes; Page Builder supplies optional authoring and rendering.
-- [organisation-console](../presentation/organisation-console/presentation-record.md): Host supplies shell and trusted context; Console presents owner-routed actions.
+- [organisation-console](../compositions/organisation-console/compositions-record.md): Host supplies shell and trusted context; Console validates declarative archetypes and composes owner-routed actions.
 - [publisher](../capabilities/publisher/capability-record.md): The host can use menu definitions supplied by the responsible artefact and optional discovery.
 - [metadata](../capabilities/metadata/capability-record.md): The host can use menu definitions supplied by the responsible artefact and optional discovery.
 - [discovery](discovery.md): Host validates selected artefacts and declared relationships without inferring readiness or permissions.

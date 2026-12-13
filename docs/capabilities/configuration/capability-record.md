@@ -315,7 +315,7 @@ The Infrastructure owner-approved clarification (former review: infrastructure a
 
 ## Reciprocal conceptual note — Organisation Model (22 November 2026)
 
-**Owner-approved conceptual boundary (OM-D01–OM-D06, 22 November 2026); not a published integration:** [Organisation Model](../../architecture/organisation-model.md) may supply validated, versioned archetype schema and optional defaults. Configuration retains authoritative scoped approved *effective selections*, settings and provenance; any template defaults are proposals, not overrides of security/legal floors. Binding/migration requires source revision, explicit approval and compatibility/reconciliation. Whether a separate definition catalogue is justified is agreed as provisional without a new runtime service; do not duplicate Configuration values.
+**Owner-approved conceptual boundary (OM-D01–OM-D06, 22 November 2026); not a published integration:** [Organisation Console](../../compositions/organisation-console/compositions-record.md) supplies validated release-versioned archetype definitions and proposed defaults. Configuration retains authoritative scoped approved *effective selections*, settings and provenance; any template defaults are proposals, not overrides of security/legal floors. Binding/migration requires source revision, authority, applicable policy-defined procedural completion and compatibility/reconciliation. No separate durable definition catalogue is approved; do not duplicate Configuration values.
 
 ## Process conceptual review — reciprocal interface (22 November 2026)
 

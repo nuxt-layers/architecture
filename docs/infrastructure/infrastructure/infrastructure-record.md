@@ -22,6 +22,14 @@ Define approved desired environment → validate versions, scope, provider and p
 
 The detailed approved installation/operational contracts and reciprocal boundaries below remain authoritative within this blueprint. Interactive management and status are restricted to explicitly authorised host super-administrators (INF-02); service-to-service scoped readiness ports are not a general operator console. No arbitrary SQL or global business CRUD.
 
+## Development provider administration
+
+The development infrastructure must provide the native or officially supported web-based administration, monitoring and diagnostic interfaces available for each configured provider. Access must be restricted to authorised local infrastructure operators without weakening provider security, data isolation or production deployment requirements.
+
+Provide Coolify, Mailpit, pgAdmin, Temporal Web UI, the SeaweedFS administration, filer, master and volume views, Traefik Dashboard and Valkey Admin for the selected Desktop providers. Administration tools are Domain 1 only; they do not grant authority to application identities or constitute a general business-data interface. Database and storage access remains subject to the provider's own scoped credentials and permissions. Protect browser sessions and credentials, prevent access around authentication, and retain CLI bootstrap and recovery. Pin, assess, provision, monitor, upgrade and retire these interfaces with the development environment. Do not enable an interface that cannot meet the applicable security requirements; report the deficiency and keep development-interface acceptance outstanding. No corresponding production exposure is implied.
+
+Verify authorised access, unauthorised refusal, restricted network exposure, provider identity and permissions, operational functionality and restart continuity for each interface.
+
 ## Conceptual acceptance
 
 Verify reproducible installation, scoped resource isolation and secrets, version compatibility, absent-provider refusal, independent database ownership, authorised privileged operations, qualified UTC degradation/recovery, backup and verified restoration, matching ingress/TLS evidence, redacted telemetry and accessible optional operator views. Use documented host procedures and existing providers; no implementation/test execution is claimed.

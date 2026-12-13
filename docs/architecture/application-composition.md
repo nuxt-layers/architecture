@@ -4,7 +4,7 @@
 
 ## Purpose and ownership
 
-A host explicitly selects reusable capabilities, services, libraries, adapters and optional presentation to form an application or suite. The host owns assembly, routes, branding, navigation, trusted context, deployment choices and authorised feature selection. Source owners retain authoritative state, policy decisions, transactions and outboxes. Prefer a modular monolith, provider-neutral public ports and independently usable headless cores.
+A host explicitly selects reusable capabilities, services, libraries, adapters and optional presentation to form an application or suite. The host owns assembly, routes, branding, navigation, trusted context, deployment choices and authorised feature selection. Source owners retain authoritative state, policy decisions, transactions and outboxes. Prefer a modular monolith, provider-neutral public ports and independently consumable headless cores with their declared prerequisites.
 
 ## Composition contract and lifecycle
 
@@ -54,7 +54,7 @@ ORG-01–ORG-08 establish the approved organisation boundaries. Host composition
 
 ## Help
 
-Apply the current [Help conceptual design](../presentation/help/presentation-record.md) and ADR-0011. Sources own native help, translations and stable context identifiers; Publisher owns optional independently managed supplementary publications. The host composes Help's global top-right toolbar button and applicable contextual access points with the trusted site, caller, installed release, locale and active context. Help owns discovery, resolution and presentation; the source does not acquire a reverse dependency merely by contributing resources. The host retains routes, branding and enablement. No Help viewer, mapping registry or access-decision logic belongs to the host or source artefact.
+Apply ADR-0011, ADR-0022, the [Information](information.md) and [Search](search.md) models, and the [Help conceptual design](../presentation/help/presentation-record.md) subject to those governing requirements. Sources own native help, translations and stable context identifiers; Publisher owns optional independently managed supplementary publications. The host composes Help's global top-right toolbar button and applicable contextual access points with the trusted site, caller, installed release, locale and active context. Help owns resource discovery, contextual resolution, browsing and presentation. Search owns reusable free-text discovery. Resource contribution alone creates no reverse dependency; declare actual required query providers for the selected feature. The host retains routes, branding and enablement. No Help viewer, mapping registry or access-decision logic belongs to the host or source artefact.
 
 <a id="reciprocal-conceptual-note--organisation-console-22-november-2026"></a>
 

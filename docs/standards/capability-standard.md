@@ -4,7 +4,7 @@
 
 > **Summary:** Capabilities own clear responsibilities and publish contracts. Nuxt Layers and framework-independent packages are ways to implement them. Consumers use published interfaces, never private code.
 
-This standard covers capability ownership, public contracts, repository rules, integration and testing. ADR-0001, ADR-0002, ADR-0008, ADR-0009, ADR-0011, ADR-0012, ADR-0015 and ADR-0016 govern its requirements.
+This standard covers capability ownership, public contracts, repository rules, integration and testing. ADR-0001, ADR-0002, ADR-0008, ADR-0009, ADR-0011, ADR-0012, ADR-0015, ADR-0016, ADR-0019 and ADR-0022 govern its requirements.
 
 ## 1. Responsibility, implementation and deployment
 
@@ -48,7 +48,7 @@ These forms are not mutually exclusive implementation components, but **not ever
 
 ## 2. Ownership, dependencies and contracts
 
-A capability owns its state, business rules and lifecycle. Apply ADR-0022 and the Architecture Standard to all artefact types: preserve cohesion, domain constraints and loose coupling; do not duplicate another owner's functionality for artificial independence. Repositories are separate only when ownership, reuse, testing, security or independent development warrant it.
+A capability owns its state, business rules and lifecycle. Apply the [Architecture Standard](architecture-standard.md#2-invariants) and ADR-0022 to all artefact types. Repositories are separate only when ownership, reuse, testing, security or independent development warrant it.
 
 A capability exposes deliberate public interfaces and keeps private implementation replaceable. Consumers must not import another capability's internal files, persistence adapters or private database schemas. Explicitly published read-only data interfaces follow [Persistence](../architecture/persistence.md#published-database-read-interfaces).
 
@@ -59,7 +59,7 @@ A public contract may offer:
 | Interface | Meaning |
 |---|---|
 | Service, command or query | Supported operations and reads |
-| Data | Stable values crossing boundaries |
+| Data | Stable values and schemas crossing boundaries, including explicitly published read-only database interfaces under ADR-0022 |
 | Event | A fact published after an owned change, through the capability's outbox |
 | Port | A dependency supplied through documented composition |
 | Configuration | Validated settings and published extension points |

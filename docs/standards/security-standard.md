@@ -206,7 +206,7 @@ Each owner MUST document every server-side store it uses in its public contract 
 ### 16.5 Integrity and events
 
 1. Writes that other artefacts must learn about MUST record their event in a transactional outbox atomically with the authoritative write. Select a store that supports this guarantee. Any alternative to the transactional outbox requirement needs a separately accepted architectural decision that preserves the same guarantee. A transport acknowledgement is not proof of commitment.
-2. Derived copies MUST be idempotent under redelivery and tolerate out-of-order events, using a version or timestamp from the system of record.
+2. Derived copies MUST be idempotent under redelivery and tolerate out-of-order events, using a source-defined revision or other ordering mechanism with documented comparison semantics. A timestamp alone is insufficient unless the source guarantees the required ordering.
 3. Event and diagnostic records carry opaque identifiers, bounded correlation references and the minimum approved non-personal structured facts needed for the documented contract (such as event type, revision, time, category and outcome). Never include personal details, secrets or query text containing them in these records. Treat linkable opaque identifiers as personal data wherever applicable; minimise, protect and retain them accordingly. Apply the stricter IAM lifecycle-event payload rule in ADR-0005 §2.10. Preserve the separate Audit evidence and diagnostic responsibilities in §9.
 
 ### 16.6 Privacy lifecycle

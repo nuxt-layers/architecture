@@ -55,7 +55,7 @@ Place host-owned protected actions in the proper workspace without transferring 
 
 ## 3. Internationalisation
 
-Internationalisation is a standard platform capability, built on these standards:
+Internationalisation is a platform-wide requirement, built on these standards:
 
 - **BCP 47** language tags identify every locale (for example `en-GB`) in configuration, routes, `lang` attributes and message catalogues;
 - **Unicode CLDR** locale data, through **ECMA-402** (the JavaScript `Intl` API), formats dates, times, numbers, currencies, plurals, lists and sorting; nothing is formatted by hand;
@@ -67,11 +67,11 @@ Locale-aware routing and translated metadata SHOULD be supported where public co
 
 ### 3.1 Resource composition
 
-Under ADR-0011, sources MUST supply applicable namespaced interface messages in `i18n/` and native help in `help/`. The build MUST discover and validate selected contributions through public interfaces. Reject namespace collisions and invalid parameters. Detect missing keys, invalid overrides and unsupported locales. Apply host overrides after source defaults. Use deterministic approved fallback and preserve plural and parameter semantics.
+Under ADR-0011, sources MUST supply applicable namespaced interface messages in `i18n/` and native help in `help/`. Discover and validate selected contributions through the public composition interfaces at build or authorised resource activation, applying [Information architecture](../architecture/information.md#resource-contributions-and-activation). Reject namespace collisions and invalid parameters. Detect missing keys, invalid overrides and unsupported locales. Apply host overrides after source defaults. Use deterministic approved fallback and preserve plural and parameter semantics.
 
 Consumers MUST NOT copy or register individual messages. Help and internationalisation are independent. Application composition aggregates messages through the Composition Standard's public convention. The selected i18n library supplies assembly and formatting. UI supplies generic slots and lifecycle markers; Help resolves help and owns its own messages. Localisation owns translation workflows, not routine catalogue assembly. Ordinary internationalisation requires no new service, Help, Localisation or manual catalogue merge.
 
-Help content MUST use stable source-scoped identifiers, approved locale variants and release-compatible instructions. The Help artefact defines the resource contract, safe resolution and delivery; sources own content accuracy. Apply WCAG 2.2 criterion 3.3.5 to Help in addition to the AA baseline. Essential labels, instructions and error correction MUST remain available without Help. Restricted resources MUST NOT enter public client bundles.
+Help content MUST use stable source-scoped identifiers, approved locale variants and release-compatible instructions. Help defines the resource contract, safe contextual resolution and delivery; sources own content accuracy. Search owns reusable free-text discovery under ADR-0022. Apply WCAG 2.2 criterion 3.3.5 to Help in addition to the AA baseline. Essential labels, instructions and error correction MUST remain available without Help. Restricted resources MUST NOT enter public client bundles.
 
 ## 4. Accessibility
 

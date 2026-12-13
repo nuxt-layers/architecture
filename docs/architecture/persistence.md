@@ -22,7 +22,7 @@ Each piece of information has **one authoritative owner and system of record**; 
 Under [ADR-0022](../decisions/ADR-0022-cohesive-domain-architecture-and-shared-information.md), owners may publish versioned, read-only SQL interfaces when co-location and bulk access provide material benefits. A published view or equivalent bounded read function is a public contract, not a private schema entitlement. Direct typed service calls remain the default for domain operations. No owner may require an unnecessary HTTP hop solely to preserve encapsulation.
 
 - The source owner defines and maintains the projection, schema/version, allowed columns, scope, purpose, access and disclosure semantics, limits, snapshot/change/withdrawal contract and compatibility in its public `CONTRACT.md`. Its own migrations manage the interface and permissions; consumers do not manage source tables.
-- The host explicitly approves the consumer and supplies a separately scoped, least-privilege server-side read binding. Grant access only to named published interfaces, not underlying private tables, arbitrary SQL, write operations, schema creation or elevated roles. Review view/function ownership, execution rights, RLS, search paths, grants and security-barrier behaviour against the selected PostgreSQL version. A view does not by itself prove isolation.
+- The host explicitly approves the consumer and supplies a separately scoped, least-privilege server-side read binding. Grant access only to named published interfaces, not underlying private tables, privileged arbitrary queries, write operations, schema creation or elevated roles. Review view/function ownership, execution rights, RLS, search paths, grants and security-barrier behaviour against the selected PostgreSQL version. A view does not by itself prove isolation.
 - Enforce current source disclosure and IAM scope before records leave the interface, including item/field restrictions, region, purpose and tenant/group isolation. Separate service-ingestion authority from end-user query authority. Neither a connection nor a projection grants permission to disclose results. Unknown authority fails closed. Do not trust client-supplied scope or unrestricted session settings.
 - Declare co-location and provider/version requirements where applicable. A compatible typed or remote alternative may be supplied when justified, but no mandatory duplicate provider or distributed mode is required. No cross-owner foreign keys, direct writes, shared transactions, private joins or distributed transaction protocol.
 - Restrict resource use, concurrency, timeouts and paging. Provide consistent bounded snapshots and a committed change position or equivalent documented reconciliation mechanism. Maintain source-owned outboxes for mutable facts other artefacts must learn about. Consumers own derived data, checkpoints and recovery.
@@ -133,15 +133,21 @@ The following references guide **data-owning capabilities and host Infrastructur
 | [PgBouncer](../../RESOURCES.md#pgbouncer) | ISC | Optional Infrastructure connection pooler when load/capacity warrants | Host lifecycle; check session/transaction pooling, prepared statements, `SET LOCAL` and transaction assumptions |
 | [pgBackRest](../../RESOURCES.md#pgbackrest) | MIT | Preferred Infrastructure backup, PITR and restore candidate | Backups require real restore exercises and source-owner verification; do not assume object-store features replace DB recovery |
 
+### Standard search facilities
+
+Apply ADR-0022 for the mandatory infrastructure provision. Use individual facilities only for justified workloads; qualification remains the Infrastructure owner's responsibility.
+
+| Project / source | Licence | Intended use |
+|---|---|---|
+| [pgvector](../../RESOURCES.md#pgvector) | PostgreSQL License | Standard provision under ADR-0022; owner-authorised vector indexing only, with permission, lifecycle and invalidation controls |
+| pg_textsearch | PostgreSQL License | Standard provision for BM25, subject to exact-version provider acceptance |
+| PostgreSQL FTS, pg_trgm, unaccent and ICU | PostgreSQL / applicable permissive Unicode licence | Standard lexical, fuzzy and multilingual search facilities under ADR-0022; verify actual build and dependencies |
 ### Approved alternatives and narrowly scoped optional extensions
 
 | Project / source | Licence | Use only if justified |
 |---|---|---|
 | [Postgres.js](../../RESOURCES.md#postgresjs) | Unlicense | Alternative driver; not the ADR-0012 default `pg`-compatible pool, so avoid imposing it on consumers |
 | [Drizzle ORM](../../RESOURCES.md#drizzle-orm) | Apache-2.0 | Alternative owner-local SQL/ORM tooling; choose it **instead of**, not automatically alongside, Kysely; assess tooling/dependency licences separately |
-| [pgvector](../../RESOURCES.md#pgvector) | PostgreSQL License | Standard provision under ADR-0022; owner-authorised vector indexing only, with permission, lifecycle and invalidation controls |
-| pg_textsearch | PostgreSQL License | Standard provision for BM25, subject to exact-version provider acceptance |
-| PostgreSQL FTS, pg_trgm, unaccent and ICU | PostgreSQL / applicable permissive Unicode licence | Standard lexical, fuzzy and multilingual search facilities under ADR-0022; verify actual build and dependencies |
 | [Apache AGE](../../RESOURCES.md#apache-age) | Apache-2.0 | Optional graph extension for genuine graph workloads; verify exact PostgreSQL-major-version support and source/packaging compatibility |
 | [pg_cron](../../RESOURCES.md#pg_cron) | PostgreSQL License | Database-local housekeeping or TTL under Infrastructure/owner policy; not platform Scheduler's business workflow |
 | [PGMQ](../../RESOURCES.md#pgmq) | PostgreSQL License | Message Queue's provider choice for PostgreSQL-backed transport; originating capability still owns outbox/events |
@@ -153,7 +159,7 @@ The following references guide **data-owning capabilities and host Infrastructur
 - Prefer the **smallest necessary subset**: PostgreSQL + `pg` is sufficient for many owners. Kysely and migration tooling are deliberate *owner-local* choices; PgBouncer and pgBackRest are *host operating* choices; search, graph, scheduling and queue extensions retain their own capability boundaries.
 - Full project source availability **does not imply** all bundled binaries, plugins, fonts, example data, dependencies or third-party hosted services share its licence. Capture exact upstream repository, revision, SPDX and transitive dependency/SBOM evidence, security maintenance, release cadence, supported Node/PostgreSQL versions, and whether any recommended feature depends on a nonfree service.
 - **No mandatory universal ORM, migration service, shared DB client SDK or schema registry.** Preserve ADR-0012's documented pool shape, per-owner schema/data responsibility and 50-line Nuxt host composition budget.
-- The current infrastructure acceptance baseline uses PostgreSQL 18. PostgreSQL 19 was announced on 19 November 2026; a new major release is **not automatically a validated production upgrade**. Evaluate compatibility and extensions separately, without replacing established baseline by declaration.
+- PostgreSQL 18 is the governing baseline under ADR-0022. Assess major upgrades and extension compatibility separately; availability of a new release does not establish a validated production upgrade.
 - **Do not select WAL-G as an unqualified all-permissive recommendation:** upstream documents optional LZO support licensed GPL-3.0+. Its core may be Apache-2.0 but the complete selected build and dependency licences must be reviewed. pgBackRest is the simpler fully permissive backup default.
 - **Implementation acceptance:** use CI/user-executed integration, privilege isolation, extension compatibility, migration rollback/fail-closed, backup/restore and operational security verification. Selection is not certification or production proof.
 
@@ -179,7 +185,7 @@ The host controls its menu and routes. Infrastructure owns its operational inter
 |---|---|
 | Owner receives a valid provider/tenant-scoped command | Authorised durable source result and atomic owner outbox; result distinguishes commit from pending/unknown |
 | Missing provider, wrong region, schema incompatibility or partial migration | Owner refuses unsafe operations; host reports readiness or failure, including uncertainty; no implicit in-memory fallback |
-| Tenant A requests tenant B data, including via Reporting/GUI | Denied before disclosure; no sensitive count, cross-schema access or parent-admin bypass |
+| Tenant A requests tenant B data, including via Reporting/GUI | Denied before disclosure; no sensitive count, unauthorised cross-owner access or parent-admin bypass |
 | Duplicate command, outbox relay outage or reordered event | Idempotent owner outcome and eventual replay without duplicate business effects; no exactly-once claim |
 | Timeout after possible write | Source reconciles through idempotency/status; Error Normalisation and Logging never assert transaction rollback |
 | Privacy erasure collides with hold, cached copies or backup retention | Owner enforces effective constraints, revokes derived views and reports completed/blocked/unknown state with evidence |

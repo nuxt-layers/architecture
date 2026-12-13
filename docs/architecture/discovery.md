@@ -14,7 +14,7 @@ The [Artefact Definition](../artefact-definition.md) owns descriptor profiles, c
 
 At build or composition time, generate a read-only, application-owned inventory. Use explicitly selected trusted package instances, versioned public metadata and validated host declarations. Apply [ADR-0012 §2b](../decisions/ADR-0012-trivial-composition.md#2b-declarative-composition) and the [Composition Standard](../standards/composition-standard.md#declarative-artefact-composition).
 
-Check identifiers, unique contributions, supported versions, required providers and how optional dependencies behave when unavailable. Check that the combined dependency graph has no cycles (ADR-0016). Record service dependencies separately from Nuxt inheritance. Include any actual dependencies introduced by specialisation. Exchanging events or resources, or assembling an application, does not itself create a dependency on the recipient or host. Imports of public contracts do count. Do not add a persistent registry, repository scanner or package installer.
+Check identifiers, unique contributions, supported versions, required providers and how optional dependencies behave when unavailable. Check that the combined dependency graph has no cycles (ADR-0016). Record service dependencies separately from Nuxt inheritance. Include any actual dependencies introduced by specialisation. Exchanging events or resources, or assembling an application, does not itself create a dependency on the recipient or host. Actual package imports count in the package dependency graph; required runtime contracts count in the contract dependency graph even without package imports. Do not add a persistent registry, repository scanner or package installer.
 
 Record these states independently: defined, available, installed, selected/composed, configured/initialised, operational, enabled and authorised. Public or restricted resource publication is a separate dimension. Scoped owner health with observation time establishes readiness; installation alone does not.
 
@@ -22,7 +22,7 @@ Evaluate permissions for each actor, action, tenant, resource and assurance at r
 
 Discovery reads and validates metadata. It cannot install code, execute untrusted declarations, expose secrets/private exports or grant access. Reusable composition tooling may register explicitly enabled public contributions after validation. The host controls navigation and placement; server-side permission checks remain mandatory.
 
-Restrict authenticated diagnostics to redacted scoped metadata. Generate and hash the inventory once per build/deployment where possible; invalidate it on deployment change. Reuse authorised request-scoped feature queries and SSR hydration. Do not use global user state or repeated menu network calls. Support headless, offline and non-Nuxt consumption without a new service.
+Restrict authenticated diagnostics to redacted scoped metadata. Generate and hash the inventory once per build/deployment where possible; invalidate it on deployment change. Reuse authorised request-scoped feature queries and SSR hydration. Do not use global user state or repeated menu network calls. Support headless and non-Nuxt inventory consumption. Inventory inspection may work offline; runtime operations still require their declared providers. No new discovery service is required.
 
 ### Assembly inventory
 

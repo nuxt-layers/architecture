@@ -1,134 +1,200 @@
-# Rich Text — Conceptual design
+# Rich Text
 
-Rich Text provides the platform's single restricted Markdown format. It lets source owners accept formatted text consistently and lets authorised consumers present it safely without interpreting executable markup.
+Rich Text provides one restricted Markdown format for consistently validating formatted fields and producing safe, portable content trees.
 
 ## 1. Purpose and ownership
 
-Rich Text is a framework-independent stateless library under [ADR-0011](../../decisions/ADR-0011-content-rich-text-help-and-internationalisation.md). It owns the dialect, profiles, normalisation, validation, field discovery, reference extraction and safe tree semantics. Plain names, titles, labels and settings remain ordinary length-bounded strings.
+Rich Text is a framework-independent stateless library under [ADR-0011](../../decisions/ADR-0011-content-rich-text-help-and-internationalisation.md). It owns format rules, profiles, normalisation, source validation, schema discovery, reference extraction, tree conversion and tree validation. Plain names, titles, labels and settings remain ordinary bounded strings.
 
-Source owners, including Publisher, Profile and Configuration where they support formatted fields, own the source, field declarations, authorisation, revision, storage, publication and disclosure. Content Editor owns editing; UI owns rendering, including browser, server and applicable non-page presentation; Export owns document conversion. Page Builder supplies field context and preserves accessibility information in accordance with PB-01–16 and STD-PB-01–07 in its [design](../../presentation/page-builder/presentation-record.md). Media and document owners resolve their references. Content Security and Moderation own additional safety assessment and decisions. Rich Text neither duplicates these responsibilities nor certifies content, destinations, reference existence or permission. It never emits HTML.
+Source owners, including Publisher, Profile and Configuration where they adopt formatted fields, own field declarations, content, access, revisions, storage, publication, disclosure and evidence. Content Editor owns editing; UI owns semantic browser, server and non-page rendering; Export owns document conversion. Page Builder supplies field context and preserves accessibility under PB-01–16 and STD-PB-01–07 in its [design](../../presentation/page-builder/presentation-record.md). Document and asset owners control reference resolution. Content Security and Moderation own additional safety assessments and decisions. Rich Text never renders HTML, grants access, retrieves resources or certifies content or destinations.
+
+Apply ADR-0008, ADR-0011, ADR-0012, ADR-0016, ADR-0019 and ADR-0022, the [Engineering](../../standards/engineering-standard.md), [TypeScript Package](../../standards/typescript-package-standard.md), [Security](../../standards/security-standard.md) and [Privacy](../../standards/privacy-standard.md) standards and [Information architecture](../../architecture/information.md#canonical-public-contracts). Public rules and definitions are authoritative within this boundary.
 
 ## 2. Functional design and lifecycle
 
-### Format
+### Format and profiles
 
-Use CommonMark with GFM tables and double-tilde strikethrough only, subject to these profiles. Text is always allowed. Each formatted field declares exactly one profile and a maximum length.
+Use CommonMark with GFM tables and double-tilde strikethrough only. Text is always allowed. Each formatted field declares exactly one profile and a maximum source length.
 
 | Profile | Permitted constructs |
 |---|---|
-| `inline` | One paragraph with emphasis, strong emphasis, ordinary links and line breaks; read as phrasing without a paragraph wrapper. |
-| `block` | Inline constructs, multiple paragraphs, headings, lists and block quotes. |
-| `document` | Block constructs, strikethrough, inline and block code, tables, horizontal rules, document links and asset images. |
+| inline | At most one paragraph; emphasis, strong, ordinary links and line breaks. |
+| block | Inline constructs, paragraphs, headings, lists and block quotes. |
+| document | Block constructs, strikethrough, inline/block code, tables, horizontal rules, document links and asset images. |
 
-Normalise to Unicode NFC and LF line endings before validating or saving. Preserve text and semantic formatting; do not translate, trim or reinterpret ordinary content. Reject control characters other than tab and LF, private-use characters and unpaired surrogates at validation. Raw HTML is literal text, never executable markup. Unsupported link destinations are inert label text, not active links; this is not a destination safety assessment.
+Empty source is valid in all profiles and produces an empty tree; field requiredness belongs to its owner. Normalise to Unicode NFC and LF (CRLF and CR become LF). Do not trim, translate or change ordinary content. Reject control characters other than tab and LF, private-use code points and unpaired surrogates in normalised source and derived values, including decoded Markdown escapes/entities. Preserve valid Unicode scalar values. HTML is literal text; unsupported extensions are ordinary text, never executable constructs. Reference definitions follow CommonMark, with first definition winning and unused definitions producing no nodes or resource references.
 
-Allow credential-free HTTPS, syntactically valid mailto addresses, site-relative paths with one leading slash and no whitespace or backslash, and the existing `asset:<id>` link form. Reject activation of HTTP, protocol-relative, executable, data and other unsupported destinations. Resolve CommonMark reference-style links using their definitions. A document link is `doc:<uuid>` with a canonical lowercase UUIDv7; an image requires `asset:<id>` and non-blank alternative text. Asset identifiers contain 1–200 ASCII letters, digits, dots, underscores or hyphens, beginning with a letter or digit. Reference identifiers are opaque to the library. Neither parsing nor rendering initiates retrieval.
+| Destination | Rule |
+|---|---|
+| Ordinary link | Absolute HTTPS with a non-empty host and no user information; mailto with one non-empty address containing a single @ and non-empty local/domain parts, no raw whitespace, angle brackets or quotes; site-relative path beginning with exactly one slash, never a backslash or authority; existing asset link form below. |
+| Document link | doc: followed by canonical lowercase UUIDv7, including RFC variant bits; document profile only. |
+| Asset reference | asset: followed by 1–200 ASCII alphanumeric characters, dots, underscores or hyphens, beginning alphanumeric. Images require this target and non-blank alt text; document profile only. Ordinary asset links remain supported in all profiles. |
+
+Check destinations as actually interpreted by the receiving context. Reject controls, whitespace, backslashes, malformed percent escapes, disguised schemes or authorities, and encodings which become forbidden controls or an authority under the consumer's URL interpretation. Never decode or reinterpret a destination into a new active scheme. No HTTP, protocol-relative, data, executable or unknown schemes. Return false for unsupported ordinary destinations. Asset and document references are opaque identifiers, never native navigation URLs: resolve through the authorised owner, or present inert content. Do not make requests, perform reputation checks or infer reference existence. Unsafe ordinary destinations become their label, not a save error solely for their scheme. A malformed doc: destination is inert; a syntactically valid doc: construct outside its profile is a validation problem. Invalid images cannot pass document-profile validation.
 
 ### Processing
 
-- **Save:** the owner selects its authoritative field declaration and normalises and validates every proposed value on the server, irrespective of input channel. Rich Text checks original syntax before any tolerant conversion, reports disallowed constructs and deduplicates references. A failed or incomplete check never permits saving. The owner separately checks access, referenced resources, applicable content policy and revision preconditions before committing.
-- **Read:** convert source into the profile's safe tree. Preserve permitted semantics; degrade unsupported, invalid-link and over-depth constructs to inert text where representable, with explicit degradation status. Never activate a rejected destination or treat tolerant reading as evidence of save validity. If a safe bounded result cannot be produced, report failure and return no renderable content. Validate external trees against the same structural, profile and safety invariants before use.
-- **Discovery:** derive formatted-field paths and declarations from the supplied public schema, including nested objects, arrays and supported schema references and alternatives. Exclude plain strings. Conflicting declarations, unsupported schema features or incomplete traversal must be explicit failures or qualified incomplete results, never an apparently complete field inventory. Consumers must not infer save authority from discovery.
+**Save check.** A direct check requires an already normalised source; reject non-normalised source (CR remains an unsafe-character problem). The reusable field validator first normalises, then checks. Determine profile violations from source syntax before tolerant tree conversion, including nested constructs and image/reference forms. For inline, refuse multiple paragraph/block occurrences. Raw HTML is text rather than a prohibited formatting construct. Check all supported syntax, image constraints, characters, reference and tree limits. Return unique problems and outside constructs in published order; collect unique valid profile-permitted doc/asset identifiers in first source occurrence order (assetIds includes ordinary asset links as well as valid images). Exclude unreferenced definitions and disallowed constructs. Image-specific problems apply only in the document profile; otherwise report the image construct violation. A completed rejected check may supply valid references for diagnostics only. A failed check supplies no inventory and must never be accepted. Only the source owner authorises and commits a save, after applicable policy, reference, revision and access checks, regardless of input channel.
 
-### Bounds and compatibility
+**Read.** Normalise bounded source, then convert permitted constructs to semantic nodes. For a disallowed wrapper retain its visible children under the permitted profile; replace unsupported code with literal value, images with alt text, tables with row text separated by spaces and line breaks, rules with no node, and unsupported destinations with their label. Replace unsafe characters in tolerant reads with U+FFFD; never activate a destination altered by replacement. Inline output is phrasing only, separating successive non-empty blocks by a break. Preserve literal HTML as text. Flatten over-depth constructs to visible text only if bounded safe extraction is possible. Report degradation whenever semantics are discarded, characters replaced, or depth fallback used; otherwise complete. Empty or whitespace-only source with no visible content produces an empty tree. Invalid type/profile/version, exhausted work, or an unexpected parser failure returns failure, not an apparently complete fallback. Never interpret a read as save approval. No silent truncation.
 
-Calls are synchronous, deterministic and independent of time, identity, network and mutable shared state. Equivalent inputs and compatible format rules yield equivalent results. Bound work before parsing or recursively validating untrusted input; enforce limits during processing, including failure and text fallback. Apply limits to raw and normalised source (1,000,000 UTF-16 code units), field maximum (1–1,000,000), structural depth (64 nested node levels), each collection (10,000 entries), table columns (100), link destinations (2,048 code units) and image alternative text (2,000 code units). A complete tree or schema traversal may contain at most 100,000 nodes and 1,000,000 aggregate string code units; reject cyclic input and over-budget work. Table rows must agree with the declared columns, and all output must satisfy the same canonical validation contract. Do not silently truncate and represent the result as complete. These limits apply to valid, invalid and adversarial inputs, not just successful outputs.
+**External trees.** Validate the complete supplied tree/node against the same canonical profile, shape, destination, character and resource limits before rendering or export. Reject, rather than repair, malformed trees, unknown kinds/properties, cycles and invalid nesting. A validated tree asserts format safety only. Renderers escape literal values for the output context, withhold unresolved or revoked references and apply independent authorisation.
 
-No state survives a call. There are no owned records, transactions, caches, background work, retention, recovery jobs or migration routines. Callers may repeat a failed operation with corrected input; identical deterministic failures are not retryable. Source owners coordinate document compatibility and migration. Widening the dialect or loosening a profile requires a new ADR; tightening is a breaking change under ADR-0011 and ADR-0008. Version the public format, profile, tree, declarations and diagnostics together; reject unsupported versions at exchange boundaries rather than silently reinterpreting stored content.
+**Field discovery.** Accept the compatible public Zod field schema or its equivalent bounded input JSON Schema representation. Traverse named object properties, homogeneous array items, local root/definition references and anyOf/oneOf/allOf alternatives. Recognise x-rich-text and maxLength together on string fields; ordinary strings are not formatted fields. Optional or nullable wrappers retain the same declaration on the non-null branch. Merge identical declarations at a path, including identical alternatives; conflicting profiles/maxima or plain-versus-formatted alternatives at one path are ambiguous. Refuse unsupported features which prevent complete enumeration, including remote or unresolved refs, recursive paths, tuple/pattern/dynamic properties and ambiguous field names containing path separators (dot, square brackets or empty name). No schema-supplied callback, network lookup or silent omission. Root formatted string uses the empty root path; arrays use [] and named properties use dot separators. Return lexically sorted unique paths, or a failure with no field inventory. Discovery is not authority to save.
+
+### Bounds and isolation
+
+Every operation is synchronous, deterministic, independent of time, tenant, network and mutable state; it does not mutate inputs. Accept strings and plain data values, dense arrays and trusted schema instances through the documented compatibility boundary; no coercion, getters, executable objects or arbitrary proxy traversal. Callers supply deserialised plain data rather than hostile live objects; schema conversion is permitted only for trusted compatible schemas. Bound work before parser/schema conversion and throughout traversal, including fallback. Reject excessive, cyclic or malformed inputs while the runtime remains able to execute. No result or diagnostic may exceed its applicable bounds.
+
+| Resource | Maximum |
+|---|---|
+| Raw and normalised source; field maximum | 1,000,000 UTF-16 code units each; field max integer 1–1,000,000 |
+| Tree/syntax/schema depth | 64 semantic nesting levels; count root node as 1, each child edge as 1; table row/cell wrappers do not add semantic depth; schema and syntax traversals count each traversed nesting edge |
+| Collections | 10,000 entries per array/object, references/field paths included; table 100 columns and 10,000 rows |
+| Whole operation | 100,000 visited/produced nodes or entries, 1,000,000 aggregate string code units per input or output representation; shared references count per expansion; 10,000,000 bounded processing steps including parsing, traversal and conversion |
+| Destination, alternative text, field path | 2,048, 2,000, 2,048 code units respectively; document/asset identifiers have stricter format bounds |
+| Diagnostics | One occurrence per problem code and degradation reason; parameter bounds in §3 |
+| Runtime budget | At most 128 MiB incremental peak memory per maximum-sized call; representative four independent concurrent calls within 512 MiB incremental peak; no global queue, worker or retained cache |
+
+Measure resource and latency targets under §7. Reject source over the raw ceiling before normalisation. Enforce field max before syntax processing of a save. A smaller field limit does not restrict independent reads; all reads obey the format ceiling. Preflight container shape, depth and budget before recursive validation; stop on budget exhaustion even during degradation. Fixed logical budgets, not wall-clock time, determine deterministic results. No owned state survives a call. No retries of identical deterministic failures; caller may correct input or resolve a fault. Concurrent independent calls cannot affect each other.
+
+**Not Applicable —** persistence, records, transactions, retention, backup, asynchronous work, outbox, caching, search/indexing, reporting and recovery jobs: no owned information or durable processing.
 
 ## 3. Public interfaces
 
-Expose typed root-package operations and canonical reusable schemas and types; consumers do not duplicate them. The [implemented contract](../../../RESOURCES.md#rich-text--contractmd) documents actual exports. The following specifies intended semantic behaviour, not an implementation signature.
+### Canonical definitions and models
 
-| Operation | Input | Result |
-|---|---|---|
-| Normalise | Source string | Canonical source, or explicit invalid-input/limit failure. |
-| Validate declaration / construct field schema | Field declaration | Validated declaration or reusable string validator that normalises then checks; invalid declaration fails. |
-| Check | Normalised source and declaration | Complete format check, diagnostics, disallowed constructs and unique document/asset references; explicitly distinguish rejection from incomplete processing. |
-| Parse | Source and profile | Bounded safe tree with complete, degraded or failed status; preserve the existing tree-only read contract through compatibility review, without using it as a save check. |
-| Validate tree / node | Untrusted structured value and applicable profile | Canonical validated tree/node or explicit rejection; reject unknown fields, invalid child placement, unsafe destinations and exceeded budgets. |
-| Discover fields | Public field schema | Unique field descriptors with completeness status; no silent omission or conflicting path declaration. |
-| Inspect format / check destination | Published profile, construct, scheme and limit definitions; candidate destination | Immutable rules and deterministic permitted-destination result, without authorising retrieval. |
+Publish immutable package-root types, runtime schemas, rules and catalogue. The following names identify intended public contracts, not prescribed implementation symbols. All fields are required unless specified otherwise; objects are closed and arrays dense. Values are transient and caller-owned, except the library-owned format and catalogue. There are no record identifiers, timestamps or tenant fields. Results derive solely from input and selected version; resource IDs retain source ownership.
 
-### Information models
-
-All values are transient and caller-owned except the library-owned format definitions. They have no independent record identity, tenant, timestamp or persistence. Inputs are untrusted; outputs derive solely from supplied values and the compatible format version. Reference targets retain their source owner's identity. Unless marked optional, fields are required; lists may be empty unless constrained below.
-
-| Model | Fields, meaning and validation |
+| Type | Fields and constraints |
 |---|---|
-| Source | String, normalised as in §2; field owner supplies its declared maximum. |
-| Field declaration | `profile`: one supported profile; `max`: integer in the stated range. Metadata identifies rich-text fields under the canonical `x-rich-text` key. |
-| Field descriptor | `path`: unique schema-relative field path (object segments and `[]` array segments, e.g. `blocks[].body`); `profile`, `max`: declaration values. Ambiguous paths or conflicting alternatives cannot be asserted as complete. |
-| Check | `problems`: unique stable codes; `outside`: unique disallowed constructs; `documentIds`, `assetIds`: unique syntactically valid referenced identifiers allowed by the profile; explicit completeness/result status. A complete check without problems confirms format acceptance only. Partial references are not authoritative. |
-| Read result | Status (complete, degraded, failed), tree and applicable safe diagnostic codes; a failed result has no usable tree. |
-| Safe tree | Ordered sequence of discriminated nodes, whose required fields and child rules follow below; no markup, executable properties or unknown kinds. |
+| Version | Positive safe integer; initially 1. Identifies the complete source dialect, profiles, tree, declaration and diagnostic semantics, independent of package release version. |
+| Profile | inline, block or document. Construct is one of paragraph, emphasis, strong, link, break, heading, list, blockquote, delete, code, document-link, image, table, rule. |
+| Field | profile: Profile; max: bounded integer under §2. Canonical metadata x-rich-text: Profile; maxLength: max. |
+| FieldPath | path: schema-relative string defined in §2; profile and max as Field. |
+| Rules | supportedVersions: non-empty Version list; profiles and constructs: unique ordered lists; profileConstructs: mapping from each Profile to ordered allowed Construct list; extensions: gfm-table and gfm-strikethrough (double tilde); schemes: https:, mailto:, doc:, asset: plus separately stated relative-path rule; published destination and character constraints and named numeric limits from §2. All immutable, with stable ordering as specified here. |
+| CheckValue | problems: unique ProblemCode list in catalogue order; outside: unique Construct list in Rules order; documentIds: unique UUIDv7 list; assetIds: unique asset-ID list. References ordered by first occurrence. |
+| ReadValue | tree: Tree; degradation: unique ordered Reason list. Reason order: profile, destination, image, character, depth. Complete iff degradation empty; degraded otherwise. |
+| FieldInventory | fields: FieldPath list, unique and sorted by path. |
+| SourceExchange | version: Version; profile: Profile; source: normalised string. |
+| TreeExchange | version: Version; profile: Profile; nodes: Tree. |
+| FailureFact | catalogue schemaVersion 1, source rich-text, catalogue revision 1, inputCode: ProblemCode, code, category, messageKey, retry from catalogue; outcome: rejected or failed. Optional approved parameters only, as below. |
+| Result<V> | version: Version of this result contract; status: success with value V, or failure with one FailureFact and no value. |
+| CheckResult | version; status accepted or rejected with CheckValue (accepted iff problems empty), or failed with one FailureFact and no CheckValue. Each rejected problem has its catalogue definition and outcome rejected. |
+| ReadResult | version; status complete or degraded with ReadValue, or failed with one FailureFact and no value. |
 
-| Node kind | Fields in addition to kind |
+Tree is an ordered sequence of Node values. Every node has a literal kind discriminant and precisely the associated fields below. Text and code carry literal values, not markup instructions.
+
+| Node kind | Additional fields |
 |---|---|
-| Text | `value`: literal string. |
-| Paragraph, emphasis, strong, delete, blockquote, list-item | `children`: ordered node sequence. |
-| Heading | `depth`: integer 1–6; `children`: phrasing sequence. |
-| List | `ordered`: boolean; `start`: integer 0–999,999,999 for ordered lists, null otherwise; `children`: list items. |
-| Code | `value`: literal string; `inline`: boolean. |
-| Link | `href`: permitted ordinary destination; `children`: phrasing, without nested links. |
-| Document link | `documentId`: canonical UUIDv7; `children`: phrasing, without nested links. |
-| Image | `assetId`: valid asset identifier; `alt`: non-blank literal string. |
-| Table | `align`: one left/right/centre/null value per column (canonical centre token `center`); `rows`: ordered rows of equally sized arrays of phrasing sequences; at least one header row. |
-| Break, rule | No additional fields. |
+| text | value: string |
+| paragraph, emphasis, strong, delete, blockquote, list-item | children: Node[] |
+| heading | depth: integer 1–6; children: phrasing sequence |
+| list | ordered: boolean; start: integer 0–999,999,999 if ordered, otherwise null; children: non-empty list-item sequence |
+| code | value: string; inline: boolean |
+| link | href: permitted ordinary destination; children: phrasing sequence |
+| document-link | documentId: canonical UUIDv7; children: phrasing sequence |
+| image | assetId: valid asset ID; alt: non-blank string |
+| table | align: non-empty sequence of left, right, center or null; rows: non-empty ordered sequence of rows, each exactly align.length cells; cells are phrasing sequences; first row is header |
+| break, rule | No additional fields |
 
-Phrasing comprises text, emphasis, strong, permitted deletion, inline code, links, images and breaks within profile constraints. Paragraphs and phrasing containers accept phrasing only; list items and block quotes accept permitted block content (tight list items may contain phrasing directly). A list item cannot occur outside a list. Inline output is phrasing only. Block and document trees preserve valid semantic block structure, allowing literal text for safe degradation. Tree validation also applies the character, destination, cardinality and aggregate limits; the renderer still escapes every literal value in its output context.
+Phrasing is text, emphasis, strong, delete, inline code, ordinary/document links, image and break subject to profile. Paragraph, heading, emphasis, strong and delete children are phrasing only. Links cannot contain another link anywhere below them. Blocks are paragraph, heading, list, blockquote, block code, table and rule. Block quotes contain blocks or literal fallback text; list items may contain blocks or phrasing (including tight-list text). A list item occurs only directly under a list. Block/document roots allow blocks and literal fallback text; inline roots allow phrasing only. Single-node validation applies the same rules to its subtree; list-item is valid alone only with an explicit list-parent context. Empty child sequences are valid except lists, tables and required rows/columns. Unknown or disallowed kinds, unsafe strings and structurally invalid children are rejected. Output must conform to these same constraints.
 
-### Diagnostics
+### Typed operations
 
-Preserve the existing stable problem codes. Extend the public diagnostic contract where necessary to distinguish invalid inputs and processing failure. Codes are scoped to the library; no rejected content, raw destination, exception, identifiers or stack trace belongs in a diagnostic message. Safe parameters are limited to declared bounds, profile and construct identifiers. Presentation owners map codes to localised keys, for example `rich-text.too-long`. All rejections below are definite failures of the requested operation, with no external side effect; retry only after input, declaration or version correction unless an unexpected processing failure is independently resolved.
+All versioned operations use a supported Version, explicit except for contract discovery; no IAM permission is needed for supplied values. Inputs are validated at runtime regardless of static types. Each input below is the complete conceptual input; no hidden settings or authority. An invalid or unsupported version returns a failure encoded in the library's supported result version.
 
-| Code | Category and meaning |
+| Public interface ID | Input → result |
 |---|---|
-| `too-long` | Validation: field/source length exceeded. |
-| `unsafe-characters` | Validation: forbidden characters. |
-| `not-in-profile` | Validation: disallowed construct(s). |
-| `more-than-one-paragraph` | Validation: inline source has multiple paragraphs/blocks. |
-| `image-without-alt` | Validation: missing non-blank alternative text. |
-| `image-not-asset` | Validation: invalid image target. |
-| `invalid-declaration`, `invalid-input`, `invalid-tree` | Validation: malformed declaration, source/input or tree. |
-| `unsupported-schema`, `ambiguous-field`, `unsupported-version` | Compatibility/validation: unsupported or conflicting public definitions. |
-| `limit-exceeded` | Validation: structural or aggregate work budget exceeded. |
-| `processing-failed` | Internal failure: no complete check or safe result established; fail closed. |
+| format-definitions | None → Rules, supported Version and catalogue identity. |
+| normalise-rich-text | Version, source string → Result of normalised string. |
+| validate-field-declaration | Version, untrusted Field → Result of Field. |
+| field-validator | Version, Field → Result of reusable typed validator (unknown value → Result of normalised string, rejected with ordered source problem codes or failed with FailureFact). |
+| validate-rich-text | Version, normalised source string, Field → CheckResult. |
+| safe-content-tree | Version, source string, Profile → ReadResult. |
+| validate-content-tree | Version, untrusted tree, Profile → Result of Tree. |
+| validate-content-node | Version, untrusted node, Profile, parent context root/phrasing/block/list/table-cell → Result of Node. |
+| discover-rich-text-fields | Version, compatible schema → Result of FieldInventory. |
+| validate-link-destination | Version, candidate string → Result of boolean (false is a complete negative syntax check, not failure). |
+| rich-text-exchange | SourceExchange or TreeExchange → Result of same validated representation; distinguish source from tree by its mutually exclusive required fields. Source exchange validates normalisation, format and global bounds using the profile and maximum; recipient checks its own field max separately. |
+| rich-text-errors | None → immutable canonical Error Normalisation Catalogue. |
 
-Tolerant read degradation is explicitly distinguishable from success and rejection. Ordinary disallowed destinations remain inert, not a new save-time error solely for their scheme. The caller maps library diagnostics to its own operation errors through the designated Error Normalisation contract at its application boundary; Rich Text neither emits transport errors nor requires a normalisation provider for local validation. No HTTP API, events, scheduled work, file import/export, durable receipt or reporting interface is justified. Source and tree exchange use the canonical versioned value contracts; document and file conversion belongs to the relevant owner.
+Preserve compatible root exports from the [implemented contract](../../../RESOURCES.md#rich-text--contractmd): normaliseRichText, checkRichText, parseRichText, richTextFieldSchema, richTextSchema, richTextFields, richTextNodeSchema, richTextTreeSchema, safeHref, all public profile, construct, scheme, extension, limit and pattern constants and types. Map their existing unversioned shapes to explicit version 1 through documented compatibility adapters where safe. Legacy check never reports empty problems on failed processing; legacy parse returns an empty tree on failure and is read-only, never evidence of completeness; legacy safeHref returns false on failure. Legacy schema/normalise/discovery operations that cannot express failure return a documented safe typed failure through their existing validation/exception channel, never an apparently complete result. Legacy schemas enforce the same global structural rules; when no profile is supplied they validate document-profile shape only, requiring a profile-aware check before consuming a restricted field. Existing metadata and path notation remain supported. Consumer code using old contracts requires compatibility review before tightened behaviour is adopted. Do not invent an alternate parser or duplicate provider logic.
+
+### Source-owned error catalogue
+
+Conform to the [Error Normalisation information model](../error-normalisation/stateless-library-record.md#information-model) and public contract. Publish a canonical immutable machine-readable Catalogue: schemaVersion 1, source rich-text, revision 1. Each row specifies inputCode, category and retry; stable code and messageKey both equal rich-text.<inputCode>. ProblemCode is exactly the input-code column, including the six existing unprefixed problem tokens. Optional severity, field and correction key omitted initially. Use the canonical token/enum constraints. Outcome is an occurrence fact, not a catalogue field.
+
+| Input code | Category | Retry | Meaning |
+|---|---|---|---|
+| too-long | invalid | no | Raw/normalised source or field max exceeded. |
+| unsafe-characters | invalid | no | Forbidden source or derived characters. |
+| not-in-profile | invalid | no | Disallowed construct; outside identifies it. |
+| more-than-one-paragraph | invalid | no | Inline source contains multiple paragraph/block occurrences. |
+| image-without-alt | invalid | no | Required image alternative text absent or blank. |
+| image-not-asset | invalid | no | Image target missing or not a valid asset ID. |
+| invalid-declaration | invalid | no | Invalid profile, max or metadata combination. |
+| invalid-input | invalid | no | Wrong input type, non-normalised direct-check input or malformed exchange/context. |
+| invalid-tree | invalid | no | Invalid node kind, fields, child placement, profile or destination. |
+| unsupported-schema | invalid | no | Cannot completely enumerate supplied schema. |
+| ambiguous-field | invalid | no | Conflicting declarations or ambiguous path. |
+| unsupported-version | invalid | no | Well-formed but unsupported version. |
+| limit-exceeded | invalid | no | Structural, aggregate or work limit exceeded. |
+| processing-failed | internal | unknown | Unexpected processing fault or invariant failure. |
+
+For validation refusals use outcome rejected; unexpected faults use failed when established. A budget exhausted during processing also yields failed; no result implies an external commitment or rollback. No automatic retry. Corrected input/version may be submitted anew; internal failure requires independent resolution. No source content, raw exception, identifier, path, destination, correlation or stack in errors. Approved optional parameters are max (safe integer), profile (Profile), construct (Construct); only approved token/integer values, at most three distinct entries. No dynamic message keys or source fragments. Consumers map source facts via the shared Error Normalisation contract at their application boundary with explicit disclosure; the library supplies the canonical catalogue without a runtime dependency on the normaliser. If mapping fails, the caller uses its generic safe fallback without recursive handling. Degradation reasons are read metadata, not failures or new error codes.
+
+Error precedence: validate version (malformed → invalid-input), input shape, declaration/profile, then size and processing bounds, before interpreting content. Retain the first terminal failure in this order; an unexpected exception becomes processing-failed, with no partial success. A completed source check accumulates only the six source validation problems in catalogue order, plus invalid-input if non-normalised (or fails early with that code); raw length rejection is too-long before parse. Source checks with a terminal failure have no reference/construct inventory; field validators preserve all completed rejection codes. For all operations the common version/input/limit/internal failures apply where relevant; additional mapping follows.
+
+| Operation | Additional diagnostic mapping |
+|---|---|
+| Definitions, catalogue | No caller input; invariant fault → processing-failed. |
+| Normalise | too-long; normalisation is not character validation. |
+| Field declaration / validator | invalid-declaration; validator also all source-check failures and rejection codes. |
+| Check | invalid-declaration, too-long, unsafe-characters, not-in-profile, more-than-one-paragraph, image-without-alt, image-not-asset; invalid-input for non-normalised source. |
+| Parse | invalid-declaration for profile, too-long; represent safely degradable syntax with reasons, otherwise processing-failed or limit-exceeded. |
+| Tree/node validation | invalid-declaration for profile; invalid-tree for unsafe or inconsistent structure; unsafe-characters for forbidden strings. |
+| Field discovery | invalid-declaration, unsupported-schema, ambiguous-field. |
+| Destination | false for malformed/unsafe string; invalid-input for non-string. |
+| Exchange | Corresponding source-check or tree-validation failures; no partial representation. |
+
+### Version compatibility
+
+Version 1 is the initial explicit contract, not a claim that the existing unversioned package already implements it. Producer and recipient select a mutually supported version before exchange; unknown/missing version is refused except within the explicitly documented legacy adapter, which binds it to the selected accepted version. Same-version consumers agree on semantics, bounds and stable diagnostic meanings. Publish supported versions and their canonical definitions; future versions require an explicit compatible reader or owner-directed validated migration. No automatic downgrade, reinterpretation, or widening. Preserve existing content and verify migration with source owners before adopting tightened limits or semantics. Widening permitted syntax or profiles requires a new ADR; tightening is breaking under ADR-0011/ADR-0008. Select immutable accepted package revisions and document supported Node/browser and Zod versions in the implemented contract; compatible upgrades do not require consumer source changes.
+
+**Not Applicable —** HTTP/external protocol, events, scheduled work, file import/export, durable receipts and reporting: direct typed value exchange only; business and document delivery belong to consumers.
 
 ## 4. Roles, permissions and data protection
 
-Rich Text has no roles, grants, credentials, tenant context or authority to read or modify external resources. It operates on values the caller supplies. Source owners enforce current authentication, authorisation, tenant isolation, applicable assurance, approvals, entitlements, privacy, legal holds and retention at their boundaries. Successful validation grants none of these. Renderers resolve only authorised references and withhold unresolved, withdrawn or inaccessible targets; they escape literal values, apply context-appropriate URL and output handling and never fetch an arbitrary destination on the library's behalf.
+Treat source, trees and schema data as hostile and potentially sensitive. Apply §2 bounds and §3 canonical checks at every public boundary. Do not execute content, invoke untrusted callbacks, retrieve remote resources, perform I/O or expose source through diagnostics. No persistent data, tracking, logs, cryptographic keys or credentials; a storage register is unnecessary. Source owners enforce current access, tenant isolation, reference disclosure, policy, assurance, privacy, legal holds and retention. Renderer must not activate an unresolved or unauthorised reference or treat any node string as markup. Apply context-specific escaping, accessible presentation and destination handling even after validation. Source owners record required evidence and diagnostics, using approved catalogue facts and bounded counts only; no recursive diagnostic emission.
 
-Treat source, schema and trees as potentially hostile and sensitive. Reject unsafe shapes and bound resource use, including deep, cyclic and oversized input. Never interpret HTML, execute content, retrieve remote resources or disclose input through errors. The library neither stores, logs, transmits nor tracks content and has no storage register, encryption keys or audit events. Owners retain responsibility for privacy actions and operational evidence; only safe diagnostic categories and bounded counts may be recorded by callers. Apply the applicable [Security](../../standards/security-standard.md) and [Privacy](../../standards/privacy-standard.md) standards, including dependency integrity.
+**Not Applicable —** IAM roles, grants, authentication, tenant-owned access decisions, entitlement/approval evaluation, privacy actions on records and accountable event custody: no such authority or resource is owned.
 
 ## 5. Dependencies and composition
 
-All operations use direct public package imports in supported server and browser runtimes, without Nuxt, Vue, configuration, registration, provider ports, infrastructure, initialisation, readiness handshake or shutdown. The field-schema integration uses the documented compatible Zod contract; parser and validation implementation dependencies belong to the library package. No platform artefact is required in any mode. Missing or incompatible package prerequisites prevent consumption; there is no alternative dialect or unsafe fallback.
+Direct package imports in compatible server, browser and build-time consumers; no Nuxt, Vue, ports, infrastructure, settings, registration or runtime services. Field schema integration uses compatible Zod public contracts; parsing and validation packages are library-owned dependencies. Absent/incompatible required packages prevent consumption, never trigger an alternative dialect. No mandatory or optional platform artefact dependency in any operating mode; Error Normalisation catalogue compatibility is a public data definition, not a call or runtime binding. Consumers requiring formatted-field editing, rendering, help or export depend on Rich Text's appropriate public definitions/operations in their selected mode. Their absence never prevents independent library use; the consumer must disable or fail the affected feature. Reference resolution is caller-owned; no reverse dependency or provider lifecycle. Host selects compatible package versions under ADR-0008.
 
-Source owners, Content Editor, UI, Page Builder, Help and Export consume Rich Text or its canonical definitions where their selected features require them; none is required by Rich Text. Media/document resolution, content safety, access control, evidence, localisation and discovery remain outside the library and are not reverse dependencies. When a consumer's optional editor, renderer or export feature is unavailable, the library's direct operations remain available; the consumer must disable or fail the affected feature according to its own contract. Host composition is direct use, not a capability composition call. The host selects compatible accepted package versions and records actual resolution; compatible upgrades require no consumer implementation changes (ADR-0008). The [TypeScript Package Standard](../../standards/typescript-package-standard.md), ADR-0012, ADR-0016 and ADR-0019 apply.
+**Not Applicable —** infrastructure deployment, configuration, composition call/budget, initialisation, readiness and shutdown: a direct-use stateless package, no resource bindings or owned settings. No reusable discovery/index contribution beyond the public definitions.
 
 ## 6. Presentation, help and internationalisation
 
-**Presentation:** no independent UI, workspace, routes, navigation or embedding entry point. Content Editor restricts formatting controls to the declared profile; a standard textarea remains valid. UI/host presents authorised trees with semantic headings, lists, tables, links and alternative text; accessible keyboard, screen-reader, responsive and theme behaviour belongs to the presenting owner under the [Presentation Standard](../../standards/presentation-standard.md). Export and Page Builder preserve accessible structure and alternative text.
+**Not Applicable — presentation and navigation:** no independent GUI, routes, screens, controls or embedding interface. Content Editor limits controls to the declared profile; a standard textarea remains valid. UI renders safe trees with semantic headings, lists, tables, links and alternative text, applying the [Presentation Standard](../../standards/presentation-standard.md), WCAG 2.2 AA, theme and responsive requirements. Page Builder and Export preserve accessible structure.
 
-**Native help:** not applicable; no end-user interface or workflow is owned by the library. Its developer contract explains format, profiles and diagnostics. Editing and rendering help belongs to the respective presentation and source owners.
+**Not Applicable — native help:** no owned user workflow. Developer documentation explains the root contract; editing/rendering help belongs to the presenting or source owner.
 
-**Internationalisation:** no user-facing messages or locale-dependent processing are owned by Rich Text. Stable diagnostic codes and typed safe parameters enable consumers to localise the message, with their approved language variants, fallback and accessible wording under ADR-0011. Do not translate source content or require Help, Localisation or a message catalogue in the headless library.
+**Not Applicable — internationalisation resources:** no user-facing copy or locale-dependent processing. Presenters own translations, approved locale/fallback, accessible wording and parameters for the canonical message references. Source content is not translated by Rich Text.
 
 ## 7. Acceptance criteria
 
-G2 establishes complete implementation and contract traceability; G3 verifies independently installed root-package consumption and all behaviours below with reproducible evidence; G4 verifies applicable consuming journeys against exact accepted revisions. These are requirements, not execution results.
-
-| Ref | Observable outcome and evidence |
+| Ref | Gate and observable outcome |
 |---|---|
-| RT-01 | Each profile permits exactly its stated constructs, rejects out-of-profile saves, keeps plain fields plain, normalises equivalent Unicode/line endings, and produces deterministic profile-conforming trees; contract and positive/negative behaviour checks (G2–G3). |
-| RT-02 | Raw HTML and unsafe destinations are inert; malformed images, references, forged trees, unknown fields and invalid nesting are handled as specified. Parser and externally supplied trees agree on canonical safety; adversarial and structural contract checks (G2–G3). |
-| RT-03 | All input, depth, collection and aggregate budgets are enforced before excessive work or recursion; malformed, cyclic, oversized and failed processing never produces false acceptance. On the accepted reference runtime, measure typical 10,000-code-unit and maximum permitted inputs: normalise/check/parse each complete within 100 ms and 5 s respectively, or return a defined safe limit result for over-budget input; record measured latency and peak memory under representative concurrent load (G3). |
-| RT-04 | Valid declarations are discoverable through supported nested, referenced and alternative schemas; ambiguity and incomplete discovery are explicit; every failure has its documented stable safe diagnostic. Contract and negative checks (G2–G3). |
-| RT-05 | A clean server and browser consumer installs compatible packages and uses only the root contract, with no framework, provider, settings, I/O or retained state. Repeated/concurrent calls are isolated; compatible upgrades require no consumer source changes. Independent consumer and dependency evidence (G3). |
-| RT-06 | An actual source owner rejects invalid or unauthorised saves even through a bypassed editor; accepted source yields authorised safe trees; revoked or missing references remain withheld; plain fields remain plain. Independently verify the relevant owner and renderer/export journeys, localisation, accessible presentation and optional-feature absence (G4). |
-| RT-07 | Contract versions, canonical schema/type semantics, public diagnostics and consumer compatibility agree; breaking changes and stored-source migrations are approved before adoption. No unapproved format widening or duplicate rules (G2–G4). |
+| RT-01 | G2/G3: every public operation, type, schema, version, limit, catalogue entry and legacy export is traceable to the root contract and implementation; independently validate all successful and failure result variants. |
+| RT-02 | G3: exact profile/construct matrix, empty and normalised source, literal HTML, unsupported syntax, nested violations, inline multiplicity, image and link rules, reference-style definitions and extraction order, source/field maxima. Compare normalise, direct check and field validator, including failed parser and rejected save. |
+| RT-03 | G3: complete/degraded/failed read results and all five degradation reasons; deterministic valid trees for each profile; validate every emitted tree against the canonical validator. Reject forged fields, kinds, depth, child placement, nested links, table shape, invalid UUID/asset/destination and character encodings; no executable markup or retrieval. |
+| RT-04 | G3: discover identical nested, optional, array, root, reference and alternative declarations; reject conflicting paths, unsupported/recursive schemas, unsafe live values and resource excess without partial inventory. Validate all rule inspection and destination outcomes. |
+| RT-05 | G3: every bound at limit and one beyond, including adversarial deep/cyclic input, large repeated references, fallback and parser/schema conversion; no premature false acceptance or unbounded work. For each operation on a documented reference Node and browser runtime, valid representative inputs of 10,000 code units/entries complete within 100 ms; maximum permitted workloads within 5 s or defined deterministic budget failure for over-budget work. Measure p95 over 30 warmed calls, peak incremental memory ≤128 MiB per call, four independent concurrent maximum workloads ≤512 MiB aggregate, no retained state or cross-call effects. Document machine/runtime, fixtures, limits and results; no claim of universal timing. |
+| RT-06 | G2/G3: validate catalogue against Error Normalisation schema; exercise every code, precedence, outcome, retry, approved parameter and absent disclosure. No source/exception leakage; prove safe generic fallback via consumer normalisation. |
+| RT-07 | G3: clean server and browser consumer uses root contract alone, without Nuxt/Vue, providers, I/O, retained state or artificial setup. Verify version 1 exchange round-trip, unknown/missing version refusal and legacy adapter semantics; unchanged consumer source across compatible upgrades; owner-approved migration before tightened behaviour. |
+| RT-08 | G4: actual source owner refuses invalid/unauthorised saves despite editor bypass; accepted source yields only authorised trees; references resolve through owners and revoked/missing references are withheld. Verify plain fields, actual editor/renderer/export/help modes where selected, absent optional features, semantic accessibility, localisation and real-provider journeys where those consumers require them. No Rich Text infrastructure dependency. |
 
-No unresolved decision within the proposed Rich Text responsibility boundary; new or tightened safety limits and explicit result semantics require owner acceptance of this design before implementation. Neighbouring consumer contracts and their dependency declarations must be reconciled by their owners before claiming integrated acceptance.
+Outstanding relationships outside this design: Publisher's documented formatted-content dependency is absent from its descriptor; UI's intended renderer dependency and public contract need reconciliation; Content Editor, Help, Export, Page Builder and Media require owner-confirmed public contracts for integrated acceptance. These are downstream prerequisites, not missing Rich Text functionality. Do not activate unaccepted consumer integrations. No unresolved Rich Text scope decision beyond owner acceptance of this candidate, including explicit result/version contracts, tightened safety limits, reference enumeration and measurable budgets. G2–G4 remain separate from G1.

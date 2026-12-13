@@ -11,19 +11,64 @@
   "designRecord": "docs/libraries/rich-text/stateless-library-record.md",
   "provides": [
     {
-      "id": "validate-rich-text",
-      "type": "service",
-      "description": "validate rich text within the stated ownership boundary."
+      "id": "format-definitions",
+      "type": "data",
+      "description": "Immutable versioned format rules, profiles and limits."
     },
     {
       "id": "normalise-rich-text",
       "type": "service",
-      "description": "normalise rich text within the stated ownership boundary."
+      "description": "Canonical source normalisation."
+    },
+    {
+      "id": "validate-field-declaration",
+      "type": "service",
+      "description": "Validate formatted-field declarations."
+    },
+    {
+      "id": "field-validator",
+      "type": "service",
+      "description": "Reusable normalising source validation."
+    },
+    {
+      "id": "validate-rich-text",
+      "type": "service",
+      "description": "Complete profile and source validation with reference extraction."
     },
     {
       "id": "safe-content-tree",
       "type": "service",
-      "description": "safe content tree within the stated ownership boundary."
+      "description": "Safe profile-conforming tree conversion with qualified read outcome."
+    },
+    {
+      "id": "validate-content-tree",
+      "type": "service",
+      "description": "Validate externally supplied tree."
+    },
+    {
+      "id": "validate-content-node",
+      "type": "service",
+      "description": "Validate externally supplied node and placement context."
+    },
+    {
+      "id": "discover-rich-text-fields",
+      "type": "service",
+      "description": "Complete schema-directed formatted-field discovery."
+    },
+    {
+      "id": "validate-link-destination",
+      "type": "service",
+      "description": "Check ordinary destination syntax."
+    },
+    {
+      "id": "rich-text-exchange",
+      "type": "data",
+      "description": "Versioned source and tree exchange validation."
+    },
+    {
+      "id": "rich-text-errors",
+      "type": "errors",
+      "description": "Canonical source-owned Error Normalisation catalogue."
     }
   ],
   "requires": [],
@@ -53,5 +98,49 @@
     "ADR-0019",
     "ADR-0022"
   ],
-  "unresolvedRelationships": []
+  "unresolvedRelationships": [
+    {
+      "target": "publisher",
+      "description": "Declare the actual formatted-field dependency in Publisher's conceptual descriptor.",
+      "reason": "Publisher public contract requires Rich Text; its descriptor does not declare this dependency. Publisher owner must reconcile before G4."
+    },
+    {
+      "target": "ui",
+      "description": "Reconcile intended rich-text rendering and its dependency on canonical Rich Text definitions.",
+      "reason": "Current UI public contract does not supply the renderer; UI owner must establish selected-mode dependency before G4."
+    },
+    {
+      "target": "content-editor",
+      "description": "Confirm consumer public contract and selected-mode integration.",
+      "reason": "Root CONTRACT.md unavailable at reviewed revision; responsible owner must establish before applicable G4 acceptance."
+    },
+    {
+      "target": "help",
+      "description": "Confirm consumer public contract and selected-mode integration.",
+      "reason": "Root CONTRACT.md unavailable at reviewed revision; responsible owner must establish before applicable G4 acceptance."
+    },
+    {
+      "target": "export",
+      "description": "Confirm consumer public contract and selected-mode integration.",
+      "reason": "Root CONTRACT.md unavailable at reviewed revision; responsible owner must establish before applicable G4 acceptance."
+    },
+    {
+      "target": "page-builder",
+      "description": "Confirm consumer public contract and selected-mode integration.",
+      "reason": "Root CONTRACT.md unavailable at reviewed revision; responsible owner must establish before applicable G4 acceptance."
+    },
+    {
+      "target": "media",
+      "description": "Confirm consumer public contract and selected-mode integration.",
+      "reason": "Root CONTRACT.md unavailable at reviewed revision; responsible owner must establish before applicable G4 acceptance."
+    }
+  ],
+  "implementation": [
+    "typescript"
+  ],
+  "deployment": [
+    "in-process",
+    "build-time"
+  ],
+  "presentation": "none"
 }

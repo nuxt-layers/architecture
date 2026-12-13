@@ -12,7 +12,7 @@ The platform must deliver lasting client value, high software quality and manage
 
 Organisations assemble applications from reusable artefacts that can be integrated independently and adapt them as their needs change.
 
-Authorised users can configure organisational structures, roles and permissions, policies, approvals, workflows, pages, forms, themes, templates and external integrations without new application code wherever safe and practical.
+Authorised users can manage organisational structures, roles and permissions, govern organisational policies and define applicable procedures and workflows. They can configure pages, forms, themes, templates and external integrations without new application code wherever safe and practical.
 
 Clients retain control of their data, configuration and operations, subject to legal and security requirements. Applications remain straightforward to extend, operate and maintain.
 

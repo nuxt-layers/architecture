@@ -37,7 +37,7 @@ Assess breaking changes. Never update an applied selection silently. Migration r
 
 **Minimum functionality:** Always provide schema, type and reference validation, compatibility checks and safe definition lookup/export. Guarded draft management, publication, retirement, reconciliation and committed events require approval of an independent definition owner.
 
-Reject unsupported schemas or dialects, untrusted actors/scopes, revision conflicts, invalid or stale approval and unsupported migration. Qualify uncertain provider outcomes. Optional UI, Reporting or Metadata must not block core validation.
+Reject unsupported schemas or dialects, untrusted actors/scopes, revision conflicts, invalid or stale required procedural completion and unsupported migration. Qualify uncertain provider outcomes. Optional UI, Reporting or Metadata must not block core validation.
 
 **Providers:** No third-party provider is essential. Treat imported catalogues as untrusted, versioned data. Verify provenance, licensing, withdrawal, compatibility and export options. Apply the [Persistence model](persistence.md), Clock and public event ports where needed. A PostgreSQL store and transactional outbox require independently owned durable publication. No separate graph, queue or search engine is required.
 
@@ -48,13 +48,13 @@ The eight logical inputs describe the model, not implemented APIs. Durable opera
 | ID | Incoming information / source | Validation and behaviour when unavailable |
 |---|---|---|
 | **OM-I01** Define/validate | Author or host supplies archetype name/namespace, typed fields, structural and relationship types, proposed defaults, expected revision | Bound size, complexity, dialect and references; reject invalid, unsafe or incompatible schemas |
-| **OM-I02** Govern/publish | Trusted actor and Authentication assurance; Authorisation decision; Workflow approval bound to exact revision; intended effective time | Recheck at commit; missing/stale approval or rights **denies**, not publishes |
+| **OM-I02** Govern/publish | Trusted actor and Authentication assurance; Authorisation decision; Applicable policy and, where required, Workflow completion bound to exact revision; intended effective time | Recheck at commit; missing/stale required completion or rights **denies**, not publishes |
 | **OM-I03** Resolve organisation | Identity supplies authoritative tenant/group reference, standing and scope | Missing, stale or contradictory binding context blocks protected actions |
 | **OM-I04** Resolve applied choice | Configuration supplies approved selected version, settings, overrides, source and revision | Configuration is **sole effective-selection owner**; Model defaults cannot override mandatory policy |
 | **OM-I05** Evaluate role hints | Authorisation provides registered roles/permissions and independently evaluated access result | Unknown role/profile fails safely; template cannot issue grants |
 | **OM-I06** Evaluate feature hints | Subscription, host and domains supply entitlement, installation, provisioning, enablement and readiness separately | Unavailable/unknown is not enabled, paid, authorised or completed |
 | **OM-I07** Apply constraints | Legal Compliance, Privacy and where needed Verification supply evidence of applicable jurisdiction, restrictions, retention and claims, with its limitations | No unverified legal status, permission or privacy exemption |
-| **OM-I08** Import/migrate | Authorised owner supplies source version/provenance, target revision, impact scope and idempotency reference | Validate compatibility and affected-owner approval; return held/conflict/unknown where appropriate |
+| **OM-I08** Import/migrate | Authorised owner supplies source version/provenance, target revision, impact scope and idempotency reference | Validate compatibility and affected-owner authority, and procedural completion where required; return held/conflict/unknown where appropriate |
 
 ## Approved idealised public output contract
 
@@ -85,7 +85,7 @@ These are **public-interface relationships**, not necessarily imports, Nuxt `ext
 | [Configuration](../capabilities/configuration/capability-record.md) | Applied selected archetype version, approved overrides, revision | Validated definition, suggested defaults, version/compatibility |
 | Host / [Organisation Console](../presentation/organisation-console/presentation-record.md) | Audience, navigation, enabled features and presentation context | Labels, definition previews, allowed menu hints and status |
 | Subscription / relevant domains | Entitled, installed, enabled and ready states | Suggested combinations, unmet prerequisites; no provisioning decisions |
-| Workflow / Clock | Review outcome and effective-time semantics | Version-bound approval request, source/effective-time references |
+| Workflow / Clock | Applicable procedural completion and effective-time semantics | Version-bound procedure request where required, source/effective-time references |
 | Privacy / Legal Compliance / Verification | Applicable binding, disclosure, retention and claims supported by evidence and its limitations | Minimised schema descriptors and relevant provenance |
 | Metadata / Localisation / Search | Optional vocabulary, translations, derived indexing | Approved typed labels, schema and revisions; no ontology/index ownership |
 | [Error Normalisation](../libraries/error-normalisation/stateless-library-record.md) | Stateless conversion to safe public and technical errors, with retry advice | Versioned codes defined by the originating artefact, actual/uncertain outcome, permitted context |
@@ -102,7 +102,7 @@ Configuration emits events and evidence for its own selection changes. No other 
 
 ## Security, policy, privacy and resilience
 
-Respect governing OWASP ASVS 5 L2 (higher for critical operations), server-side deny-by-default access, separation of duties for publish approval where applicable and scoped tenant isolation. Client labels, typed roles, parentage or a displayed menu never confer access. Validate hostile schemas against injection, code execution, prototype pollution, recursive/cyclic references, oversized inputs and unauthorised remote `$ref` fetches. Do not store secrets or unnecessary personal profiles in structural definitions.
+Respect governing OWASP ASVS 5 L2 (higher for critical operations), server-side deny-by-default access, applicable policy-defined procedural conditions and scoped tenant isolation. Client labels, typed roles, parentage or a displayed menu never confer access. Validate hostile schemas against injection, code execution, prototype pollution, recursive/cyclic references, oversized inputs and unauthorised remote `$ref` fetches. Do not store secrets or unnecessary personal profiles in structural definitions.
 
 Distinguish immutable invariants, permitted approved settings (Configuration), enforced domain access rules (Authorisation), applicable legal constraints and their limitations (Legal Compliance), privacy/disclosure/retention rules (Privacy) and human-readable published policies (Publisher). Missing mandatory evidence, revocation or stale authority blocks protected actions. Retention, portability, erasure, legal holds and export are delegated to the actual information owners with lawful handling of historical evidence. No ISO certification or legal compliance is claimed.
 
@@ -156,7 +156,7 @@ Use source revisions and effective dates for reproducibility, bounded retries, i
 
 A schema library or Configuration may instead support a host-rendered editor using the same validation outcomes. Hide unsupported publication or migration actions; do not simulate them.
 
-**Accessibility and safety:** WCAG 2.2 AA, keyboard/reader-friendly forms and structural diffs, responsive layout, reduced motion, Theme Manager semantic styling (no second theme engine), i18n-ready en-GB messages. Server-side checks for each distinct read/create/edit/approve/publish/retire/migrate/export action, assurance and separation of duties. Clear empty/loading/denied/stale/conflict/unavailable/unknown states; safe error messages, unsaved-draft warnings, retry/reconciliation and tenant-switch cache invalidation. No secrets in client storage; document any added browser persistence in its owner STORAGE-REGISTER.
+**Accessibility and safety:** WCAG 2.2 AA, keyboard/reader-friendly forms and structural diffs, responsive layout, reduced motion, Theme Manager semantic styling (no second theme engine), i18n-ready en-GB messages. Server-side checks for each distinct read/create/edit/approve/publish/retire/migrate/export action, assurance and applicable policy-defined procedural conditions. Clear empty/loading/denied/stale/conflict/unavailable/unknown states; safe error messages, unsaved-draft warnings, retry/reconciliation and tenant-switch cache invalidation. No secrets in client storage; document any added browser persistence in its owner STORAGE-REGISTER.
 
 ## Conceptual acceptance and challenge
 

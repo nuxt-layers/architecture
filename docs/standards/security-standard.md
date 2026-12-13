@@ -169,7 +169,7 @@ Each owner MUST document every server-side store it uses in its public contract 
 | Type | Relational, graph, document, search, object, cache, time-series or other |
 | Port | The provider function and the client type the host supplies |
 | Holds | The data it holds, and whether it is the system of record or a derived copy |
-| Classification | Whether it holds personal data, secrets or credentials (normally none outside Profile and Authentication) |
+| Classification | Whether it holds personal data (including linkable identifiers and derived copies), secrets or credentials; apply the purpose-specific ownership restrictions in ADR-0006 §6 |
 | Isolation | How tenant and group isolation is enforced (§16.3) |
 | Erasure | How erasure and anonymisation reach it (§16.6) |
 | Rebuild | For a derived copy, how it is rebuilt from the system of record |
@@ -186,7 +186,7 @@ Each owner MUST document every server-side store it uses in its public contract 
 
 1. Browsers must not access server-side data stores directly. Pre-signed object URLs are the only exception: they MUST be issued after server-side authorisation, scoped to one object and one operation, and expire within 15 minutes.
 2. Every tenant-owned record, document, node, index entry and object key MUST carry its tenant identifier and owning group identifier. Genuinely installation-scoped records carry their actual installation ownership and access scope under the Installation Architecture, not invented tenant or group IDs.
-3. Every tenant-scoped query MUST be filtered by the tenant resolved on the server for the request. Installation-scoped queries MUST enforce their explicit installation access scope. Apply filters in owner data-access code; callers cannot bypass them.
+3. Every tenant-scoped query MUST be filtered by the effective tenant scope resolved and authorised on the server for the request. Explicitly permitted cross-tenant operations under §17 enforce each approved target scope; never interpret hierarchy, operator standing or a client-supplied tenant identifier as permission. Installation-scoped queries MUST enforce their explicit installation access scope. Apply filters in owner data-access code; callers cannot bypass them.
 4. If a store cannot evaluate platform policy, narrow the query to visible scopes obtained from the designated access-decision authority. The query MUST enforce those scopes. Each result MUST be checked for `high` or `critical` permissions.
 5. On PostgreSQL, tables with tenant- or group-isolated rows SHOULD use row-level security:
    - policies read the tenant and scopes from transaction-local settings set with `SET LOCAL` (or `set_config(..., true)`), never session-level settings that a pooled connection could carry to another request;
@@ -195,7 +195,7 @@ Each owner MUST document every server-side store it uses in its public contract 
 6. Graph traversals MUST be bounded in depth and MUST NOT cross a tenant boundary. A relationship between nodes of different tenants is refused on write.
 7. Search and vector indexes MUST constrain candidate selection, ranking, facets, suggestions and counts to the currently authorised tenant, item, field and scope, not by post-filtering global top-N. Apply [Search architecture](../architecture/search.md#retrieval-and-security), including approximate-index and shared-statistics leakage/recall controls, current revocation and fail-closed behaviour.
 8. Caches MUST key entries by tenant and by every input that affects the result, including the caller's scopes where results differ by caller. Authorisation decisions MUST NOT be cached beyond the consistency bound the access-decision contract allows.
-9. Isolation tests MUST show, for each store, that one tenant cannot read or infer another tenant's data.
+9. Isolation tests MUST show, for each store, that no caller can read or infer another tenant's data outside its explicitly authorised scope, including through derived stores and caches.
 
 ### 16.4 Encryption and secrets
 

@@ -9,7 +9,7 @@
 | Capability | Owns |
 |---|---|
 | Authentication | Who has signed in, and the secure lifecycle of that session |
-| Identity | Identities (opaque, with no personal data), groups, the hierarchy, tenants and memberships with their states |
+| Identity | Opaque identity identifiers, groups, the hierarchy, tenants and memberships with their states; not general personal profile attributes. Apply ADR-0006 §6 to identifiable records |
 | Profile | The personal data describing a person, and what each context may see of it, under the person's control |
 | Authorisation | Whether an actor may perform an action on a resource |
 

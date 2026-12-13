@@ -2,7 +2,37 @@
 
 **Status:** Approved cross-artefact responsibility allocations (FAC-D01–08, EMP-02/03 and ORG-01–06). No new implementation repository or package is authorised by this specification.
 
-This model establishes cross-owner responsibility allocations and retained decision constraints. The responsible artefact specification owns its individual functionality, information lifecycle, interfaces and acceptance.
+This model establishes cross-owner responsibility allocations and retained decision constraints. Named artefacts are identified only to establish approved ownership and indispensable cross-artefact boundaries under ADR-0004. The responsible artefact specification owns its individual functionality, information lifecycle, interfaces and acceptance. Accepted ADRs retain precedence; the following allocations do not introduce new artefacts, ownership or mandatory dependencies.
+
+## Installation and shared service authorities
+
+The [Installation Architecture](installation-architecture.md) defines the generic operating boundaries. The existing designated owners retain the following approved allocations, subject to ADR-0005, ADR-0011, ADR-0012, ADR-0017, ADR-0018, ADR-0019 and ADR-0022.
+
+| Authority | Retained responsibility |
+|---|---|
+| Infrastructure | Exclusive environment provision, Domain 1 administration, scoped resources, deployment and qualified recovery |
+| Site Hosting | Verified hostname/site binding and ingress readiness with limitations, not infrastructure deployment or digital ownership |
+| IAM Integration | Reusable IAM composition and administrative activation, delegation and recovery coordination; host owns overall installation orchestration |
+| Identity, Authentication, Authorisation and Profile | Digital standing and membership; credentials, sessions and assurance; resource access decisions; descriptive personal information respectively |
+| Configuration and Policy | Effective technical settings; governed policy management and evaluation respectively. Neither owns another authority's lifecycle state |
+| Workflow | Durable procedural execution and completion; no transfer of operation authority or circular bootstrap dependency |
+| Notifications and Mailer | Applicable invitation and lifecycle delivery; no account activation authority |
+| Audit, Logging and Observability | Accountable evidence custody; diagnostics; qualified health, metrics and traces respectively |
+| Federation | Peer trust and controlled inter-installation exchange; no shared internal authority |
+
+## Shared information and consumption authorities
+
+Apply [Information architecture](information.md) for common semantic and lifecycle rules. These allocations identify existing authorities, not additional mandatory dependencies.
+
+| Subject | Designated authority |
+|---|---|
+| Native guidance, interface messages and translation | Help owns reusable resource handling, contextual resolution and presentation; source owns content and release-compatible messages; designated message assembly is independent; Localisation owns translation workflow. Apply ADR-0011 |
+| Reusable information discovery | Search owns reusable full-text, multilingual, semantic and cross-domain retrieval and its approved projection contract and derived indexes under ADR-0022. Source owners retain authoritative queries, disclosure and detail/actions |
+| Shared vocabulary and metadata | Metadata owns shared vocabulary contracts; the source owns its assignments |
+| Committed events and transport | Originating owner owns events and outbox; Message Queue owns transport envelope and delivery, not source outcomes |
+| Asset references and byte/media operations | Record owner owns the business reference; Storage and Media retain their published interfaces |
+| Safe error projection and temporal interpretation | Error Normalisation owns common advisory error shapes; Clock owns temporal interpretation contracts. Neither determines a source's business outcome |
+| FAC-06 — consumption evidence | Resource owners (including Storage, Inventory, Warehouse, Booking and Logistics where applicable) own actual measurements and corrections. Subscription owns contractual allowances and seat allocation; Billing owns rating, assessed charges and charge adjustments; Reporting owns derived analytical views. No independent Usage capability or duplicate metering ledger |
 
 ## FAC-02 — Party
 
@@ -26,7 +56,7 @@ Apply [Payroll](../capabilities/payroll/capability-record.md) for qualified nati
 
 **FAC-D04:** Accounting owns financial budget baselines and evidence of approved allocations and commitment controls for each book and legal entity. It does not own orders or employment. Project owns its plans and targets and may request approved financial allocations. Distinguish planned, approved, reserved, committed, recognised and settled amounts. Do not report a reservation without confirmation from the responsible owner.
 
-Employment owns approved workforce establishment allocations and actual occupancy; Accounting owns the financial mandate. Job owns reusable position definitions; Recruitment owns approved vacancies and selection; Employment owns actual occupancy. Staffing approval neither creates employment nor reserves money. The responsible artefact controls capacity reservations; apply [Employment](../capabilities/employment/capability-record.md) and [Accounting](../capabilities/accounting/capability-record.md). No separate Finance or establishment capability is currently approved. These responsibilities are approved design requirements, not implemented interfaces.
+Employment owns approved workforce establishment allocations and actual occupancy; Accounting owns the financial mandate. Job owns reusable position definitions; Recruitment owns approved vacancies and selection. Staffing approval neither creates employment nor reserves money. The responsible artefact controls capacity reservations; apply [Employment](../capabilities/employment/capability-record.md) and [Accounting](../capabilities/accounting/capability-record.md). No separate Finance or establishment capability is currently approved. These responsibilities are approved design requirements, not implemented interfaces.
 
 ## FAC-07 — Commercial agreements and procurement
 
@@ -36,7 +66,7 @@ Employment owns approved workforce establishment allocations and actual occupanc
 
 ## Canonical specifications and acceptance
 
-Canonical specifications: [Party](../capabilities/party/capability-record.md), [Payroll](../capabilities/payroll/capability-record.md), [Workforce Scheduling](../capabilities/workforce-scheduling/capability-record.md). Accounting and Employment retain the approved additional boundaries. No new Contracts artefact is approved. Implementation, packaging and deployment-specific legal qualification remain independent.
+Each named authority owns its conceptual specification and implemented public contract. Discover them through the [catalogue](../catalogue.md). Implementation, packaging and deployment-specific legal qualification remain independent.
 
 <a id="residual-agreement-assessment--fac-d05"></a>
 
@@ -77,6 +107,8 @@ An appointment or reporting projection must retain authoritative references, pos
 Reassess a native cross-domain appointment or reporting lifecycle only when concrete requirements demonstrate that existing owners cannot accommodate it coherently. Any new owner or material expansion requires separate architectural approval.
 
 ## Authority, policy, procedure, execution and accountability
+
+TEN/COM/OWN and detailed policy proposals retain their provisional scope. Host commercial onboarding coordinates service selection, paywall and context selection without acquiring governed policy or procedural state; the operator's business tenant is distinct from the installation and separately pays for or receives platform transactions under ADR-0018.
 
 Apply [ADR-0018](../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md#separation-of-authority-policy-procedure-execution-and-accountability) as the authoritative ownership allocation, including Policy's management and evaluation boundary. Keep business state transitions distinct from procedural approval: for example, an authorised payroll release or ownership transfer may require a policy-defined procedure, but the procedure result does not release payroll or change ownership. The operation owner retains the authoritative transition and result. No procedural state is transferred into the authority or business owner merely to integrate the procedure.
 

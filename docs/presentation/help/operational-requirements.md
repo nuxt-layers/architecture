@@ -2,7 +2,7 @@
 
 **Summary:** Defines bounded work, lifecycle, readiness, failure isolation and evidence requirements.
 
-### Limits and performance
+## Limits and performance
 
 These are initial acceptance targets for native help, not measured results. Use a documented test host and corpus. Report warm and cold results apart.
 
@@ -49,5 +49,8 @@ Send safe, bounded codes, provider state and correlation to Logging when selecte
 | warn | Optional gaps or degraded providers |
 | error | Bad required files, failed work or missing required providers |
 | fatal | Confirmed severe security or availability incident only |
+
+Limit repeated reports. Do not log normal no-match queries, raw queries or protected keys. Use Clock's public time contract when time is needed. Distinguish qualified time from missing time. Reporting may receive scoped total quality counts, not a personal click trail.
+
 Help has no durable map commands, outbox or publication events. Do not copy Publisher's audit records. Use events or scheduled checks only for a justified provider link. Always trust current source reads over change notices.
 Prevent recursive diagnostic submission or normalisation through a failed dependency. Keep required accountable evidence separate from Logging or Reporting results; [security](security.md#privacy-and-evidence) owns mandatory evidence and access rules. Report missing provider coverage truthfully.

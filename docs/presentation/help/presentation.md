@@ -4,7 +4,7 @@
 
 Help has one look and feel across the app. A guide from Audit looks like a guide from Logging. The source supplies the words, facts and links. Help owns how people find, read and use them.
 
-### Uniform visual design
+## Uniform visual design
 
 Use the [Presentation Standard](../../standards/presentation-standard.md). Build the screens with UI Library controls and Theme Manager tokens. Use the same type, spacing, icons and states throughout Help. Do not make a second theme or a new set of controls. There is no unthemed mode.
 
@@ -12,7 +12,7 @@ Help owns the reading layout, the menus and all Help controls. A source must not
 
 Make the title, main task and next action clear at a glance. Keep reading widths and line spacing comfortable. Use space well, but do not crowd the page. Show the same meaning in light, dark and high-contrast modes. Do not rely on colour or icons alone.
 
-### Global and contextual Help access
+## Global and contextual Help access
 
 Place one global Help button at the top right of the top navigation bar. Use the same position and appearance in public and signed-in areas. The host supplies the toolbar slot through the one composition operation. Help owns the button and its action. Keep it easy to reach at all supported widths.
 
@@ -22,7 +22,7 @@ The global button opens the best permitted guide for the current context. A loca
 
 The global button stays in the same place as a user signs in or out. The set of allowed topics and local controls changes with the app area and current rights. With Help off, remove all Help controls and routes. Keep vital labels, task notes and error fixes in the source screen.
 
-### Standard views and layouts
+## Standard views and layouts
 
 Use the following views in every host. The layout fits the space it has, not just the browser width. These are layout rules, not fixed pixel sizes.
 
@@ -43,7 +43,7 @@ On wide views, place the subject menu beside the main reading area. Where useful
 
 Use a short disclosure for a simple note, a non-modal popover for brief help, a panel for more detail and a full page for long guides. Choose by content and space. The user can open the full article or close the view. Use Logging as the visual guide for the coverage workspace, but do not import its screens.
 
-### One way to render content
+## One way to render content
 
 Use the same article renderer in the Centre, the panel and any other Help view. It reads the safe tree from Rich Text. UI draws the allowed parts. Help sets the page layout and adds its own controls. Never draw source Markdown as raw HTML. Do not run document code or allow source styles to change the layout.
 
@@ -67,7 +67,7 @@ Give each section a stable anchor. Build the article contents from its permitted
 
 Print the permitted article body with its title, source, release, actual language and useful links. Leave app menus and panel controls out of the print view. Use readable page breaks and contrast. Never reveal text that is hidden from the reader.
 
-### Navigation and interaction
+## Navigation and interaction
 
 Keep the topic, scroll target, search query and filters when the view changes. Keep back and forward history for the current Help session. When a reader goes back from a result, restore the search or browse state. Allow copying a stable permitted link with no private query data. Follow the [active context and pinned article rules](functional-design.md#active-context).
 
@@ -79,11 +79,11 @@ Support right-to-left text, long words, zoom, text size changes and reduced moti
 
 Guided help uses the steps and source-state rules in [functional design](functional-design.md#guided-help). Coverage uses its [quality and feedback rules](functional-design.md#quality-and-feedback). The GUI supplies no authoring or persistent mapping editor.
 
-### Screen definitions
+## Screen definitions
 
 Full-page route placement remains configurable by the host. Defaults: Centre `/help`, search `/help/search`, article `/help/topics/:id`, guided full page `/help/guides/:id`, coverage `/admin/help/coverage`. Panels, inline and error help use shared slots, not independent routes. Local surfaces are embedded through shared Help components. The stable contexts and message namespaces identify Help's own resources, not new service operations. Common layout, interaction and [security requirements](security.md) apply to every surface. Default paths below are host-overridable. Embedded views use Help's public components.
 
-#### Help Centre
+### Help Centre
 
 | Aspect | Requirement |
 |---|---|
@@ -95,7 +95,7 @@ Full-page route placement remains configurable by the host. Defaults: Centre `/h
 | Help resources | [`help.centre`](help.md#native-contexts) |
 | Internationalisation resources | [`help.centre.*`](internationalisation.md#message-families) |
 
-#### Search results
+### Search results
 
 | Aspect | Requirement |
 |---|---|
@@ -107,7 +107,7 @@ Full-page route placement remains configurable by the host. Defaults: Centre `/h
 | Help resources | [`help.search`](help.md#native-contexts) |
 | Internationalisation resources | [`help.search.*`](internationalisation.md#message-families) |
 
-#### Article
+### Article
 
 | Aspect | Requirement |
 |---|---|
@@ -119,7 +119,7 @@ Full-page route placement remains configurable by the host. Defaults: Centre `/h
 | Help resources | [`help.article`](help.md#native-contexts) |
 | Internationalisation resources | [`help.article.*`](internationalisation.md#message-families) |
 
-#### Context panel
+### Context panel
 
 | Aspect | Requirement |
 |---|---|
@@ -131,7 +131,7 @@ Full-page route placement remains configurable by the host. Defaults: Centre `/h
 | Help resources | [`help.context`](help.md#native-contexts) |
 | Internationalisation resources | [`help.context.*`](internationalisation.md#message-families) |
 
-#### Inline help
+### Inline help
 
 | Aspect | Requirement |
 |---|---|
@@ -143,7 +143,7 @@ Full-page route placement remains configurable by the host. Defaults: Centre `/h
 | Help resources | [`help.inline`](help.md#native-contexts) |
 | Internationalisation resources | [`help.inline.*`](internationalisation.md#message-families) |
 
-#### Error help
+### Error help
 
 | Aspect | Requirement |
 |---|---|
@@ -155,7 +155,7 @@ Full-page route placement remains configurable by the host. Defaults: Centre `/h
 | Help resources | [`help.error`](help.md#native-contexts) |
 | Internationalisation resources | [`help.error.*`](internationalisation.md#message-families) |
 
-#### Guided help
+### Guided help
 
 | Aspect | Requirement |
 |---|---|
@@ -167,7 +167,7 @@ Full-page route placement remains configurable by the host. Defaults: Centre `/h
 | Help resources | [`help.guide`](help.md#native-contexts) |
 | Internationalisation resources | [`help.guide.*`](internationalisation.md#message-families) |
 
-#### Coverage
+### Coverage
 
 | Aspect | Requirement |
 |---|---|

@@ -101,7 +101,7 @@ A topic ID is common to its translations. Each variant is uniquely identified by
 
 ### Public request and result models
 
-The [public interfaces](public-interfaces.md) define operations. Requests are transient values, not owned records. The host binds trusted caller facts independently of requested filters. Each request field below is required unless marked optional.
+The [public interfaces](public-interfaces.md) define operations. Requests are transient values, not owned records. The host binds trusted caller facts independently of requested filters. Supply the required identity or search text for the chosen operation. Filters and language are optional unless the operation requires them. Page size defaults to the documented limit; the cursor is absent for the first page. Scope and area inputs are requested hints, not trusted authority.
 
 | Type | Meaning |
 |---|---|

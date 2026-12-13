@@ -6,8 +6,7 @@
 
 The optional HTTP API uses the same service. Paths in the table are relative to `/api/help`. Help owns the routes, schemas, checks and adapters. The host may turn off HTTP when no remote or browser client needs it. The standard GUI needs a safe server read path for protected help. Do not expose the server corpus to the browser as a substitute for that path.
 
-| Typed operation | HTTP method and path | Permission | Input → Output |
-Use paths relative to `/api/help`. Encode stable IDs as single path segments; reject ambiguous encodings, traversal and malformed or duplicate query values. Use UTF-8, JSON for typed results and the approved media type for assets. Bind the trusted caller per request. Clients cannot supply identity, session, rights, installed release or tenant authority.
+Encode stable IDs as single path segments; reject ambiguous encodings, traversal and malformed or duplicate query values. Use UTF-8, JSON for typed results and the approved media type for assets. Bind the trusted caller per request. Clients cannot supply identity, session, rights, installed release or tenant authority.
 
 | Method and path / protocol operation | Public operation | Transport input / response | Security and failure mapping |
 |---|---|---|---|

@@ -2,7 +2,7 @@
 
 **Summary:** Defines public bindings, supported modes, resource discovery and dependency direction.
 
-### Operating profiles
+## Operating profiles
 
 | Profile | Required prerequisites | Safe absence |
 |---|---|---|
@@ -15,7 +15,7 @@
 
 These modes can be used together. They are not separate services. Logging, Clock, Reporting, Content Editor and Localisation are optional. If a selected feature needs a port, it must fail safely when that port is missing.
 
-### Replaceable parts
+## Replaceable parts
 
 Keep the compiler, engine and Nuxt layer in one artefact. Give each a public entry point. The compiler reads the source files and makes a corpus in a common format. The engine reads that format through typed interfaces. It must not depend on a Nuxt database schema.
 

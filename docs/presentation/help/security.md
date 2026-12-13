@@ -2,7 +2,7 @@
 
 **Summary:** Defines source-owned audience rules, IAM enforcement, confidentiality and privacy.
 
-### Who may read a topic
+## Who may read a topic
 
 The source declares who may read each topic and the risk of sharing it. Use the following audience rules. They are not a new set of IAM roles.
 
@@ -15,10 +15,6 @@ The source declares who may read each topic and the risk of sharing it. Use the 
 
 A topic with no clear audience or risk decision must not be shown. Only low-risk, explicitly public topics may appear in the public area. A higher-risk topic must never be made public by a host override. Sign-in alone does not grant access to protected help. Developer help in the app is a source-approved resource in `help/`. Private developer notes in `docs/` do not enter Help. The same rules apply to titles, tags, links, media, translations and search data.
 
-Check all requests and provider replies. Limit input and work. Give safe output and safe links. Use least privilege and server-side access checks. Keep private bodies, titles, keys, counts, media and indexes out of public bundles and source maps.
-
-Check current rights before each read. Never trust a cached grant. Separate cached results by release, scope, language and access policy. Clear them on changes to any of these or to publication. Set time and size limits. Rebuild from the real source after a fault. Never restore stale protected help. Do not store private reading history or raw search terms.
-
 ## IAM and app context
 
 The active app area sets the upper limit on what Help may show. In a public area, show only low-risk help approved for everyone, even if the visitor has signed in. In a protected area, show public help plus the topics allowed by the current IAM decision and the source's area rules. A signed-in user may search all help they are allowed to read in that area, not just the topic for the current task. Do not let the current context grant rights or reveal a hidden feature.
@@ -26,8 +22,6 @@ The active app area sets the upper limit on what Help may show. In a public area
 On sign-in or a change of area, rebuild the permitted menu, search scope and current topic. On sign-out, expiry, loss of rights, tenant switch or an unknown IAM state, clear protected text, links, counts, results, history and cached views. Cancel outstanding reads. Recheck access before showing any new reply. If the open topic is no longer allowed, return to public help or a safe empty view. Do not name the hidden topic in that view.
 
 Use current trusted IAM facts on the server before reading protected content or building search results. Follow source access rules and IAM decisions for every topic, including fallback links, translations, assets, print, deep links, suggestions and guided steps. The host may further restrict access, but cannot widen the source's rules. If IAM is absent or fails, serve only approved low-risk public help within the app area. Do not treat a failed check as an allow decision.
-A result names the source, topic, installed release, valid version, content revision, requested and actual language, match type and safe link. For a published article, include its Publisher ID and confirmed revision. Do not expose private paths, hidden facts or raw errors.
-
 The host supplies trusted facts about the caller, session, tenant, site, app area, assurance, enabled features and installed release. Help uses the public IAM caller and access decision ports. Use IAM Integration when the host has composed it, or the equivalent public Authentication, Identity and Authorisation contracts through the host. Use the shared shapes in ADR-0012. Help does not own roles, grants, sign-in or session state. It never reads IAM stores.
 
 For each protected topic, ask for the source-declared permission against the trusted resource and scope. Enforce the current decision and any assurance or recency rule. Do not infer access from a role name, a client flag, a route or a signed-in state. Unknown or denied rights fail closed. Public help does not need IAM, but must meet the public audience rule.
@@ -63,8 +57,6 @@ Apply the [Security Standard](../../standards/security-standard.md), including A
 ## Privacy and evidence
 
 Use purpose-limited transient context and request facts. No personal clickstream, tracking, consent store or durable private reading history is required. Host feedback uses explicit consent where required. Apply the [Privacy Standard](../../standards/privacy-standard.md) to storage caused by Help. Respect source restrictions, correction, erasure and preservation; discard derived copies when access or source authority changes, without changing source records. No independent legal determination or publication authority is transferred to Help.
-
-Limit repeated reports. Do not log normal no-match queries, raw queries or protected keys. Use Clock's public time contract when time is needed. Distinguish qualified time from missing time. Reporting may receive scoped total quality counts, not a personal click trail.
 
 Host and source owners send evidence of their own accountable actions to Audit. Help sends evidence for privileged coverage reads and sensitive access refusals when the Security Standard requires it. Use trusted actor, scope, outcome, qualified time and correlation. Never send article bodies or raw queries. Use the Audit public intake. Tell accepted evidence apart from pending or failed delivery. Refuse a privileged action if required evidence cannot be supplied. Normal public reading is not audited.
 Accountable actions must not disclose article text, raw queries or hidden resource identities to unauthorised parties. The responsible owner retains any mandatory evidence and holds. See [operational requirements](operational-requirements.md#diagnostics-and-reporting) for diagnostic failure isolation.

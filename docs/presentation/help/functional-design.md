@@ -8,7 +8,7 @@ The [data model](data-model.md) defines the files, keys and required fields. The
 
 ### Topic types and coverage
 
-Each topic needs all the facts in the [data model](data-model.md#topic-variant). It also needs the fields for its type.
+Each topic needs the facts in the [data model](data-model.md#topic-variant) and the content required for its type.
 
 | Type | Required content |
 |---|---|

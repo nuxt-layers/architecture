@@ -11,54 +11,83 @@
   "designRecord": "docs/libraries/export/stateless-library-record.md",
   "provides": [
     {
+      "id": "discover-formats",
+      "type": "query",
+      "description": "Discover supported formats, profiles, capabilities, limits and selected backend availability."
+    },
+    {
+      "id": "render-document",
+      "type": "service",
+      "description": "Convert a validated authorised Rich Text tree to qualified document bytes or a provisional stream with terminal result."
+    },
+    {
       "id": "render-pdf",
       "type": "service",
-      "description": "render pdf within the stated ownership boundary."
+      "description": "Render the PDF mode of the document conversion contract."
     },
     {
       "id": "render-docx",
       "type": "service",
-      "description": "render docx within the stated ownership boundary."
+      "description": "Render the DOCX mode of the document conversion contract."
+    },
+    {
+      "id": "export-errors",
+      "type": "errors",
+      "description": "Versioned source-owned Error Normalisation catalogue."
     }
   ],
   "requires": [
     {
       "id": "rich-text",
       "optional": false,
-      "rationale": "Requires the validated versioned safe-tree format; reject incompatible input.",
+      "rationale": "Requires canonical versioned safe trees and external-tree validation; refuse incompatible input.",
       "scope": "Rendering",
       "interface": "safe-content-tree"
     },
     {
-      "id": "localisation",
-      "optional": true,
-      "rationale": "Optional approved locale/format profiles.",
-      "scope": "Localised rendering",
-      "absenceMode": "Report unsupported locale or profile explicitly."
+      "id": "rich-text",
+      "optional": false,
+      "rationale": "Validate every externally supplied tree through the canonical owner contract.",
+      "scope": "Input validation",
+      "interface": "validate-content-tree"
+    },
+    {
+      "id": "error-normalisation",
+      "optional": false,
+      "rationale": "Use the canonical schema-1 public catalogue type and semantics for source-owned error definitions; no runtime projection service or initialisation is required.",
+      "scope": "Error catalogue contract (design/type only)"
     }
   ],
   "relationships": [
     {
       "target": "rich-text",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Consume canonical versioned tree and validate through the source owner."
     },
     {
-      "target": "localisation",
+      "target": "error-normalisation",
       "type": "interface-consumption",
-      "rationale": "Optional approved locale/format profiles."
+      "rationale": "Conform to the designated public error catalogue contract; callers perform runtime error projection independently."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0008",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0020",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Durable export orchestration",
-      "reason": "Renderer owns no durable jobs or delivery."
-    }
-  ]
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript"
+  ],
+  "deployment": [
+    "in-process"
+  ],
+  "presentation": "none"
 }

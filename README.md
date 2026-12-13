@@ -48,9 +48,8 @@ This repository holds governing architecture and approved conceptual designs. Ea
 | [Platform Charter](docs/platform-charter.md) | The platform's purpose, vision, principles and strategic objectives |
 | [Architecture](docs/standards/architecture-standard.md) | The model, invariants, deployment, routes, security and privacy in brief |
 | [Installation Architecture](docs/architecture/installation-architecture.md) | Exclusive environments, security domains, provisioning and federation |
-| [Information architecture](docs/architecture/information.md) | Common information models, resource contributions and runtime representations |
+| [Information architecture](docs/architecture/information.md) | Common information models, contracts, resource contributions, shared discovery and runtime representations |
 | [Persistence](docs/architecture/persistence.md) | Ownership, shared infrastructure and published database read interfaces |
-| [Search architecture](docs/architecture/search.md) | Source projections, indexing, multilingual search and permission-aware discovery |
 | [Capability Standard](docs/standards/capability-standard.md) | Capabilities, implementations, repositories, contracts, manifests, testing and consumption |
 | [Identity and Access](docs/standards/identity-and-access-standard.md) | Identity, groups, memberships, ownership and authorisation |
 | [Security](docs/standards/security-standard.md) | The security baseline and data-store controls |

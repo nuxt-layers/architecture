@@ -24,6 +24,8 @@ Apply the [Composition Standard](../standards/composition-standard.md#acceptance
 
 <a id="approved-and-proposed-reciprocal-assembly-requirements"></a>
 
+The following reciprocal assembly requirements define host/source boundaries. Artefact-specific screen inventories, route examples, presentation and operating detail retained here remain applicable only within their existing approved or provisional scope until incorporated into the responsible conceptual specification under ADR-0004; they are not a parallel design authority. Reconcile Page Builder, Audit, Help, Organisation Console, Process, Shop and Subscription during their individual reviews without changing the cross-cutting composition requirements.
+
 ## Reference presentation evidence
 
 For adaptive presentation, use the accepted Configuration interface as the reference. For operational workspaces, use the accepted Logging interface as the primary reference, supported by Configuration, Clock and Message Queue. Apply the general Presentation Standard and the [shared UI presentation patterns](../presentation/ui/presentation-record.md#shared-visual-language-owner-approved-6-december-2026). Inspect actual accepted presentation rather than isolated shared controls. These references are visual acceptance guidance, not runtime dependencies, fixed templates or grounds to reopen unrelated screens solely for conformity.
@@ -58,7 +60,7 @@ ORG-01–ORG-08 establish the approved organisation boundaries. Host composition
 
 ## Help
 
-Apply ADR-0011, ADR-0022, the [Information](information.md) and [Search](search.md) models, and the [Help conceptual design](../presentation/help/presentation-record.md) subject to those governing requirements. The host composes Help's global top-right toolbar button and applicable contextual access points with the trusted site, caller, installed release, locale and active context. The host retains routes, branding and enablement. No Help viewer, mapping registry or access-decision logic belongs to the host or source artefact.
+Apply ADR-0011, ADR-0022, the [Information architecture](information.md#shared-discovery-and-derived-retrieval), [Search conceptual specification](../services/search/services-record.md) and the [Help conceptual design](../presentation/help/presentation-record.md) subject to those governing requirements. The host composes Help's global top-right toolbar button and applicable contextual access points with the trusted site, caller, installed release, locale and active context. The host retains routes, branding and enablement. No Help viewer, mapping registry or access-decision logic belongs to the host or source artefact.
 
 The full-text help feature requires Search's public query contract; contextual lookup, exact topic retrieval and browsing need not. Help may maintain a durable compiled corpus with indexed topic/context mappings, without becoming an editorial authority. The compiler and published corpus projection initialise independently of Search query readiness. Search registers and ingests the approved corpus before enabling free-text retrieval; it must not call a Help operation requiring Search during registration or retrieval. Declare actual dependencies and preserve the acyclic contract boundary. In particular, the source may publish an independently consumable, authorised corpus contribution or snapshot as data. If Search instead requires an operation or read contract from Help, assess that actual dependency under ADR-0016, including optional bindings. Startup sequencing alone cannot resolve a prohibited dependency cycle; select a conforming contribution boundary or reconcile the design before G1 acceptance. These integration requirements remain binding until incorporated into the affected conceptual specifications; retain this model's cross-artefact boundary.
 
@@ -153,7 +155,7 @@ The table defines how exchanging artefacts must interpret information consistent
 - [discovery](discovery.md): Host validates selected artefacts and declared relationships without inferring readiness or permissions.
 - [information](information.md): Compose common resource contributions and owner-managed runtime representations.
 - [persistence](persistence.md): Host supplies provider connections; source owners retain persistence responsibility and publish approved data interfaces where justified.
-- [search](search.md): Compose registered source projections and Search-owned retrieval without duplicating domain logic.
+- [search](../services/search/services-record.md): Compose registered source projections and Search-owned retrieval without duplicating domain logic.
 
 ### Unresolved matters
 

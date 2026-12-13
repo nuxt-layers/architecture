@@ -4,6 +4,8 @@
 **Classification:** Architecture / organisational archetype model (CLS-05). No independent package, service or database is approved. A future definition-owning capability requires a separate evidence-based classification decision.  
 **Authority:** Accepted ADRs and the [Capability Standard](../standards/capability-standard.md) prevail.
 
+This is a cross-owner organisational archetype model, not a conceptual specification for an approved independent artefact. Existing approved OM-D01–06 boundaries remain intact; idealised interfaces, lifecycle and optional presentation describe conditional behaviour, not a mandatory runtime package or implemented contract. If an independent owner is accepted, relocate its specific requirements into its conceptual specification under ADR-0004; otherwise reconcile applicable details with the existing responsible owners during their design reviews.
+
 ## Purpose, classification and ownership
 
 Define and validate **reusable organisational archetypes**: company, club, committee, department, office, business and domain-specific variants. Definitions describe typed fields, **position types**, **non-authoritative relationship types**, requested capability/role profiles and proposed configuration defaults. Their meaning, permitted structures and version history can be reused without coupling to Nuxt or a database.

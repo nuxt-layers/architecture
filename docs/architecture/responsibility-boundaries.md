@@ -2,6 +2,8 @@
 
 **Status:** Approved responsibility boundaries FAC-D01–08 and EMP-02/03. No new implementation repository or package is authorised by this specification.
 
+This model establishes cross-owner responsibility allocations and retained decision constraints. Individual functional lists, lifecycle and operating details below are binding within their accepted scope until reconciled into the responsible artefact specifications under ADR-0004; they do not constitute separate artefact designs. Retain the allocations here and relocate the Party, Payroll, Workforce Scheduling, Accounting and other owner-specific detail in their respective conceptual reviews.
+
 ## FAC-02 — Party
 
 **FAC-D01:** Party owns tenant-scoped references to real-world counterparties, including people without accounts. Identity owns principals, groups and tenants. Profile owns descriptive personal facts. Verification owns attestations and trust findings with their evidence and limitations. Legal registries remain authoritative for external registered facts.

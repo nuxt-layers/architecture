@@ -36,12 +36,11 @@ Use the same public provider semantics across environments, not the same secrets
 
 ### Installation and change
 
-- Inventory identifies the exact installation, supported platform, provider versions, resource capacity, networks, persistent volumes, security baseline and existing state without changing it.
-- Preparation resolves reviewed immutable image and dependency identities, builds isolated candidates where necessary, and records a revision-bound plan and resumable preparation evidence. Assessment checks those exact candidates for provenance, licensing, vulnerabilities, compatibility and capacity without silently replacing them. Reject mismatched, incomplete, stale or unsafe plans.
-- Installation requires a clean appropriate target, explicit approval, current assessment, scoped operator authority and independent recovery custody. Provision services and their persistent state, secure credentials, network boundaries, management and maintenance. Distinguish allocation, service start, protocol verification and owner acceptance. Do not automatically initialise application ownership or declare business readiness.
-- Start and stop preserve the installation identity and owned persistent state. On interruption, reconcile actual resources and pending operations before admitting affected work. Do not remove markers, recreate databases, overwrite keys or reprovision an existing installation to bypass recovery. Gracefully stop writers and release resources where possible.
-- Upgrade uses inventory, reconciliation, preparation, rehearsal and explicit application. Verify source and destination versions, quiescence, independent recovery, compatible migrations and owner-reviewed restore evidence before replacement. A pending upgrade blocks incompatible startup and backup changes. Application PostgreSQL is the implemented staged upgrade scope; other stateful transitions require separately reviewed migration and recovery procedures. Fresh-install bootstrap must never be used as an upgrade.
-- Retirement is distinct from install and update: preview exact owned resources, obtain explicit destruction approval, stop operations, revoke credentials and remove only authorised state. Preserve independent recovery repositories, keys, required evidence, unrelated resources and host UTC policy unless separately authorised. Confirm disposal or qualify uncertainty.
+Inventory is read-only. Preparation resolves immutable dependency identities and isolated candidates, producing a revision-bound, resumable plan. Assess those exact candidates for provenance, licensing, vulnerabilities, compatibility and capacity without replacement. Installation requires a clean appropriate target, current assessment, explicit operator approval and independent recovery custody. Provision persistent services, scoped credentials, network boundaries, management and maintenance; distinguish allocation, start, protocol verification and owner acceptance.
+
+Start and stop preserve installation identity and state; quiesce writers and release resources. After interruption, reconcile actual resources and pending operations before admitting affected work. Never delete markers, recreate databases or overwrite keys to bypass recovery. Upgrade through inventory, reconciliation, preparation, rehearsal and explicit application, with compatible migrations, quiescence and owner-reviewed independent restore evidence. A pending upgrade blocks incompatible startup and backup changes. Application PostgreSQL has a staged upgrade procedure; other stateful transitions require separately reviewed migration and recovery. Fresh bootstrap is not upgrade.
+
+Retirement requires preview of exact resources and explicit destruction approval. Revoke credentials and remove only authorised state; preserve independent repositories, keys, required evidence, unrelated resources and host UTC policy unless separately authorised. Confirm disposal or qualify uncertainty.
 
 **INF-03 — Qualified operations.** Desired state is not applied state. Changes progress from proposed to approved, applying and provider-acknowledged, then independently verified, failed, uncertain or compensated; cancellation is permitted only before an irreversible effect or through an approved compensating operation. Bind approval and retries to exact target, revision, operation identity and scope. Conflicting writers are refused; uncertain effects are reconciled rather than blindly retried. An observation may be ready, degraded, unavailable or unknown; freshness and evidence coverage are part of the result.
 
@@ -92,23 +91,23 @@ The independently consumable interface is the root [Infrastructure contract](htt
 
 ### Operator operations
 
-All mutations require scoped Domain 1 authority, valid input, an approved target and current applicable prerequisites. Read operations expose only authorised, minimised information. Exact command parameters and supported modes are published by Infrastructure; the following are the required semantic input/output boundaries.
+All mutations require Domain 1 authority, valid scope, current prerequisites and applicable approval; reads disclose only authorised information. Semantic operation names below describe the conceptual contract, not additional implemented exports. Exact CLI arguments, modes and limits are in the public contract.
 
-| Operation | Inputs and preconditions | Result and certainty |
+| Operation | Input | Qualified result |
 |---|---|---|
-| Inventory / ReadInfrastructureStatus / ReadQualifiedConstraints | Selected installation/profile; authorised resource scope | Read-only inventory, compatibility, redacted provider/status and observed limits; missing evidence unknown |
-| Prepare / Assess | Accepted source revision, target profile, resolved dependencies and budgets | Immutable plan/assessment identity; accepted candidate, rejected or incomplete; no installed-state change |
-| ProposeOperationalChange / ApproveOrCancelChange | Target, expected revision, change, actor/approval reference; applicable independent approval | Approved, cancelled or refused intent; not applied evidence |
-| Install / ApplyOrReconcileChange / Start / Stop / Update | Approved plan or existing installation identity, expected state, reviewed security and recovery prerequisites | Scoped changed/unchanged/pending/failed/uncertain effects, evidence and reconciliation requirements; verify separately |
-| Allocate or rotate resource credentials | Owner, resource/role, approved profile, credential scope and explicit authority | Validated scoped connection descriptor, protected credential material or refusal; allocation is not acceptance |
-| Configure ingress / register management host | Exact hostname, target alias/port, revision, approved operation; or host fingerprint and protected registration material | Desired route or management registration and independently observed applied state; reject stale/unapproved target |
-| ConfigureTimeSynchronisation / publish / restore time policy | Approved source policy/revision, reader identity, explicit host-change authority | Applied policy and qualified assurance; restore prior settings, invalidate obsolete evidence |
-| RequestBackupRestoreOrRecovery | Scope, approved repository/profile, backup type or snapshot/set/restore identity, compatible image and protected custody; required outage/quiescence | Backup/check/restore receipt, coverage, integrity and qualification; logical verification/promotion distinct |
-| Maintenance / verification / provider evidence | Explicit selected check or scheduled approved action, resource and expected provenance | Redacted timestamped observation, actual check outcome, unknown or failure; no change to domain records |
-| Retire | Exact installation identity, preview, retention/custody conditions and explicit destruction approval | Scoped removal/revocation evidence, retained resources and unresolved effects |
-| Invoke optional processing | Reviewed image, authorised input/output location, operation, bounded resources; ontology inputs as required | Bounded output or nonconformance/refusal/failure; no owner data mutation |
+| Inventory / ReadInfrastructureStatus / ReadQualifiedConstraints | Installation, profile, resource scope | Read-only inventory, compatibility, limits and redacted observations; absent evidence unknown |
+| Prepare / Assess | Accepted revision, target profile, reviewed dependency identities and budgets | Immutable plan/assessment; accepted candidate, rejected or incomplete; installation unchanged |
+| ProposeOperationalChange / ApproveOrCancelChange | Target, revision, change, actor and approval | Approved, cancelled or refused intent; not applied |
+| Install / ApplyOrReconcileChange / Start / Stop / Update | Approved plan or installation, expected state, security and recovery prerequisites | Changed/unchanged/pending/failed/uncertain; verify independently |
+| Allocate / rotate credentials | Owner, resource, role, profile and scope | Validated scoped descriptor and protected material, or refusal; not acceptance |
+| Configure ingress / register management host | Exact hostname, target, port and revision; or fingerprint and protected registration material | Desired route/registration and separately observed applied state |
+| ConfigureTimeSynchronisation / publish / restore policy | Policy revision, nominated reader and explicit host-change authority | Applied policy, qualified assurance or restored settings and invalidated evidence |
+| RequestBackupRestoreOrRecovery | Scope, repository, backup type/set or snapshot, restore identity, compatible image, custody, outage/quiescence | Receipt, coverage and integrity; logical verification/promotion distinct |
+| Maintenance / Verify / IngestProviderEvidence | Selected check or approved scheduled action, resource and provenance | Timestamped qualified observation or failure; no domain effect |
+| Retire | Installation, preview, custody and destruction approval | Removed, revoked, retained and unresolved resources |
+| Invoke optional processing | Reviewed image, operation, bounded input and independent output location | Bounded output, nonconformance, refusal or failure |
 
-Prepare, assess, install, update, status, verify, backup, restore and retire are operator CLI responsibilities. Provider protocols are used directly through scoped connections, not proxied through an invented Infrastructure service. The published contract also defines more specific resource allocation, rotation, maintenance and verification entry points.
+Use scoped provider protocols directly; no invented Infrastructure network service.
 
 ### Resource and information contracts
 
@@ -139,23 +138,25 @@ Approved operational facts (InfrastructureChangeCommitted, InfrastructureInciden
 
 ### Failure semantics
 
-Operator commands and native protocols report their actual failure status; the following stable conceptual identifiers classify failures for documentation and any future composed normalisation. They are not claims that existing PowerShell commands emit these codes. Do not parse exception prose as a machine contract.
+Existing commands and provider protocols report their actual failure status. The following stable conceptual codes and canonical Error Normalisation categories classify failures for any future composed interface; they are not emitted CLI codes. Do not parse exception prose as a machine contract.
 
-| Code | Category / meaning | Outcome and retry |
+| Code (prefix infrastructure.) | Category | Meaning; outcome; retry |
 |---|---|---|
-| infrastructure.invalid-input | Validation; invalid profile, scope, schema, path or limit | Rejected; correct input |
-| infrastructure.access-denied | Permission; identity, scope, approval or trust missing | Rejected; no automatic retry |
-| infrastructure.conflict | Conflict; stale revision, competing writer, incompatible target or pending reconciliation | Rejected or uncertain; reconcile first |
-| infrastructure.incompatible | Configuration; unsupported version, provider, plan, image or protocol | Rejected; correct compatibility |
-| infrastructure.not-configured | Configuration; required resource, profile, custody or credential absent | Rejected/unavailable; establish prerequisite |
-| infrastructure.unavailable | Dependency; provider inaccessible or required resource unavailable | Unavailable or uncertain; bounded retry only if safe |
-| infrastructure.untrusted | Security; failed integrity, identity, certificate, policy or UTC quality | Refused/degraded; restore verified trust |
-| infrastructure.limit-exceeded | Resource; capacity, input or execution budget exceeded | Rejected/degraded; adjust approved budget |
-| infrastructure.nonconformant | Validation; ontology or provider acceptance condition not met | Confirmed nonconformance; correct source or prerequisite |
-| infrastructure.operation-failed | Internal/dependency; observed operation failed | Failed or partial; inspect evidence before retry |
-| infrastructure.outcome-unknown | Uncertainty; effect or recovery not established | Unknown; reconcile, never blindly replay |
+| invalid-input | invalid | Invalid input, scope, path or schema; rejected; no |
+| unauthenticated | unauthenticated | Missing/invalid identity; rejected; no |
+| access-denied | forbidden | Scope, authority or approval missing; rejected; no |
+| conflict | conflict | Stale revision, competing writer or pending reconciliation; rejected/uncertain; conditional |
+| incompatible | invalid | Unsupported provider, version, plan or protocol; rejected; no |
+| not-configured | unavailable | Required resource, profile or custody absent; rejected; conditional |
+| unavailable | unavailable | Provider or resource inaccessible; failed/uncertain; conditional |
+| untrusted | forbidden | Failed integrity, certificate, policy or UTC assurance; rejected; no |
+| limit-exceeded | throttled | Capacity or execution budget exceeded; rejected/failed; conditional |
+| nonconformant | invalid | Required validation/acceptance condition unmet; rejected; no |
+| timed-out | unavailable | Deadline elapsed; timed_out/uncertain; conditional |
+| operation-failed | internal | Observed operation failed; failed/uncertain; conditional |
+| outcome-unknown | unclassified | Effect or recovery not established; unknown/uncertain; unknown |
 
-For these conceptual definitions the message key is the code; safe parameters are resource identifier, operation and non-sensitive limit or reason classification only. Use generic safe failure if unmapped; detailed diagnostics stay in protected operator custody. No caller-facing error may assert absence of an effect without evidence. A composed software interface must use the designated Error Normalisation contract and its accepted categories, message and disclosure rules, rather than inventing a second error service. Standalone native operator commands do not depend on the application library. A uniform emitted error catalogue is not defined by the current operator contract; no new CLI error format is authorised by this design reconciliation.
+Message keys equal full codes; only safe resource, operation and non-sensitive limit/reason parameters may be disclosed under source authority. Retry is advisory; reconcile uncertain effects before replay, never infer non-commitment. Map through the designated Error Normalisation contract where a software interface is composed; use generic safe fallback for unknown mappings. Native commands remain independent of application libraries; a uniform emitted catalogue or new CLI format is not authorised by this reconciliation.
 
 ## 4. Roles, permissions and data protection
 
@@ -181,33 +182,33 @@ Maintain attributable change, privilege, recovery, incident and security evidenc
 
 ## 5. Dependencies and composition
 
-Apply [ADR-0012 DEP-01–08](../../decisions/ADR-0012-trivial-composition.md#mandatory-dependencies-and-provider-neutrality-29-november-2026), [ADR-0002](../../decisions/ADR-0002-composition-supplied-persistence-and-capability-owned-schemas.md), ADR-0006, ADR-0014 and ADR-0022. Infrastructure depends on the selected OS/container runtime, compatible providers, protected storage, networking, approved trust and operator authority. Optional processing, workflow, external transport and other profiles depend on their selected reviewed providers only when required; their absence cannot silently weaken a mandatory consumer mode. Bootstrap, monitoring and recovery must not depend on application packages or a running application.
+Apply [ADR-0012 DEP-01–08](../../decisions/ADR-0012-trivial-composition.md#mandatory-dependencies-and-provider-neutrality-29-november-2026), ADR-0002/0006/0014/0022. Infrastructure depends on the selected OS/container runtime, reviewed providers, protected storage, networking, trust and operator authority. Optional profiles in §2 require their providers only when selected; unavailable mandatory resources block affected work. Bootstrap, maintenance and recovery must not depend on application packages.
 
-Host composition reads the accepted catalogue, resolves the selected environment, checks the consumer's infrastructure requirements, obtains explicitly provisioned resources and binds the consumer's published ports using trusted server-side configuration. Each artefact owns its domain operations, provider-independent contract and failure handling; no consumer provisions resources, imports private infrastructure scripts as runtime APIs, shares administrative credentials or reproduces provider management. The host coordinates initialisation, migration order and shutdown; source owners ship migrations and establish compatibility. The host releases ordinary access only after required results and authority are confirmed. The Nuxt composition budget applies to consuming software artefacts, not infrastructure installation scripts.
+Host composition resolves the accepted environment catalogue and consumer requirements, verifies readiness and binds explicitly provisioned resources through published server-side ports. The host coordinates initialisation, migration order and shutdown; owners ship migrations and establish compatibility. No consumer provisions infrastructure, imports private scripts as runtime APIs, shares administrative credentials or substitutes ephemeral state. The Nuxt composition budget applies to consuming software, not installation scripts.
 
-| Exchange | Binding and failure rule |
+| Public cooperation | Exchange |
 |---|---|
-| Persistence and Search | Host supplies owner-scoped pool and compatible extension/runtime capabilities; source owner supplies migration and workload requirements. Missing/incompatible mandatory resource blocks affected operation. |
-| Temporal Gateway, Workflow, Scheduler and Message Queue | Host supplies scoped execution, worker or transport connections; owners control handlers, operation ledger, schedules, delivery and business state. No shared business registry or plaintext fallback. |
-| Storage | Host supplies S3 resources and custody policy; Storage/source owner verifies object semantics and logical recovery. No default filesystem substitution. |
-| Site Hosting | Owner supplies authorised exact-host plan/withdrawal; Infrastructure returns revision-matched route/TLS observations. No activation on desired state alone. |
-| Clock and Configuration | Host supplies native instant and qualified UTC observation; Clock interprets, Configuration retains permitted application settings only. Infrastructure governs synchroniser policy. |
-| Mailer and Integrations | Host supplies approved synthetic or explicitly live external resources and scoped credentials; owners control delivery, retry, merchant scope and business outcomes. |
-| Audit, Logging, Observability | Public, scoped evidence exchanges when composed; independent infrastructure maintenance continues without them, with local protected evidence and qualified failures. Reporting and Notifications may consume separately authorised redacted summaries; no direct provider control. |
-| Privacy / Legal Compliance | Host obtains applicable region, retention, transfer and hold constraints from responsible authorities; unresolved mandatory constraints block affected operations. |
+| Persistence / Search | Scoped pool and compatible facilities; owner migration/workload requirements and logical evidence |
+| Temporal Gateway / Workflow / Scheduler / Message Queue | Scoped execution, worker/transport connections; owner handlers, operation ledger, schedules and delivery |
+| Storage | S3 resources and custody; object semantics and owner recovery evidence |
+| Site Hosting | Authorised exact-host plan/withdrawal; revision-matched route/TLS observations |
+| Clock / Configuration | Host instant and UTC evidence; Clock interpretation, permitted application settings only |
+| Mailer / Integrations | Approved synthetic or explicitly live resources; owner delivery, retry and merchant scope |
+| Audit / Logging / Observability | Scoped technical evidence, diagnostics and measurements; independently authorised redacted Reporting/Notifications summaries |
+| Privacy / Legal Compliance | Applicable region, transfer, retention and hold constraints; unresolved mandatory constraints block operations |
 
-The public environment catalogue and its referenced schema are canonical. Infrastructure owns these configuration groups; implementation manifests and procedures define exact field names, required values, defaults and validation at the selected revision.
+The versioned catalogue, selected manifest and provider schemas are canonical. Infrastructure owns these configuration groups; their exact fields, bounds and defaults belong to the implementation.
 
-| Configuration group | Logical types, scope and activation |
+| Group | Logical types, scope and activation |
 |---|---|
-| Installation and image selection | Environment and installation identity, approved revision, immutable provider/image and dependency references, platform, CPU/memory/disk/network budgets; required per selected plan. Unknown or incompatible values block provisioning. |
-| Resource/network and credentials | Resource/owner identifiers, scoped endpoint/role/region, secret references, trust and network bindings; required for each selected resource, explicit operator allocation, no production defaults from Desktop. Rotate and revoke through approved procedures. |
-| Time | Approved sources, compatible leap policy, quality and freshness bounds, nominated reader, policy revision; required for trusted UTC, apply explicitly and validate observations. |
-| Backup/recovery | Repository and independent key references, coverage, schedule/window, retention/holds, restore target and recovery objectives; required for operational protection, explicitly enabled file/object profiles, development defaults in §2. No key in public configuration. |
-| Maintenance/monitoring | Selected jobs, distinct identities, timeouts, observation age, limits and approved recurrence; disabled when unconfigured; required missing protection is not healthy. |
-| External providers and processing | Selected provider/profile, source versions, region, protocol/trust, resource bounds and approved live activation; synthetic by default in development, no implicit live enablement. |
+| Installation | Environment/installation IDs, revision, immutable dependencies, platform and resource budgets; required per plan |
+| Resource/network | Resource/owner IDs, endpoint, role, region, secret/trust references and network binding; required per selected resource, explicit allocation |
+| UTC | Source list, leap policy, quality/freshness bounds, reader and revision; required for trusted UTC, explicit activation |
+| Protection | Repository/key references, coverage, schedule/window, retention, holds, restore target and RPO/RTO; required for operational protection, explicitly enabled file/object profiles, Desktop defaults in §2 |
+| Maintenance | Job selection, identities, recurrence, timeout and observation age; disabled when unconfigured, missing required protection not healthy |
+| External/processing | Profile, provider version, region, protocol/trust, budgets and live approval; synthetic by default in development |
 
-Validate configuration before activation, distinguish desired/effective revisions, preserve prior state for safe recovery and publish only redacted observations. Reconcile incompatible changes rather than silently migrating or applying stale approvals. Select maintained complete-source commercially usable software; prefer OSI-compatible permissive licences, avoid required proprietary or feature-locked control planes, assess exact dependencies and any system-utility exceptions. Provider candidates are not proof of accepted releases. Keep version/compatibility, provider exit, backup portability and security evidence in the Infrastructure repository.
+Validate before activation, distinguish desired/effective revisions, preserve recovery state and reject incompatible changes. Select maintained complete-source commercially usable software; prefer permissive OSI-compatible licences, exclude required feature-locked/proprietary control planes, review exact dependencies and system-utility exceptions. Keep version/compatibility, provider exit, backup portability and assurance evidence in the implementation repository.
 
 ### Unresolved integration boundaries
 
@@ -225,21 +226,21 @@ Provide native or officially supported development web administration for all se
 
 ### Optional Infrastructure workspace
 
-A separately approved reusable operator workspace may complement, never replace, headless procedures. Its host owns navigation and route placement (illustrative /admin/infrastructure); Infrastructure owns qualified operational views and controls. Do not expose a separate Persistence dashboard or make an application dashboard necessary for recovery. The workspace is optional and not asserted shipped by the current contract.
+A separately approved reusable Domain 1 workspace may complement headless procedures; host owns navigation/placement (illustrative /admin/infrastructure), Infrastructure owns views and controls. No separate Persistence dashboard or mandatory GUI.
 
 | View | Information and actions |
 |---|---|
-| Overview and resources | Read scoped provider inventory, region, utilisation, compatibility, observed time and readiness; distinguish unknown, stale and degraded from healthy. |
-| Deployment / database | Approved plan and revision diff, provider versions, owner-published migration compatibility and failure details; no arbitrary SQL, business rows or global migration action. |
-| Backup and recovery | Snapshot/restore coverage, integrity, retention and qualified RPO/RTO evidence; approved scoped operations with confirmation, approval and uncertain outcomes. |
-| Time synchronisation | Desired/applied policy, source/authentication, clock quality, expiry and recovery; controlled changes only through the operator contract. |
-| Incidents and evidence | Scoped redacted status, history and approved links to independent diagnostics/accountability; secret rotation status, not credentials. |
+| Overview/resources | Provider inventory, region, utilisation, compatibility and qualified readiness |
+| Deployment/database | Approved revision diff, versions and owner-published migration compatibility; no arbitrary SQL or global migration |
+| Backup/recovery | Coverage, integrity, retention, RPO/RTO evidence and approved scoped operations |
+| Time | Desired/applied policy, authentication, quality, expiry, controlled changes and recovery |
+| Incidents/evidence | Scoped redacted history, diagnostics/accountability links and rotation status, not secrets |
 
-Every entry, query, command, deep link and export is checked at the server/provider boundary against §4. Provide accessible responsive navigation, visible context, keyboard/focus management, safe confirmation/cancellation, and explicit loading, empty, denied, stale, failed and uncertain states. Apply the [Presentation Standard](../../standards/presentation-standard.md), WCAG 2.2 AA, approved theme and reusable UI contracts where the optional application workspace is composed. No custom GUI framework requirement for native administration.
+Enforce §4 for every entry, query, command, link and export. Apply Presentation Standard, WCAG 2.2 AA and approved UI/theme contracts to the elected workspace: responsive navigation, context, keyboard/focus, safe confirmation/cancellation and distinct loading, empty, denied, stale, failed and uncertain states. No custom framework requirement for native administration.
 
-**Help:** Infrastructure owns operator instructions, recovery, security and evidence interpretation in the published operator documentation. Native provider help remains provider-owned. If the optional application workspace is composed, contribute contextual operator-only help under ADR-0011 with stable contexts for overview, deployment, backup, recovery, time and incidents, initial British English, version-aligned and translated with supported workspace locales. Cover safe actions, failure and recovery; do not disclose protected configuration. Application help aggregation is not a bootstrap dependency.
+**Help:** Published Infrastructure operator instructions cover operations, security, evidence and recovery; native provider help is provider-owned. An elected workspace contributes ADR-0011 operator-only contextual help for overview, deployment, backup, recovery, time and incidents, covering controls and failures in British English and supported locales, version-aligned and redacted. No application help dependency for bootstrap.
 
-**Internationalisation:** Native provider messages/locales belong to their providers; CLI contract output and machine identifiers remain stable, not localised for parsing. If the optional workspace is selected, Infrastructure owns its British English message resources and corresponding supported locale variants under ADR-0011: stable infrastructure.status.*, infrastructure.action.*, infrastructure.confirm.*, infrastructure.error.* and infrastructure.evidence.* families; safe typed resource/state/time/count/limit parameters, localised dates and units via designated formatting contracts, accessible text, direction and British English fallback. No raw provider exceptions in interface messages. Application resource contribution is not required in headless/native-only operation.
+**Internationalisation:** Native provider locales remain provider-owned; machine identifiers and CLI contract output are stable. An elected workspace contributes British English and supported locale messages using stable infrastructure.status.*, infrastructure.action.*, infrastructure.confirm.*, infrastructure.error.* and infrastructure.evidence.* keys, typed safe resource/state/time/count/limit parameters, designated formatting, accessible wording, direction and British English fallback. Application resource contribution is not applicable to native-only/headless operation.
 
 ## 7. Acceptance criteria
 

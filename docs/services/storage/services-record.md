@@ -31,6 +31,12 @@ Current host configuration provides an S3 provider in production, filesystem onl
 
 **Owner-approved conceptual extensions, not shipped methods:** STO-02 concurrency-safe quota reservation/commit/release; STO-03 granular revocation/deletion/backup/restore evidence; STO-04 exact-action signing and trusted decision binding; STO-05 operation/reconciliation status and reliable event delivery where required; optional STO-01 operator presentation/health and effective policy read models. An implementation change must separately version/publish these ports and demonstrate host acceptance.
 
+## Infrastructure resource binding
+
+Storage must accept the four logical bucket roles (uploads, private, public and backup) through its public host configuration, each bound to an independently scoped provider connection. The [Infrastructure specification](../../infrastructure/infrastructure/infrastructure-record.md#storage-resource-binding) defines allocation, scope, validation and role-policy requirements. Storage validates the complete binding and owns role selection, provider adaptation, cross-role transfers and reconciliation; the host only supplies authorised descriptors. The four buckets remain distinct, within the selected installation and approved region. Credentials may be separate per role; a shared provider credential is acceptable only where its verified scope is restricted to the authorised installation resources. Never require a common credential as a condition of portability.
+
+The current Desktop contract provides one bucket and its credential per allocation. Its supported allocation operation is repeated for the four roles; existing single-credential Storage configuration must be reconciled by Storage before Desktop integration. No Infrastructure implementation change, shared administrator credential, host adapter or reduced isolation is permitted. Preserve consumer-facing file operations and semantics. Reject incomplete, incompatible or overprivileged configurations rather than substituting local filesystem or memory. ST-01/ST-02 require real-provider evidence for the four bindings, least privilege, role policies, signed operations, cross-role copy, lifecycle and independent logical recovery. A conceptual binding does not establish live conformance.
+
 ## Native lifecycle and key guarantees
 
 1. **Configure:** the host/Infrastructure provisions one approved-region provider, buckets, restricted credentials, secret rotation, transport protection and explicit lifecycle policies. Refuse missing/mismatched configuration; never silently relocate or fall back to another region/provider.
@@ -46,7 +52,7 @@ Current host configuration provides an S3 provider in production, filesystem onl
 
 | Source and dependency | Information / command received | Authority and missing/invalid behaviour |
 |---|---|---|
-| **Host, Infrastructure — essential** | Selected provider, one allowed region, bucket roles, secrets/rotation, network/backup readiness and health | Host owns provisioning; Storage validates, otherwise fails closed |
+| **Host, Infrastructure — essential** | Selected provider, one allowed region, four role-bound scoped connections, protected credentials/rotation, network/backup readiness and health | Host owns provisioning; Storage validates, otherwise fails closed |
 | **Media, Publisher, Audit, Reporting and other file owners — essential per use** | Operation, consumer namespace, trusted tenant/group and resource context, type/size/SHA-256, required visibility, key/revision, idempotency/correlation and owner-approved lifecycle action | Source owns file meaning and permission; reject unscoped, conflicting or stale intents |
 | **Identity, Authentication and Authorisation through trusted host — essential for protected actions** | Verified caller, tenant/group, assurance, current action/resource permission and policy version | Reject missing, stale, denied or merely client-asserted decisions |
 | **Configuration, entitlement/Subscription, Privacy and Legal Compliance — conditional** | Region and policy limits, authoritative storage allowance, effective/versioned retention/hold/erasure instructions | Storage enforces technical limits; policy/domain owners decide entitlement and legal conflicts. Missing mandatory facts block relevant operations |

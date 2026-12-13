@@ -56,7 +56,8 @@ These are intended typed operations, not implementation signatures. Every applic
 | Typed operation | Input → output |
 |---|---|
 | Discover profiles | Operation or supported version filter → supported immutable profile descriptions and limits |
-| Validate profile | Profile, intended operation, current policy and provider capabilities → supported and eligible, unsupported, invalid, refused or unavailable |
+| Construct in-process binding | Trusted scoped key access, compatible runtime and applicable reservation facilities → validated provider binding |
+| Validate profile | Profile, intended operation, current policy and provider capabilities → supported and eligible, or qualified failure |
 | Validate envelope | Bounded envelope, expected context and profile → structurally valid or qualified failure; structural validity is not authentication |
 | Encrypt | Bounded plaintext or stream, approved key-protection mode and all required authorised key references, staging for streaming output → complete recoverable envelope or completed envelope staging result |
 | Decrypt | Complete envelope or stream, independently expected context and authorised recovery key selection, protected staging for streaming output → authenticated plaintext or completed authenticated staging result |
@@ -85,24 +86,99 @@ These are intended typed operations, not implementation signatures. Every applic
 
 Validate untrusted data against canonical versioned public definitions. Reject malformed, oversized, ambiguous and unsupported representations; never interpret untrusted metadata as authority. The library owns serialisable schemas and typed operation and provider contracts, independently of provider SDKs. Compatible consumers share those definitions rather than recreate them.
 
+### Common typed contracts
+
+The public package exposes immutable versioned contract definitions, supported limits and the source error catalogue. Each operation has typed inputs and a closed result type. Publish canonical schemas for serialisable values and public types for callable interfaces, not provider SDK types. Pure discovery and structural validation are synchronous; operations involving streams or providers may be asynchronous. Contain exceptions and rejected promises as typed failures where the runtime remains able to execute.
+
+| Common value | Required meaning |
+|---|---|
+| Operation context | Trusted authority, current policy and eligibility revision, expected context, selected profile/mode and scoped key access, as applicable. |
+| Execution controls | Published finite default limits on bytes, recipients, frames, work, concurrency, active handles, duration and provider deadlines; optional tighter caller limits and cancellation. Use elapsed time for deadlines. |
+| Content | Bounded bytes or byte stream with declared length or profile-defined bounded completion; signature input is bounded bytes or an explicitly profile-identified digest. |
+| Provider binding | Version, custody namespace, supported operations, key resolution and guarantees including freshness, non-exportability, reservation, expiry and actual effect reporting. |
+| Staging binding | Versioned protected source/destination with scoped session, byte limit, provisional access, finalisation and invalidation guarantees. |
+| Contract definitions | Supported versions, operation/value schemas, profiles, limits and source-owned error catalogue. |
+
+The in-process binding constructor validates authorised caller-supplied key access and applicable reservations without provisioning durable keys or stores. Supplied ports are public contracts. Every potentially blocking port receives applicable execution controls. Their complete intended operation groups are:
+
+| Port operation | Input → successful output |
+|---|---|
+| Capabilities and key resolution | Expected namespace, key reference/version, purpose, scope and operation → supported capabilities and resolved authorised key access/status |
+| Temporary key generation/derivation | Profile, purpose, scope and compatible source material where required → scoped handle with use and lifetime constraints |
+| Reserve key usage | Actual key identity, operation and bounded nonce/use requirement → confirmed non-reusable reservation and permitted allocation |
+| Encapsulate/decapsulate | Authorised recipient key access, profile, context, encapsulation for decapsulation → encapsulation and derived handle / derived handle |
+| Wrap/unwrap | Authorised wrapping access, profile, expected context and data-key handle or wrapped material → authenticated wrapped material / recovered data-key handle |
+| Encrypt/decrypt | Authorised key access, profile, expected context, bounded content and applicable reservation → profile-defined protected content / authenticated plaintext; provisional stream output stays isolated |
+| Sign/verify | Authorised key access, profile, context and representation, signature for verification → signature / completed valid or invalid check |
+| Release temporary key | Scoped handle and authority → confirmed release |
+| Reconcile provider operation | Opaque operation reference and authority → confirmed, absent or unknown effect; no recovered secret or retry authorisation |
+| Staging begin/read/write | Scoped bounded input/output session, permitted offset/order and byte data where applicable → session reference, bounded bytes or provisional-write acknowledgement |
+| Staging finalise | Session and verified whole-message completion facts supplied by Cryptographic → confirmed completed staging reference and length; not consumer commitment |
+| Staging invalidate/reconcile | Session or operation reference and authority → confirmed invalidation/disposal or actual known/unknown cleanup state; never usable incomplete output |
+
+Every port returns its defined value or a bounded qualified failure. Negative cryptographic checks differ from operational failure. Provider failures report invalid input, unsupported capability, refused access, missing key, negative authentication, exhausted capacity, unavailable facility, cancellation, timeout, uncertain effect or fault. Staging failures report invalid input, refusal, capacity, unavailable facility, I/O or finalisation failure, cancellation, timeout or uncertain effect. Report actual effects and safe reconciliation references when applicable. Map these facts to the source catalogue below; contradictory or unmapped facts fail safely. Acknowledgements prove only their stated effect. Reconciliation is a supplied-facility operation under caller authority, not a library-owned service.
+
 ### Results and errors
 
-Every operation returns a typed outcome. Successful results contain only the defined output; validation reports structural compatibility or eligibility, not proof of cryptographic validity or access. Signature verification returns `valid` or `invalid` only after a completed check; a refusal, failure, cancellation, timeout or unavailable check returns `indeterminate` with the applicable failure. Failed ciphertext or key-envelope authentication returns no plaintext or usable handle. A failure includes a stable source code, category, message reference, retry hint and known outcome. Provider effect is separately qualified as confirmed, absent, unknown or not applicable; a timeout never proves rollback. When reconciliation is required, return a safe opaque provider operation reference where available; if unavailable, state that limitation and refuse unsafe reuse. No result implies consumer persistence, delivery, identity or authority. Invalid verification is a completed negative check with the VERIFICATION_FAILED source code; indeterminate verification carries the operational failure code, never a false invalid result.
+Every callable package operation returns a discriminated result with the supported contract version and exactly one of these variants:
 
-| Code | Meaning / category | Outcome and retry |
-|---|---|---|
-| INVALID_INPUT | Malformed or out-of-bounds input / invalid | Rejected; no |
-| UNSUPPORTED_PROFILE | Unsupported version, profile or mandatory mechanism / invalid | Rejected; no |
-| PROTECTION_REFUSED | Policy, scope or key-use constraints unsatisfied / forbidden | Rejected; no |
-| VERIFICATION_FAILED | Completed negative integrity or authenticity check / invalid | Failed; no |
-| RESOURCE_LIMIT | Capacity or key-use limit reached / throttled | Rejected; conditional |
-| PROVIDER_UNAVAILABLE | Required provider operation or entropy unavailable / unavailable | Rejected or failed as known; conditional |
-| CANCELLED | Operation cancelled / conflict | Cancelled; conditional |
-| TIMEOUT | Deadline exceeded / unavailable | Timed out; conditional on reconciliation |
-| PROVIDER_OUTCOME_UNKNOWN | Required provider effect cannot be established / unavailable | Uncertain; unknown |
-| INTERNAL_FAILURE | Unexpected runtime or cryptographic fault / internal | Failed or unknown as known; unknown |
+| Variant | Contents and meaning |
+|---|---|
+| Success | The operation-specific value. Verify returns valid; validation establishes eligibility or structural validity only. No error. |
+| Invalid verification | Verify only: completed negative signature check, VERIFICATION_FAILED and known failure facts. |
+| Failure | Primary source failure and bounded secondary failure facts if applicable; no usable operation output. Verify returns indeterminate, never a false invalid signature. |
 
-Message references use `cryptographic.<lowercase-code>` with underscores preserved, without parameters. Consumers use Error Normalisation for authorised public and diagnostic projections; no direct dependency or recursive reporting. Source results are for trusted callers only. Collapse sensitive failure distinctions at untrusted boundaries to prevent key-existence, decapsulation, authentication and padding oracles. Never include secret material, provider messages or arbitrary inputs in errors. Retry hints are advisory; the conditions in §2 apply.
+Failed content or key authentication returns failure, not partial success. Decapsulation follows the reviewed profile's rejection semantics without exposing secret-dependent distinctions. Each error fact contains the catalogue identity/revision, inputCode, stable code, category, messageKey, retry and actual canonical outcome. Optional safe opaque correlation/cause references require caller authority. Bound external effect records by the operation limits: identify the affected facility and operation, effect (confirmed, absent, unknown or not applicable) and available opaque reconciliation reference. Qualify unavailable references and refuse unsafe reuse. A timeout or cancellation never proves rollback. No result establishes consumer persistence, delivery, identity or authority.
+
+#### Source-owned error catalogue
+
+Conform to the [Error Normalisation information model](../error-normalisation/stateless-library-record.md#information-model) and its public contract. Cryptographic exports one immutable machine-readable catalogue with schemaVersion 1, source `cryptographic`, revision `1`. Each row defines inputCode, code, category, messageKey and retry. Both code and messageKey are `cryptographic.<lowercase-inputCode>`, preserving underscores. Optional severity, field and correction key are omitted initially. Use the canonical token and enum constraints; preserve stable meanings across revisions. Outcome belongs to the occurrence, not the catalogue. Consumers use this catalogue directly, without reconstructing definitions.
+
+| Input code | Category | Retry | Meaning and occurrence outcome |
+|---|---|---|---|
+| INVALID_INPUT | invalid | no | Malformed, contradictory or out-of-bounds representation, control or handle shape; rejected before work, failed if discovered during processing. |
+| UNSUPPORTED_PROFILE | invalid | no | Unsupported profile, format, contract version, operation or mandatory mechanism; rejected or failed as observed. |
+| PROTECTION_REFUSED | forbidden | no | Missing authority, policy/scope mismatch, disallowed profile or key use, revoked/expired/invalidated handle, incompatible custody guarantees or unsafe reservation; rejected or failed as observed. |
+| KEY_UNAVAILABLE | unavailable | conditional | Required authorised key/version cannot be resolved or accessed; rejected or failed as observed. |
+| VERIFICATION_FAILED | invalid | no | Completed negative cryptographic integrity or authenticity check; failed. |
+| RESOURCE_LIMIT | throttled | conditional | Exhausted capacity, rate, active handles, work, usage or reservation budget; rejected or failed as observed. |
+| PROVIDER_UNAVAILABLE | unavailable | conditional | Required provider, entropy, runtime facility or authorised operation unavailable; rejected or failed as observed. |
+| STAGING_FAILED | unavailable | conditional | Required staging or stream source cannot be opened, read, written or finalised; rejected or failed as observed. |
+| CLEANUP_UNCONFIRMED | unavailable | unknown | Required release, disposal or staging invalidation failed or cannot be confirmed; failed if known, uncertain if in doubt. |
+| CANCELLED | conflict | conditional | Cancellation accepted before terminal success; cancelled. |
+| TIMEOUT | unavailable | conditional | Deadline exceeded before terminal success; timed_out. |
+| PROVIDER_OUTCOME_UNKNOWN | unavailable | unknown | Required external effect, including reservation or staging, is in doubt independently of cancellation or deadline expiry; uncertain. |
+| INTERNAL_FAILURE | internal | unknown | Unmapped/contradictory provider result, unexpected runtime fault or internal invariant failure; failed if known, unknown otherwise. |
+
+Use the canonical Error Normalisation outcome tokens exactly. Preserve external effect certainty separately. Before work, rejected describes refusal; after work starts, failed requires known failure. Do not infer not_committed or committed from acknowledgements. Retain the first established terminal cause, with subsequent cleanup failures and uncertain effects as secondary facts. Required cleanup or finalisation failure alone prevents success; if no reliable cause is established, return INTERNAL_FAILURE with unknown outcome. An accepted cancellation or deadline remains the primary reason even if a later effect is uncertain.
+
+#### Complete error mapping
+
+The following abbreviations denote catalogue input codes, not additional codes: I = INVALID_INPUT; U = UNSUPPORTED_PROFILE; P = PROTECTION_REFUSED; K = KEY_UNAVAILABLE; V = VERIFICATION_FAILED; R = RESOURCE_LIMIT; A = PROVIDER_UNAVAILABLE; S = STAGING_FAILED; L = CLEANUP_UNCONFIRMED; C = CANCELLED; T = TIMEOUT; Q = PROVIDER_OUTCOME_UNKNOWN; F = INTERNAL_FAILURE.
+
+All callable operations can return I for malformed inputs, R for exhausted applicable budgets, F for unexpected faults; U applies to incompatible versions, P to applicable policy/authority refusal, C/T to cancellation/deadline-bound operations, Q to uncertain external effects and L to required cleanup not established. These common conditions apply only where the operation can encounter them. In addition:
+
+| Operation | Specific failure conditions |
+|---|---|
+| Discover profiles | U for unsupported contract version; a valid filter without matches succeeds with an empty list. |
+| Construct in-process binding | U for incompatible versions; P for insufficient custody/reservation guarantees; K for missing required authorised key access; A for unavailable facilities. |
+| Validate profile | U for unsupported mechanism/version; P for ineligible policy or incompatible guarantees; A for unavailable required capability evidence. |
+| Validate envelope | U for unsupported format/profile; I for malformed or incomplete structure; P for expected context mismatch. No V from structural inspection. |
+| Encrypt | K/A for unavailable key/provider; P for disallowed mode, unsafe reservation or custody; U for unsupported profile; R for exhausted usage; S for staging/source failure. |
+| Decrypt | K/A for unavailable recovery access; U for unsupported representation; P for disallowed recovery/context; V for negative key/content authentication; S for staging/source failure. |
+| Generate temporary data key | P for incompatible custody/purpose; U for unsupported generation; A for unavailable entropy/provider. |
+| Encapsulate | K/A for unavailable recipient/provider; P for disallowed key/purpose/custody; U for unsupported mechanism. |
+| Decapsulate | K/A for unavailable recipient private-key access; P for disallowed key/context/custody; U for unsupported mechanism; V only for a profile-permitted completed negative authentication check; implicit rejection remains opaque. |
+| Wrap | K/A for unavailable wrapping access; P for invalidated handle or forbidden key/custody use; U for unsupported wrapping; R for exhausted usage. |
+| Unwrap | K/A for unavailable wrapping access; P for forbidden scope/handle; U for unsupported wrapping; V for negative wrapped-key authentication. |
+| Release temporary handle | P for unauthorised or expired/invalidated handle; A for unavailable provider; L when required disposal fails or is uncertain. Repeated authorised release succeeds only if already confirmed by evidence. |
+| Sign | K/A for unavailable signing access; P for disallowed purpose/representation or unsafe use; U for unsupported signature profile. |
+| Verify | K/A for unavailable verification access; P for disallowed key/context; U for unsupported profile; I for malformed representation; V only for completed negative verification. Operational failure is indeterminate. |
+| Migrate | All applicable Decrypt and Encrypt conditions, including V for source authentication, S for staging/source failure and P for unauthorised destination or unsafe rewrap. Original remains unchanged. |
+
+Map supplied port facts deterministically: invalid input → I; unsupported capability → U; refusal → P; missing key → K; negative authentication → V; capacity → R; unavailable provider/entropy → A; staging/source availability or I/O failure → S; failed/unconfirmed required release or invalidation → L; cancellation/deadline → C/T; uncertain external effect → Q; contradictory/unmapped facts → F. Preserve the primary cause and secondary facts as above. Known policy/scope refusal takes P rather than K. Malformed or excessive declared input takes I; exhaustion of an otherwise valid operation's budget takes R. Ineligible policy takes P; unsupported implementation or version takes U. Unsafe reservation takes P, exhausted reservation R, unavailable facility A and uncertain reservation Q. An uncertain reservation is spent regardless of the result.
+
+No automatic retry. Conditional advice requires the caller to establish authority, capacity, reconciliation and fresh protection material where required. Consumers pass the exported catalogue and actual source facts to Error Normalisation for approved public and diagnostic projections. Cryptographic neither duplicates normalisation nor imports its runtime. Full results are trusted source data only; default projections are generic. Public details, diagnostic details and opaque references require separate appropriate approval. Collapse distinctions that could reveal key existence or create authentication, decapsulation or padding oracles. Never return raw exceptions, provider text, secrets, plaintext or arbitrary input in error facts.
 
 Not Applicable — HTTP endpoints, events, owned queries and record export: the library has no transport or owned records. Portable envelopes and signatures require compatible profiles and authorised key providers.
 
@@ -124,7 +200,7 @@ Use direct package exports without Nuxt, service initialisation or library-owned
 
 The library supplies a conforming in-process key-operation binding for authorised caller-supplied key access and locally generated temporary keys, without storing durable keys. Remote or non-exportable custody is supported through compatible provider operations where selected, without a mandatory remote KMS. A provider may perform only part of the workflow; the library selects and validates the complete compatible operation path without exposing protected key material or requiring consumer cryptographic composition. Never fall back to exportable keys or weaker protection. Provider calls obey authorised scope and deadlines; unavailable or uncertain operations fail safely. The library owns no provider provisioning or lifecycle. Assess environment support against the [cryptographic technology inventory](../../infrastructure/infrastructure/infrastructure-record.md#cryptographic-technology-and-implementation-candidates).
 
-The root `CONTRACT.md` and public definitions specify exact exports, supported runtimes, profiles, encodings, provider guarantees, limits, error mappings, interoperability and independent consumption examples. Declare applicable selected-mode infrastructure requirements under ADR-0012 DEP-01–08; supplied runtime, custody and staging facilities do not in themselves imply a named peer artefact. No dedicated infrastructure service, persistent settings, startup, readiness service or shutdown interface is required. No discovery, search, reporting or derived information contribution applies beyond package declarations. Compatible upgrades preserve supported calls and protected formats; unsupported or unsafe profiles require controlled migration.
+The root `CONTRACT.md` and public definitions specify exact exports, supported runtimes, profiles, encodings, provider/staging signatures and guarantees, limits, the exported source-owned catalogue, error mappings, interoperability and independent consumption examples. Declare applicable selected-mode infrastructure requirements under ADR-0012 DEP-01–08; supplied runtime, custody and staging facilities do not in themselves imply a named peer artefact. No dedicated infrastructure service, persistent settings, startup, readiness service or shutdown interface is required. No discovery, search, reporting or derived information contribution applies beyond package declarations. Compatible upgrades preserve supported calls and protected formats; unsupported or unsafe profiles require controlled migration.
 
 No unresolved conceptual scope or named artefact relationship remains within this specification. Exact reviewed interoperable formats, dependency versions, provider implementations and supported limits meeting the stated floor belong to implementation and acceptance. Unsupported mandatory protection blocks the affected operation.
 
@@ -136,7 +212,8 @@ Not Applicable — presentation and navigation: no user interface or rendering. 
 
 | Gate | Observable outcome |
 |---|---|
-| G2 | All §3 operations, typed values, outcome/error semantics and initial applicable lattice-based profiles are implemented; canonical definitions, provider contracts, security limits, threat assessment and self-contained public contract agree. |
+| G2 | All §3 operations, binding construction, typed values, result variants, provider/staging ports, source-owned catalogue and initial applicable lattice-based profiles are implemented; canonical definitions, security limits, threat assessment and self-contained public contract agree. |
+| G3 | Validate the exported catalogue against the designated Error Normalisation schema and compatible public contract. Resolve every code without reconstructed mappings, duplicate/unknown definitions or invalid tokens. Exercise every applicable package and supplied-port success/failure condition, canonical occurrence outcomes, secondary/uncertain effects, retry advice, default and authorised disclosure, and safe fallback; no raw provider exception or exploitable error oracle. |
 | G3 | Independently consume every public operation from the contract alone. Establish known-answer and independent interoperability evidence for each supported profile, encoding and provider mode, including applicable ML-KEM/ML-DSA and hybrid profiles. Verify profile discovery and eligibility, structural validation, signature result distinctions, context/key substitution, tampering, malformed data and downgrade refusal. |
 | G3 | For symmetric, recipient and permitted direct-key protection, encrypt bytes and streams through the high-level operation and decrypt in a new invocation/process using only the persisted complete envelope, independently authorised recovery access and expected context. Verify every required recipient path, fresh-key generation, matching key roles/versions, independent constituent generate/encapsulate/decapsulate/wrap/unwrap/release operations, missing or altered recovery material, incompatible custody, and refusal of unauthorised, weaker or incomplete recovery paths. No original temporary handle, consumer cryptographic orchestration or raw key exposure is permitted. |
 | G3 | Establish nonce and key-use safety across concurrency, retry, cancellation and restart; verify temporary-handle isolation, expiry and release, non-exportability where required, and absence of secret disclosure or exploitable failure oracles within the assessed threat model. Establish side-channel, entropy, dependency-integrity and abuse-resistance evidence under the Security Standard. Verify complete stream authentication and rejection of missing, duplicated, reordered, extra or corrupt frames; no publication on failure. |

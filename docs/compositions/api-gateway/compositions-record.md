@@ -6,6 +6,8 @@
 
 Expose selected, versioned public HTTP APIs of a composed application through a consistent, secure external boundary. Consumers may be browser applications, trusted machine clients or approved external integrations. Do not require internal capability calls to traverse a network gateway. Begin with the host's ordinary route composition and existing ingress, not a new microservice. The governing catalogue's API routing/exposure candidate does not establish an independently reusable runtime.
 
+**Procedural enforcement is a principal purpose of the API Gateway composition pattern.** Required procedures cannot be bypassed through direct API invocation. The gateway composes the authorised execution path through the applicable policy, Workflow and source-operation public contracts, exposing only routes that preserve required procedural conditions. Where no procedure is required, authorised execution proceeds directly; where one is required, the composition coordinates its completion and passes verifiable completion evidence to the responsible operation owner. That owner must independently validate the applicable conditions before committing the operation, including through direct typed or HTTP invocation. The gateway neither owns policy or procedural state nor replaces IAM or source-owner enforcement. Missing or invalid required evidence prevents execution; internal calls need not traverse the gateway. Apply [ADR-0018](../../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md) and the [Capability Standard §9](../../standards/capability-standard.md#9-policy-ownership-commercial-scope-and-digital-governance-adr-0017adr-0018).
+
 ## Classification alternatives
 
 | Form | Appropriate when | Decision |
@@ -55,6 +57,6 @@ Essential per exposed operation: host route/ingress, source public contract and 
 
 ## Conceptual acceptance and approved decision
 
-Verify duplicate route/version rejection, public-only registration, headless internal consumption without a gateway, correct tenant and caller binding, denied/degraded paths, input limits, safe errors, source idempotency and unknown outcomes, route withdrawal, redacted diagnostics, no private imports, and absence of cyclic dependencies. Test through a representative composed host; no tests or builds were executed here.
+Verify duplicate route/version rejection, public-only registration, headless internal consumption without a gateway, correct tenant and caller binding, denied/degraded paths, input limits, safe errors, source idempotency and unknown outcomes, route withdrawal, redacted diagnostics, no private imports, and absence of cyclic dependencies. Demonstrate direct authorised API execution when no procedure applies, policy-driven execution when required, and refusal of bypass through exposed routes or direct source calls, including absent, stale or replayed completion evidence. Test through a representative composed host; no tests or builds were executed here.
 
 **API-01 is owner-approved: retain the optional application composition.** A technical service or independent package requires additional evidence and separate approval. Any future consolidation into Application Composition requires a reviewed reuse decision. CLS-11 and API-01 are conceptually resolved.

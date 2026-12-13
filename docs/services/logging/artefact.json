@@ -186,14 +186,6 @@
       "scope": "Logging error handling"
     },
     {
-      "id": "help",
-      "interface": "contextual-help",
-      "optional": true,
-      "rationale": "Consume composed Help presentation for Logging-owned contextual references; no Logging help engine.",
-      "scope": "Optional contextual help presentation",
-      "absenceMode": "Omit unavailable help affordances; Logging screens and operations remain usable."
-    },
-    {
       "id": "identity",
       "interface": "standing-query",
       "optional": false,
@@ -267,13 +259,13 @@
       "target": "audit",
       "type": "interface-consumption",
       "interface": "evidence-intake",
-      "rationale": "Declared public provider contract under the applicability and absence rules in Section 5."
+      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
     },
     {
       "target": "authentication",
       "type": "interface-consumption",
       "interface": "authentication-assertion",
-      "rationale": "Declared public provider contract under the applicability and absence rules in Section 5."
+      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
     },
     {
       "target": "authorisation",
@@ -285,7 +277,7 @@
       "target": "clock",
       "type": "interface-consumption",
       "interface": "current-time",
-      "rationale": "Declared public provider contract under the applicability and absence rules in Section 5."
+      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
     },
     {
       "target": "clock",
@@ -308,7 +300,7 @@
     {
       "target": "configuration",
       "type": "interface-consumption",
-      "rationale": "Declared public provider contract under the applicability and absence rules in Section 5."
+      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
     },
     {
       "target": "cryptographic",
@@ -322,21 +314,20 @@
     },
     {
       "target": "help",
-      "type": "interface-consumption",
-      "interface": "contextual-help",
-      "rationale": "Logging contributes native resources and consumes Help's public presentation boundary when enabled."
+      "type": "information-exchange",
+      "rationale": "Logging contributes native help resources and neutral context keys through public declarations and generic UI markers; the host independently composes Help presentation. No Logging-to-Help contract or runtime dependency."
     },
     {
       "target": "identity",
       "type": "interface-consumption",
       "interface": "standing-query",
-      "rationale": "Declared public provider contract under the applicability and absence rules in Section 5."
+      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
     },
     {
       "target": "legal-compliance",
       "type": "interface-consumption",
       "interface": "qualified-constraint",
-      "rationale": "Declared public provider contract under the applicability and absence rules in Section 5."
+      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
     },
     {
       "target": "message-queue",
@@ -347,12 +338,12 @@
       "target": "observability",
       "type": "interface-consumption",
       "interface": "signal-intake",
-      "rationale": "Declared public provider contract under the applicability and absence rules in Section 5."
+      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
     },
     {
       "target": "privacy",
       "type": "interface-consumption",
-      "rationale": "Declared public provider contract under the applicability and absence rules in Section 5."
+      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
     },
     {
       "target": "reporting",
@@ -362,7 +353,7 @@
     {
       "target": "scheduler",
       "type": "interface-consumption",
-      "rationale": "Declared public provider contract under the applicability and absence rules in Section 5."
+      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
     },
     {
       "target": "search",
@@ -373,19 +364,19 @@
       "target": "theme-manager",
       "type": "interface-consumption",
       "interface": "effective-theme",
-      "rationale": "Declared public provider contract under the applicability and absence rules in Section 5."
+      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
     },
     {
       "target": "ui",
       "type": "interface-consumption",
       "interface": "component-library",
-      "rationale": "Declared public provider contract under the applicability and absence rules in Section 5."
+      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
     },
     {
       "target": "workflow",
       "type": "interface-consumption",
       "interface": "approval-outcome",
-      "rationale": "Declared public provider contract under the applicability and absence rules in Section 5."
+      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
     }
   ],
   "governingDecisions": [

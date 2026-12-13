@@ -85,7 +85,7 @@ Cryptographic design MUST use contemporary, reviewed mechanisms and provider and
 
 Key ownership, rotation, revocation and recovery requirements MUST be explicit where application-managed cryptographic keys exist.
 
-Apply the cryptographic resilience policy in [ADR-0020](../decisions/ADR-0020-cryptographic-agility-and-long-term-security.md). Use [Cryptographic](../libraries/cryptographic/stateless-library-record.md) for reusable application-level protection; infrastructure protocol protection remains provider-owned.
+Apply the cryptographic resilience policy in [ADR-0020](../decisions/ADR-0020-cryptographic-agility-and-long-term-security.md). Use the designated reusable application-level protection contract under that decision; infrastructure protocol protection remains provider-owned.
 
 - Owners MUST inventory cryptographic uses, key ownership, data lifetimes, protocol/dependency versions, provider constraints and migration deadlines. Version algorithm identifiers and key envelopes; document controlled rotation, revocation, re-encryption, historical verification and compromise recovery.
 - Prefer maintained platform/provider primitives and standardised protocols. Adopt ML-KEM (FIPS 203) and ML-DSA (FIPS 204) for applicable new application-level long-lived confidentiality and signatures from initial release. Assess SLH-DSA (FIPS 205) and reviewed hybrid profiles according to risk and interoperability; existing systems require risk-prioritised migration. Use reviewed authenticated encryption, safe nonce management, appropriate hash/KDF profiles and OS-backed CSPRNG. No custom algorithms or handshakes, silent downgrade or indefinite legacy exceptions.
@@ -100,15 +100,15 @@ Security-relevant events MUST be auditable at a level proportionate to risk with
 
 Authentication events, authorisation-policy changes, privileged actions and security-control changes SHOULD produce structured audit records. For operational compositions, declare and verify required coverage: successful and failed authentication; session establishment and termination (including detected expiry/revocation); significant access denials; and risk-selected privileged actions, protected access and state changes.
 
-Record the observed outcome, source, actor (or explicitly identified unknown or anonymous status), safe session/resource references, time and applicable assurance. Never invent events or identities retrospectively. The originating artefact's evidence capture guarantee and risk policy determine whether absent required Audit evidence causes refusal, a hold or an approved durable pending/reconciliation path.
+Record the observed outcome, source, actor (or explicitly identified unknown or anonymous status), safe session/resource references, time and applicable assurance. Never invent events or identities retrospectively. The originating artefact's evidence capture guarantee and risk policy determine whether absent required accountable evidence causes refusal, a hold or an approved durable pending/reconciliation path.
 
 The source artefact owns versioned diagnostic and accountable event definitions, facts, emission and applicable outbox. The host owns only its own lifecycle, request and application-specific events, provider bindings and scope/policy decisions.
 
-Connect producers to Logging and Audit through public contracts with trusted producer context. Approved system/background producers need not have a signed-in human. Never infer tenancy or identity from untrusted data or manufacture human assurance. Use authorised installation/system scope or explicitly identified unknown actor status where supported.
+Connect producers to the designated diagnostic and accountable evidence owners through public contracts with trusted producer context. Approved system/background producers need not have a signed-in human. Never infer tenancy or identity from untrusted data or manufacture human assurance. Use authorised installation/system scope or explicitly identified unknown actor status where supported.
 
 Use bounded, minimised opaque correlation and causation references. Do not share private stores, credentials, bearer tokens or unrestricted session identifiers. Authorise each query independently.
 
-Logging owns diagnostics and delivery; Audit owns accountable evidence, integrity and coverage; Observability owns metrics and traces. Logging intake or transport acknowledgement proves neither Audit custody nor domain success. Error Normalisation projects safe errors, not evidence. Routine Logging failure does not reverse committed business operations or recursively log itself. Preserve mandatory Audit guarantees.
+Keep diagnostic delivery, accountable evidence custody, metrics/traces and safe error projection distinct under the [Information architecture](../architecture/information.md#ownership-and-common-models) and [Persistence](../architecture/persistence.md#error-normalisation-logging-audit-and-reporting). Diagnostic intake or transport acknowledgement proves neither evidence custody nor domain success. Routine diagnostic failure does not reverse committed business operations or recursively emit diagnostics. Preserve mandatory evidence guarantees.
 
 Acceptance verifies actual source operations and failure paths, not just synthetic diagnostic or evidence intake, with authorised historical queries and applicable correlation, time provenance, persistence/restart and isolation. Declare coverage limits, missing producer integrations and retention; absence of records is not proof that no event occurred. Avoid indiscriminate user tracking; security and privacy obligations govern selection, retention and disclosure.
 
@@ -187,14 +187,14 @@ Each owner MUST document every server-side store it uses in its public contract 
 1. Browsers must not access server-side data stores directly. Pre-signed object URLs are the only exception: they MUST be issued after server-side authorisation, scoped to one object and one operation, and expire within 15 minutes.
 2. Every tenant-owned record, document, node, index entry and object key MUST carry its tenant identifier and owning group identifier. Genuinely installation-scoped records carry their actual installation ownership and access scope under the Installation Architecture, not invented tenant or group IDs.
 3. Every tenant-scoped query MUST be filtered by the tenant resolved on the server for the request. Installation-scoped queries MUST enforce their explicit installation access scope. Apply filters in owner data-access code; callers cannot bypass them.
-4. If a store cannot evaluate platform policy, narrow the query to visible scopes obtained from Authorisation. The query MUST enforce those scopes. Each result MUST be checked for `high` or `critical` permissions.
+4. If a store cannot evaluate platform policy, narrow the query to visible scopes obtained from the designated access-decision authority. The query MUST enforce those scopes. Each result MUST be checked for `high` or `critical` permissions.
 5. On PostgreSQL, tables with tenant- or group-isolated rows SHOULD use row-level security:
    - policies read the tenant and scopes from transaction-local settings set with `SET LOCAL` (or `set_config(..., true)`), never session-level settings that a pooled connection could carry to another request;
    - runtime roles MUST NOT own the tables and MUST NOT have `BYPASSRLS`;
    - row-level security is containment only and never replaces application authorisation.
 6. Graph traversals MUST be bounded in depth and MUST NOT cross a tenant boundary. A relationship between nodes of different tenants is refused on write.
 7. Search and vector indexes MUST constrain candidate selection, ranking, facets, suggestions and counts to the currently authorised tenant, item, field and scope, not by post-filtering global top-N. Apply [Search architecture](../architecture/search.md#retrieval-and-security), including approximate-index and shared-statistics leakage/recall controls, current revocation and fail-closed behaviour.
-8. Caches MUST key entries by tenant and by every input that affects the result, including the caller's scopes where results differ by caller. Authorisation decisions MUST NOT be cached beyond the consistency bound Authorisation's contract allows.
+8. Caches MUST key entries by tenant and by every input that affects the result, including the caller's scopes where results differ by caller. Authorisation decisions MUST NOT be cached beyond the consistency bound the access-decision contract allows.
 9. Isolation tests MUST show, for each store, that one tenant cannot read or infer another tenant's data.
 
 ### 16.4 Encryption and secrets
@@ -206,8 +206,8 @@ Each owner MUST document every server-side store it uses in its public contract 
 ### 16.5 Integrity and events
 
 1. Writes that other artefacts must learn about MUST record their event in a transactional outbox atomically with the authoritative write. Select a store that supports this guarantee. Any alternative to the transactional outbox requirement needs a separately accepted architectural decision that preserves the same guarantee. A transport acknowledgement is not proof of commitment.
-2. Derived copies MUST be idempotent under redelivery and tolerate out-of-order events, using a version or timestamp from the system of record.
-3. Event and diagnostic records carry opaque identifiers, bounded correlation references and the minimum approved non-personal structured facts needed for the documented contract (such as event type, revision, time, category and outcome). Never include personal details, secrets or query text containing them in these records. Treat linkable opaque identifiers as personal data wherever applicable; minimise, protect and retain them accordingly. Apply the stricter IAM lifecycle-event payload rule in ADR-0005 §2.10. Preserve the separate Audit evidence and diagnostic responsibilities in §9.
+2. Derived copies MUST be idempotent under redelivery and tolerate out-of-order events, using a source-defined revision or other ordering mechanism with documented comparison semantics. A timestamp alone is insufficient unless the source guarantees the required ordering.
+3. Event and diagnostic records carry opaque identifiers, bounded correlation references and the minimum approved non-personal structured facts needed for the documented contract (such as event type, revision, time, category and outcome). Never include personal details, secrets or query text containing them in these records. Treat linkable opaque identifiers as personal data wherever applicable; minimise, protect and retain them accordingly. Apply the stricter IAM lifecycle-event payload rule in ADR-0005 §2.10. Preserve the separate accountable evidence and diagnostic responsibilities in §9.
 
 ### 16.6 Privacy lifecycle
 
@@ -224,7 +224,7 @@ Each owner's threat model and control register MUST reference this standard and 
 
 Tenant parentage, application/platform administration, an organisational role, creation, payment and subscription rights MUST NOT silently confer access to another tenant's resources. Every authorised cross-tenant administrative action requires explicit scope, risk-appropriate assurance, expiry/revocation and attributable records. Routine platform operator access must not act as permanent unrestricted 'god-user' customer access; privileged bootstrap and break-glass procedures remain separate and protected.
 
-Every active tenant requires at least one verified, active human digital governance owner. Refuse ordinary last-owner removal. Exceptional loss triggers restricted, independently reviewed recovery, not an arbitrary new owner. Contested recovery requires evidence of legitimate authority, anti-fraud assessment, appropriate step-up and independent approval, notifications and Audit evidence.
+Every active tenant requires at least one verified, active human digital governance owner. Refuse ordinary last-owner removal. Exceptional loss triggers restricted, independently reviewed recovery, not an arbitrary new owner. Contested recovery requires evidence of legitimate authority, anti-fraud assessment, appropriate step-up and independent approval, notifications and accountable evidence.
 
 Preserve actor and policy-version provenance. Prevent an administrator weakening an ownership-transfer rule and exploiting it immediately. Domain-owned portable exports remain subject to privacy, security, legal holds and scope. Apply [ADR-0017](../decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md).
 

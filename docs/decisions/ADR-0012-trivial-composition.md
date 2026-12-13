@@ -30,7 +30,7 @@ The host supplies only its own shared services (§2), connections, secrets, conf
 
 ### 2. The same shapes everywhere
 
-Every capability asks for the shared needs in the same structural shapes, written here and copied verbatim into each contract. There is no shared runtime package: TypeScript's structural typing makes one provider fit every capability, and repository ownership does not couple to another ([ADR-0008](ADR-0008-independent-layer-delivery.md)).
+Each capability uses the applicable shared structural shapes below and includes their required details in its self-contained contract. The shared shapes are governed here; consumer contracts must remain consistent with them. There is no shared runtime package: TypeScript's structural typing makes one provider fit every capability, and repository ownership does not couple to another ([ADR-0008](ADR-0008-independent-layer-delivery.md)).
 
 | Need | Shape |
 |---|---|
@@ -64,8 +64,8 @@ The [Composition Standard](../standards/composition-standard.md#declarative-arte
 Each capability ships, in its own package:
 
 - for capabilities that own PostgreSQL-persisted state, an implementation of their own stores, used when given a pool (stateless capabilities do not need a database);
-- fakes of every port for tests, refused outside test configuration (ADR-0002, decision 2);
-- a recording mail sender and caller resolver for tests and demonstrations.
+- explicitly isolated test substitutes for the applicable ports, refused outside test configuration under DEP-05; reuse suitable fixtures rather than inventing unused ports;
+- recording mail or caller fixtures only where those ports are required by the artefact's tests or demonstrations.
 
 Where capabilities belong together, one package wires them once and returns the shared shapes. `iam-integration` is the composition package for the IAM suite: given a pool and a mail sender, it returns `resolveCaller`, `decide` and `tasks`, ready for any capability, IAM or not.
 
@@ -143,4 +143,4 @@ The following requirements apply to all applicable artefacts; they do not create
 
 Headless means no mandatory GUI, not no mandatory data layer. Independent reuse means independent composition through a contract, not operation without its prerequisites. Apply [ADR-0022](ADR-0022-cohesive-domain-architecture-and-shared-information.md): do not make necessary functional or infrastructure dependencies optional or reproduce another owner's functionality merely to demonstrate independence. Stateless libraries and genuinely stateless capabilities need not acquire artificial persistence. Optional external sinks and deployment tools remain optional unless a selected operating mode requires them.
 
-Apply [ADR-0002](ADR-0002-composition-supplied-persistence-and-capability-owned-schemas.md) for persistence. The explicit development/test fallback allowance in ADR-0002 is restricted to isolated fixture work; it is not a conforming operational mode or real-provider acceptance. A missing Logging store must not cause another owner's already committed transaction to be undone; report diagnostic failure independently.
+Apply [ADR-0002](ADR-0002-composition-supplied-persistence-and-capability-owned-schemas.md) for persistence. Isolated fixtures are governed by DEP-05 and do not constitute operational or real-provider acceptance. A missing Logging store must not cause another owner's already committed transaction to be undone; report diagnostic failure independently.

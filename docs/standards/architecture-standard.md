@@ -1,19 +1,23 @@
 # Architecture Standard
 
-> **Summary:** capabilities own defined responsibilities and publish contracts; Nuxt Layers and framework-independent packages may implement them. Applications compose capabilities without access to private implementation. Dependencies run one way, security stays on the server, and the default is a modular monolith. See the [Capability Standard](capability-standard.md).
+> **Summary:** Artefacts own defined responsibilities and publish contracts. Applications compose them with their declared prerequisites, without access to private implementation. Dependencies remain acyclic, security stays on the server, and the default is a modular monolith.
 
 **Status:** Normative. This standard defines the rules that apply across the platform. Detailed operating models are in [architecture](../architecture/); mandatory specialist requirements remain with the applicable standards and accepted ADRs.
 
 ## 1. The model
 
+The six software artefact types are defined in [Artefact definition](../artefact-definition.md#conceptual-profile). The following roles and implementation forms are not an alternative classification.
+
 | Part | Does |
 |---|---|
 | **Capabilities** | Own bounded responsibilities, state and rules through published contracts; implementation and deployment are separate decisions (ADR-0001). Responsibility classification follows the [Capability Standard](capability-standard.md#classification) |
-| **Nuxt Layers and presentation** | Integrate capability services into Nuxt, with optional separable screens where applicable (ADR-0009); presentation contributions own no domain state |
+| **Nuxt Layers** | Integrate public artefact contracts into Nuxt; optional screens remain separable from headless functionality (ADR-0009) |
+| **Presentation artefacts** | Own reusable presentation behaviour and applicable presentation-specific state, not another artefact's domain data (ADR-0019) |
+| **Technical services and adapters** | Own bounded technical processing or integration, exposed through public contracts (ADR-0019) |
 | **Framework-independent capabilities** | Implement public business or platform contracts without requiring Nuxt; may expose a Nuxt adapter (ADR-0001, ADR-0012) |
-| **Stateless libraries** | Provide reusable stateless functionality such as `rich-text` without owning a capability (ADR-0011) |
-| **Infrastructure integration libraries** | Framework-independent packages for shared external-system integration, such as `temporal-gateway`; not Nuxt capability cores or business capabilities; optional co-maintained Nuxt presentation is permitted under ADR-0009 ([ADR-0015](../decisions/ADR-0015-infrastructure-integration-libraries.md)) |
-| **Suites** | Capabilities designed together, such as the IAM suite, wired once by their integration package ([ADR-0005](../decisions/ADR-0005-iam-suite.md), [ADR-0012](../decisions/ADR-0012-trivial-composition.md)) |
+| **Stateless libraries** | Provide reusable stateless functionality without owning a capability (ADR-0011) |
+| **Infrastructure integration libraries** | Framework-independent packages for shared external-system integration; not Nuxt capability cores or business capabilities; optional co-maintained Nuxt presentation is permitted under ADR-0009 ([ADR-0015](../decisions/ADR-0015-infrastructure-integration-libraries.md)) |
+| **Suites** | Related capabilities wired once through a dedicated composition contract ([ADR-0005](../decisions/ADR-0005-iam-suite.md), [ADR-0012](../decisions/ADR-0012-trivial-composition.md)) |
 | **Applications** | Composition roots: select the latest accepted development revisions, pass connections, secrets, configuration and application decisions, set routes and branding, and deploy. Domain behaviour never defaults to the application |
 
 ## 2. Invariants
@@ -23,12 +27,12 @@ Apply [ADR-0022](../decisions/ADR-0022-cohesive-domain-architecture-and-shared-i
 1. A capability is defined by its bounded responsibility and public contract, not by its framework, repository or deployment. Stateless libraries and infrastructure integration libraries remain distinct (ADR-0001, ADR-0011, ADR-0015).
 2. Capabilities interact only through declared public contracts, ports and events, never another capability's private code, storage or schema. Approved read-only data interfaces are public contracts under ADR-0022.
 3. Dependencies form a directed acyclic graph, counting both public-contract dependencies and direct Nuxt extension edges. If two capabilities seem to need each other, move the shared contract to a boundary, use an event or port, or redraw the boundary (ADR-0016).
-4. A dependency targets a capability's contract, not how it is built or deployed: a capability needing access decisions asks for the shared `decide` shape, and the deciding capability learns nothing of its internals.
+4. A dependency targets a published contract, not the provider's private implementation or deployment. Apply the applicable shared port shapes in ADR-0012.
 5. Prefer contract-based composition to inheritance. A layer MAY deliberately specialise a published extension surface or use Nuxt `extends` for documented configuration/presentation/composition reuse under [ADR-0016](../decisions/ADR-0016-controlled-layer-specialisation-and-composition.md). This never grants access to private capability internals or transfers domain ownership. The host still composes capability ports within ADR-0012's budget.
-6. Authentication, Identity and Authorisation are separate capabilities, even where one package wires them together. A person may belong to any number of groups, and access can express ownership by a person or group, roles and permissions, and resource-specific rules.
+6. Keep distinct security responsibilities and authoritative information boundaries separate even when composed together. Apply the [Identity and Access Standard](identity-and-access-standard.md) for the specific identity, membership and access model.
 7. Access is decided on the server. Client-side checks are for the experience only.
 8. Every persistent resource needing isolation has explicit ownership and access rules.
-9. Functional and infrastructure dependencies required by an artefact's responsibilities are mandatory for the selected mode; their implementation is replaceable through conforming ports within the accepted compatibility boundary. Do not introduce artificial fallback modes or substitute implementations to avoid prerequisites. Capabilities depend on their own stores, not a hosting vendor's API. Apply [ADR-0012 DEP-01–08](../decisions/ADR-0012-trivial-composition.md#mandatory-dependencies-and-provider-neutrality-29-november-2026); independent reuse never implies dependency-free operation. PostgreSQL is the preferred relational database; row-level security may add protection but never replaces application authorisation.
+9. Functional and infrastructure dependencies required by an artefact's responsibilities are mandatory for the selected mode; their implementation is replaceable through conforming ports within the accepted compatibility boundary. Do not introduce artificial fallback modes or substitute implementations to avoid prerequisites. Capabilities depend on their own stores, not a hosting vendor's API. Apply [ADR-0012 DEP-01–08](../decisions/ADR-0012-trivial-composition.md#mandatory-dependencies-and-provider-neutrality-29-november-2026); independent reuse never implies dependency-free operation. Apply [Persistence](../architecture/persistence.md) for approved storage technologies and isolation controls; datastore controls never replace application authorisation.
 10. Security, privacy, accessibility and internationalisation are designed in from the start, never added late.
 11. A capability declares what it provides and requires, with optional dependencies marked and behaviour without them documented. Apply the [Artefact Definition](../artefact-definition.md#implementation-profiles) and [Capability Standard §4](capability-standard.md#4-manifest-and-discoverability) for actual public declarations and manifest compatibility. Deliberate Nuxt extension edges are separately declared and tested under ADR-0016. Failures are documented codes; internal exceptions never cross a boundary.
 
@@ -42,9 +46,9 @@ The default is a modular monolith: capability separation is logical and contract
 
 ## 4. Routes and presentation
 
-A capability's HTTP API and protocol endpoints sit under its own namespace, and the host may switch the API off. An artefact's optional reusable presentation pages can be moved or switched off; product-specific and cross-artefact application pages belong to the application, which may separate public pages from administration, for example on different hosts. Presentation ownership and the core's implementation classification are independent under ADR-0009; the host retains route placement and authorised composition.
+An artefact's HTTP APIs and protocol endpoints use its documented namespace or required protocol location. The host may disable optional endpoints; endpoints required by an enabled operating mode remain mandatory. An artefact's optional reusable presentation pages can be moved or switched off; product-specific and cross-artefact application pages belong to the application, which may separate public pages from administration, for example on different hosts. Presentation ownership and the core's implementation classification are independent under ADR-0009; the host retains route placement and authorised composition.
 
-Presentation meets WCAG 2.2 AA as a minimum, supports internationalisation even where one locale is enabled, uses semantic HTML and Theme Manager's vocabulary, and provides Schema.org structured data from authoritative data where public. People's preferences may change colour, type, density and layout, never below the accessibility baseline (see the [presentation, internationalisation and accessibility baseline](presentation-standard.md)).
+Apply the [Presentation Standard](presentation-standard.md) for the mandatory WCAG 2.2 AA baseline, internationalisation, semantic HTML, the designated presentation vocabulary, applicable structured data and accessible user preferences.
 
 ## 5. Security and privacy
 

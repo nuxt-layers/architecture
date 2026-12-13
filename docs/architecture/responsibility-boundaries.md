@@ -62,6 +62,10 @@ Identify the authoritative owner for each entity, book, fact and period. Control
 
 FAC-12: Workflow permits no independent emergency bypass of mandatory approvals. The canonical Order, Attendance, Training and Accounting conceptual specifications must reflect these boundaries; this is not an implementation claim.
 
+## Native interrogation and cross-domain reporting
+
+Source owners retain authorised native interrogation, export, query semantics and disclosure decisions under the Capability Standard. Reporting owns derived analytical reports, report templates, reconciliation across sources, scheduling and distribution. Native interrogation does not require Reporting. Reporting consumes only approved source contracts; it does not acquire authoritative source data or duplicate native operational queries.
+
 ## Architectural relationships
 
 - [party](../capabilities/party/capability-record.md): Owns scoped counterparty references, not digital identity or legal attestations.

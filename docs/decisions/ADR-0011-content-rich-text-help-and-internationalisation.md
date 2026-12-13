@@ -55,11 +55,11 @@ Text a person reads is data, never code.
 
 ### 7. Capabilities may depend on stateless libraries
 
-A capability may depend on a `nuxt-layers` library that holds no state, no ports and no screens, such as `rich-text`, as it depends on `zod`. Capabilities MAY require another capability's published contract through a one-way dependency (ADR-0001 and ADR-0016), but MUST NOT import its private implementation, storage or schema. Using a stateless library is a package dependency, not ownership of another capability's rules.
+A capability may depend on a `nuxt-layers` library that holds no state, no ports and no screens, such as `rich-text`, as it depends on `zod`. Capabilities MAY require another capability's published contract through a one-way dependency (ADR-0001 and ADR-0016), but MUST NOT import its private implementation or depend on its private storage or schema. Published data interfaces are governed by ADR-0022. Using a stateless library is a package dependency, not ownership of another capability's rules.
 
 ### 8. Help content belongs to its source
 
-Each artefact owns the accuracy, meaning, context identifiers, translations and release compatibility of its native user help. The host owns help about its own application. Help owns reusable resource discovery, validation, contextual resolution, browsing and presentation, not the source's subject matter. Search owns reusable free-text discovery under [ADR-0022](ADR-0022-cohesive-domain-architecture-and-shared-information.md); Help requires the Search query provider for that operating mode. A source must remain usable without Help.
+Each artefact owns the accuracy, meaning, context identifiers, translations and release compatibility of its native user help. The host owns help about its own application. Help owns reusable resource discovery, validation, contextual resolution, browsing and presentation, not the source's subject matter. Search owns reusable free-text discovery under [ADR-0022](ADR-0022-cohesive-domain-architecture-and-shared-information.md); Help requires the Search query provider for that operating mode. A native resource contribution does not by itself require Help. Declare any actual Help dependency for the selected feature under ADR-0012.
 
 Publisher remains the owner of independently managed publications, including optional supplementary help that needs an editorial lifecycle. Native help does not require Publisher. Help must respect Publisher's publication, revision and access decisions when that provider is enabled.
 

@@ -4,7 +4,7 @@
 
 ## Purpose and ownership
 
-A host explicitly selects reusable capabilities, services, libraries, adapters and optional presentation to form an application or suite. The host owns assembly, routes, branding, navigation, trusted context, deployment choices and authorised feature selection. Source owners retain authoritative state, policy decisions, transactions and outboxes. Prefer a modular monolith, provider-neutral public ports and independently usable headless cores.
+A host explicitly selects reusable capabilities, services, libraries, adapters and optional presentation to form an application or suite. The host owns assembly, routes, branding, navigation, trusted context, deployment choices and authorised feature selection. Source owners retain authoritative state, policy decisions, transactions and outboxes. Prefer a modular monolith, provider-neutral public ports and independently consumable headless cores with their declared prerequisites.
 
 ## Composition contract and lifecycle
 
@@ -23,6 +23,10 @@ The host selects artefacts once. [Discovery](discovery.md) derives the inventory
 Apply the [Composition Standard](../standards/composition-standard.md#acceptance), including independent public-contract consumption, complete integration accounting under ADR-0012, scoped access, partial failures and headless operation.
 
 <a id="approved-and-proposed-reciprocal-assembly-requirements"></a>
+
+## Reference presentation evidence
+
+For adaptive presentation, use the accepted Configuration interface as the reference. For operational workspaces, use the accepted Logging interface as the primary reference, supported by Configuration, Clock and Message Queue. Apply the general Presentation Standard and the [shared UI presentation patterns](../presentation/ui/presentation-record.md#shared-visual-language-owner-approved-6-december-2026). Inspect actual accepted presentation rather than isolated shared controls. These references are visual acceptance guidance, not runtime dependencies, fixed templates or grounds to reopen unrelated screens solely for conformity.
 
 ## Page Builder
 
@@ -54,7 +58,13 @@ ORG-01–ORG-08 establish the approved organisation boundaries. Host composition
 
 ## Help
 
-Apply the current [Help conceptual design](../presentation/help/presentation-record.md) and ADR-0011. Sources own native help, translations and stable context identifiers; Publisher owns optional independently managed supplementary publications. The host composes Help's global top-right toolbar button and applicable contextual access points with the trusted site, caller, installed release, locale and active context. Help owns discovery, resolution and presentation; the source does not acquire a reverse dependency merely by contributing resources. The host retains routes, branding and enablement. No Help viewer, mapping registry or access-decision logic belongs to the host or source artefact.
+Apply ADR-0011, ADR-0022, the [Information](information.md) and [Search](search.md) models, and the [Help conceptual design](../presentation/help/presentation-record.md) subject to those governing requirements. The host composes Help's global top-right toolbar button and applicable contextual access points with the trusted site, caller, installed release, locale and active context. The host retains routes, branding and enablement. No Help viewer, mapping registry or access-decision logic belongs to the host or source artefact.
+
+The full-text help feature requires Search's public query contract; contextual lookup, exact topic retrieval and browsing need not. Help may maintain a durable compiled corpus with indexed topic/context mappings, without becoming an editorial authority. The compiler and published corpus projection initialise independently of Search query readiness. Search registers and ingests the approved corpus before enabling free-text retrieval; it must not call a Help operation requiring Search during registration or retrieval. Declare actual dependencies and preserve the acyclic contract boundary. These integration requirements remain binding until incorporated into the affected conceptual specifications; retain this model's cross-artefact boundary.
+
+Native help and routine message resolution do not require each other. Compose interface message resources through the designated i18n integration; it assembles approved catalogues and formats messages. Localisation owns translation workflows, not routine catalogue assembly. UI supplies generic slots and lifecycle markers; Help owns its own messages. Compile and cache static messages for rendering; persist runtime catalogues only where lifecycle or operational requirements justify it, not to query a database for each label. No mandatory Help or Localisation service is introduced merely to assemble messages.
+
+Logging may contribute native help and context identifiers without invoking Help. Help may emit diagnostic facts through the approved diagnostic contract without requiring Logging delivery for ordinary Help operations. A required access decision or accountable evidence receipt remains mandatory where policy requires it. Preserve these integration boundaries during the affected artefact design reconciliations.
 
 <a id="reciprocal-conceptual-note--organisation-console-22-november-2026"></a>
 

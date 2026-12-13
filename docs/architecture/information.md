@@ -1,111 +1,225 @@
 # Information architecture
 
-**Summary:** Each fact has one authoritative owner. Other artefacts use common public definitions to exchange information without taking over the source's responsibilities.
+**Summary:** Every piece of authoritative information has one owner. Artefacts can share information by agreeing on what it means, how it is exchanged and how it may be used, without taking over each other's responsibilities.
 
 Apply ADR-0022, [Persistence](persistence.md) and the Security and Privacy Standards.
 
 ## Ownership and common models
 
-The source owner defines the meaning, validation, approval, access, correction, retention and withdrawal of its information. A derived copy remains attributable to its source and may be rebuilt or erased without changing source authority.
+The artefact that owns a piece of information is responsible for its accuracy and meaning. It decides how the information is validated, approved, accessed, corrected, retained and withdrawn.
 
-Use a common logical model when several artefacts exchange the same type of information. Do not force unrelated business entities into one record type or physical schema. The designated owner defines the public schema and meaning; [Responsibility boundaries](responsibility-boundaries.md#shared-information-and-consumption-authorities) identifies approved authorities.
+Other artefacts may keep copies of that information for their own authorised purposes, such as searching or reporting. These are derived copies, not alternative sources of truth. It must be possible to identify their source, rebuild them or erase them without changing the original information or its ownership.
 
-| Information | Common meaning |
+When several artefacts need to exchange the same kind of information, they must use a common definition. This allows them to understand each other without having to store their information in the same way.
+
+The designated owner defines the meaning and structure of the information exchanged. [Responsibility boundaries](responsibility-boundaries.md#shared-information-and-consumption-authorities) identifies the approved owners.
+
+The following table describes the information that artefacts need to understand in common. It does not prescribe database tables or particular field names.
+
+| Information | What the shared definition needs to convey |
 |---|---|
-| Native guidance and interface messages | Source namespace, stable topic/context or message key, release, locale, revision, safe content, access intent and typed message parameters |
-| Discovery projections | Source/resource identity, revision, permitted fields, access, language, provenance and lifecycle |
-| Metadata | Vocabulary version, term identity, attribution and scope |
-| Events | Origin, event identity, committed revision, type, correlation and approved facts |
-| Assets | Stable reference, ownership, media type, classification and scope |
-| Errors | Source code and category, message key, safe disclosure and outcome certainty |
-| Diagnostics, evidence and telemetry | Distinct diagnostic, accountable evidence, metric and trace models |
-| Caller and access | Trusted principal, executing service, scope, delegation, assurance, decision and validity |
-| Time | Instant, local date, zone, effective interval and temporal provenance |
-| Policy and procedure | Applicable revisions, scope, facts, conditions, completion and validity, distinct from authority and execution |
-| Operation results, paging and quantities | Operation identity and certainty, bounded continuation and completeness, explicit units and precision |
+| Native guidance and interface messages | Which artefact supplies the resource, its stable topic, context or message key, release, language and locale, revision, safe content and intended access. Messages also define the types of any parameters they accept. |
+| Information supplied for discovery | The source and resource identifiers, revision, fields permitted for discovery, access restrictions, language, origin and rules for updating or withdrawing the information. |
+| Metadata | The vocabulary and its version, the identity of the term used, its attribution and the scope in which it applies. |
+| Events | Which artefact issued the event, its identity and type, the committed source revision, its relationship to the originating activity and the approved facts being communicated. |
+| Assets | A stable reference, ownership, media type, classification and scope. |
+| Errors | The originating artefact's error code and category, message key, what may safely be disclosed and whether the operation's outcome is known. |
+| Diagnostics, evidence and telemetry | Technical diagnostic records, accountable evidence of activity, measurements and traces of execution. These serve different purposes and must remain distinct. |
+| Caller and access | The trusted identity making a request, the service performing the work, applicable scope, any delegated authority, identity assurance, the access decision and its validity. |
+| Time | The instant, local date, time zone, applicable period and the origin of the time information, as appropriate. |
+| Policy and procedure | The relevant rule and procedure revisions, scope, facts, conditions, completion and validity. These do not themselves confer authority or establish that the business operation has taken place. |
+| Operation results, paging and quantities | The identity and certainty of an operation's result, how to obtain further results in bounded batches, whether the results are complete, and explicit units and precision for quantities. |
 
-The owner's public contract specifies actual field types, cardinality, validation and limits. No universal data package, business schema or CRUD service is required.
+The owner's public contract defines the precise fields, their types, how many values are permitted, validation rules and limits. Common definitions must not become a universal data package, a shared business database schema or a central service for creating, reading, updating and deleting records.
 
 ## Shared interoperability semantics (FAC-06, FAC-11)
 
-These principles govern the meaning of exchanged information. The applicable public interface shapes in ADR-0012 take precedence.
+Artefacts must agree not only on the structure of the information they exchange, but also on what it means and how it should be interpreted. The applicable public interface definitions in ADR-0012 take precedence.
 
-- **Authority and identity:** distinguish initiating actor, executing service, delegation, current assurance and recency. Use opaque, scoped owner-issued references with the relevant type, revision and disclosure constraints. Real-world parties, digital principals and personal profile references are not interchangeable. Never trust client-supplied authority.
-- **Money and quantities:** use exact decimal values, currency or unit, precision, scale and rounding rule/version. Do not infer conversion, financial recognition or entitlement from a quantity or payment status.
-- **Time:** distinguish an instant, local date, zone, effective interval, observation time and recording time. Use documented interval boundaries and handle ambiguous or non-existent local times through the designated temporal contract.
-- **Commands and results:** use stable operation and idempotency references, expected revisions and request digests where consequential. Distinguish accepted, rejected, pending, committed, partial and unknown outcomes. Reconcile the original operation before repeating an uncertain effect.
-- **Events:** retain originating identity, type/version, scope, source revision, effective and recorded time, correlation, causation and minimal evidence. Apply the atomic outbox rules in the Security Standard. Transport custody and consumer effect are separate outcomes.
-- **Errors:** identify the originating artefact and safe code, category, message and outcome certainty. Error projection is advisory; it does not decide a retry, rollback or business result.
-- **Provenance:** retain source authority, validity, observation, completeness, effective policy, purpose and audience. Qualify stale or unknown facts; apply disclosure independently. A reference transfers neither authority nor rights.
+### Identity and authority
 
-### FAC-06 — Consumption evidence
+Distinguish the person or service that initiates an operation from the service that carries it out. Retain any delegated authority, the level of identity assurance established and how recently it was established.
 
-The resource owner measures and corrects usage. The entitlement authority defines allowances; the charging authority assesses charges; the analytical authority reports derived results. Their approved allocations are in [Responsibility boundaries](responsibility-boundaries.md#shared-information-and-consumption-authorities).
+Use identifiers issued by the responsible owner. Treat them as opaque: their meaning must not be inferred from their format. Include the relevant type, scope, revision and disclosure restrictions when exchanging references.
 
-A measurement records its source, stable resource and measurement identities, metric definition/version, exact quantity and unit. Distinguish counters, deltas, durations and snapshots. Define conversion, rounding and reset rules.
+A reference to a real-world person or organisation, a digital identity and a personal profile are not interchangeable. Never accept an assertion of authority from an untrusted client as proof of permission.
 
-Record the effective period (normally start-inclusive and end-exclusive), relevant zone, observation and recording times, tenant, beneficiary or allocation reference and authorised purpose. Qualify evidence, coverage and provisional, confirmed or unknown status. Corrections identify the exact earlier revision.
+### Money and quantities
 
-A consumer records its receipt of the evidence revision separately from its business outcome. It handles duplicates, late arrival, resets, missing coverage and corrections. A measurement is not a reservation or charge. Resource owners control applicable capacity; stale allowance evidence cannot authorise allocation.
+Represent money and measured quantities exactly using decimal values, with an explicit currency or unit. Define the precision, number of decimal places and applicable rounding rule and version.
 
-Do not turn missing usage into zero or retain unnecessary personal activity details. Acceptance must establish that duplicates cannot charge twice, corrections preserve history, incompatible units are refused and tenant isolation holds. No central meter or duplicate ledger is required.
+A quantity does not establish how it should be converted, charged or recognised in the accounts. Nor does payment status establish entitlement. These decisions remain with their responsible owners.
 
-### Cross-owner exchange semantics
+### Time
 
-The producer's evidence is not the consumer's decision. A planned assignment does not establish attendance; a payment receipt does not determine accounting recognition; a procedural approval does not commit the business operation.
+Distinguish a particular instant from a local calendar date and its time zone. Also distinguish when a fact applies, when it was observed and when it was recorded.
 
-The consumer establishes its own outcome through its authorised rules. Preserve the exact source revision and limitations. Do not infer membership, contractual assent, award, publication authority, access or automatic revocation from evidence alone.
+Define whether the start and end of a time interval are included. Use the designated time contract to interpret ambiguous or non-existent local times, such as those arising when the clocks change.
 
-Applicable duties, rights, restrictions and legal holds are applied by each responsible owner. Report actual completed, blocked, partial or unknown results. Validate contract compatibility and behaviour at the applicable acceptance gates.
+### Commands and their results
 
-## Canonical public contracts
+Give each operation a stable reference. Where repeating an operation could have consequences, use an idempotency reference so that a repeated request cannot accidentally perform the same action twice. Record the expected revision and a digest of the request where these are needed to establish what was requested.
 
-For recurring information and public interfaces, identify one authority for the definition. Agree meaning, invariants, validation, compatibility and failure behaviour before implementation.
+Distinguish between a request being accepted, rejected or pending, and an operation being committed, partially completed or having an unknown outcome.
 
-Publish versioned machine-readable definitions where applicable: schemas for serialisable data, public types and signatures for callable interfaces, and protocol definitions for external exchanges. Use the appropriate format rather than imposing one schema language on all behaviour.
+If the outcome of an operation is uncertain, establish what happened to the original operation before repeating an action that could have a further effect.
 
-Derive types, runtime validation, documentation and fixtures reproducibly where supported. Otherwise verify equivalence. Retain a self-contained human-readable public contract and independent exports.
+### Events
 
-Declare supported versions and semantic constraints. Passing a type or schema check does not establish behavioural compatibility. Use positive, negative, compatibility and failure cases across independent consumers and providers. Prevent incompatible handwritten copies.
+An event identifies its originating artefact, its type and version, applicable scope and source revision. Record when the event took effect, when it was recorded, which activity it belongs to, what caused it and the minimum evidence needed by its recipients.
 
-A focused public contract package is permitted when justified. Keep definitions independent of private state and provider SDKs; avoid importing implementation solely for types. Apply ADR-0008 and ADR-0016 to versions and dependencies. No universal runtime package or registry is required.
+When a change must be communicated reliably to other artefacts, apply the Security Standard's transactional outbox rules. The source records the event and the corresponding change together so that the event is not lost if delivery is interrupted.
+
+Distinguish confirmation that a message has been accepted for delivery from confirmation that the receiving artefact has acted on it. Neither should be mistaken for the other's outcome.
+
+### Errors
+
+An error identifies the artefact that produced it and provides a safe error code, category, message and indication of whether the operation's outcome is known.
+
+A common error representation helps callers interpret the error. It does not decide whether an operation should be retried or reversed, or whether the underlying business operation succeeded.
+
+### Origin, validity and disclosure
+
+Information must retain enough detail to establish where it came from, which authority supplied it, when it was observed, whether it is still valid and how complete it is. Retain the applicable policy revision, purpose and intended audience.
+
+Identify stale or unknown information as such. A recipient must apply the relevant disclosure restrictions rather than assume that receiving a reference also conveys permission or authority.
+
+<a id="fac-06--consumption-evidence"></a>
+
+### FAC-06 — Measuring and accounting for resource use
+
+The owner of a resource measures its use and is responsible for correcting those measurements. The entitlement owner defines allowances, the charging owner assesses charges and the reporting owner produces analytical results. Their approved responsibilities are set out in [Responsibility boundaries](responsibility-boundaries.md#shared-information-and-consumption-authorities).
+
+A measurement must identify the resource, its source and the measurement itself. It must state what is being measured, the version of that definition, the exact quantity and its unit.
+
+Different kinds of measurement must not be confused. A counter records a running total, a delta records a change, a duration records elapsed time and a snapshot records a value at a particular point. Define how measurements are converted and rounded, and how resets are recognised.
+
+Record the period to which the measurement applies, normally including its start and excluding its end. Include the relevant time zone, observation and recording times, tenant, beneficiary or allocation reference, and authorised purpose.
+
+Identify the supporting evidence, the extent of the measurement's coverage and whether it is provisional, confirmed or unknown. A correction must identify the exact earlier revision being corrected.
+
+A recipient records whether it has received a particular revision of the measurement, separately from any business decision based on it. It must handle duplicate measurements, late arrivals, counter resets, gaps in coverage and corrections.
+
+Recording usage neither reserves capacity nor establishes a charge. The resource owner controls any applicable capacity restrictions. An outdated allowance must not be used to authorise a new allocation.
+
+Missing measurements must not be treated as zero usage. Avoid retaining unnecessary details of an individual's activity.
+
+Acceptance must demonstrate that repeated delivery cannot cause a duplicate charge, that corrections preserve the history of earlier measurements, that incompatible units are rejected and that tenant boundaries are respected.
+
+There is no need for a central metering service or a duplicate usage ledger.
+
+<a id="cross-owner-exchange-semantics"></a>
+
+### Using information supplied by another owner
+
+Information provided by one artefact may inform another artefact's decision, but it does not make that decision on its behalf.
+
+For example, a planned assignment does not prove that a person attended. Evidence of a payment does not determine how it is recognised in the accounts. Approval of a procedure does not mean that the approved business operation has been carried out.
+
+Each recipient applies its own authorised rules and preserves the source revision and any limitations on the information received. Evidence alone must not be treated as proof of membership, contractual agreement, an award, permission to publish, access rights or automatic revocation.
+
+Each owner applies relevant legal duties, rights, restrictions and legal holds to the information and operations for which it is responsible. Report whether the action has completed, is blocked, is partially complete or has an unknown outcome.
+
+Verify that the artefacts interpret exchanged information consistently, and that their public contracts work together, at the applicable acceptance gates.
+
+<a id="canonical-public-contracts"></a>
+
+## Common public contract definitions
+
+When several artefacts use the same information or public interface, there must be one authoritative definition. Agree what the contract means, the conditions that must always hold, what constitutes valid input, how versions remain compatible and what happens when an operation fails before implementing it.
+
+Publish a versioned, machine-readable definition where applicable. Use schemas for data that can be serialised, public types and function signatures for callable interfaces, and protocol definitions for external communication. Choose a suitable form for the contract rather than requiring every contract to use the same schema language.
+
+Where the format supports it, generate types, runtime validation, documentation and verification fixtures from the authoritative definition in a repeatable way. Where generation is not possible, verify that the separate representations agree.
+
+Retain a self-contained public contract that a person can read, together with public exports that consumers can use independently.
+
+Declare the versions supported and the rules governing their meaning. Two implementations are not necessarily compatible simply because their types or schemas match. Demonstrate correct behaviour between independent providers and consumers, including valid requests, invalid requests, version compatibility and failure cases.
+
+Prevent separately maintained copies of the same definition from becoming incompatible.
+
+A small public contract package may be used where it offers a clear benefit. Its definitions must not depend on a provider's private state or software development kit. Avoid importing an implementation merely to obtain its types. Apply ADR-0008 and ADR-0016 to version selection and dependencies.
+
+A universal shared runtime package or service registry is not required.
 
 ## Resource contributions and activation
 
-Select resources from exact package releases or approved protected providers. Apply ADR-0011 and the [Composition Standard](../standards/composition-standard.md#public-resource-contributions). Source files remain with their owners, including native help and message catalogues. The host contributes its own resources under the same convention.
+Artefacts may provide resources for use elsewhere in the application, such as their own user help and interface messages. The source artefact retains ownership of these files. The host may contribute its own resources in the same way.
 
-The consumer validates schema, identity, provenance, language, access and compatibility. Reconcile additions, changes and removals by stable identity and revision. Validate a complete generation before activation; a failed or partial generation must not replace a valid one.
+Select resources from the exact package releases in use or from approved providers that protect access to them. Follow ADR-0011 and the [Composition Standard](../standards/composition-standard.md#public-resource-contributions).
 
-Match each representation to its applicable application release. Rollback must not revive current suppression, withdrawals or revoked rights. Keep protected resources outside public distributions, browser bundles and public caches.
+The artefact that consumes the resources validates their structure, identity, origin, language, access restrictions and compatibility. Use stable identifiers and revisions to recognise what has been added, changed or removed.
 
-Use derived persistence when justified; it does not transfer editorial authority. Cache read-mostly resources where useful rather than querying a store for each static label. Independent publications and translation workflows retain their owners. Apply [Application composition](application-composition.md#declarative-contributions-and-activation) for the dependency boundary.
+Prepare and validate the complete set of resources for the selected release before making it available. A failed or incomplete replacement must not displace a valid set.
 
-## Published information exchange
+Keep each compiled or stored representation associated with the application release to which it belongs. Returning to an earlier release must not restore access that has since been revoked or resources that have since been suppressed or withdrawn.
 
-Use public typed calls by default, with HTTP, approved database reads or asynchronous transport where appropriate. Apply [Persistence](persistence.md#published-database-read-interfaces) for database access.
+Protected resources must not be included in public distributions, browser bundles or public caches.
 
-Declare the owner, version, schema, allowed fields, purpose, scope, rights, snapshot and change semantics, withdrawal, readiness and failure behaviour. A connection or declaration is not a permission.
+A consumer may compile or store its own representation of the resources where the need is justified. This does not give it editorial authority over the originals. For resources that change infrequently, use caching where beneficial rather than querying a store for every static label.
 
-Mutable sources provide bounded consistent snapshots and committed change positions where incremental maintenance is required. Publish required changes using the source's transactional outbox under Security Standard §16.5. Reconcile release resources at deployment rather than inventing per-file events.
+Independently managed publications and translation workflows remain with their designated owners. Apply [Application composition](application-composition.md#declarative-contributions-and-activation) to determine whether the arrangement creates a dependency between artefacts.
 
-Consumers own their checkpoints, retries, duplicate handling and recovery. No host-specific domain mapping or global ingestion service is required.
+<a id="published-information-exchange"></a>
 
-## Shared discovery and derived retrieval
+## Exchanging information through public contracts
 
-Source owners retain authoritative queries, operational filtering, disclosure and detail/action decisions. The designated shared discovery owner under ADR-0022 defines the public projection and retrieval contract.
+By default, artefacts exchange information through public typed interfaces. HTTP, approved read-only database interfaces and asynchronous message delivery may also be used where appropriate. Database access must follow [Persistence](persistence.md#published-database-read-interfaces).
 
-A selected mode requiring reusable free-text discovery must consume that contract. Exact retrieval, contextual lookup and browsing may operate independently. Do not duplicate common retrieval to avoid a dependency.
+A published information contract must explain:
 
-Publish only approved minimal projections: source identity and revision, searchable fields and attributes, language, access, rights and lifecycle rules. Prefer efficient bounded bulk exchange and justified derived indexes over per-query fan-out. Do not automatically include specialist diagnostics, evidence or other private records in general discovery.
+- who owns the information, the contract version and the structure of the data;
+- which fields may be supplied, for what purpose and within which scope;
+- the applicable access and usage rights;
+- how a recipient obtains a consistent snapshot and learns about later changes or withdrawals;
+- how readiness is established and what happens if the interface fails.
 
-Apply Security Standard §16.3 before candidate selection and disclosure. Recheck source detail and action permissions. State freshness, completeness, provenance and uncertainty; unavailable coverage is not a confirmed empty result. The responsible specification defines ranking, ingestion and performance requirements.
+Access to a connection or knowledge of a public declaration does not itself confer permission to read or disclose information.
 
-## Cross-owner information lifecycle
+Where information changes over time and a recipient needs to keep its own copy up to date, the source must provide consistent snapshots in bounded batches. It must also identify the point up to which changes have been committed, so that the recipient can continue from that point without losing updates.
 
-The source publishes applicable creation, correction, supersession, restriction, withdrawal and erasure facts. Consumers reconcile their representations within documented bounds, preserving provenance and revision.
+Publish required changes through the source owner's transactional outbox in accordance with Security Standard §16.5. For resources distributed as part of a release, reconcile the resources when the application is deployed rather than generating an unnecessary event for every file.
 
-A reference is not permission to delete another owner's record. Each owner applies retention, legal holds and erasure obligations to its own custody. Track incomplete and uncertain actions where required. Transport delivery is not completion. Reapply current access and lifecycle obligations on restore.
+Each recipient is responsible for recording its progress, retrying failed work, handling repeated deliveries and recovering after interruption. The host must not implement owner-specific domain mappings. A central ingestion service is not required.
+
+<a id="shared-discovery-and-derived-retrieval"></a>
+
+## Shared search and discovery
+
+Source artefacts retain responsibility for authoritative queries, operational filtering and deciding which information may be disclosed. They also decide whether a caller may retrieve the full details of a record or perform an action on it.
+
+The designated shared discovery owner under ADR-0022 provides the reusable discovery contract. It defines how source artefacts supply approved information for searching and how consumers request and receive search results.
+
+An artefact that requires reusable free-text search in its selected operating mode must use this public contract. Finding an exact known record, resolving a contextual reference or browsing a source's own information may work independently. Do not build another general-purpose search implementation merely to avoid a dependency.
+
+A source supplies only the information approved for discovery. This is a projection: a deliberately limited representation of the source information. It includes the source identity and revision, searchable fields and attributes, language, access restrictions, rights and the rules for handling changes and withdrawal.
+
+Prefer transferring information in bounded batches and maintaining derived search indexes where justified, rather than querying every source each time someone searches. Do not automatically make specialist diagnostic records, accountable evidence or other private records available for general discovery.
+
+Apply Security Standard §16.3 before selecting search candidates or disclosing results. When a caller opens the source record or requests an action, recheck the appropriate permissions through its responsible owner.
+
+Explain how current and complete the results are, where they came from and any uncertainty. An unavailable source does not mean that the source contains no matching information.
+
+The designated owner's specification defines how information is ingested, how results are ranked and what performance is required.
+
+<a id="cross-owner-information-lifecycle"></a>
+
+## Keeping shared information up to date
+
+An owner publishes applicable changes when information is created, corrected, superseded, restricted, withdrawn or erased. Recipients must update their own copies within documented time limits, preserving the source, revision and history required by their responsibilities.
+
+A reference to another owner's record is not permission to delete that record. Each owner applies retention requirements, legal holds and erasure obligations to the information it holds.
+
+Where required, track actions that have not completed or whose outcome remains uncertain. Delivery of an instruction does not prove that the recipient has carried it out.
+
+After a restore, reapply current access restrictions and information lifecycle obligations before using restored information.
 
 ## Acceptance
 
-Demonstrate independent providers and consumers using compatible public definitions and approved source information. Verify selected resource activation, current access, corrections, withdrawal, erasure, failure and recovery. Measure ingestion cost, resource use and latency against justified targets. Use the applicable acceptance gates; a conceptual model is not an implemented schema.
+Demonstrate that independent providers and consumers can exchange approved information through compatible public definitions and interpret it consistently.
+
+Verify that selected resources are activated correctly, that current access restrictions are enforced and that corrections, withdrawal and erasure are handled correctly. Demonstrate safe behaviour when operations fail and when services or information are recovered.
+
+Measure the cost of receiving and processing information, resource consumption and response times against justified targets.
+
+Apply the relevant acceptance gates. Approval of the information architecture does not establish that a particular schema or implementation is complete.

@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "job",
   "name": "Job",
-  "description": "Owns versioned position definitions, duties, grades, skills and qualification requirements, not vacancies or engagements.",
+  "description": "Owns versioned organisational position definitions, including employed, voluntary, elected, appointed and unpaid positions; not vacancies, appointments or engagements.",
   "kind": "capability",
   "subtype": "service",
   "classification": "domain",

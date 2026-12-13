@@ -200,6 +200,10 @@ Forms should use semantic native controls where appropriate, accessible validati
 
 **Status: Time & Attendance TA-01–TA-06 owner-approved conceptually on 23 November 2026; draft PR #143. This does not approve a published employment interface or implementation.** Employment remains authoritative for engagement, contractual/expected hours, leave and dated employer approval context. Time & Attendance independently owns actual clock and declared evidence, timesheet approval/correction and versioned actual-time statements, including eligible non-employed contexts. Employment must never infer actual work from contractual hours or rosters. This proposed contract does not amend approved EMP-03. See [the proposed source-of-truth and input/output contract](../time-attendance/capability-record.md). Existing approved decisions remain authoritative.
 
+## Organisational position and appointment boundary
+
+Employment owns employment-specific appointments, engagements, assignments and actual occupancy. Job provides versioned organisational position definitions for employed and non-employed contexts; Employment consumes only those applicable to its own engagement lifecycle. A non-employment appointment, legal representation or reporting relationship does not become an Employment record solely because a position exists. Apply the [organisational responsibility allocations](../../architecture/responsibility-boundaries.md#organisational-positions-appointments-and-reporting-relationships).
+
 ## FAC-D01–04 — Approved party, payroll, roster and establishment allocation
 
 [Party](../party/capability-record.md) supplies legal-party and representation references; Employment retains engagement and actual occupancy. [Payroll](../payroll/capability-record.md) owns pay runs and returns qualified input/adjustment/filing/disbursement receipts; Employment supplies approved effective pay basis, terms and leave, not pay calculations. [Workforce Scheduling](../workforce-scheduling/capability-record.md) owns planned roster/shift decisions; Employment supplies current engagement, contracted pattern, approved leave and capacity evidence, not actual worked time.

@@ -103,6 +103,11 @@
       "target": "authentication",
       "type": "interface-consumption",
       "rationale": "Verified session and assurance."
+    },
+    {
+      "target": "job",
+      "type": "information-exchange",
+      "rationale": "Source-owned organisational position definitions; no appointment authority."
     }
   ],
   "governingDecisions": [
@@ -113,7 +118,12 @@
     "ADR-0018",
     "ADR-0022"
   ],
-  "unresolvedRelationships": [],
+  "unresolvedRelationships": [
+    {
+      "description": "Native cross-domain non-employment appointment and reporting lifecycle",
+      "reason": "Use designated domain or external authorities; refuse unsupported native operations pending demonstrated need and separate architectural approval."
+    }
+  ],
   "aliases": [
     "company-console"
   ]

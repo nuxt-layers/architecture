@@ -79,7 +79,7 @@ The compiler and engine own their private processing and use public contracts on
 
 No Help-owned authoritative article database, business records, publishing workflow, durable mapping commands, outbox, scheduled work, generic import/export, consent store or independent provider lifecycle is required. Help owns derived and transient information; its model and cleanup still apply. Printing and links are permitted article presentation, not unrestricted data export. Source owners retain authoritative correction, retention, preservation and erasure. Optional provider change notices are not a mandatory event or scheduler dependency.
 
-There is no outstanding choice of core framework or mandatory hosted provider. Tool selection and exact implemented signatures belong to implementation. The reciprocal optional Help–Logging presentation/diagnostic relationship requires the independent binding and invocation order in [Composition](composition.md#dependency-direction-and-cycle-prevention); it must not create an actual cycle. The design does not authorise a new Logging dependency or a change to its accepted scope.
+There is no outstanding choice of core framework or mandatory hosted provider. Tool selection and exact implemented signatures belong to implementation. Logging's help contribution is information exchange, not a reverse dependency on Help. Help's optional diagnostic submission uses the independent binding and invocation order in [Composition](composition.md#dependency-direction-and-cycle-prevention); the design does not authorise a recursive call or a change to Logging's accepted scope.
 
 ## 2. Functional design and lifecycle
 

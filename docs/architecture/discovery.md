@@ -28,7 +28,7 @@ Restrict authenticated diagnostics to redacted scoped metadata. Generate and has
 
 Derive a checked composition plan from the inventory. Include selected instances/releases, public contract versions and entry points, required and optional bindings, enabled features, scoped resource references, contribution IDs and lifecycle order. Record unresolved requirements and optional absence explicitly. Do not publish secrets, protected resource contents or per-user decisions.
 
-The plan drives reusable assembly; actual readiness and runtime authorisation remain distinct. Domain and provider behaviour belongs to the owners. Resource contribution and host assembly create no reverse dependency by themselves. Validate actual contract and extension dependencies under ADR-0016.
+The plan drives reusable assembly; actual readiness and runtime authorisation remain distinct. Discover versioned source and resource contributions under [Information architecture](information.md) and [Search architecture](search.md). Register declared, authorised read interfaces and stage resource availability separately from dependent query readiness. Domain and provider behaviour belongs to the owners. Resource contribution and host assembly create no reverse dependency by themselves. Validate actual contract and extension dependencies under ADR-0016.
 
 ## Acceptance
 

@@ -6,7 +6,7 @@
 
 ## Purpose, decisions and authority
 
-Persistence is the practice of retaining and recovering capability-owned information securely and reliably. It **does not** own data, schemas, policies, credentials, events, user permissions, global queries, migrations, operations or screens. Do not introduce a `PersistenceService`, shared business tables, cross-schema SQL, global CRUD API, central migration runner or mandatory ORM.
+Persistence is the practice of retaining and recovering capability-owned information securely and reliably. It **does not** own data, schemas, policies, credentials, events, user permissions, global queries, migrations, operations or screens. Do not introduce a `PersistenceService`, shared business tables, private cross-schema SQL, global CRUD API, central migration runner or mandatory ORM.
 
 | Approved decision | Result |
 |---|---|
@@ -15,7 +15,18 @@ Persistence is the practice of retaining and recovering capability-owned informa
 | **PERS-03 — documentation** | Persistence is documented under `docs/architecture/`, not in the software artefact catalogue. |
 | **Supplementary safeguards** | Tenant isolation, server-side authorisation, least privilege, fail-closed absent resources, recoverable migrations, verified restores, source authority, provider-neutral ports and capability-owned durable outboxes. |
 
-Each piece of information has **one authoritative owner and system of record**; caches, indexes and replicas are derived, rebuildable, scope-filtered and subject to retention, revocation, legal holds and erasure. Where PostgreSQL is used, give each owner its own schema and migrations, restricted roles and relevant row-level security; no direct cross-owner schema access or shared foreign keys. Other stores must preserve equivalent isolation and ownership.
+Each piece of information has **one authoritative owner and system of record**; caches, indexes and replicas are derived, rebuildable, scope-filtered and subject to retention, revocation, legal holds and erasure. Where PostgreSQL is used, give each owner its own schema and migrations, restricted roles and relevant row-level security; no private cross-owner schema access or shared foreign keys. Explicitly published read-only database interfaces are permitted under ADR-0022 and the rules below. Other stores must preserve equivalent isolation and ownership.
+
+## Published database read interfaces
+
+Under [ADR-0022](../decisions/ADR-0022-cohesive-domain-architecture-and-shared-information.md), owners may publish versioned, read-only SQL interfaces when co-location and bulk access provide material benefits. A published view or equivalent bounded read function is a public contract, not a private schema entitlement. Direct typed service calls remain the default for domain operations. No owner may require an unnecessary HTTP hop solely to preserve encapsulation.
+
+- The source owner defines and maintains the projection, schema/version, allowed columns, scope, purpose, access and disclosure semantics, limits, snapshot/change/withdrawal contract and compatibility in its public `CONTRACT.md`. Its own migrations manage the interface and permissions; consumers do not manage source tables.
+- The host explicitly approves the consumer and supplies a separately scoped, least-privilege server-side read binding. Grant access only to named published interfaces, not underlying private tables, arbitrary SQL, write operations, schema creation or elevated roles. Review view/function ownership, execution rights, RLS, search paths, grants and security-barrier behaviour against the selected PostgreSQL version. A view does not by itself prove isolation.
+- Enforce current source disclosure and IAM scope before records leave the interface, including item/field restrictions, region, purpose and tenant/group isolation. Separate service-ingestion authority from end-user query authority. Neither a connection nor a projection grants permission to disclose results. Unknown authority fails closed. Do not trust client-supplied scope or unrestricted session settings.
+- Declare co-location and provider/version requirements where applicable. A compatible typed or remote alternative may be supplied when justified, but no mandatory duplicate provider or distributed mode is required. No cross-owner foreign keys, direct writes, shared transactions, private joins or distributed transaction protocol.
+- Restrict resource use, concurrency, timeouts and paging. Provide consistent bounded snapshots and a committed change position or equivalent documented reconciliation mechanism. Maintain source-owned outboxes for mutable facts other artefacts must learn about. Consumers own derived data, checkpoints and recovery.
+- Verify positive and negative access, private-table and write denial, tenant/field isolation, revocation, compatibility, concurrent snapshot/change handling, failure and workload isolation before use. Record the interface and derived storage in the applicable threat model and storage register. Preserve installation independence.
 
 ## Distributed public input and output contracts
 
@@ -25,7 +36,7 @@ Each piece of information has **one authoritative owner and system of record**; 
 |---|---|---|---|
 | **Stateful capability** | Documented provider connection/pool; authenticated caller/tenant/assurance and access decision; validated domain commands, idempotency and expected version; effective legal/policy/retention constraints | Authorised records and results, committed domain events in the originating capability's outbox, schema/migration and backup requirements, evidence of actions within the authorised scope | The responsible artefact determines the business result and access. Invalid permission, wrong tenant, missing/unsafe store or unresolved hold fails closed. Commit may be confirmed, rejected or **unknown**, never guessed |
 | **Host / Infrastructure** | Owner's schema/provider/region requirements, version compatibility, backup/recovery objectives and authorised operator commands | Validated scoped provider and connections; desired/applied readiness, schema compatibility, region, pool health, backup/restore verification, failure and recovery status | Host owns provider lifecycle, **not** other capabilities' records or migration meaning. Resource readiness does not prove transaction success |
-| **Approved consumers** | Source-authorised, versioned read models/events and deletion/invalidation; applicable permission and disclosure context | Derived results, delivery state or evidence under their own contracts | No access to private tables, object buckets or unscoped raw records. Derived data never becomes authoritative |
+| **Approved consumers** | Source-authorised, versioned read models/events or published SQL read interfaces and deletion/invalidation; applicable permission and disclosure context | Derived results, delivery state or evidence under their own contracts | No access to private tables, object buckets or unscoped raw records. Derived data never becomes authoritative |
 
 ### Interaction rules
 
@@ -109,7 +120,7 @@ The following references guide **data-owning capabilities and host Infrastructur
 
 ## Open-source technology selection
 
-**Selection criteria:** Prefer maintained projects with complete public source and OSI-compatible permissive licences. The selected component must permit free commercial deployment, modification and self-hosting. Exclude open-core dependencies, feature-locked community distributions, delayed community-only releases and compulsory proprietary managed control planes. Verify licences, dependencies and releases at the exact pinned revision. Optional paid support does not disqualify a fully free codebase. The shortlist approves candidates, not mandatory packages or implemented integrations.
+**Selection criteria:** Prefer maintained projects with complete public source and OSI-compatible permissive licences. The selected component must permit free commercial deployment, modification and self-hosting. Exclude open-core dependencies, feature-locked community distributions, delayed community-only releases and compulsory proprietary managed control planes. Verify licences, dependencies and releases at the exact pinned revision. Optional paid support does not disqualify a fully free codebase. The shortlist approves candidates unless a governing decision selects standard provision; it does not establish implemented integration or acceptance. ADR-0022 selects the PostgreSQL search facilities.
 
 ### Primary minimal stack and placement
 
@@ -128,7 +139,9 @@ The following references guide **data-owning capabilities and host Infrastructur
 |---|---|---|
 | [Postgres.js](../../RESOURCES.md#postgresjs) | Unlicense | Alternative driver; not the ADR-0012 default `pg`-compatible pool, so avoid imposing it on consumers |
 | [Drizzle ORM](../../RESOURCES.md#drizzle-orm) | Apache-2.0 | Alternative owner-local SQL/ORM tooling; choose it **instead of**, not automatically alongside, Kysely; assess tooling/dependency licences separately |
-| [pgvector](../../RESOURCES.md#pgvector) | PostgreSQL License | Owner-authorised vector indexing; Search or the owning source defines permissions, lifecycle and invalidation |
+| [pgvector](../../RESOURCES.md#pgvector) | PostgreSQL License | Standard provision under ADR-0022; owner-authorised vector indexing only, with permission, lifecycle and invalidation controls |
+| pg_textsearch | PostgreSQL License | Standard provision for BM25, subject to exact-version provider acceptance |
+| PostgreSQL FTS, pg_trgm, unaccent and ICU | PostgreSQL / applicable permissive Unicode licence | Standard lexical, fuzzy and multilingual search facilities under ADR-0022; verify actual build and dependencies |
 | [Apache AGE](../../RESOURCES.md#apache-age) | Apache-2.0 | Optional graph extension for genuine graph workloads; verify exact PostgreSQL-major-version support and source/packaging compatibility |
 | [pg_cron](../../RESOURCES.md#pg_cron) | PostgreSQL License | Database-local housekeeping or TTL under Infrastructure/owner policy; not platform Scheduler's business workflow |
 | [PGMQ](../../RESOURCES.md#pgmq) | PostgreSQL License | Message Queue's provider choice for PostgreSQL-backed transport; originating capability still owns outbox/events |

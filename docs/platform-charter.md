@@ -23,7 +23,7 @@ Clients retain control of their data, configuration and operations, subject to l
 | Reuse | Prefer suitable, maintained, permissively licensed software to unnecessary new development. |
 | Client control | Keep data portable, infrastructure replaceable and administration under accountable client control. |
 | Adaptability | Support safe runtime configuration and incremental extension. |
-| Modularity | Preserve clear ownership and independent consumption; compose through public interfaces. |
+| Modularity | Build highly cohesive, loosely coupled, domain-encapsulated artefacts with constrained responsibilities; compose through public contracts and appropriate shared infrastructure. |
 | Simplicity | Keep ordinary application assembly and operation straightforward. |
 | Quality | Design for security, privacy, accessibility, reliability, performance and maintainability. |
 | Evolution | Improve existing work where justified; challenge architectural choices using evidence. |

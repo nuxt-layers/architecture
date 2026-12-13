@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 
-> **Summary:** The host supplies database connections. Each capability owns its schema and migrations, refuses operations that require a missing connection, and never accesses another capability's schema or relies on proprietary hosting APIs.
+> **Summary:** The host supplies database connections. Each capability owns its schema and migrations, refuses operations that require a missing connection, and accesses another owner's data only through an approved public contract or relies on proprietary hosting APIs.
 
 ## The decision
 
@@ -24,11 +24,11 @@ On PostgreSQL, each capability that persists data owns a dedicated, named databa
 
 - The capability owns the table definitions, migrations and indexes in its schema.
 - The capability ships its migrations with its package and documents how the host applies them.
-- No capability reads or writes another capability's schema. Cross-capability data access uses public service, query or event contracts.
+- No artefact reads private tables or writes another owner's data. Cross-owner access uses public service, query, event or explicitly published read-only database contracts under [ADR-0022](ADR-0022-cohesive-domain-architecture-and-shared-information.md) and [Persistence](../architecture/persistence.md#published-database-read-interfaces).
 - Cross-schema foreign keys MUST NOT be introduced. A capability that refers to another capability's entity stores that entity's public identifier.
-- The host MAY place several capabilities' schemas in one physical database, or split them across databases, without changing any capability contract.
+- The host MAY place several capabilities' schemas in one physical database, or split them across databases. A published SQL interface may declare co-location or a compatible alternative provider as a requirement; do not assume transparent relocation.
 
-Use per-schema least-privilege credentials under [Security Standard §16.2](../standards/security-standard.md#162-connections-and-credentials). Where the store supports isolation, runtime credentials must not permit access to another owner's data.
+Use per-schema least-privilege credentials under [Security Standard §16.2](../standards/security-standard.md#162-connections-and-credentials). Runtime credentials must not permit access to another owner's private data. Separately scoped credentials may access only explicitly approved published read interfaces.
 
 ### 4. Hosted providers are used as infrastructure only
 

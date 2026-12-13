@@ -13,12 +13,12 @@
     {
       "id": "attachment-validation",
       "type": "service",
-      "description": "Pure file rule, metadata, upload intent, technical observation and transition validation."
+      "description": "Pure file rule, metadata, upload intent, technical observation, transition and current-policy revalidation."
     },
     {
       "id": "attachment-reference",
       "type": "service",
-      "description": "Versioned attachment reference and delivery description validation."
+      "description": "Versioned attachment reference and source-constrained delivery description validation."
     }
   ],
   "requires": [

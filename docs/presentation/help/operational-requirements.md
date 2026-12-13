@@ -13,7 +13,7 @@ These are initial acceptance targets for native help, not measured results. Use 
 | Metadata and assets | 32 KiB metadata per topic; 10 MiB per local asset, 1 GiB total source assets per build |
 | Search | 256 Unicode code points per query, 20 results by default, 100 maximum per page |
 | Resolution | 8 fallback links, 32 related links per topic |
-| Native latency | Warm p95 context resolution at most 100 ms and search at most 250 ms, excluding network and browser rendering |
+| Native latency | Warm p95 context resolution at most 100 ms and selected full-text search at most 250 ms, including the selected Search provider's execution, excluding external network and browser rendering |
 | Presentation | Warm p95 visible native result at most 500 ms on the reference host and browser |
 | Build | At most 60 seconds added processing for 10,000 variants, excluding dependency install and media transfer; at most 1 GiB additional peak memory |
 | Runtime | At most 256 MiB additional memory for reference corpus; 32 concurrent queries per instance by default |
@@ -27,7 +27,7 @@ Publish limits and bounded host settings in the contract. Reject bad limits and 
 |---|---|
 | Disabled | Help is not selected. |
 | Available | All selected required functions work. |
-| Degraded | An optional provider or search fails. |
+| Degraded | An optional provider or selected full-text feature fails; unaffected lookup and browse remain available. |
 | Unavailable | The native corpus or a required trust check cannot be used. |
 
 Show status for each function. Do not mark a missing required provider as healthy. Refuse protected requests when a required check fails, even if public help still works.

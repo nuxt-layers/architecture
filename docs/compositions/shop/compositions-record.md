@@ -177,3 +177,9 @@ Do **not** add a complete external ecommerce engine, competing design system, Sh
 ## Checkout reciprocal conceptual interface — 24 November 2026
 
 **Status:** Checkout-side conceptual interface owner-approved (24 November 2026) in PR #151; existing approved decisions remain authoritative. See [Checkout conceptual contract](../../capabilities/checkout/capability-record.md). Shop consumes Checkout's headless session/prepare/confirm/submit/reconcile contract and optional customer presentation. Shop supplies trusted channel and holder context and shows attributed outcomes. Checkout owns purchase confirmation, attempt coordination and recovery; Shop invokes the public contract. SHOP-01–05 presentation/ownership exclusions remain. No Shop requirement for Checkout. Public host-bound ports only; no private schema or circular package imports. Shop must not implement checkout profiles, confirmation or recovery; it may display the optional Checkout presentation or consume the same headless commands.
+
+## Host composition — architectural integration
+
+Separate protected management and public storefront. The host chooses route placement, trusted context, branding, ports and navigation. Management covers overview, storefront, product/pricing/basket/order, optional sellers, insights and settings through owner contracts. Preserve headless and single-seller operation; qualify checkout partial completion and uncertainty. Local unauthenticated fixtures do not establish protected acceptance.
+
+Apply [Application Composition](../../architecture/application-composition.md).

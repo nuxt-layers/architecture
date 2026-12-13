@@ -111,7 +111,7 @@ These governing and operational specifications are not software artefacts and ha
 
 - [application-composition](architecture/application-composition.md)
 - [installation-architecture](architecture/installation-architecture.md)
-- [discovery](architecture/discovery.md)
+- [artefact-discovery](architecture/artefact-discovery.md)
 - [infrastructure](infrastructure/infrastructure/infrastructure-record.md)
 - [information](architecture/information.md)
 - [persistence](architecture/persistence.md)
@@ -126,7 +126,7 @@ Only software artefacts appear in the inventory. Naming an organisational templa
 | Organisational positions, appointments and reporting relationships | [Responsibility boundaries](architecture/responsibility-boundaries.md#organisational-positions-appointments-and-reporting-relationships), [Job](capabilities/job/capability-record.md), [Employment](capabilities/employment/capability-record.md) |
 | Organisational archetypes and applied configuration | [Organisation Console](compositions/organisation-console/compositions-record.md), [Configuration](capabilities/configuration/capability-record.md) |
 | Domain allocations, commercial agreements and establishment | [Responsibility boundaries](architecture/responsibility-boundaries.md) |
-| Contract relationships, discovery and actual dependency validation | [Discovery](architecture/discovery.md), [Composition Standard](standards/composition-standard.md) |
+| Contract relationships, discovery and actual dependency validation | [Artefact Discovery](architecture/artefact-discovery.md), [Composition Standard](standards/composition-standard.md) |
 | Tenant governance and commercial entitlements | [ADR-0017](decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md), [ADR-0018](decisions/ADR-0018-policy-governance-and-commercial-entitlements.md) |
 | Metering, usage and application assembly | [Application composition](architecture/application-composition.md) |
 | Review integrity and external reputation providers | [Reviews](capabilities/reviews/capability-record.md), [Integrations](services/integrations/services-record.md) |

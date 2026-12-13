@@ -21,9 +21,59 @@ Use common, versioned logical models where information types recur. Do not stand
 | Caller, access and assurance | IAM member responsible for the relevant contract | Trusted principal, executing service, scope, delegation, assurance, decision and validity |
 | Time and temporal interpretation | Clock | Instant, local date, time zone, effective interval and temporal provenance |
 | Policy and procedure | Policy for governed policy/evaluation; Workflow for procedural evidence; operation owner for execution | Applicable revisions, scope, facts, conditions, completion and validity, distinct from authority and execution |
-| Operation outcomes, pagination, money and quantities | Responsible domain owner; common interoperability semantics governed by this model and Application Composition | Outcome certainty and operation identity; bounded continuation and completeness; currency/unit, exact representation, precision and rounding |
+| Operation outcomes, pagination, money and quantities | Responsible domain owner; common interoperability semantics governed by this model | Outcome certainty and operation identity; bounded continuation and completeness; currency/unit, exact representation, precision and rounding |
 
 Specific field types, cardinality, limits and compatibility belong in the responsible conceptual specification and actual public contract. Do not create a universal data model package, central CRUD service or shared business schema.
+
+## Shared interoperability semantics (FAC-06, FAC-11)
+
+These are shared semantic requirements, not a universal request type, implementation SDK or new service. The public interface structures defined in ADR-0012 take priority; implementation-specific schemas belong in each owner's independently published contract.
+
+| Semantic concern | Required interoperability |
+|---|---|
+| Caller, authority and scope | Host-supplied trusted caller and current resource-aware access decision; distinguish initiating actor, executing service, delegation, assurance and recency; preserve tenant/group/resource scope; never trust client-supplied authority |
+| Identity and reference | Opaque owner-issued ID, owner/contract identity, type where necessary, scope, source revision and permitted disclosure; Party, Identity and Profile identities are not interchangeable |
+| Money and quantities | Exact decimal representation, explicit currency/unit, scale and rounding rule/version; never infer unit conversion or financial recognition from quantity or payment status |
+| Time | Distinguish instant, local date, zone, effective interval, observation and recording time; Clock defines how time values are interpreted; use explicit interval boundary conventions and ambiguous/non-existent local time handling |
+| Commands and outcomes | Stable operation/idempotency reference, expected revision and request digest where consequential; distinguish accepted, rejected, pending, committed, partial and unknown; reconcile original operation before retry; transport receipts never prove source commit |
+| Events and evidence | Event ID, type and version assigned by the originating artefact, source scope/revision, effective/recorded time, correlation/causation and minimised evidence; source transaction and outbox atomic where durable mutation requires an event; transport custody and consumer effect independently acknowledged |
+| Errors | Error code and category identifying the originating artefact, safe message and explicit outcome certainty; Error Normalisation provides advisory projection only; no automatic retry or rollback |
+| Provenance and disclosure | Source authority, observation/validity, completeness, policy/effective version, purpose and audience; redact independently, propagate stale/unknown; no evidence or rights transfer by reference alone |
+
+### FAC-06 — Consumption evidence
+
+Resource owners (including Storage, Inventory, Warehouse, Booking, Logistics and other metered services where applicable) own actual measurement, its quality and corrections. Subscription owns contractual allowance/seat allocation; Billing owns rating and assessed charges; Reporting owns derived analytical views. No central Usage capability or duplicated metering ledger.
+
+| Logical field | Semantics |
+|---|---|
+| Source owner, resource and measurement ID | Stable scoped identity, no inferred customer or party |
+| Metric/definition version, quantity and unit | Exact quantity; distinguish cumulative counter, delta, duration and snapshot; documented conversion, rounding and reset rules |
+| Period and timestamps | Explicit effective interval (prefer start-inclusive/end-exclusive), zone where required, observed/recorded instant |
+| Scope and attribution | Trusted tenant, eligible resource, attributable beneficiary/allocation reference and authorised purpose |
+| Quality and lineage | Measurement source, revision, evidence, coverage, provisional/confirmed/unknown status; supersedes or corrects exact prior revision |
+| Receipt and correction | Consumer acknowledges exact evidence revision as accepted/held/rejected/unknown; no implied charge or entitlement; reconcile duplicates, late arrival, resets, corrections and missing coverage |
+
+Resource owner validates measurement and applies its own atomic capacity control where required. Subscription supplies allowance and allocation policy/revision; a measurement is not a capacity reservation. Billing validates applicability, rating period and duplicate evidence, then owns charge adjustment; Reporting states how complete and current its results are. Never silently turn missing usage into zero. Avoid personal activity detail unless separately justified. No common physical meter store is mandated.
+
+Acceptance verifies that duplicate delivery never charges twice. Late corrections affect only the appropriate subsequent owner revision. Reject incompatible units, identify counter resets and qualify missing coverage as unknown. Stale allowances do not authorise allocation. Tenant switching never exposes another tenant's usage. Each consumer qualifies its receipt independently. These conditions describe intended behaviour, not verified implementation.
+
+### Cross-owner exchange semantics
+
+| Exchange | Producer truth | Consumer decision / boundary |
+|---|---|---|
+| Party → Order/Invoice/Employment | Party details as at a stated revision, with scope, evidence and limitations | Domain role, immutable transaction snapshot or engagement, independently authorised |
+| Employment/Time & Attendance → Payroll | Terms, leave, exact approved actual-time revision | Pay calculation and correction; never automatic entitlement from shift |
+| Workforce Scheduling → Time & Attendance | Planned shift and revision | Actual presence and work evidence assessed independently |
+| Order → Billing → Invoice → Accounting | Commitment, charge, issued document, respectively | Independently accepted owner outcome; no implied ledger recognition |
+| Payment Gateway → Checkout/Accounting | Provider execution evidence | Checkout coordination / Accounting settlement recognition |
+| Source outbox → Message Queue → consumer | Committed event, transport custody | Independent effect/deduplication; no business completion from delivery |
+| Attendance → Training → Qualification → Credentials | Presence, learning finding, formal award | Independent specialist decision and issuance; no automatic award/revocation |
+| Content Security → Moderation → source owner | Assessment evidence, case finding | Source enforcement; no independent publication authority |
+| Policy → operation owner / Workflow | Applicable governed rule or evaluation, scope, effective revision and procedural conditions | Apply the result without assuming access or domain success; domain owner supplies supported facts and semantics |
+| Workflow → operation owner | Applicable procedural completion, including limitations, bound to the intended operation and revisions | Operation owner validates completion and independently commits under the Capability Standard §9 |
+| Legal Compliance/Privacy → source owners | Applicable duties, constraints, rights and legal-hold instructions, with their limitations | The responsible artefact applies the instruction and reports the actual result, including uncertainty; an unknown result does not establish completion |
+
+The table defines how exchanging artefacts must interpret information consistently. It does not prove compatibility of their implemented TypeScript or API schemas. Validate declared contract versions and required inputs through the [artefact discovery model](artefact-discovery.md), independent consumer fixtures and the applicable acceptance gates.
 
 ## Canonical public contracts
 

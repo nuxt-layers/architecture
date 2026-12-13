@@ -1,16 +1,14 @@
 # Responsibility boundaries
 
-**Status:** Approved responsibility boundaries FAC-D01–08 and EMP-02/03. No new implementation repository or package is authorised by this specification.
+**Status:** Approved cross-artefact responsibility allocations (FAC-D01–08, EMP-02/03 and ORG-01–06). No new implementation repository or package is authorised by this specification.
 
-This model establishes cross-owner responsibility allocations and retained decision constraints. Individual functional lists, lifecycle and operating details below are binding within their accepted scope until reconciled into the responsible artefact specifications under ADR-0004; they do not constitute separate artefact designs. Retain the allocations here and relocate the Party, Payroll, Workforce Scheduling, Accounting and other owner-specific detail in their respective conceptual reviews.
+This model establishes cross-owner responsibility allocations and retained decision constraints. The responsible artefact specification owns its individual functionality, information lifecycle, interfaces and acceptance.
 
 ## FAC-02 — Party
 
 **FAC-D01:** Party owns tenant-scoped references to real-world counterparties, including people without accounts. Identity owns principals, groups and tenants. Profile owns descriptive personal facts. Verification owns attestations and trust findings with their evidence and limitations. Legal registries remain authoritative for external registered facts.
 
-Party owns local identity, legal form, name, identifier, address and contact references, with evidence and limitations. It records provenance, effective dates, tenant/principal/profile links, duplicate/merge/split/correction lifecycle, permitted representation evidence and disclosure. A Party record is not proof of legal existence, authority, tax status or access.
-
-Account linkage is optional and independently authorised. Prohibit global person matching and cross-tenant disclosure. Reference existing Profile facts. Party may retain necessary, minimised contact facts for non-account parties only where no existing owner supplies them, subject to privacy and legal obligations. Source domains own buyer, seller, employer, payer and beneficiary roles. Party supplies scoped directory labels, never grants those roles.
+Party owns qualified local party references and representation evidence, not proof of legal existence, authority, tax status or access. Prohibit global person matching and unauthorised cross-tenant disclosure. Source domains own buyer, seller, employer, payer and beneficiary roles. Apply the [Party specification](../capabilities/party/capability-record.md).
 
 ## FAC-03 — Payroll
 
@@ -18,17 +16,17 @@ Account linkage is optional and independently authorised. Prohibit global person
 
 Employment owns engagements and approved contractual pay and leave information. Time & Attendance owns approved actual hours; Legal Compliance supplies applicable jurisdictional rules and their limitations. Accounting owns ledger and settlement recognition. External payment authorities retain their responsibility. Do not assume Payment Gateway supports generic bank transfers.
 
-Calculate statutory pay only for verified jurisdictions and rules. Select an external payroll authority by employer, pay regime and effective period where needed. Refuse unsupported tax or legal calculations rather than approximate them. Manual evidence intake may support operation without claiming statutory calculation.
+Apply [Payroll](../capabilities/payroll/capability-record.md) for qualified native or designated external calculation, correction and reconciliation.
 
 ## FAC-04 — Workforce Scheduling
 
-**FAC-D03 / EMP-03.** Workforce Scheduling owns planned shifts, published rosters, assignment offers/acceptance, availability declarations for rostering, coverage, conflicts, revisions, approved changes and withdrawal. Employment owns engagement, contractual working patterns and leave entitlement; Time & Attendance owns actual observations and approved statements; Qualification/Verification supply evidence; Facility/Booking own spaces/capacity/reservations; Scheduler executes technical triggers only. Do not infer attendance, pay, assignment authority or legal compliance from a published shift. Support manual rostering first, optional bounded optimisation later, with explainable constraints and human approval. No separate calendar master.
+**FAC-D03 / EMP-03.** Workforce Scheduling owns planned shifts, published rosters, assignment offers/acceptance, availability declarations for rostering, coverage, conflicts, revisions, approved changes and withdrawal. Employment owns engagement, contractual working patterns and leave entitlement; Time & Attendance owns actual observations and approved statements; Qualification/Verification supply evidence; Facility/Booking own spaces/capacity/reservations; Scheduler executes technical triggers only. Do not infer attendance, pay, assignment authority or legal compliance from a published shift. No separate calendar master. Apply [Workforce Scheduling](../capabilities/workforce-scheduling/capability-record.md).
 
 ## FAC-05 — Budget and establishment
 
 **FAC-D04:** Accounting owns financial budget baselines and evidence of approved allocations and commitment controls for each book and legal entity. It does not own orders or employment. Project owns its plans and targets and may request approved financial allocations. Distinguish planned, approved, reserved, committed, recognised and settled amounts. Do not report a reservation without confirmation from the responsible owner.
 
-Employment owns approved workforce establishment allocations: employer, organisational scope, position and version, capacity unit (headcount or FTE), effective period and approved financial mandate reference. Job owns reusable position definitions; Recruitment owns approved vacancies and selection; Employment owns actual occupancy. Staffing approval neither creates employment nor reserves money. The responsible artefact reserves and releases capacity atomically. State the authority and limitations of external finance or HR providers. No separate Finance or establishment capability is currently approved. These responsibilities are approved design requirements, not implemented interfaces.
+Employment owns approved workforce establishment allocations and actual occupancy; Accounting owns the financial mandate. Job owns reusable position definitions; Recruitment owns approved vacancies and selection; Employment owns actual occupancy. Staffing approval neither creates employment nor reserves money. The responsible artefact controls capacity reservations; apply [Employment](../capabilities/employment/capability-record.md) and [Accounting](../capabilities/accounting/capability-record.md). No separate Finance or establishment capability is currently approved. These responsibilities are approved design requirements, not implemented interfaces.
 
 ## FAC-07 — Commercial agreements and procurement
 
@@ -56,11 +54,11 @@ Other agreements, including leases, licences, service levels, financing, partner
 
 **FAC-D07 — Attendance:** Apply ATT-01–07 and ATT-09–11; ATT-08 governs implementation acceptance. Attendance owns activity participation and generic presence evidence/corrections, not Booking reservations, Enrolment admission, work hours or learning achievement. Training owns educational interpretation and verified learning-participation determinations; may reference immutable Attendance evidence or collect specialist evidence independently, without a duplicate generic roster. Standards mapping is guidance subject to minimum mandatory requirements and the law applicable to the deployment.
 
-**FAC-D08 — Accounting:** The minimum functionality is opening balances, balanced journals, corrections, accounts receivable and payable, reconciliation, period close, financial reports and exports (with their basis and limitations), and approved budgets and allocations.
+**FAC-D08 — Accounting:** Accounting owns ledger recognition, reconciliation, reporting and approved financial budgets and allocations; see [Accounting](../capabilities/accounting/capability-record.md).
 
 Accounting owns recognition, capitalisation and expense, revenue timing, valuation and cost allocation under the entity's approved reporting basis. Inventory and Manufacturing supply operational quantities and costs; Payroll supplies approved liabilities; Party supplies counterparty information with evidence and limitations. Do not assume universal accounting or tax rules. Accounting does not calculate payroll or duplicate an external ledger.
 
-Identify the authoritative owner for each entity, book, fact and period. Control migration between authorities, resolve uncertain results through reconciliation, and state the applicable reporting basis and limitations. Refuse unsupported regimes. Verify jurisdiction, provider capabilities and conformance before deployment. Reconcile CW-10 against these boundaries.
+Identify one authoritative owner for each entity, book, fact and period; apply the Accounting specification for external authority, migration, reconciliation, qualified reporting basis and unsupported regimes. Reconcile CW-10 against these boundaries.
 
 FAC-12: Workflow cannot independently waive a binding procedural condition. Apply ADR-0018 for policy, procedure and execution boundaries and ADR-0007 for the explicitly constrained emergency authority. The canonical Order, Attendance, Training and Accounting conceptual specifications must reflect these boundaries; this is not an implementation claim.
 
@@ -86,25 +84,8 @@ Apply [ADR-0018](../decisions/ADR-0018-policy-governance-and-commercial-entitlem
 
 Source owners retain authorised native interrogation, export, query semantics and disclosure decisions under the Capability Standard. Reporting owns derived analytical reports, report templates, reconciliation across sources, scheduling and distribution. Native interrogation does not require Reporting. Reporting consumes only approved source contracts; it does not acquire authoritative source data or duplicate native operational queries.
 
-## Architectural relationships
+## Unresolved matters
 
-- [party](../capabilities/party/capability-record.md): Owns scoped counterparty references, not digital identity or legal attestations.
-- [identity](../capabilities/identity/capability-record.md): Owns digital identity and standing.
-- [profile](../capabilities/profile/capability-record.md): Owns descriptive personal facts.
-- [verification](../capabilities/verification/capability-record.md): Owns verification evidence and findings, including their limitations.
-- [payroll](../capabilities/payroll/capability-record.md): Owns approved pay-run calculation and filing and disbursement evidence with its limitations.
-- [employment](../capabilities/employment/capability-record.md): Owns engagement, contractual terms and establishment occupancy.
-- [time-attendance](../capabilities/time-attendance/capability-record.md): Owns actual work observations and approved statements.
-- [workforce-scheduling](../capabilities/workforce-scheduling/capability-record.md): Owns planned shifts and rosters, not actual attendance.
-- [scheduler](../services/scheduler/services-record.md): Executes technical triggers, not workforce planning.
-- [accounting](../capabilities/accounting/capability-record.md): Owns ledger recognition, budgets, allocations and valuation with its basis and limitations.
-- [inventory](../capabilities/inventory/capability-record.md): Supply operational quantity and cost evidence to Accounting.
-- [manufacturing](../capabilities/manufacturing/capability-record.md): Supply operational quantity and cost evidence to Accounting.
-- [order](../capabilities/order/capability-record.md): Owns purchase and sale framework agreements.
-- [attendance](../capabilities/attendance/capability-record.md): Owns generic participation and presence evidence.
-- [training](../capabilities/training/capability-record.md): Owns specialist educational determination.
-- [workflow](../capabilities/workflow/capability-record.md): Owns procedural execution and completion; cannot waive binding procedural conditions.
-
-### Unresolved matters
+<a id="architectural-relationships"></a>
 
 - Independent native general agreement owner: Current scope retains the designated external authority, with evidence of that authority outside Order framework agreements; reassess only when justified.

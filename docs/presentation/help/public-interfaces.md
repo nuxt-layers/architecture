@@ -13,7 +13,7 @@ See [data model](data-model.md#public-request-and-result-models) for shared type
 | listTopics | Topic access for each result | TopicQuery → Page of TopicSummary |
 | getTopic | Topic access | TopicRequest → TopicView or safe absence |
 | listCategories | Topic access for each result | CategoryQuery → Page of CategoryView |
-| searchHelp | Topic access for each result | SearchQuery → SearchPage with match and completeness state |
+| searchHelp | Topic access for each result; selected Search query contract ready | SearchQuery → SearchPage with match and completeness state, or explicit unavailable result |
 | getGuide | Topic and step access | GuideRequest → GuideView or safe absence |
 | getAsset | Topic and asset access | AssetRequest → permitted AssetContent or safe absence |
 | getCoverage | help.coverage.read | CoverageQuery → CoveragePage with scoped gaps and counts |
@@ -31,7 +31,7 @@ Build work, host composition and view state do not need remote calls. Native Hel
 | validateResources | Trusted build or host | ResourceInventory → bounded validation findings |
 | registerContext / updateContext / releaseContext | Current view; no access grant | Context key, parent and scope → local state |
 | resolveActiveContext / openHelp | Same topic access on read | Current or explicit key → Help view or safe absence |
-| getIndexProjection | Approved Search registration and source access | Scoped request → permitted index fields and revision or withdrawal facts |
+| getIndexProjection | Approved Search registration and source access; independent of Search query readiness | Scoped request → permitted index fields and revision or withdrawal facts; supports independent data contribution, not mandatory reverse runtime invocation |
 | getErrorDefinitions | Trusted source use | Version → Help error catalogue |
 | getHelpDocumentType | Approved host composition | Version → reusable help document type |
 | presentHelp | Same topic or diagnostic access | View configuration → shared Help components |
@@ -42,4 +42,4 @@ Source resource declarations remain public package data, not a remote registrati
 
 A requested scope, area or language is a hint. Check it against trusted context. Check input and provider output shapes, identifiers, versions, language tags and the bounds in [operational requirements](operational-requirements.md). Bind cursors to query, release and authorised scope. Use stable order and reject stale or mismatched cursors. Filter before ranking, counting and paging. An empty valid result is distinct from partial or failed work. An inaccessible resource is indistinguishable from an absent one where existence is protected. Recheck rights before disclosure. A result neither grants rights nor proves a business outcome.
 
-For versioned resource schema and compatibility rules see [composition](composition.md). For result certainty and errors see [error catalogue](error-catalogue.md). For the HTTP mapping see [HTTP API](http-api.md). No new business events, scheduled handlers, durable outbox, native import/export or private data access are required. The optional Search projection and Publisher document type are bounded public integration ports. Source-owned data and approval remain with the source.
+For versioned resource schema and compatibility rules see [composition](composition.md). For result certainty and errors see [error catalogue](error-catalogue.md). For the HTTP mapping see [HTTP API](http-api.md). No new business events, scheduled handlers, durable outbox, native import/export or private data access are required. The independently available Search projection is a bounded public contribution for selected discovery; the Search query port is required for that feature. The optional Publisher document type is a bounded public integration port. Source-owned data and approval remain with the source.

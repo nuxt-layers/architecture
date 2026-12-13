@@ -25,3 +25,16 @@ All software artefacts MUST use the applicable source directories, including sta
 Use only necessary directories. No alternative or parallel `src/` source tree. Generated distribution output may use a separate directory. The convention does not require Nuxt, framework configuration or an artificial host. Apply ADR-0009 and the specialist standards.
 
 Declare public dependencies and prevent cycles. Use supported toolchains, protected branches, pull requests, reproducible CI and compatible accepted development baselines under ADR-0008 and ADR-0013. Test public behaviour, independent consumption, compatibility, security and operational failure modes proportionate to risk. Prefer permissively licensed maintained dependencies; avoid unnecessary repositories and frameworks. Apply existing Security, Privacy and Presentation standards where relevant. Document performance requirements and verify them at appropriate boundaries.
+
+## Owner-local database tooling
+
+Use the accepted provider-neutral pool and public boundaries under ADR-0012 and the [Persistence architecture](../architecture/persistence.md). PostgreSQL 18 infrastructure provision belongs to Infrastructure. The following commercially permissive owner-local tools are approved candidates unless the governing decision specifies the default pool shape. No universal ORM, migration runner, shared database client SDK or schema registry is required. Verify exact selected versions and transitive licences and dependencies before acceptance.
+
+| Project / upstream source | Licence | Intended role and choice | Boundary / evidence |
+|---|---|---|---|
+| [node-postgres / pg](../../RESOURCES.md#node-postgres--pg) | MIT | **Default Node/TypeScript driver** and ADR-0012 `pg`-compatible host pool | Host provides connection; each data-owning capability implements its own published store port |
+| [Kysely](../../RESOURCES.md#kysely) | MIT | Preferred **optional** type-safe SQL query builder when a source owner needs one | Internal tool, not a platform-mandated runtime API, business policy engine or schema owner |
+| [node-pg-migrate](../../RESOURCES.md#node-pg-migrate) | MIT | Preferred **optional** migration authoring/execution tool per source-owner schema | Capability ships and versions its own migrations; approved host/operator rollout executes them |
+| [Postgres.js](../../RESOURCES.md#postgresjs) | Unlicense | Alternative driver; not the ADR-0012 default `pg`-compatible pool, so avoid imposing it on consumers  Internal owner choice; preserve public contracts. |
+| [Drizzle ORM](../../RESOURCES.md#drizzle-orm) | Apache-2.0 | Alternative owner-local SQL/ORM tooling; choose it **instead of**, not automatically alongside, Kysely; assess tooling/dependency licences separately  Internal owner choice; preserve public contracts. |
+| [libpg_query](../../RESOURCES.md#libpg_query) | BSD-3-Clause / PostgreSQL | Optional internal SQL parsing/analysis tools; not a normal query runtime requirement  Internal owner choice; preserve public contracts. |

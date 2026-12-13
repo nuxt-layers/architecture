@@ -43,7 +43,7 @@
     {
       "id": "help-search",
       "type": "query",
-      "description": "Search the bounded native help corpus."
+      "description": "Query the authorised active help corpus through Search when selected."
     },
     {
       "id": "help-coverage",
@@ -98,7 +98,7 @@
     {
       "id": "help-index-projection",
       "type": "query",
-      "description": "Authorised eligible help projection and revision or withdrawal facts for optional wider discovery."
+      "description": "Independently available authorised help projection and revision or withdrawal facts for selected discovery."
     },
     {
       "id": "help-resource-compiler",
@@ -164,9 +164,9 @@
     {
       "id": "search",
       "optional": true,
-      "rationale": "Wider discovery and optional search candidates",
-      "scope": "Wider discovery",
-      "absenceMode": "Native corpus search and navigation remain available."
+      "rationale": "Authorised full-text Help discovery through Search's public query contract",
+      "scope": "Required for selected full-text or wider discovery",
+      "absenceMode": "Refuse affected free-text queries; contextual lookup, exact retrieval and browsing remain available."
     },
     {
       "id": "error-normalisation",
@@ -267,7 +267,7 @@
     {
       "target": "search",
       "type": "interface-consumption",
-      "rationale": "Wider discovery and optional search candidates"
+      "rationale": "Authorised full-text Help discovery through Search's public query contract"
     },
     {
       "target": "error-normalisation",
@@ -329,7 +329,8 @@
     "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0019",
+    "ADR-0022"
   ],
   "unresolvedRelationships": [],
   "implementation": [

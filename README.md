@@ -47,6 +47,9 @@ This repository holds governing architecture and approved conceptual designs. Ea
 |---|---|
 | [Platform Charter](docs/platform-charter.md) | The platform's purpose, vision, principles and strategic objectives |
 | [Architecture](docs/standards/architecture-standard.md) | The model, invariants, deployment, routes, security and privacy in brief |
+| [Application Composition](docs/architecture/application-composition.md) | Host assembly and source-owner boundaries |
+| [Artefact Discovery](docs/architecture/artefact-discovery.md) | Conceptual inventory, dependency resolution and composition planning |
+| [Responsibility Boundaries](docs/architecture/responsibility-boundaries.md) | Cross-artefact ownership and authority allocations |
 | [Installation Architecture](docs/architecture/installation-architecture.md) | Exclusive environments, security domains, provisioning and federation |
 | [Information architecture](docs/architecture/information.md) | Common information models, contracts, resource contributions, shared discovery and runtime representations |
 | [Persistence](docs/architecture/persistence.md) | Ownership, shared infrastructure and published database read interfaces |

@@ -11,7 +11,7 @@ Encode stable IDs as single path segments; reject ambiguous encodings, traversal
 | Method and path / protocol operation | Public operation | Transport input / response | Security and failure mapping |
 |---|---|---|---|
 | GET /context | `resolveContext` | context key, optional locale in query; typed JSON result | Topic access; shared status and error rules below |
-| GET /topics | `listTopics` | filters, locale, page size and cursor in query; JSON page | Topic access for each result; shared status and error rules below |
+| GET /topics | `listTopics` | filters, locale, page size and cursor in query; JSON page | Topic access for each result; compatible selected Search query provider required; shared status and error rules below |
 | GET /topics/:id | `getTopic` | source-scoped ID as encoded path segment; optional section and locale in query; JSON topic | Topic access; shared status and error rules below |
 | GET /categories | `listCategories` | parent, source, locale, page size and cursor in query; JSON page | Topic access for each result; shared status and error rules below |
 | GET /search | `searchHelp` | bounded text, filters, locale, page size and cursor in query; JSON search page | Topic access for each result; shared status and error rules below |

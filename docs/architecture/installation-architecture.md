@@ -96,30 +96,34 @@ Apply the Security and Identity standards, including phishing-resistant MFA for 
 
 Federation is optional collaboration between independently owned and operated installations via explicitly established, authenticated, authorised, scoped and revocable trust and public contracts. Each installation retains its own infrastructure, identity, authority, policies, data, credentials and lifecycle. No implicit cross-installation privileges, shared sessions, internal databases, direct internal infrastructure access or uncontrolled data/permission propagation. A Hub remains an independent installation role, not a mandatory central authority; local operations must remain independent of federation availability.
 
-## 9. Consolidated normative requirements
+<a id="9-consolidated-normative-requirements"></a>
 
-| Ref | Requirement | Rule |
-|---|---|---|
-| SEC-01 | Security domain separation | Three domains; no implicit privilege inheritance |
-| SEC-02 | Administrative responsibility boundaries | Independently assignable administrative responsibilities; procedural separation of duties is defined by applicable policy |
-| SEC-03 | Workload identities | Independent scoped non-human identities |
-| SEC-04 | Emergency access | Controlled break-glass infrastructure and installation recovery |
-| SEC-05 | Administrative continuity and recovery | Active recoverable installation administration; no permanent bypass |
-| SEC-06 | Tenant isolation | No unauthorised cross-tenant or installation administration |
-| SEC-07 | Privileged access controls | Phishing-resistant MFA, recency, least privilege and controlled elevation |
-| SEC-08 | Administrative accountability | Attributable, audited and monitored privileged actions and lifecycle events |
-| SEC-09 | Infrastructure identity provisioning | Independently governed OS/infrastructure identities |
-| SEC-10 | Installation administrator provisioning | Secure first-start assignment to nominated owner |
-| SEC-11 | Administrator delegation | Invitation and explicit assignment only; identity-bound, single-use, expiring, revocable |
-| SEC-12 | Installation ownership | Distinct from delegated authority; controlled transfer and succession |
-| SEC-13 | Authorisation context isolation | Separate administrative and business contexts |
-| SEC-14 | Application user provisioning | Host-driven self-service lifecycle under operational policy |
-| SEC-15 | Operational escalation | Domain 3 to Domain 2 to Domain 1 |
-| SEC-16 | Infrastructure exclusivity | One operational installation per exclusive environment |
-| SEC-17 | Installation independence | Independent identity, configuration, data, state and credentials |
-| SEC-18 | Federated trust | Explicit authorised inter-installation contracts and trust |
-| SEC-19 | Independent lifecycle | Independent provisioning, operation, upgrade, migration, recovery and retirement |
-| SEC-20 | Initialisation ownership | Host composition orchestrates existing public contracts |
+## 9. Requirement references
+
+SEC-01–20 identify the operative requirements above; the references are not a second statement of them.
+
+| Ref | Governing section |
+|---|---|
+| SEC-01 | [Security domain separation](#2-three-security-domains) |
+| SEC-02 | [Administrative responsibility boundaries](#2-three-security-domains) |
+| SEC-03 | [Workload identities](#3-identity-authorities-and-infrastructure-provisioning) |
+| SEC-04 | [Emergency access](#7-privileged-controls-and-accountability) |
+| SEC-05 | [Administrative continuity and recovery](#5-ongoing-installation-administration) |
+| SEC-06 | [Tenant isolation](#6-application-user-lifecycle-and-tenant-isolation) |
+| SEC-07 | [Privileged access controls](#7-privileged-controls-and-accountability) |
+| SEC-08 | [Administrative accountability](#7-privileged-controls-and-accountability) |
+| SEC-09 | [Infrastructure identity provisioning](#3-identity-authorities-and-infrastructure-provisioning) |
+| SEC-10 | [Installation administrator provisioning](#4-installation-initialisation-and-lifecycle) |
+| SEC-11 | [Administrator delegation](#5-ongoing-installation-administration) |
+| SEC-12 | [Installation ownership](#5-ongoing-installation-administration) |
+| SEC-13 | [Authorisation context isolation](#2-three-security-domains) |
+| SEC-14 | [Application user provisioning](#6-application-user-lifecycle-and-tenant-isolation) |
+| SEC-15 | [Operational escalation](#5-ongoing-installation-administration) |
+| SEC-16 | [Infrastructure exclusivity](#1-installation-model) |
+| SEC-17 | [Installation independence](#1-installation-model) |
+| SEC-18 | [Federated trust](#8-federation) |
+| SEC-19 | [Independent lifecycle](#1-installation-model) |
+| SEC-20 | [Initialisation ownership](#4-installation-initialisation-and-lifecycle) |
 
 ## 10. Capability responsibilities
 

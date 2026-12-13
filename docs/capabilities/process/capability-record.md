@@ -218,3 +218,9 @@ Dependencies are host-composed public ports/events, not private storage or autom
 ## Checkout reciprocal conceptual interface — 24 November 2026
 
 **Status:** Checkout-side conceptual interface owner-approved (24 November 2026) in PR #151; existing approved decisions remain authoritative. See [Checkout conceptual contract](../checkout/capability-record.md). Checkout owns domain-specific confirmation and disposition; Process optionally owns generic process definition/instance progression and its own checkpoints. Checkout supplies required actions/outcome refs and consumes generic progression without duplicating stage history or granting authority to Process. Direct native simple Checkout remains possible; no package cycle. Public host-bound ports only; no private schema or circular package imports. Checkout profiles are bounded purchase-specific policies, not generic executable process definitions. Optional Process retains its own progression; no duplicated execution authority or stage history.
+
+## Host composition — architectural integration
+
+The host may mount the optional public-contract-backed Process management screens through permitted capability navigation and dashboard access. It supplies trusted context, routes, theme and authentication. Headless consumption remains independent; unauthenticated local fixtures do not establish protected acceptance.
+
+Apply [Application Composition](../../architecture/application-composition.md).

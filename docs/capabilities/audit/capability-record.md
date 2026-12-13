@@ -936,3 +936,9 @@ AUD-01–11 recommended conceptual directions approved; risk-based capture and s
 ## Installation security domains (29 November 2026)
 
 Apply [Installation Architecture](../../architecture/installation-architecture.md). Record attributable installation initialisation, administrative assignment, revocation, ownership transfer, recovery and scoped cross-domain/tenant operations without exposing secrets. These are conceptual conformance requirements, not claims of implemented interfaces.
+
+## Host composition — architectural integration
+
+Optional Audit presentation is host-mounted through authorised capability navigation or dashboard placement; it does not change independent headless custody. Separate tenant evidence review and privileged installation operations. No dedicated navigation service or required test-template modification.
+
+Apply [Application Composition](../../architecture/application-composition.md).

@@ -1,6 +1,6 @@
 # Capability Record — Job
 
-**Capability Name:** `job` — employment **position definitions**, not execution jobs, approved vacancies or recruitment.  
+**Capability Name:** `job` — organisational **position definitions**, not execution jobs, approved vacancies or recruitment.  
 **Status:** JOB-01–JOB-09 **owner-approved conceptual direction, 20 November 2026**, refined by owner's preference for a separate Recruitment Domain and proposed vacancy ownership there. Non-normative blueprint; no published contract, installed/operational implementation, security/compliance acceptance or permission implied.  
 **Classification:** Domain candidate; independent packaging remains subject to capability classification and published contract.  
 **Version / Availability:** Conceptual version unspecified; no accessible `nuxt-layers/job/CONTRACT.md` verified.  
@@ -11,11 +11,13 @@
 
 ## Purpose, ownership and exclusions
 
-Job owns a trustworthy, organisation-controlled, versioned **catalogue of position/post definitions**: stable position reference, owner/tenant, title and code, purpose/duties, job family, grade/classification and validated compensation-band *reference* where applicable, skills, essential/desirable qualification criteria and alternatives, work-mode/location references, validity, approvals, corrections and lifecycle provenance. Position records describe a type of work and its conditions; they do not themselves authorise staffing, recruitment or expenditure. An organisation may reuse one position definition for many openings or engagements.
+Job owns a trustworthy, organisation-controlled, versioned **catalogue of position/post definitions**: stable position reference, owner/tenant, title and code, purpose/duties, job family, grade/classification and validated compensation-band *reference* where applicable, skills, essential/desirable qualification criteria and alternatives, work-mode/location references, validity, approvals, corrections and lifecycle provenance. Position records describe a defined organisational responsibility and its applicable conditions, including employed, voluntary, elected, appointed and unpaid positions. Compensation, grade, work-mode and employment-specific criteria are applicable only where relevant; absence of pay or an account does not invalidate a position definition. Record the applicable position category, duties, eligibility requirements, scope, effective revision and provenance. Position records describe responsibilities, not actual appointments; they do not themselves authorise staffing, recruitment or expenditure. An organisation may reuse one position definition for many openings or engagements.
 
 **Explicit exclusions:** Recruitment owns **proposed** vacancy/requisition lifecycle, approved seat/capacity request, recruiting budget/authority evidence reference, advertising intent and listing states, applications, interviews, evaluation/selection and recruitment-stage offer recommendations (precise approval/offer ownership to review). Employment owns actual employer/worker engagement, accepted contractual terms, effective assignment/occupancy and termination. Publisher owns publication documents; Integrations owns provider transport; Qualification owns qualification schemes/awards and qualified comparisons; Verification owns purpose-limited attestations; Payroll owns wages; Accounting/finance owns ledger and relevant funding decisions; Scheduler owns background execution; Task owns assigned work; Process owns process definitions and Workflow execution, neither automatically owns applicant decisions.
 
 **Boundary invariant:** a position may be approved with no vacancy, candidate or employee. A position revision cannot independently create/close a vacancy, fund a post, publish an advertisement, select a candidate, issue an offer, amend a contract or end an engagement. Conversely, an Employment engagement can legitimately exist without a Job reference where its own domain rules permit.
+
+Job does not own appointment, election, resignation, removal, actual reporting relationships or legal representation. A position revision never creates or changes an appointment, authority or grant. Authorised non-employment appointment authorities may consume the same versioned definition contract as Employment, with independently validated eligibility and scope. No person, account, pay arrangement or vacancy is required to define a position.
 
 ## Status, capabilities offered and native lifecycle
 
@@ -67,6 +69,7 @@ Configuration owns scoped position taxonomies/templates/default approval setting
 
 | Input | Expected output and authoritative owner |
 |---|---|
+| Club approves an unpaid treasurer position | Job returns a versioned definition without creating membership, appointment, employment or permission. |
 | Manager approves Software Engineer position | Job returns versioned approved role; **zero new vacancies or employees** |
 | Recruitment requests frozen position revision for new requisition | Job supplies approved revision; Recruitment separately authorises/owns vacancy |
 | Recruitment opening approved for three seats | Job remains unchanged; Recruitment owns openings/capacity and approval evidence |
@@ -80,10 +83,10 @@ Configuration owns scoped position taxonomies/templates/default approval setting
 
 ## JOB-01–JOB-09 — owner-approved conceptual decisions (20 November 2026)
 
-- **JOB-01 — Approved:** `job` is the employment **position-definition** Domain candidate; infrastructure background jobs belong to Scheduler. Separate implementation/package not yet approved.
+- **JOB-01 — Approved:** `job` is the organisational **position-definition** Domain candidate; infrastructure background jobs belong to Scheduler. Separate implementation/package not yet approved.
 - **JOB-02 — Approved:** `job` owns **positions only**. Vacancy/opening ownership is separate; following owner's preference, **Recruitment is the proposed owner**, to be validated in its dedicated conceptual review. This does **not** approve vacancy contracts or a new implementation.
 - **JOB-03 — Approved, updated by latest owner direction:** Recruitment and candidate selection remain outside Job. Owner favours **Option A — an independent Recruitment Domain**, which may itself compose Process/Workflow/Task; workflow orchestration does not acquire applicant records or selection authority.
-- **JOB-04 — Approved:** Employment remains sole authority for actual engagement, assignment and occupancy. Job publishes position definitions only; derived vacancy counts, if needed, belong to authorised Recruitment/Reporting projections and must qualify Employment evidence freshness.
+- **JOB-04 — Approved:** Employment remains sole authority for employment engagement, assignment and occupancy; non-employment appointments remain with the designated domain or external authority under the [organisational responsibility allocations](../../architecture/responsibility-boundaries.md#organisational-positions-appointments-and-reporting-relationships). Job publishes position definitions only; derived vacancy counts, if needed, belong to authorised Recruitment/Reporting projections and must qualify Employment evidence freshness.
 - **JOB-05 — Approved:** Job owns versioned position qualification requirements; Qualification/Verification owns authoritative evidence/recognition; Recruitment owns applicant-specific assessment and hiring determination subject to legal and human controls.
 - **JOB-06 — Approved, clarified:** Job position approval is not recruitment/vacancy funding or public advertising authorisation. Recruitment will define those approvals, independently evidenced by finance/governance owners; Job remains native without external ATS/Workflow/Scheduler.
 - **JOB-07 — Approved, clarified:** Job may reference approved role grade/band definitions but not advertise pay or determine contract terms. Recruitment owns approved vacancy advertising information, Employment individual contractual terms, finance/Legal Compliance applicable constraints.

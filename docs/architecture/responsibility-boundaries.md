@@ -64,6 +64,20 @@ Identify the authoritative owner for each entity, book, fact and period. Control
 
 FAC-12: Workflow cannot independently waive a binding procedural condition. Apply ADR-0018 for policy, procedure and execution boundaries and ADR-0007 for the explicitly constrained emergency authority. The canonical Order, Attendance, Training and Accounting conceptual specifications must reflect these boundaries; this is not an implementation claim.
 
+## Organisational positions, appointments and reporting relationships
+
+**ORG-01–06:** [Organisation Console](../compositions/organisation-console/compositions-record.md) owns declarative archetypes, common validation and composition, not authoritative organisational business records. Office and other organisational specialisations reuse that public composition contract for common functionality. Configuration owns effective selections and overrides. No independent Organisation Model capability or datastore is authorised.
+
+[Job](../capabilities/job/capability-record.md) owns reusable, versioned organisational position definitions, including employed, voluntary, elected, appointed and unpaid positions. Employment owns employment-specific appointments, engagements, assignments and occupancy. A position definition is not an appointment, legal mandate, permission or employment agreement.
+
+Non-employment appointments remain with the business domain or designated external authority competent to establish, amend and end them. Identity owns only digital governance appointments within its existing security scope; Party owns legal representation evidence within its existing scope, not the general appointment lifecycle. Membership owns scheme participation and must not infer office-holding from membership. Project and Task retain their own operational assignments. None acquires a generic appointment master by implication.
+
+Actual reporting relationships remain with the authority that establishes them, separately from Identity hierarchy, security grants, legal representation and task delegation. Distinguish administrative, employment, functional and other reporting types; preserve direction, scope, effective interval, provenance and limitations. Do not infer a line manager from group parentage or a security role. The source authority validates applicable relationship constraints, including prohibited cycles where relevant to the relationship type.
+
+An appointment or reporting projection must retain authoritative references, position revision where applicable, subject reference (including an authorised Party reference for a person without an account), scope, authority, status, effective period and provenance. Apply source-controlled disclosure and corrections. Console may compose these facts and forward authorised intents only to a published owner contract; unknown, disputed, unavailable and incomplete evidence remains qualified. Where no native owner or designated external authority supports the operation, refuse native management. Do not persist substitute records in Console, Configuration, IAM or Job.
+
+Reassess a native cross-domain appointment or reporting lifecycle only when concrete requirements demonstrate that existing owners cannot accommodate it coherently. Any new owner or material expansion requires separate architectural approval.
+
 ## Authority, policy, procedure, execution and accountability
 
 Apply [ADR-0018](../decisions/ADR-0018-policy-governance-and-commercial-entitlements.md#separation-of-authority-policy-procedure-execution-and-accountability) as the authoritative ownership allocation, including Policy's management and evaluation boundary. Keep business state transitions distinct from procedural approval: for example, an authorised payroll release or ownership transfer may require a policy-defined procedure, but the procedure result does not release payroll or change ownership. The operation owner retains the authoritative transition and result. No procedural state is transferred into the authority or business owner merely to integrate the procedure.

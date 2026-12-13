@@ -47,13 +47,19 @@
       "rationale": "Fresh source-specific access decisions.",
       "scope": "Protected functions",
       "absenceMode": "Deny protected actions."
+    },
+    {
+      "id": "organisation-console",
+      "optional": false,
+      "rationale": "Common organisational validation and workspace composition through its public contract.",
+      "scope": "Composed Office workspace"
     }
   ],
   "relationships": [
     {
       "target": "organisation-console",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "type": "interface-consumption",
+      "rationale": "Reuse the public organisational composition contract."
     },
     {
       "target": "identity",

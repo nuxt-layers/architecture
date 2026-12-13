@@ -123,6 +123,7 @@ Only software artefacts appear in the inventory. Naming an organisational templa
 
 | Subject | Authoritative source |
 |---|---|
+| Organisational positions, appointments and reporting relationships | [Responsibility boundaries](architecture/responsibility-boundaries.md#organisational-positions-appointments-and-reporting-relationships), [Job](capabilities/job/capability-record.md), [Employment](capabilities/employment/capability-record.md) |
 | Organisational archetypes and applied configuration | [Organisation Console](compositions/organisation-console/compositions-record.md), [Configuration](capabilities/configuration/capability-record.md) |
 | Domain allocations, commercial agreements and establishment | [Responsibility boundaries](architecture/responsibility-boundaries.md) |
 | Contract relationships, discovery and actual dependency validation | [Discovery](architecture/discovery.md), [Composition Standard](standards/composition-standard.md) |

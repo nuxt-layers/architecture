@@ -15,7 +15,7 @@ Every document in the ecosystem follows these rules:
 | **Plain language** | Use natural British English. Explain necessary specialist terms where they first appear; avoid invented jargon and compressed phrases that obscure meaning |
 | **Say it once** | Every rule a reader needs is stated once, in one place; elsewhere, link to it |
 | **Principles first** | State general requirements in terms of responsibilities; use named artefacts only within the exceptions in [ADR-0004 §4](ADR-0004-documentation-placement.md#the-decision). Examples must not create unstated dependencies or duplicate specifications |
-| **Short sections** | One idea each, under a clear heading |
+| **Short sections** | One subject under each heading; one principal requirement per paragraph. State the principle before its constraints. |
 | **Tables for comparisons** | Options, owners, gains and costs side by side |
 | **Lists for steps and sets** | Numbered for order, bullets otherwise |
 | **Bold for key terms** | Sparingly, so the eye can scan |
@@ -53,4 +53,4 @@ State Not Applicable with a reason. Optional functionality is not automatically 
 
 ## Adopting it
 
-New documents follow it from the start. Existing conceptual artefact designs adopt the format during their next substantive design review. Review governing documentation as a coherent set when requirements change. Read the prose and tables for clarity, precision, natural language, consistent terminology and concision. Check that requirements agree and references are valid. Readability scores and sentence length are supporting evidence, not substitutes for editorial judgement. Keep verification evidence in the reviewing PR, not in the governing documents.
+New documents follow it from the start. Existing conceptual artefact designs adopt the format during their next substantive design review. Review governing documentation as a coherent set when requirements change. Each substantive requirement must have an identifiable purpose, reason, responsible owner, applicable constraints and means of acceptance. These need not be five separate fields or repeated statements; remove unnecessary requirements and challenge material unresolved ones through the appropriate approval process. Rewrite a section as a coherent whole when accumulated amendments obstruct understanding. Read the prose and tables for clarity, precision, natural language, consistent terminology and concision. Check that requirements agree and references are valid. Readability scores and sentence length are supporting evidence, not substitutes for editorial judgement. Keep verification evidence in the reviewing PR, not in the governing documents.

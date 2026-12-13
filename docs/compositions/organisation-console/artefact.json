@@ -3,12 +3,12 @@
   "profile": "conceptual",
   "id": "organisation-console",
   "name": "Organisation Console",
-  "description": "Presents authorised organisational dashboards and source-directed actions, retaining only presentation descriptors and disposable screen state.",
-  "kind": "presentation",
-  "subtype": "presentation-kit",
+  "description": "Composes authorised organisational administration and declarative archetypes through source-owned public contracts without owning domain records.",
+  "kind": "composition",
+  "subtype": "application",
   "classification": "presentation",
   "ownership": "none",
-  "designRecord": "docs/presentation/organisation-console/presentation-record.md",
+  "designRecord": "docs/compositions/organisation-console/compositions-record.md",
   "provides": [
     {
       "id": "organisation-dashboard",
@@ -24,6 +24,16 @@
       "id": "navigation-intent",
       "type": "presentation",
       "description": "navigation intent within the stated ownership boundary."
+    },
+    {
+      "id": "archetype-definition",
+      "type": "service",
+      "description": "Release-versioned declarative archetype definition and validation."
+    },
+    {
+      "id": "archetype-composition",
+      "type": "service",
+      "description": "Compatible composition preview and source-directed selection intent."
     }
   ],
   "requires": [
@@ -44,6 +54,13 @@
       "optional": false,
       "rationale": "Current independent resource decisions.",
       "scope": "Protected organisational views"
+    },
+    {
+      "id": "configuration",
+      "optional": true,
+      "scope": "Applied archetype selection and overrides",
+      "rationale": "Configuration owns effective selected versions and settings.",
+      "absenceMode": "Pure definition validation and unrelated authorised sections remain available; refuse applied selection changes or claims of effective settings."
     }
   ],
   "relationships": [
@@ -92,7 +109,9 @@
     "ADR-0001",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0019",
+    "ADR-0018",
+    "ADR-0022"
   ],
   "unresolvedRelationships": [],
   "aliases": [

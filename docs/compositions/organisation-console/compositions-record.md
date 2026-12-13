@@ -1,24 +1,20 @@
-# Organisation Console — Presentation Record
+# Organisation Console — Composition Record
 
-**Artefact classification:** Presentation (CLS-10, approved 24 November 2026); existing governing responsibility labels and conditional future service proposals do not alter this blueprint placement.
+Organisation Console composes organisational administration, declarative organisational archetypes and source-directed user journeys. Type: composition; subtype: application; classification: presentation; domain information ownership: none. OC-01 and OM-D01–06 apply as reconciled below under ADR-0016, ADR-0018, ADR-0019 and ADR-0022. No separate Organisation Model artefact, durable definition catalogue or implemented contract is approved.
 
-**Catalogue name:** `organisation-console` · **Directory:** `docs/presentation/organisation-console/`.  
-**Classification:** Reusable **presentation/application composition**, not an independently data-owning capability.  
-**Decision:** **OC-01 approved, 22 November 2026:** compose from the host's existing `ui`, Theme Manager and domain-owned presentation. Do **not** create a separate package or Nuxt `extends` dependency without demonstrated cross-host reuse, an independent presentation contract and renewed approval.  
-**Status:** **Conceptual design owner-approved** (name/purpose, classification, proposed public presentation responsibilities, cooperation, security, standards, OSS-selection principles and GUI). **Not implemented:** No separately published Organisation Console root `CONTRACT.md`, independent implementation or acceptance evidence verified. This blueprint is non-normative.  
-**Authority:** [Capability Standard](../../standards/capability-standard.md), [Presentation](../../standards/presentation-standard.md), [Security](../../standards/security-standard.md) and accepted ADR-0009, ADR-0012, ADR-0016, ADR-0017, ADR-0018. Baseline: governing `master` `d7f7c2ee051244b8c81325f5ff1267568d99aab1`; blueprint `master` `361566988ac53c55f6135e8acfa46cd5b013d7a0`. The accepted hierarchy takes precedence over this record.
-
-## Purpose and authority
+## 1. Purpose and ownership
 
 Provide one accessible, role-aware organisational dashboard and authorised journeys for companies, charities, clubs, sole traders, councils and other supported organisation types. A person may manage multiple independent groups or tenants, but their information and authority must remain separate. `organisation-console` supersedes the narrower `company-console` label.
 
-**Owns:** the presentation contract; optional section and action descriptors; arrangement of source-owned views; explanatory labels/message keys; navigation intentions; loading, partial, denied and error states; and disposable screen state (such as an open tab or filter).
+**Owns:** release-versioned declarative archetype composition definitions, structural validation and compatibility, reusable application composition logic, the presentation contract; optional section and action descriptors; arrangement of source-owned views; explanatory labels/message keys; navigation intentions; loading, partial, denied and error states; and disposable screen state (such as an open tab or filter).
 
-**Does not own:** business records or decisions concerning tenants, groups, identities, governance owners, permissions, organisational archetypes, billing, subscriptions, payments, quotas, documents, compliance, tasks, audit evidence or reports. No authoritative business datastore, event stream, policy engine, report engine, provider connector, platform-operator console, or general workflow orchestrator is justified. The host owns routes, sidebar, application shell, branding, session integration and assembled capability availability. Domains own their operations, durable events/outboxes and evidence. A menu item is never an entitlement or permission grant.
+**Does not own:** business records or decisions concerning tenants, groups, identities, governance owners, permissions, effective organisation-specific archetype selections or overrides, actual appointments or reporting chains, billing, subscriptions, payments, quotas, documents, compliance, tasks, audit evidence or reports. No authoritative business datastore, event stream, policy engine, report engine, provider connector, platform-operator console, or general workflow orchestrator is justified. The host owns routes, sidebar, application shell, branding, session integration and assembled capability availability. Domains own their operations, durable events/outboxes and evidence. A menu item is never an entitlement or permission grant.
 
 **Critical distinctions:** installation ≠ tenant ≠ group ≠ real-world organisation ≠ payer; organisational parentage gives no implicit access; payment ≠ entitlement ≠ technical enablement ≠ authorisation; a published legal notice does not prove applicable compliance. Routine platform-operator authority is not permission to browse customer data.
 
-## Native presentation lifecycle
+## 2. Functional design and lifecycle
+
+[Archetypes and composition behaviour](functional-design.md) defines the release-bound model, compatibility, selection and lifecycle. The following presentation lifecycle applies to the workspace.
 
 1. The host supplies a trusted **candidate** organisation/tenant/group context and supported public adapters. Identity and Authorisation supply **permitted** context choices and access decisions; the console never derives them from a raw login or a client-provided identifier.
 2. Selecting a context clears earlier scoped view models, forms, caches, cursors, action tokens and in-flight results. Late responses must not repaint the new context. Restored context is revalidated.
@@ -28,15 +24,19 @@ Provide one accessible, role-aware organisational dashboard and authorised journ
 
 Presentation views may be `loading`, `available`, `empty`, `partial`, `denied` or `error`. This is **disposable UI state**, not a second business lifecycle. Host/console failure cannot roll back or complete an owner transaction.
 
-## Idealised public contract — inputs
+## 3. Public interfaces
+
+The [archetype public interfaces](functional-design.md#archetype-public-interfaces) complement the workspace interfaces below. No independent durable definition publication API is provided.
+
+### Workspace inputs
 
 These are **approved conceptual information surfaces**, not deployed endpoints or exact exported signatures.
 
 | Source (need) | Input to console | Validation/absence |
 |---|---|---|
 | **Host/Application Compositions** (essential) | Application/audience, trusted candidate context, installed capability adapters, navigation/shell choices, theme/locale and feature selection | Host owns assembly; absent adapter hides or links its section; no fabricated permissions |
-| **Authentication, Identity, Authorisation/IAM Integration** (essential for protected views) | Verified session/assurance/recency, allowed tenant/group/resource contexts, current governance/recovery state and server-checked operations | Deny stale/absent rights; high-risk changes require fresh owner-side assurance and independent approval |
-| **Organisation Model, Configuration** (conditional) | Versioned type/archetype, labels, features and permitted settings | Archetype does not grant membership, legal authority or entitlements; classification of Organisation Model remains independently under review |
+| **Authentication, Identity, Authorisation/IAM Integration** (essential for protected views) | Verified session/assurance/recency, allowed tenant/group/resource contexts, current governance/recovery state and server-checked operations | Deny stale/absent rights; apply required owner-side assurance and any applicable policy-defined procedure |
+| **Configuration** (conditional) | Effective selected archetype/version, labels, features and permitted settings | Console validates release definitions; Configuration owns applied choices; archetype does not grant membership, legal authority or entitlements |
 | **Subscription, Pricing, Billing, Invoice, Payment Gateway and provisioning owners** (conditional) | Versioned plans/prices, payer, seats, entitlement, settlement, invoices, provisioning and grace/restriction status | Preserve separate source truths and provider uncertainty |
 | **Storage and resource owners** (optional) | Quota policy, actual enforcement and measured use, with scope and as-of time | Measured use is not an admission or allocation decision |
 | **Workflow, Task, Notifications** (optional) | Scoped pending approvals, tasks and notices | Source owns queue, delivery and state changes |
@@ -46,7 +46,7 @@ These are **approved conceptual information surfaces**, not deployed endpoints o
 
 All source views carry the **applicable** tenant/resource scope, provenance, source version/revision, effective or observed time, completeness and disclosure qualifications. Do not mandate one universal request object; validate user-supplied context, resource IDs and form inputs as untrusted.
 
-## Idealised public contract — outputs
+### Workspace outputs
 
 | Recipient | Output and meaning |
 |---|---|
@@ -61,7 +61,7 @@ All source views carry the **applicable** tenant/resource scope, provenance, sou
 
 There is **no console-owned authoritative business command/query API or committed business event**. Domain outbox consumers tolerate duplicates, late delivery and replay; a notification may prompt a scoped authorised refresh but cannot grant access. No exactly-once or implicit transaction guarantee is promised.
 
-## Reciprocal information and ownership
+### Reciprocal information and ownership
 
 Cooperation is at **public contracts through host composition**, not a mandatory package import or dependency cycle.
 
@@ -69,11 +69,13 @@ Cooperation is at **public contracts through host composition**, not a mandatory
 |---|---|---|
 | Host, `ui`, Theme Manager | Routes/shell, semantic tokens, responsive/accessibility primitives, locale | Dashboard/section descriptors and navigation intentions; host owns routes/appearance |
 | Authentication, Identity, Authorisation | Caller, allowed contexts, governance/assurance/decisions | Scoped read, context-change and governance intents; IAM owns identities, access and transfer |
-| Organisation Model, Configuration | Optional archetypes, effective settings and display declarations | Permitted edit intents; Configuration/Model retain their definitions |
+| Configuration | Effective selections, settings and provenance | Validated release definition and permitted selection/edit intents; Configuration retains applied values |
 | Commercial and resource capabilities | Subscription/billing/payment/provisioning/usage facts | Authorised service/change requests; source owns amounts, settlement and enforcement |
 | Workflow, Task, Notifications | Work/decision/notice states | Approved intents/acknowledgements; owners retain queues and deliveries |
 | Publisher, Privacy, Legal Compliance | Approved documents and restrictions | Document/navigation/approval intents; owners retain policy and applicable legal assessments |
 | Error Normalisation, Logging, Audit, Reporting | Safe errors, diagnostics, authorised evidence and derived reports | See the precise exchange and non-substitution rules below |
+
+<a id="error-normalisation-diagnostics-accountability-and-reporting--approved-cooperation"></a>
 
 ### Error Normalisation, Logging, Audit and Reporting
 
@@ -86,16 +88,20 @@ Cooperation is at **public contracts through host composition**, not a mandatory
 
 A normalised error is a **safe description**; a log is a **technical diagnostic**; an Audit record is **accountable evidence**; a report is **derived analysis**. None substitutes for another. A Logging outage normally cannot invalidate an otherwise valid operation. If risk policy mandates Audit capture, the **owning** service determines the safe blocking/recovery behaviour. Correlation references do not grant access.
 
-## Security, privacy, configuration and infrastructure
+## 4. Roles, permissions and data protection
 
 - **Authorise at execution:** server-side and per resource, tenant, subject, action and purpose; check again after revocation, context change or assurance expiry. A visible button is only a UI affordance. Separate roles, entitlements, effective configuration and technical availability.
-- **Privileged governance:** support verified human owners, phishing-resistant/recency assurance where required, separation of duties, independent approval, last-owner safeguards, disputes and safe recovery. The console cannot self-authorise ownership changes.
+- **Privileged governance:** support verified human owners, phishing-resistant/recency assurance where required, applicable policy-defined procedures, last-owner safeguards, disputes and safe recovery. The console cannot self-authorise ownership changes.
 - **Privacy:** minimise fields, prevent cross-tenant/small-group inference, redact confidential data and sensitive errors, avoid secrets/personal data in URLs, browser persistence, analytics and logs; obey qualified legal holds/retention and disclosure limits. Clear scoped state on logout or context change; avoid SSR/hydration leakage.
+## 5. Dependencies and composition
+
+Pure archetype validation and preview do not require live IAM, Configuration or a database. Protected workspace operations require the declared IAM contracts; applied archetype selection requires Configuration. Policy, Workflow and other domain contracts are required only for the selected operations that depend on them. Missing mandatory results prevent affected operations; optional sections degrade independently. Host supplies resolved compatible releases, trusted context, bindings, routes and theme; Console provides reusable composition and validates contributions without private imports. Apply the Composition Standard and ADR-0012; no universal application-wide line ceiling. OC-01 permits reusable composition packaging subject to independent contract and acceptance; no separate runtime deployment is required.
+
 - **Configuration:** use approved labels, optional sections, presentation preferences and safe defaults. No tenant setting can weaken governing security/privacy requirements. The host owns enabled capability selection.
 - **Providers and infrastructure:** no separate database, external provider, search engine, queue or service is needed for native UI composition. External payment/identity/storage systems remain behind their owner adapters. Display effective/reconciled timestamps and uncertainty. Underlying headless owner capabilities operate when the console is disabled.
 - **Performance:** avoid N+1 dashboard reads and unbounded sensitive data fetches. Bound, defer and paginate optional sections; isolate failures; ensure useful initial render, safe caching and accessible live status without sacrificing authorisation, freshness or SEO/UX requirements.
 
-## GUI and verified test-host model
+## 6. Presentation, help and internationalisation
 
 **A GUI is the primary deliverable.** Read-only inspection of [`nuxt-layers-test/application-test-template`](../../../RESOURCES.md#application-test-template) `master` tree `8b7b142b84b5ec2379d4e2e727914fe344187d64`: `/` is the public-style homepage, `/admin` is a host-owned capability test dashboard, and the collapsible sidebar's **Capabilities → Theme Manager** link opens `/theme-manager` in the same shell. The host supplies branding, mobile overlay, Theme Manager-backed Appearance and an explicit **Not signed in** status.
 
@@ -103,9 +109,10 @@ A normalised error is a **safe description**; a log is a **technical diagnostic*
 
 | Optional screen | Primary content; owned capability |
 |---|---|
+| **Archetype preview and selection** | Compare release definitions, permitted module suggestions, compatibility and effective Configuration selection; show proposed versus applied settings and owner-directed change outcome. No independent definition editor or publication dashboard. |
 | **Overview** (initial landing) | Selected permitted context, source-verified statuses/alerts, dashboard cards and links |
 | **Context switcher** | Independently authorised organisation/tenant/group choices, visible role/boundary and state invalidation; Identity/Authorisation |
-| **People and governance** | Members/invitations, owners, delegation, transfer/recovery approvals; Identity/IAM/Workflow |
+| **People and governance** | Members/invitations, owners, delegation, transfer/recovery actions and applicable procedures; Identity/IAM/Workflow |
 | **Subscriptions and billing** | Plans, seats, entitlements, payment/provisioning, invoices; Subscription/Pricing/Billing/Invoice/Payment |
 | **Resources and operations** | Enforced quota versus measured usage and source service-health links; Storage/domain owners |
 | **Policies and documents** | Approved settings, publications, legal applicability qualified separately; Configuration/Publisher/Privacy/Legal Compliance |
@@ -113,6 +120,8 @@ A normalised error is a **safe description**; a log is a **technical diagnostic*
 | **Reports and evidence** | Authorised views/exports, provenance and coverage; Reporting/Audit |
 
 **Minimum useful first composition:** Overview + authorised context selection + links to capability-owned screens. Add other screens only with actual public owner contracts, need and permissions. Use one accessible responsive shell, keyboard/focus/dialog semantics, screen-reader announcements, no sensitive flash on SSR, theme tokens and internationalisation. A no-GUI host still uses the domain capabilities directly.
+
+Native help and interface messages are owned by Organisation Console: [help](help.md) and [internationalisation](internationalisation.md). Domain screens retain their own resources.
 
 ## Standards and complete-source open-source libraries
 
@@ -136,14 +145,16 @@ A normalised error is a **safe description**; a log is a **technical diagnostic*
 
 **Before adoption:** verify the particular release, current maintenance and security, complete public source and feature availability, transitive licences/notices/assets, Nuxt/Vue/Node/TypeScript and SSR compatibility, performance/bundle impact and replacement path. These are **candidate libraries**, not installed/approved package versions. Reuse what the platform already supplies; avoid an independent UI framework or storage service for this composition.
 
-## Conceptual acceptance criteria
+## 7. Acceptance criteria
+
+Apply the [archetype acceptance conditions](functional-design.md#acceptance-conditions) alongside the workspace conditions below. The complete current G1 assessment remains subject to all 38 criteria.
 
 | Scenario | Required behaviour and authority |
 |---|---|
 | Two unrelated tenant memberships; switching or revocation mid-request | Show only separately authorised contexts; clear old caches/actions; reject late SSR/client results. IAM/host own security context |
 | Restricted user follows a privileged direct link or tampers with an ID | No confidential view or action; authoritative server denial. Authorisation/domain owners |
 | Parent pays for a child organisation | May see approved payer facts, **not** private child data without explicit grant. Commercial/Authorisation owners |
-| Owner transfer, disputed governance or independent recovery | Require verified governance, current assurance, separation of duties and independent approval; preserve pending/blocked state. IAM/Workflow |
+| Owner transfer, disputed governance or independent recovery | Require verified governance, current assurance and applicable policy-defined procedures; preserve pending/blocked state. IAM/Workflow |
 | Subscription requested, payment uncertain or provisioner delayed | Display requested/settled/entitled/enabled/authorised **separately**; never fabricate completion. Commercial owners |
 | Measured storage usage disagrees with upload refusal | Report source discrepancy; do not override source quota enforcement. Storage |
 | Form has stale revision, unavailable access check or unknown owner error | Fail closed for protected action, show safe message and recovery route; no leaked details. Owner + error-normalisation |
@@ -155,16 +166,21 @@ A normalised error is a **safe description**; a log is a **technical diagnostic*
 
 These are **conceptual tests**, not assertions that implementation or CI has passed.
 
-## Decision status, dependencies and completion
+## Specification contents and unresolved matters
 
-**Agreed:** neutral `organisation-console` name (17 November); **OC-01** composition-first classification (22 November); five conceptual presentation responsibilities, authorised owner-contract cooperation, safe diagnostics/Audit/Reporting boundaries, GUI pattern, standards hierarchy and full-source permissive-library selection principles (22 November). No outstanding **Organisation Console classification or ownership decision** is identified.
+| Area | Authoritative location or applicability |
+|---|---|
+| Purpose and ownership | Section 1 |
+| Functional design and data model | [Archetypes and composition](functional-design.md); workspace lifecycle in section 2. No Console-owned durable domain records. |
+| Public interfaces | Section 3 and [archetype interfaces](functional-design.md#archetype-public-interfaces) |
+| HTTP API | No independent domain HTTP API; host and source contracts provide applicable transport. Exact composition transport and export signatures remain for design reconciliation. |
+| Error catalogue | Source errors retain source ownership; Console-owned validation and presentation error definitions require completion during G1. |
+| Security | Section 4 |
+| Composition and configuration | Section 5; effective settings owned by Configuration |
+| Operational requirements | Sections 2 and 5, functional design; quantitative targets require G1 reconciliation |
+| Presentation | Section 6 |
+| Help | [help.md](help.md) |
+| Internationalisation | [internationalisation.md](internationalisation.md) |
+| Acceptance | Section 7 and functional design |
 
-**Conditional external dependencies:** protected views require trusted host, authenticated IAM and server Authorisation. Everything else is included only when the host enables the owning capability and its published interface supports a screen. No console-owned external provider or business store. `organisation_model` has a **separate active conceptual review (PR #115)**; its exact archetype/public contract remains provisional and must not be preapproved here. Other concurrent capability reviews may update interfaces before integration.
-
-**Deferred implementation and acceptance:** map actual cooperating published root `CONTRACT.md` types and versions; agree optional interface packaging **only if** reuse merits it; compose authenticated acceptance host (the reference template alone has no IAM); verify server access, SSR/hydration/context clearance, recovery, idempotency, accessibility, i18n, performance and CI/security evidence. No `nuxt-layers/organisation-console` or `nuxt-layers/organisation_console` root contract/repository was found on review recheck. No code/tests/builds are claimed.
-
-**Conceptual verdict:** **Complete for design/ownership and idealised contract review**, subject to consistency reconciliation with separately reviewed neighbours and the mandatory latest-`master` architecture/Git/CI checks. **Not** a shipped, accepted runtime capability, security certification or permission to merge. Draft PR #114 needs explicit merge approval. Related [Application Compositions](../../architecture/application-composition.md), [Organisation Model](../../architecture/organisation-model.md), tenancy (former proposal: organisational tenancy and governance), commercial onboarding (former proposal: commercial onboarding and entitlements), policy boundaries (former proposal: policy and governance boundaries) and recovery (former review: organisational ownership and recovery) remain authoritative in their respective scopes.
-
-## Organisation Model — approved reciprocal definition/presentation boundary (23 November 2026)
-
-**Status:** Organisation Model OM-D01–OM-D06 and its idealised OM-I01–I08/OM-O01–O07 contract are owner-approved conceptual guidance in [Organisation Model's canonical record](../../architecture/organisation-model.md), not verified implementation exports. The Console may consume authorised Model archetype names, structural field definitions, version/effectivity, position/reporting **types** and feature/menu **suggestions** through OM-O01/O03/O04/O07. It obtains the **applied** selected archetype/version from Configuration and trusted actual tenant/group/member context from Identity; Authorisation, Subscription and the host independently supply permissions, entitlement and enablement. The Console continues to own only composed navigation and organisation-management presentation, not the Model's optional guarded **definition authoring/editor** dashboard (`/organisation-models` is an illustrative host-remappable route). A missing Model service affects only definition-dependent views; it cannot create a fallback grant or invalidate unrelated Console actions. Host navigation is based on `nuxt-layers-test/application-test-template` and Theme Manager's published presentation contract. No direct package cycle or independent durable store is implied. This reciprocal clarification supersedes any earlier note claiming OM-D01–OM-D06 remain awaiting conceptual approval.
+Actual non-employment appointments and reporting relationships remain an ownership question, not an IAM hierarchy or a Console record. Resolve with relevant domain owners before introducing native management. Exact provider contracts, schema versions, error definitions, performance targets and composition packaging require the complete individual conceptual design review. This consolidation does not certify G1 or any implementation gate.

@@ -64,7 +64,7 @@ The [Policy capability decision](decisions/ADR-0018-policy-governance-and-commer
 | `observability` | service | platform | [Design](services/observability/services-record.md) | [Descriptor](services/observability/artefact.json) |
 | `office` | composition | presentation | [Design](compositions/office/compositions-record.md) | [Descriptor](compositions/office/artefact.json) |
 | `order` | capability | domain | [Design](capabilities/order/capability-record.md) | [Descriptor](capabilities/order/artefact.json) |
-| `organisation-console` | presentation | presentation | [Design](presentation/organisation-console/presentation-record.md) | [Descriptor](presentation/organisation-console/artefact.json) |
+| `organisation-console` | composition | presentation | [Design](compositions/organisation-console/compositions-record.md) | [Descriptor](compositions/organisation-console/artefact.json) |
 | `page-builder` | presentation | presentation | [Design](presentation/page-builder/presentation-record.md) | [Descriptor](presentation/page-builder/artefact.json) |
 | `party` | capability | domain | [Design](capabilities/party/capability-record.md) | [Descriptor](capabilities/party/artefact.json) |
 | `payment-gateway` | service | domain | [Design](services/payment-gateway/services-record.md) | [Descriptor](services/payment-gateway/artefact.json) |
@@ -113,7 +113,6 @@ These governing and operational specifications are not software artefacts and ha
 - [installation-architecture](architecture/installation-architecture.md)
 - [discovery](architecture/discovery.md)
 - [infrastructure](infrastructure/infrastructure/infrastructure-record.md)
-- [organisation-model](architecture/organisation-model.md)
 - [information](architecture/information.md)
 - [persistence](architecture/persistence.md)
 - [responsibility-boundaries](architecture/responsibility-boundaries.md)
@@ -124,7 +123,7 @@ Only software artefacts appear in the inventory. Naming an organisational templa
 
 | Subject | Authoritative source |
 |---|---|
-| Organisational archetypes and applied configuration | [Organisation model](architecture/organisation-model.md) |
+| Organisational archetypes and applied configuration | [Organisation Console](compositions/organisation-console/compositions-record.md), [Configuration](capabilities/configuration/capability-record.md) |
 | Domain allocations, commercial agreements and establishment | [Responsibility boundaries](architecture/responsibility-boundaries.md) |
 | Contract relationships, discovery and actual dependency validation | [Discovery](architecture/discovery.md), [Composition Standard](standards/composition-standard.md) |
 | Tenant governance and commercial entitlements | [ADR-0017](decisions/ADR-0017-tenant-hierarchy-and-accountable-digital-control.md), [ADR-0018](decisions/ADR-0018-policy-governance-and-commercial-entitlements.md) |

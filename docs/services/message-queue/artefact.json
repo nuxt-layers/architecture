@@ -217,11 +217,6 @@
       "rationale": "Source-owned public cooperation; see canonical record."
     },
     {
-      "target": "temporal-gateway",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
-    },
-    {
       "target": "observability",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."

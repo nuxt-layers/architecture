@@ -75,6 +75,13 @@
       "rationale": "Qualified time for credential validity, deadlines and observations; selected mode must not depend on Gateway."
     },
     {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": false,
+      "scope": "Protected technical operations",
+      "rationale": "Current resource-aware decision through the bound host authorisation port; source owns eligibility and procedure."
+    },
+    {
       "id": "error-normalisation",
       "interface": "normalise-error",
       "optional": false,

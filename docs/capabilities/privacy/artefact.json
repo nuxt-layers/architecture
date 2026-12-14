@@ -380,17 +380,7 @@
     "ADR-0016",
     "ADR-0019"
   ],
-  "unresolvedRelationships": [
-    {
-      "target": "legal-compliance",
-      "description": "Publication of qualified legal constraint and hold provider contracts",
-      "reason": "No current root CONTRACT.md verified; conceptual scope defined; affected live operations fail closed until conforming provider available."
-    },
-    {
-      "description": "Source owner rights and disposition bindings",
-      "reason": "Published source-specific ports and evidence compatibility required for integrated acceptance; no private access or inferred runtime exports."
-    }
-  ],
+  "unresolvedRelationships": [],
   "presentation": "optional",
   "implementation": [
     "typescript"

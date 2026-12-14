@@ -414,45 +414,45 @@ The combined table defines every application operation, relative HTTP path under
 
 | Typed operation | HTTP method and path | Permission | Input → Output |
 |---|---|---|---|
-| `submit` | `POST /records` (handoff) | logging.submit | DiagnosticInput → Receipt; synchronous hand-off, never durable confirmation |
-| `submitBatch` | `POST /records/batch` | logging.submit | DiagnosticInput[] → BatchReceipt; synchronous local hand-off, each item independent |
-| `submitDurable` | `POST /records` (durable) | logging.submit | DiagnosticInput → Receipt; asynchronous bounded commitment/known refusal/uncertainty |
-| `getReceipt` | `GET /receipts/:eventId` | logging.submit (own submissions) | Scope, event ID → permitted Receipt or safe unknown outcome |
-| `queryRecords` | `GET /records` | logging.read | RecordQuery → Page of LoggingRecord of permitted fields |
-| `getRecord` | `GET /records/:id` | logging.read | Scope, record ID → permitted LoggingRecord projection or safe refusal |
-| `getSummary` | `GET /summary` | logging.read | RecordQuery without cursor, optional grouping and bucket width → Diagnostic summary |
-| `getHealth` | `GET /health` | logging.health.read | Scope, bounded UTC from/to → Health |
-| `getSinks` | `GET /sinks` | logging.delivery.read | Scope, optional health filter, page size/cursor → Page of Destination status |
-| `checkDestination` | `POST /sinks/:id/check` | logging.delivery.check | Command, destination ID and expected revision → Operation with qualified connection/capability observation, no live diagnostic |
-| `queryDelivery` | `GET /delivery` | logging.delivery.read | RecordQuery, optional destination/outcome filter → Page of record/attempt projections |
-| `getPolicy` | `GET /policy` | logging.policy.read | Scope → Policy |
-| `updatePolicy` | `PUT /policy` | logging.policy.change | Command, approved candidate values and expected effective revision → Operation; request responsible authority and activate only approved revision |
-| `retryDelivery` | `POST /delivery/retry` | logging.delivery.retry | Command, record/destination IDs and expected work revision → Operation; known eligible non-delivery only |
-| `reconcileDelivery` | `POST /delivery/reconcile` | logging.delivery.reconcile | Command, record/destination IDs and expected work revision → Operation; verify qualified provider evidence, no arbitrary caller attestation |
-| `exportRecords` | `POST /exports` | logging.export | Command, RecordQuery without cursor, permitted field selection, format (CSV/JSON/archive), purpose → Operation with export ID when ready |
-| `getExport` | `GET /exports/:id` | logging.export | Scope, export ID → permitted Export result and bounded stream; recheck before release |
-| `withdrawExport` | `POST /exports/:id/withdraw` | logging.export.withdraw | Command, export ID and expected revision → Operation; stop future release and dispose staging when lawful |
-| `importArchive` | `POST /imports` | logging.import | Command, bounded archive stream, purpose, optional approved foreign-scope mapping reference → Operation with import ID |
-| `getImport` | `GET /imports/:id` | logging.import.read | Scope, import ID → authorised import status, counts and safe validation results |
-| `runRetention` | `POST /retention/run` | logging.retention.run | Command, batch limit/cursor → Operation; current qualified time and preservation, counts and continuation |
-| `runRecovery` | `POST /recovery/run` | logging.recovery.run | Command, work kind (intake, delivery, relay, archive, all), batch limit/cursor → Operation with reconciliation counts and continuation |
-| `runProtectionMigration` | `POST /protection/run` | logging.protection.rotate | Command, approved profile/key references, expected effective revision, batch limit/cursor → Operation with migration counts and continuation |
-| `restrictRecord` | `POST /records/:id/restrict` | logging.restrict | Command, record ID and expected revision → Operation; apply scope-specific restriction |
-| `releaseRestriction` | `POST /records/:id/release-restriction` | logging.restriction.release | Command, record ID and expected revision → Operation; restore permitted visibility only when all restrictions released and unexpired |
-| `eraseRecord` | `POST /records/:id/erase` | logging.erase | Command, record ID and expected revision → Operation; only confirmed authorised disposal |
-| `applyProviderRights` | `POST /records/:id/provider-rights` | logging.provider.rights | Command, record/destination IDs and expected work revision, restriction/erasure/recovery action → Operation; independent local/provider outcomes |
-| `queryOperations` | `GET /operations` | logging.operations.read | OperationQuery → Page of permitted Operation projections |
-| `getOperation` | `GET /operations/:id` | logging.operations.read | Scope, operation ID → Operation |
-| `cancelOperation` | `POST /operations/:id/cancel` | logging.operations.cancel plus underlying command authority | Command, operation ID and expected revision → Operation with qualified cancellation/partial effect |
+| `submit` | `POST /records` (handoff) | logging:submit | DiagnosticInput → Receipt; synchronous hand-off, never durable confirmation |
+| `submitBatch` | `POST /records/batch` | logging:submit | DiagnosticInput[] → BatchReceipt; synchronous local hand-off, each item independent |
+| `submitDurable` | `POST /records` (durable) | logging:submit | DiagnosticInput → Receipt; asynchronous bounded commitment/known refusal/uncertainty |
+| `getReceipt` | `GET /receipts/:eventId` | logging:submit (own submissions) | Scope, event ID → permitted Receipt or safe unknown outcome |
+| `queryRecords` | `GET /records` | logging:read | RecordQuery → Page of LoggingRecord of permitted fields |
+| `getRecord` | `GET /records/:id` | logging:read | Scope, record ID → permitted LoggingRecord projection or safe refusal |
+| `getSummary` | `GET /summary` | logging:read | RecordQuery without cursor, optional grouping and bucket width → Diagnostic summary |
+| `getHealth` | `GET /health` | logging.health:read | Scope, bounded UTC from/to → Health |
+| `getSinks` | `GET /sinks` | logging.delivery:read | Scope, optional health filter, page size/cursor → Page of Destination status |
+| `checkDestination` | `POST /sinks/:id/check` | logging.delivery:check | Command, destination ID and expected revision → Operation with qualified connection/capability observation, no live diagnostic |
+| `queryDelivery` | `GET /delivery` | logging.delivery:read | RecordQuery, optional destination/outcome filter → Page of record/attempt projections |
+| `getPolicy` | `GET /policy` | logging.policy:read | Scope → Policy |
+| `updatePolicy` | `PUT /policy` | logging.policy:change | Command, approved candidate values and expected effective revision → Operation; request responsible authority and activate only approved revision |
+| `retryDelivery` | `POST /delivery/retry` | logging.delivery:retry | Command, record/destination IDs and expected work revision → Operation; known eligible non-delivery only |
+| `reconcileDelivery` | `POST /delivery/reconcile` | logging.delivery:reconcile | Command, record/destination IDs and expected work revision → Operation; verify qualified provider evidence, no arbitrary caller attestation |
+| `exportRecords` | `POST /exports` | logging:export | Command, RecordQuery without cursor, permitted field selection, format (CSV/JSON/archive), purpose → Operation with export ID when ready |
+| `getExport` | `GET /exports/:id` | logging:export | Scope, export ID → permitted Export result and bounded stream; recheck before release |
+| `withdrawExport` | `POST /exports/:id/withdraw` | logging.export:withdraw | Command, export ID and expected revision → Operation; stop future release and dispose staging when lawful |
+| `importArchive` | `POST /imports` | logging:import | Command, bounded archive stream, purpose, optional approved foreign-scope mapping reference → Operation with import ID |
+| `getImport` | `GET /imports/:id` | logging.import:read | Scope, import ID → authorised import status, counts and safe validation results |
+| `runRetention` | `POST /retention/run` | logging.retention:run | Command, batch limit/cursor → Operation; current qualified time and preservation, counts and continuation |
+| `runRecovery` | `POST /recovery/run` | logging.recovery:run | Command, work kind (intake, delivery, relay, archive, all), batch limit/cursor → Operation with reconciliation counts and continuation |
+| `runProtectionMigration` | `POST /protection/run` | logging.protection:rotate | Command, approved profile/key references, expected effective revision, batch limit/cursor → Operation with migration counts and continuation |
+| `restrictRecord` | `POST /records/:id/restrict` | logging:restrict | Command, record ID and expected revision → Operation; apply scope-specific restriction |
+| `releaseRestriction` | `POST /records/:id/release-restriction` | logging.restriction:release | Command, record ID and expected revision → Operation; restore permitted visibility only when all restrictions released and unexpired |
+| `eraseRecord` | `POST /records/:id/erase` | logging:erase | Command, record ID and expected revision → Operation; only confirmed authorised disposal |
+| `applyProviderRights` | `POST /records/:id/provider-rights` | logging.provider:rights | Command, record/destination IDs and expected work revision, restriction/erasure/recovery action → Operation; independent local/provider outcomes |
+| `queryOperations` | `GET /operations` | logging.operations:read | OperationQuery → Page of permitted Operation projections |
+| `getOperation` | `GET /operations/:id` | logging.operations:read | Scope, operation ID → Operation |
+| `cancelOperation` | `POST /operations/:id/cancel` | logging.operations:cancel plus underlying command authority | Command, operation ID and expected revision → Operation with qualified cancellation/partial effect |
 | `getSources` | `GET /sources` | Applicable declared operation permission for the requested purpose | Requested scope, declared discovery purpose, bounded page size/cursor → Page of sources permitted for that operation |
-| `getSourceDefinitions` | `GET /sources/:id/definitions` | logging.read | Scope, source ID, optional version/state, page size/cursor → Page of permitted DiagnosticDefinition |
-| `getAccess` | `GET /access` | logging.presentation.read | Scope → authorised screen/action/field visibility, applicable assurance requirements, observation and coverage |
+| `getSourceDefinitions` | `GET /sources/:id/definitions` | logging:read | Scope, source ID, optional version/state, page size/cursor → Page of permitted DiagnosticDefinition |
+| `getAccess` | `GET /access` | logging.presentation:read | Scope → authorised screen/action/field visibility, applicable assurance requirements, observation and coverage |
 
 Only the verified originating producer may retrieve a receipt within its authorised scope; no general read. Bind receipt to installation, scope, source, producer and event ID. Expired/lost receipt means qualified unknown, not proof of rejection. Use the replay and eligibility rules in §2. Reject unsafe replays rather than generating a new event identity.
 
 Ready exports have a scoped, time-limited export ID. Retrieval requires fresh export, disclosure and preservation decisions and the release checks in [Export and archive import](#design-functional-design-export-and-archive-import). Expired or withdrawn content is unavailable.
 
-Queries use stable pagination and return only authorised fields, counts and references. For cross-source queries, obtain applicable scoped decisions from Authorisation before accessing records or computing aggregates. Source discovery requires the grant for its declared purpose (for example logging.read, logging.health.read or logging.delivery.read), with Authorisation deciding source visibility for that purpose. Filter before pagination; do not expose a source, count, diagnostic or broader permission merely because discovery is permitted. Record queries use documented deterministic ordering with stable tie-breakers; supported sort options must be bounded and bind to the cursor. Lifecycle history is a bounded authorised record projection. Operation history and status require both the operation-read grant and authority over the underlying operation or its permitted result; filter before pagination and disclosure. Commands return completed, pending, refused, blocked, unavailable or uncertain outcomes as appropriate. Provider completion requires evidence. Return the stable versioned codes and retry dispositions in the [error catalogue](#design-error-catalogue), preserving their meaning across supported adapters and versions. Missing and inaccessible resources must not reveal confidential existence.
+Queries use stable pagination and return only authorised fields, counts and references. For cross-source queries, obtain applicable scoped decisions from Authorisation before accessing records or computing aggregates. Source discovery requires the grant for its declared purpose (for example logging:read, logging.health:read or logging.delivery:read), with Authorisation deciding source visibility for that purpose. Filter before pagination; do not expose a source, count, diagnostic or broader permission merely because discovery is permitted. Record queries use documented deterministic ordering with stable tie-breakers; supported sort options must be bounded and bind to the cursor. Lifecycle history is a bounded authorised record projection. Operation history and status require both the operation-read grant and authority over the underlying operation or its permitted result; filter before pagination and disclosure. Commands return completed, pending, refused, blocked, unavailable or uncertain outcomes as appropriate. Provider completion requires evidence. Return the stable versioned codes and retry dispositions in the [error catalogue](#design-error-catalogue), preserving their meaning across supported adapters and versions. Missing and inaccessible resources must not reveal confidential existence.
 
 <a id="design-public-interfaces-lifecycle-events-and-public-relay"></a>
 
@@ -462,9 +462,9 @@ Claim, acknowledge and reconcile through the compatible Message Queue public por
 
 | Operation | Permission | Input | Output and meaning |
 |---|---|---|---|
-| Claim committed events | logging.events.relay | Authorised scope, registered relay identity, bounded batch limit, recoverable checkpoint and claim request ID | Bounded committed event envelopes, scoped claim token, checkpoint, claim validity and qualified coverage/status; a claim is not custody transfer. |
-| Acknowledge event custody | logging.events.relay | Scope, relay identity, claim token, event IDs, qualified durable custody evidence and request ID | Per-event confirmed, refused or uncertain checkpoint outcome; release only items with proven custody under the applicable contract. |
-| Reconcile relay claim | logging.events.relay | Scope, relay identity, event or claim reference and permitted custody evidence | Qualified known or uncertain custody/checkpoint state and safe next action; no duplicate confirmed effects. |
+| Claim committed events | logging.events:relay | Authorised scope, registered relay identity, bounded batch limit, recoverable checkpoint and claim request ID | Bounded committed event envelopes, scoped claim token, checkpoint, claim validity and qualified coverage/status; a claim is not custody transfer. |
+| Acknowledge event custody | logging.events:relay | Scope, relay identity, claim token, event IDs, qualified durable custody evidence and request ID | Per-event confirmed, refused or uncertain checkpoint outcome; release only items with proven custody under the applicable contract. |
+| Reconcile relay claim | logging.events:relay | Scope, relay identity, event or claim reference and permitted custody evidence | Qualified known or uncertain custody/checkpoint state and safe next action; no duplicate confirmed effects. |
 
 See [functional design](#design-functional-design-committed-lifecycle-facts-and-custody) for custody semantics and [data model](#design-data-model-lifecycle-event) for event content.
 
@@ -474,11 +474,11 @@ See [functional design](#design-functional-design-committed-lifecycle-facts-and-
 
 | Handler purpose | Required permission | Bounded input and result |
 |---|---|---|
-| Retention processing | logging.retention.run | Approved scope and batch/cursor limits; return qualified Operation, counts and continuation where permitted. |
-| Delivery retry and reconciliation | logging.delivery.retry or logging.delivery.reconcile, respectively | Approved destination/record scope and batch limits; return per-work qualified outcomes and remaining work, preserving uncertainty until reconciled. |
-| Diagnostic processing recovery | logging.recovery.run | Approved scope and batch limits; return recovered, pending, refused or uncertain work counts and continuation. Revalidate original operation authority before protected effects. |
-| Temporary archive cleanup | logging.retention.run | Approved scope, expiry and batch limits; return qualified disposal outcomes and continuation, subject to current preservation constraints. |
-| Cryptographic rotation and migration | logging.protection.rotate | Approved scope, protection profile, key references, revision and batch limits; return qualified migration outcomes, remaining work and evidence references. Key custody and approval remain with their owners. |
+| Retention processing | logging.retention:run | Approved scope and batch/cursor limits; return qualified Operation, counts and continuation where permitted. |
+| Delivery retry and reconciliation | logging.delivery:retry or logging.delivery:reconcile, respectively | Approved destination/record scope and batch limits; return per-work qualified outcomes and remaining work, preserving uncertainty until reconciled. |
+| Diagnostic processing recovery | logging.recovery:run | Approved scope and batch limits; return recovered, pending, refused or uncertain work counts and continuation. Revalidate original operation authority before protected effects. |
+| Temporary archive cleanup | logging.retention:run | Approved scope, expiry and batch limits; return qualified disposal outcomes and continuation, subject to current preservation constraints. |
+| Cryptographic rotation and migration | logging.protection:rotate | Approved scope, protection profile, key references, revision and batch limits; return qualified migration outcomes, remaining work and evidence references. Key custody and approval remain with their owners. |
 
 Named handlers use the invocation model in [data model](#design-data-model-scheduled-invocation) and the execution rules in [functional design](#design-functional-design-scheduled-execution). Exact registration names and signatures belong in the public contract; stable handler identities must not change incompatibly.
 
@@ -590,50 +590,50 @@ Apply the [Security](../../standards/security-standard.md), [Privacy](../../stan
 
 #### Roles and permissions
 
-Logging declares the following source-owned action permissions to Authorisation's permission catalogue and enforces the decisions it receives. Identity owns principal registration and standing; Authentication verifies caller and producer identity; Authorisation owns permission policy, roles, grants and access decisions. Logging does not implement authentication, role management, permission evaluation or independent access decisions. Installation alone grants no permission.
+Logging declares the following stable source-owned permissions in the public Authorisation contract's `<resource>:<action>` syntax; register each name, purpose as description, risk and explicit view/change effect with versioned Logging definitions. Scope is a resource/context input, never part of the name. The earlier dotted conceptual permission labels are superseded by these compatible contract names; they are not additional grants. Logging declares them to Authorisation's permission catalogue and enforces the decisions it receives. Identity owns principal registration and standing; Authentication verifies caller and producer identity; Authorisation owns permission policy, roles, grants and access decisions. Logging does not implement authentication, role management, permission evaluation or independent access decisions. Installation alone grants no permission.
 
-| Permission | Purpose / action | Resource and scope | Authority / constraints |
-|---|---|---|---|
-| `logging.submit` | Submit and read own receipt | Verified registered source and permitted scope | Trusted producer; no general read |
-| `logging.read` | Query/read diagnostics and permitted summaries | Authorised scope, source, record and field | Read only; independent decisions for protected projections |
-| `logging.health.read` | Read diagnostic health | Permitted operational scope | No implied record read |
-| `logging.delivery.read` | Read destinations and attempts | Permitted destination, source and record scope | No delivery mutation |
-| `logging.delivery.check` | Check approved destination | Permitted destination and revision | Current authority; no arbitrary endpoint or live data |
-| `logging.policy.read` | Read effective policy | Permitted settings scope and fields | No secrets or policy change |
-| `logging.policy.change` | Request approved policy change | Permitted settings and expected revision | Current approval/assurance and approved policy owner |
-| `logging.delivery.retry` | Retry delivery | Permitted record and destination | Eligible known effect, no blind retry |
-| `logging.delivery.reconcile` | Reconcile delivery | Permitted record and destination | Qualified evidence, current authority |
-| `logging.export` | Request and retrieve export | Permitted scope, purpose, fields and export | Independent disclosure, preservation and Audit gate |
-| `logging.export.withdraw` | Withdraw pending or ready export | Permitted export/revision; issuer or explicit delegated control | No further release; preserve evidence and holds |
-| `logging.import` | Import archive | Permitted destination scope and archive | Verified authority, integrity and required approval/evidence |
-| `logging.import.read` | Read import status | Permitted import and result | No general diagnostic access |
-| `logging.retention.run` | Run retention or temporary archive cleanup | Approved scoped batch | Current preservation decision and qualified time |
-| `logging.restriction.release` | Release restriction | Scoped record and revision | All applicable restrictions released, current approval and unexpired retention |
-| `logging.restrict` | Restrict record | Permitted record and scope | Current policy, required approval and preservation |
-| `logging.erase` | Erase record | Permitted record and scope | Current preservation, required approval and evidence |
-| `logging.provider.rights` | Request provider rights action | Permitted record/destination | Qualified provider evidence and current authority |
-| `logging.operations.cancel` | Cancel eligible work | Underlying operation, revision and scope | Separate underlying command authority; no reversal of committed work |
-| `logging.operations.read` | Read operation status/history | Underlying authorised operation/result | No broader grant from status |
-| `logging.presentation.read` | Access Logging workspace | Permitted workspace context | No diagnostic access without operation grants |
-| `logging.events.relay` | Claim, acknowledge and reconcile events | Registered relay and permitted scope | Current disclosure and qualified custody evidence |
-| `logging.recovery.run` | Run diagnostic recovery | Authorised operator or registered execution identity and approved scope | Least privilege, original authority revalidated |
-| `logging.protection.rotate` | Run protection migration | Approved key/profile references, revision and scope | No arbitrary key operations; key custody and approvals remain external |
+| Permission | Risk / effect | Purpose / action | Resource and scope | Authority / constraints |
+|---|---|---|---|---|
+| `logging:submit` | medium / change | Submit and read own receipt | Verified registered source and permitted scope | Trusted producer; no general read |
+| `logging:read` | high / view | Query/read diagnostics and permitted summaries | Authorised scope, source, record and field | Read only; independent decisions for protected projections |
+| `logging.health:read` | medium / view | Read diagnostic health | Permitted operational scope | No implied record read |
+| `logging.delivery:read` | high / view | Read destinations and attempts | Permitted destination, source and record scope | No delivery mutation |
+| `logging.delivery:check` | high / change | Check approved destination | Permitted destination and revision | Current authority; no arbitrary endpoint or live data |
+| `logging.policy:read` | high / view | Read effective policy | Permitted settings scope and fields | No secrets or policy change |
+| `logging.policy:change` | critical / change | Request approved policy change | Permitted settings and expected revision | Current approval/assurance and approved policy owner |
+| `logging.delivery:retry` | high / change | Retry delivery | Permitted record and destination | Eligible known effect, no blind retry |
+| `logging.delivery:reconcile` | high / change | Reconcile delivery | Permitted record and destination | Qualified evidence, current authority |
+| `logging:export` | high / change | Request and retrieve export | Permitted scope, purpose, fields and export | Independent disclosure, preservation and Audit gate |
+| `logging.export:withdraw` | high / change | Withdraw pending or ready export | Permitted export/revision; issuer or explicit delegated control | No further release; preserve evidence and holds |
+| `logging:import` | high / change | Import archive | Permitted destination scope and archive | Verified authority, integrity and required approval/evidence |
+| `logging.import:read` | high / view | Read import status | Permitted import and result | No general diagnostic access |
+| `logging.retention:run` | high / change | Run retention or temporary archive cleanup | Approved scoped batch | Current preservation decision and qualified time |
+| `logging.restriction:release` | high / change | Release restriction | Scoped record and revision | All applicable restrictions released, current approval and unexpired retention |
+| `logging:restrict` | high / change | Restrict record | Permitted record and scope | Current policy, required approval and preservation |
+| `logging:erase` | critical / change | Erase record | Permitted record and scope | Current preservation, required approval and evidence |
+| `logging.provider:rights` | high / change | Request provider rights action | Permitted record/destination | Qualified provider evidence and current authority |
+| `logging.operations:cancel` | high / change | Cancel eligible work | Underlying operation, revision and scope | Separate underlying command authority; no reversal of committed work |
+| `logging.operations:read` | high / view | Read operation status/history | Underlying authorised operation/result | No broader grant from status |
+| `logging.presentation:read` | medium / view | Access Logging workspace | Permitted workspace context | No diagnostic access without operation grants |
+| `logging.events:relay` | high / change | Claim, acknowledge and reconcile events | Registered relay and permitted scope | Current disclosure and qualified custody evidence |
+| `logging.recovery:run` | high / change | Run diagnostic recovery | Authorised operator or registered execution identity and approved scope | Least privilege, original authority revalidated |
+| `logging.protection:rotate` | high / change | Run protection migration | Approved key/profile references, revision and scope | No arbitrary key operations; key custody and approvals remain external |
 
 Recovery and protection permissions do not grant general diagnostic access, arbitrary key operations or bypass underlying requirements. Source discovery requires the underlying operation grant, not a new permission.
 
 | Role profile | Permissions needed |
 |---|---|
-| Contributing artefact | logging.submit for its registered source, permitted scope and own submission receipts |
-| Diagnostic consumer (human or service) | logging.read; logging.health.read and logging.delivery.read only as needed |
-| Workspace user | logging.presentation.read plus the permissions for each visible operation |
-| Delivery operator (human or service) | logging.delivery.read, logging.delivery.check, logging.delivery.retry and/or logging.delivery.reconcile as assigned |
-| Policy operator | logging.policy.read and logging.policy.change |
-| Data management operator (human or service) | Individual grants for logging.export, logging.export.withdraw, logging.import, logging.import.read, logging.retention.run, logging.recovery.run, logging.restrict, logging.restriction.release, logging.erase, logging.provider.rights and logging.operations.cancel plus underlying authority |
-| Operation-status consumer | logging.operations.read plus authority to view the underlying operation/result; logging.operations.cancel plus underlying command authority for eligible cancellation |
-| Lifecycle relay service | logging.events.relay for permitted lifecycle events |
+| Contributing artefact | logging:submit for its registered source, permitted scope and own submission receipts |
+| Diagnostic consumer (human or service) | logging:read; logging.health:read and logging.delivery:read only as needed |
+| Workspace user | logging.presentation:read plus the permissions for each visible operation |
+| Delivery operator (human or service) | logging.delivery:read, logging.delivery:check, logging.delivery:retry and/or logging.delivery:reconcile as assigned |
+| Policy operator | logging.policy:read and logging.policy:change |
+| Data management operator (human or service) | Individual grants for logging:export, logging.export:withdraw, logging:import, logging.import:read, logging.retention:run, logging.recovery:run, logging:restrict, logging.restriction:release, logging:erase, logging.provider:rights and logging.operations:cancel plus underlying authority |
+| Operation-status consumer | logging.operations:read plus authority to view the underlying operation/result; logging.operations:cancel plus underlying command authority for eligible cancellation |
+| Lifecycle relay service | logging.events:relay for permitted lifecycle events |
 | Scheduled execution service | Applicable task-specific grants in [Public interfaces](#design-public-interfaces-scheduled-operations), limited to its registered scope and work |
 
-These profiles guide IAM composition, not fixed roles or automatic grants. A service principal needs no human session or GUI grant. Scheduled/background work uses registered least-privilege execution identities or verified delegation bound to initiator, executing service, purpose, scope, action, expiry and applicable approval. No implicit administrator or fabricated human assurance. For human protected reads require valid authenticated standing and policy-selected assurance, at least AAL2 for privileged administration. Human policy changes, exports/imports/withdrawal, restriction/release, erasure, provider rights, protection changes and cancellation of protected commands require AAL2, phishing-resistant authentication and recency ≤300 seconds at initiation or renewed approval; use stricter applicable policy. Privileged destination checks, retry, reconciliation and manual recovery require AAL2 and recency ≤900 seconds, phishing resistance for platform administrators. A bearer/service credential cannot satisfy human step-up; an automated task must have explicitly approved machine execution authority, current policy and any required human procedural completion bound to scope/effect, never manufactured human assurance. Enforce the same requirements through all entry points. Revocation or expired approval stops further effects.
+These profiles guide IAM composition, not fixed roles or automatic grants. A service principal needs no human session or GUI grant. Scheduled/background work uses registered least-privilege execution identities or verified delegation bound to initiator, executing service, purpose, scope, action, expiry and applicable approval. No implicit administrator or fabricated human assurance. For human protected reads require valid authenticated standing and policy-selected assurance, at least AAL2 for privileged administration. Human policy changes, exports/imports/withdrawal, restriction/release, erasure, provider rights, protection changes and cancellation of protected commands require AAL2, phishing-resistant authentication and recency ≤300 seconds at initiation or renewed approval; use stricter applicable policy. Privileged destination checks, retry, reconciliation and manual recovery require AAL2 and recency ≤900 seconds, phishing resistance for platform administrators. A bearer/service credential cannot satisfy human step-up or a critical permission's phishing-resistant floor. Critical direct policy change and arbitrary erasure require the qualifying human; machine retention and approved work execution use separate scoped high-risk permissions and independently verified policy/procedure/evidence. No worker can self-authorise an arbitrary critical command. A bearer/service credential cannot satisfy human step-up; an automated task must have explicitly approved machine execution authority, current policy and any required human procedural completion bound to scope/effect, never manufactured human assurance. Enforce the same requirements through all entry points. Revocation or expired approval stops further effects.
 
 At every submission, query, command, protected page, relay and task boundary, obtain authoritative decisions for trusted actor, action, resource and context. Bind active tenant/group to verified host context and Identity standing, never an untrusted selector; cross-tenant queries require separately authorised explicit descendant scopes and no cross-installation access. Check scope before lookup and resource/field authority before disclosure or change. Revalidate standing, revocation, delegation, current procedure, policy and required evidence before protected effects, including retries, cancellation, restoration and release. Provider-bounded decision caching must respect freshness and revocation. Missing or uncertain authority fails closed. No workspace, role, administrator label or API route alone grants data access.
 
@@ -905,7 +905,7 @@ Protected commands show target scope, purpose, consequences, applicable preserva
 
 #### Screen definitions
 
-These are default protected routes. All six screens require `logging.presentation.read` and the listed operation grants. Partial grants expose only permitted panels and actions. Each screen uses its corresponding stable [help context](#design-help-context-and-topic-coverage) and [message family](#design-internationalisation-message-coverage), equally in embedded mode.
+These are default protected routes. All six screens require `logging.presentation:read` and the listed operation grants. Partial grants expose only permitted panels and actions. Each screen uses its corresponding stable [help context](#design-help-context-and-topic-coverage) and [message family](#design-internationalisation-message-coverage), equally in embedded mode.
 
 <a id="design-presentation-overview--adminlogging"></a>
 
@@ -917,7 +917,7 @@ These are default protected routes. All six screens require `logging.presentatio
 | Presentation | Scoped totals, severity distribution, time buckets/grouping, recent errors/fatal diagnostics, filtered/refused/loss counts, queue utilisation, backlog, latency, destination health and qualified coverage. Accessible chart/table, distinct readiness states and observation epoch. |
 | Interaction and behaviour | Select permitted source, time range/basis, supported group/bucket; refresh or bounded visible refresh, drill down to explorer/delivery with authorised filters. Disable unavailable links. Show unknown counts and partial coverage explicitly. |
 | Public operations | `getSources`, `getSummary`, `queryRecords`, `getHealth`, `getSinks`. |
-| Permissions | `logging.read` for diagnostic totals and recent records; `logging.health.read` for health; `logging.delivery.read` for destination information. Source discovery uses the applicable panel's permission and purpose. |
+| Permissions | `logging:read` for diagnostic totals and recent records; `logging.health:read` for health; `logging.delivery:read` for destination information. Source discovery uses the applicable panel's permission and purpose. |
 
 <a id="design-presentation-diagnostic-explorer--adminloggingrecords"></a>
 
@@ -929,7 +929,7 @@ These are default protected routes. All six screens require `logging.presentatio
 | Presentation | Paginated records with permitted occurrence/receipt time, severity, source, code and definition meaning, category, operation, origin and qualified lifecycle/delivery state. Responsive table, sortable supported columns, scoped filter controls and active filter summary. |
 | Interaction and behaviour | Exact filters for source, code, operation, reference, correlation, trace/span, lifecycle, destination, severity, category and origin; select time basis/range and supported stable sorting. Cursor navigation, clear/reset filters, preserve permitted context. Inspect source definitions, open record detail and follow authorised related records. |
 | Public operations | `getSources`, `getSourceDefinitions`, `queryRecords`, `getRecord`. |
-| Permissions | `logging.read`; delivery and policy details require their corresponding read permissions where applicable. |
+| Permissions | `logging:read`; delivery and policy details require their corresponding read permissions where applicable. |
 
 <a id="design-presentation-record-detail--adminloggingrecordsid"></a>
 
@@ -941,7 +941,7 @@ These are default protected routes. All six screens require `logging.presentatio
 | Presentation | Permitted structured fields, source definition/version, producer and initiating actor provenance where authorised, resource/correlation/trace references, occurrence/receipt/commit times and quality, policy references, persistence, attempts, lifecycle and import provenance. Label histories, gaps, transformations and restriction state. |
 | Interaction and behaviour | Return to the preserved explorer context, navigate to related permitted records, inspect destination and policy projections, and open applicable data-management or delivery actions with the record selected. Restricted or erased content is not reconstructed. |
 | Public operations | `getRecord`, `getSourceDefinitions`, `queryRecords`, `queryDelivery`, `getPolicy`; lifecycle history through the permitted record projection. |
-| Permissions | `logging.read`; `logging.delivery.read` and `logging.policy.read` for protected delivery and policy projections; relevant command grants for linked actions. |
+| Permissions | `logging:read`; `logging.delivery:read` and `logging.policy:read` for protected delivery and policy projections; relevant command grants for linked actions. |
 
 <a id="design-presentation-delivery-and-destinations--adminloggingdelivery"></a>
 
@@ -953,7 +953,7 @@ These are default protected routes. All six screens require `logging.presentatio
 | Presentation | Permitted destination status, backlog, attempts, acknowledgement evidence, failure and uncertainty codes, retry eligibility and observation coverage. Distinguish stored diagnostics from delivered diagnostics. |
 | Interaction and behaviour | Filter by destination, source, time and outcome; inspect attempts and record links. Check approved destination, retry known eligible non-delivery or reconcile uncertainty, with revision, confirmation, assurance and current policy. Track qualified operation state and cancel eligible future work. Never imply successful delivery from acceptance or check. |
 | Public operations | `getSinks`, `queryDelivery`, `getHealth` where authorised, `getRecord`, `checkDestination`, `retryDelivery`, `reconcileDelivery`, `getOperation`, `cancelOperation`. |
-| Permissions | `logging.delivery.read`; `logging.health.read` for health, `logging.read` for record links; `logging.delivery.check`, `logging.delivery.retry`, `logging.delivery.reconcile` for commands; `logging.operations.read` and underlying authority for status, `logging.operations.cancel` plus underlying authority for cancellation. |
+| Permissions | `logging.delivery:read`; `logging.health:read` for health, `logging:read` for record links; `logging.delivery:check`, `logging.delivery:retry`, `logging.delivery:reconcile` for commands; `logging.operations:read` and underlying authority for status, `logging.operations:cancel` plus underlying authority for cancellation. |
 
 <a id="design-presentation-settings--adminloggingsettings"></a>
 
@@ -965,7 +965,7 @@ These are default protected routes. All six screens require `logging.presentatio
 | Presentation | The named [configuration settings](#design-configuration), permitted effective/inherited values, scope, authority, revision, constraints and activation status. Distinguish read-only settings, dynamic changes and restart/migration requirements. Never display secrets or private key material. |
 | Interaction and behaviour | Select scope, inspect effective/inherited values and constraints, edit eligible values with typed controls and validation, review expected revision and approval. Show policy-owner disposition and activation/restart; retain valid effective revision until activation. For approved protection change show migration progress, run bounded authorised migration or cancel remaining work. Host-owned settings are read-only or link to the authorised surface. |
 | Public operations | `getPolicy`, `updatePolicy`, `getOperation`, `runProtectionMigration`, `cancelOperation` where eligible. |
-| Permissions | `logging.policy.read`; `logging.policy.change` for changes; `logging.protection.rotate` for approved migration; `logging.operations.read` and underlying authority for status, `logging.operations.cancel` plus underlying authority for cancellation. |
+| Permissions | `logging.policy:read`; `logging.policy:change` for changes; `logging.protection:rotate` for approved migration; `logging.operations:read` and underlying authority for status, `logging.operations:cancel` plus underlying authority for cancellation. |
 
 <a id="design-presentation-data-management--adminloggingdata-management"></a>
 
@@ -977,7 +977,7 @@ These are default protected routes. All six screens require `logging.presentatio
 | Presentation | Permitted export criteria and formats, archive selection and validation results, import counts and provenance, retention and preservation status, restriction and erasure outcomes, provider-rights actions and scoped operation history. |
 | Interaction and behaviour | Select scope, fields, query and purpose; request export, track readiness, retrieve before expiry or withdraw future release. Upload archive with approved mapping/approval; show validation, counts and refusals. Inspect preservation/revision before restriction, release, erasure or provider rights. Run bounded retention/recovery, monitor progress and cancel eligible work. No committed effect is reversed. |
 | Public operations | `queryRecords`, `getRecord`, `getPolicy`, `exportRecords`, `getExport`, `withdrawExport`, `importArchive`, `getImport`, `runRetention`, `runRecovery`, `restrictRecord`, `releaseRestriction`, `eraseRecord`, `applyProviderRights`, `queryOperations`, `getOperation`, `cancelOperation`. |
-| Permissions | At least one applicable data-management permission; expose each operation only with its [public operation grant](#design-public-interfaces). `logging.read` and `logging.policy.read` govern record and policy projections. `logging.operations.read` and underlying authority govern operation history and status. |
+| Permissions | At least one applicable data-management permission; expose each operation only with its [public operation grant](#design-public-interfaces). `logging:read` and `logging.policy:read` govern record and policy projections. `logging.operations:read` and underlying authority govern operation history and status. |
 
 <a id="design-presentation-contextual-presentation-and-host-placement"></a>
 

@@ -417,6 +417,18 @@
       "optional": true,
       "scope": "Enabled GUI",
       "absenceMode": "Headless only; disable unavailable presentation."
+    },
+    {
+      "id": "file-library",
+      "interface": "attachment-validation",
+      "optional": false,
+      "scope": "Common file metadata and transfer validation"
+    },
+    {
+      "id": "file-library",
+      "interface": "attachment-reference",
+      "optional": false,
+      "scope": "Typed attachment interoperability"
     }
   ],
   "relationships": [
@@ -589,6 +601,12 @@
       "target": "location",
       "type": "information-exchange",
       "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "file-library",
+      "type": "interface-consumption",
+      "interface": "attachment-validation",
+      "rationale": "Use canonical pure attachment validation without transferring source authority."
     }
   ],
   "governingDecisions": [
@@ -614,6 +632,11 @@
       "target": "publisher",
       "description": "Typed attachment and reference admission interoperability",
       "reason": "Existing image resolver does not implement attachment resolution or reference reservation confirmation; optional integration must be reconciled before activation."
+    },
+    {
+      "target": "file-library",
+      "description": "Published common attachment contract",
+      "reason": "Root CONTRACT.md not available; use the approved conceptual definition for design, do not claim implementation interoperability."
     }
   ]
 }

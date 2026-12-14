@@ -148,8 +148,9 @@
     {
       "id": "cryptographic",
       "optional": false,
-      "scope": "Reusable application-level evidence protection",
-      "rationale": "Apply ADR-0020 and preserve versioned proof verification."
+      "scope": "Canonical evidence commitments",
+      "rationale": "Use the versioned public content digest generation/verification contract, with no consumer cryptographic mechanism.",
+      "interface": "content-digests"
     },
     {
       "id": "authentication",
@@ -274,6 +275,45 @@
       "scope": "Selected distributed delivery",
       "absenceMode": "Direct native submission and independently consumed outbox remain available; distributed delivery unavailable.",
       "rationale": "Use provider-owned transport for committed claims and events when selected."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "cryptographic-profiles",
+      "optional": false,
+      "scope": "Profile eligibility and historical verification",
+      "rationale": "Resolve approved current and recorded profiles."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "digital-signatures",
+      "optional": true,
+      "scope": "Selected signed proof profile",
+      "absenceMode": "Local digest-chain verification with explicit limitations; refuse profiles requiring signatures.",
+      "rationale": "Selected signatures must use reviewed common operations."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "authenticated-encryption",
+      "optional": true,
+      "scope": "Selected application-level evidence envelope protection",
+      "absenceMode": "Only separately authorised provider-level protected storage; refuse policy requiring application-level protection.",
+      "rationale": "Reuse common envelope protection where policy requires it."
+    },
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": true,
+      "scope": "Host-selected IAM suite composition",
+      "absenceMode": "Shared Caller/Access contracts bound to conforming independent member authority; no substitute identity engine.",
+      "rationale": "Suite composition supplies common caller port."
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": true,
+      "scope": "Host-selected IAM suite composition",
+      "absenceMode": "Shared Access port bound to conforming independent Authorisation decision.",
+      "rationale": "Suite composition supplies common access port."
     }
   ],
   "relationships": [
@@ -672,19 +712,6 @@
     "ADR-0021",
     "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Shared provider readiness",
-      "reason": "Cryptographic and UUID Generator root contracts not retrieved. Cryptographic design does not identify a public profile-bound digest operation needed by evidence commitments; resolve within the owning contract, without Audit-local duplication."
-    },
-    {
-      "description": "Cross-cutting independent authority",
-      "reason": "IAM and policy operations must provide independently completing authority evidence; selected operation paths requiring reciprocal Audit completion are prohibited and must be resolved by their owners."
-    },
-    {
-      "description": "Counterpart-specific capture coverage",
-      "reason": "Producer instrumentation and deployment-specific risk/retention/assurance policy are governed integration inputs; confirm actual source contracts and coverage at implementation and integrated acceptance."
-    }
-  ],
+  "unresolvedRelationships": [],
   "presentation": "optional"
 }

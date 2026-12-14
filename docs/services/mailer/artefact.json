@@ -24,9 +24,199 @@
       "id": "transport-status",
       "type": "service",
       "description": "transport status within the stated ownership boundary."
+    },
+    {
+      "id": "dispatch-query",
+      "type": "query",
+      "description": "Scoped dispatch, attempt, recovery and provider-evidence queries."
+    },
+    {
+      "id": "transport-controls",
+      "type": "command",
+      "description": "Versioned route, suppression and recovery controls."
+    },
+    {
+      "id": "retention-management",
+      "type": "command",
+      "description": "Qualified hold, retention, erasure and evidence export."
+    },
+    {
+      "id": "technical-events",
+      "type": "event",
+      "description": "Committed transport facts and independent evidence stream."
+    },
+    {
+      "id": "reporting-projection",
+      "type": "query",
+      "description": "Scoped qualified transport measures and provenance."
+    },
+    {
+      "id": "task-handlers",
+      "type": "service",
+      "description": "Bounded dispatch, reconciliation, relay and maintenance handlers."
+    },
+    {
+      "id": "mailer-http",
+      "type": "http-api",
+      "description": "Optional protected transport mapping of public operations."
+    },
+    {
+      "id": "operator-workspace",
+      "type": "presentation",
+      "description": "Optional reusable Mailer administration workspace."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Source-owned native help contributions."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Source-owned interface message contributions."
+    },
+    {
+      "id": "error-definitions",
+      "type": "errors",
+      "description": "Stable source error definitions and safe message references."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "iam-integration",
+      "optional": false,
+      "scope": "Trusted caller, ownership context and access decisions",
+      "rationale": "Canonical IAM ports resolve installation/security domain, principal, tenant or explicit installation-service scope, resource ownership, delegation and current authority; no Mailer identity state"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "scope": "Effective approved policy in all modes",
+      "rationale": "Configuration owns effective settings"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Qualified time for execution and lifecycle",
+      "rationale": "Expiry, scheduling and observation depend on trusted Clock"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "Source error handling",
+      "rationale": "Canonical safe error projection"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "Owned stable identities",
+      "rationale": "Canonical identifier generation"
+    },
+    {
+      "id": "cryptographic",
+      "optional": false,
+      "scope": "Protected persistent state",
+      "rationale": "Approved cryptographic profiles and authenticated encryption"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": true,
+      "scope": "Required for high/critical or privileged independent accountability",
+      "rationale": "Independent evidence custody",
+      "absenceMode": "Affected actions blocked; routine durable source evidence remains available"
+    },
+    {
+      "id": "privacy",
+      "optional": true,
+      "scope": "Required for live eligibility and lawful disposition",
+      "rationale": "Independent privacy and retention authority",
+      "absenceMode": "Live affected operations and disposal blocked; isolated synthetic only"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "scope": "Required for live legal constraints and lawful disposition",
+      "rationale": "Qualified applicability and preservation decisions",
+      "absenceMode": "Live affected operations and disposal blocked; isolated synthetic only"
+    },
+    {
+      "id": "content-security",
+      "interface": "assessment-request",
+      "optional": true,
+      "scope": "Required where live content inspection applies",
+      "rationale": "Exact-content security assessment",
+      "absenceMode": "Affected content not sent; isolated synthetic fixtures only"
+    },
+    {
+      "id": "scheduler",
+      "optional": true,
+      "scope": "Required when selected as durable execution provider",
+      "rationale": "Bounded Mailer handlers invoked by scheduler or conforming host worker",
+      "absenceMode": "No durable progress without compatible execution binding; direct-only may omit"
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "scope": "External event transport",
+      "rationale": "Independent event custody",
+      "absenceMode": "Retain source outbox for later relay"
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "scope": "External diagnostic sink",
+      "rationale": "Independent diagnostic ownership",
+      "absenceMode": "Bounded local diagnostic health; ordinary send unaffected"
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "External telemetry",
+      "rationale": "Independent monitoring",
+      "absenceMode": "Native redacted health remains available"
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "Selected provider connection management",
+      "rationale": "Provider-neutral connection or direct approved transport binding",
+      "absenceMode": "Direct approved port only; no provider fallback"
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Presentation enabled",
+      "rationale": "Shared visual vocabulary",
+      "absenceMode": "Disable optional presentation; headless unaffected"
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Presentation enabled",
+      "rationale": "Shared accessible components",
+      "absenceMode": "Disable optional presentation; headless unaffected"
+    },
+    {
+      "id": "api-gateway",
+      "interface": "route-composition",
+      "optional": true,
+      "scope": "HTTP exposure selected",
+      "rationale": "Protected route composition",
+      "absenceMode": "HTTP disabled; typed service remains"
+    }
+  ],
   "relationships": [
     {
       "target": "notifications",
@@ -47,13 +237,78 @@
       "target": "privacy",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Scoped source projection, no report ownership."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Source-owned native resource contribution."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Optional approved content translation coordination."
+    },
+    {
+      "target": "message-queue",
+      "type": "event-publication",
+      "rationale": "Committed technical facts and durable custody."
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Independent evidence intake and receipts."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0003",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
+    "ADR-0014",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": []
+  "unresolvedRelationships": [
+    {
+      "target": "iam-integration",
+      "description": "Canonical caller/access composition and compatible assurance/standing contract for final integration",
+      "reason": "Current suite contract explicitly lacks canonical single-call ports; member public adapters support isolated development only."
+    },
+    {
+      "target": "privacy",
+      "description": "Qualified live eligibility and disposition/hold coordination",
+      "reason": "Owning root public contract not retrievable; required live and disposition boundary cannot be verified."
+    },
+    {
+      "target": "legal-compliance",
+      "description": "Qualified lawful purpose and preservation constraints",
+      "reason": "Owning root public contract not retrievable; required live boundary cannot be verified."
+    },
+    {
+      "target": "content-security",
+      "description": "Exact-content assessment and approved immutable revision binding for applicable live payloads",
+      "reason": "Owning root public contract not retrievable; affected live content blocked until compatible contract established."
+    }
+  ],
+  "implementation": [
+    "typescript"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ],
+  "presentation": "optional"
 }

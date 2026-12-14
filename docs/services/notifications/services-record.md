@@ -1,233 +1,383 @@
-# Notifications — Service Record
+# Notifications — conceptual design
 
-**Artefact name:** `notifications`  
-**Artefact classification:** technical service (CLS-04, owner-approved 24 November 2026); established Platform responsibility in the governing catalogue, pending governing reconciliation.  
-**Conceptual status:** NOT-01–NOT-10 explicitly owner-approved 22 November 2026; implementation/public API and operational acceptance remain unverified.  
-**Availability / installation / configuration / operation / enablement / authorisation:** Not independently verified; these are distinct statuses, not synonyms.  
-**Version:** Conceptual contract only; no public contract version asserted.  
-**Evidence:** Review protocol (former document: review protocol); governing `architecture-rules/master` at `b920ce0d8b361de000a6739a16123dbdc56df7a7`; blueprint opening `master` at `6dac83a03da8704f7945ee1bc894f2248300445a`. Governing Capability Standard and ADR-0012, ADR-0017, ADR-0018 are accepted. `nuxt-layers/notifications` exists; root `CONTRACT.md` was not retrievable as of review. Accordingly no callable implementation API or operating status is asserted.
+Notifications brings information that needs human attention to the right people, at the right time, through permitted channels. It provides durable notice intake, routing, delivery coordination, an in-application inbox and qualified delivery evidence. Other artefacts use it without implementing notification infrastructure or surrendering ownership of their business decisions.
 
-## Purpose, justification and ownership
+## 1. Purpose and ownership
 
-Notifications is the reusable, tenant-scoped **human-attention and notification orchestration** owner: accept a legitimate notice intent from an authorised origin, decide permitted audience/channel/timing under policy and preferences, produce an approved minimal rendering, coordinate channel delivery and retries, and expose an independently comprehensible notification lifecycle. Its value is channel-independent, recoverable notice delivery across many domains, not originating their business decisions. Operates in headless mode without a required GUI; optional inbox and operator consoles consume its public contract.
+Notifications is a platform technical service. Source services submit authorised, purpose-specific notices, such as a booking cancellation, task assignment, payment failure, security warning or operational alert. Recipients can find and manage their own notices; administrators manage notice definitions and inspect scoped failures; operators recover interrupted delivery. Its independently useful headless mode includes the persisted inbox and requires no external delivery provider (NOT-01, NOT-02, NOT-06).
 
-**Authoritative owned records:** accepted/rejected notice intents and immutable deduplication identity; notice purpose/class, source reference/revision and bounded payload snapshot; target recipient references resolved for a particular context; routing selection and policy/application versions; per-notice/per-channel attempts, retries, suppression, expiry and provider qualification; in-app inbox entry with read/dismiss state *when the channel is configured*; template registrations/notification rendering revisions where not owned as published content elsewhere; notification-specific administrative configuration and delivery evidence. Protect historical provenance and tenant separation. The source domain retains its own event and durable outbox, its records, legal effectiveness and correctness. Notifications owns its own committed lifecycle events/outbox; Message Queue only transports.
+Notifications owns notice definitions and rendering rules, durable intake and deduplication, recipient-specific notice and channel state, effective policy evidence, delivery attempts and reconciliation, inbox read/dismissal state, its own lifecycle events and outbox. It encapsulates these responsibilities behind its typed public operations and optional presentation adapter. The host supplies resources, trusted context and composition; it does not implement notice routing, retries, rendering or state.
 
-**Does not own:** Identity tenants/memberships, Profile contact details, Authentication assurance, Authorisation grants, Privacy consent, Configuration's approved settings, Legal Compliance interpretation, Billing/Booking/Credentials/Workflow decisions, Scheduler task execution, Mailer's email transport or channel-provider credentials, Message Queue's transport receipts, Audit's independent audit record, Reporting derivatives, user-facing published domain content, nor evidence that a human actually read/understood a third-party-channel message. A user-supplied destination address is not a recipient-authorisation decision. Sending is not statutory service without separately evidenced applicable legal rules.
-
-## Native services and lifecycle
-
-1. Register validated notification purpose, eligible originating source, bounded template/content version, allowed channels, data schema, classification and mandatory-versus-optional handling. Do not allow arbitrary untrusted HTML, recipient enumeration or unauthorised domain claims.
-2. Receive a scoped intent with stable source event/reference/revision, authorised audience reference, purpose, safe locale/template data, time/expiry, deduplication key and correlation. Verify source legitimacy, tenant, current rights, policy and consent/allowed preference before a sensitive disclosure or delivery attempt. Revalidate at deferred send.
-3. Resolve recipient eligibility via relevant public IAM/Profile/Privacy contracts without retaining unnecessary personal contact records. Derive channel choice, quiet hours and alternate paths by governing rules; mandatory notices may override *optional preferences* only where lawful and explicitly approved, never override privacy/security floors.
-4. Record accepted/suppressed/rejected/held with reason and version; create eligible channel tasks; render escaped, localised, accessible messages with safe links and no secrets or excess personal information. Acknowledged acceptance means durable custody only, not successful dispatch.
-5. Coordinate an attempt through a public Mailer/channel/provider port. Record qualified provider accepted, handed-off, rejected, bounced, failed, rate-limited or indeterminate evidence. Retry with bounded backoff and idempotency where supported; reconcile ambiguous provider outcomes to avoid avoidable duplicates. **No exactly-once or guaranteed-human-receipt promise.**
-6. Expose status such as `received → validated → accepted | rejected | suppressed | held → scheduled | ready → attempting → provider-accepted | delivered-evidence | failed | delivery-unknown | expired | cancelled`. Actual status is multi-dimensional by channel; read/dismiss is separate from transport receipt; partial success may coexist with a failed alternate channel. Cancellation cannot retract a message already sent.
-7. Preserve bounded history, access-controlled audit evidence and retention/erasure/hold decisions. Replays reuse stable identity; corrections require a new source revision/replacement notice, never silent mutation of a delivered record. Unknown required dependencies hold the notice rather than pretending delivery.
-8. **Independent native mode:** support an in-application inbox with persisted pending/read state and no external mail/SMS/push provider, where the application has the required IAM, persistence and delivery context. External delivery is conditional on configured providers; the inbox alone must never be described as an external legal notice.
-
-## Idealised public inbound contract
-
-*These are conceptual authority-level interfaces, not names of implemented functions or a universal request object.*
-
-| Input / source | Supplied facts or instruction; owner | Validation, absence and failure |
-|---|---|---|
-| Notice intent from Booking/Billing/Identity/Configuration/Credentials/other authorised source (required per notice) | Source event ID, tenant, purpose, recipient/audience reference, source resource+revision, approved data class and expiry; originating domain owns meaning | Confirm registered source/purpose, authorised scope, revision and dedup key; reject untrusted domain assertions, invalid or unknown recipient and cross-tenant intents; staleness => hold/re-resolve |
-| Trusted caller and scoped access decision (required for protected commands/reads) | Authentication/IAM caller assurance, Authorisation decision on exact resource; source domain remains responsible for emission permission | Server-side fail closed; an event alone is not permission; privileged resend/export and recipient changes require fresh authorisation |
-| Identity and Profile recipient resolution (conditional per delivery) | Current eligible identity/group/role and verified contact destination with permitted disclosure; never Notifications-owned directory | Missing/deactivated/revoked/ineligible recipient suppresses or holds; no fallback to stale personal addresses or tenant parent |
-| Privacy and Legal Compliance constraints (conditional, mandatory if applicable) | Consent, opt-out, purpose/retention limits, holds, jurisdiction/effective legal requirements | Uncertain lawful basis or statutory-channel requirement => hold/escalate; preference override must be lawful, not implicit |
-| Configuration and user preference context (conditional) | Approved routing rules, channel availability, locale/quiet hours, user channel choice; owners retain source values | Stale/contradictory values => safe hold or allowed default only for explicitly optional choice; cannot disable mandatory floors |
-| Template/content registration (required for rendering) | Approved versioned safe content schema/locale/purpose; Publisher/Localisation where applicable own source copy/translations | Reject unsafe placeholders/links, unsupported languages or unapproved claims; fallback only with approved accessible copy |
-| Clock and Scheduler (time required; Scheduler conditional on delayed/retry) | Trusted instant, time-zone/expiry semantics and executed task triggers | No local-clock guess for critical deadlines; missed invocation remains pending and observable; replay safe |
-| Mailer/channel adapter and Integrations connection (optional per channel) | Provider readiness, configured host secrets, send operation, qualified status callbacks/evidence | Unconfigured channel => unavailable, not sent; provider timeout => delivery-unknown; callback authenticated and correlated |
-| Operator commands and authorised recipient actions (conditional) | Cancel pending, permitted resend, mark in-app read/dismiss, resolve hold, view/export scoped history | Expected revision/idempotency, policy, tenant checks; disallow rewriting delivery evidence or cancelling already transmitted message |
-
-## Idealised public outbound contract
-
-| Output / consumer | Authoritative meaning and lifecycle | Provenance, privacy and uncertainty |
-|---|---|---|
-| Accept/suppress/reject/hold result to originating domain/host | Durable notice custody or explicit refusal, stable notice reference and reason; **not** delivery, consent or domain completion | Include tenant, source event/revision, decision/version and recorded instant; never leak another tenant's recipient |
-| Scoped notification status query to source, recipient, authorised operator | Current notification and per-channel lifecycle, next eligible action, attempted/scheduled timing | Bounded freshness and recorded evidence; provider acceptance ≠ end-user delivery; unknown distinct from failed |
-| Recipient inbox/read query to authorised recipient and host UI | In-app message visible/acknowledged/dismissed according to Notifications' own state | Viewing an inbox item ≠ receiving third-party message or legally effective acknowledgment; disclosure individually authorised |
-| Delivery attempt/qualified provider outcome to originating domain, Audit and operations | Which channel attempted, provider result and evidence reference; does not authorise originating domain transition | Minimise addresses and provider IDs; state time, source, evidence quality, possible duplicates and partial status |
-| Committed Notifications lifecycle events via owned durable outbox to Message Queue/subscribers | Accepted, held, suppressed, attempted, status-changed, exhausted, expired, inbox-read facts after local commit | Stable event ID, tenant, notice ID/revision, minimal status/provenance; at-least-once downstream transport, dedup required |
-| Scoped operational metrics/exports to Reporting/Audit/authorised operators | Count, backlog, expiry, failure/uncertainty and policy history; not billing/legal business data | Aggregation with tenant isolation; redact message body, recipients, secrets and high-cardinality personal identifiers |
-| Provider/channel health and configuration read to host/operator | Configured, unavailable, degraded and last-verified evidence, not an invented healthy status | No secrets; differentiate configured from operational and provider hand-off from actual delivery |
-
-### Command, query and event invariants
-
-**Commands:** submit intent, register/revise notification definition, resolve permitted recipient route, cancel pending, retry/reconcile unknown, scoped recipient read/dismiss and authorised export. Each validates tenant, source/policy version, permission and immutable origin; returns stable previous result for idempotent repeats. **Queries:** by notice ID/source event, authorised recipient inbox, operator queue/channel health and scoped metrics; disclose only current permitted scope with freshness/completeness markers. **Events:** only after Notifications-owned durable commit; never assert that originator's business action occurred simply because a notification was queued. Consumers tolerate duplicate, delayed and out-of-order deliveries and reconcile via authorised queries.
-
-Context is deliberately operation-specific: tenant and optional group, caller/assurance, originating capability/resource/revision, intended recipient reference, purpose, classification, correlation/dedup ID, configuration/consent/policy versions, Clock instant, channel/provider evidence and result uncertainty. No universal object or direct package import is mandated. Sensitive payloads and links must be reauthorised, short-lived and non-enumerating; unsubscribe and suppression may be mandatory depending on purpose/law.
-
-## Cross-capability contracts and dependency direction
-
-| Peer | Input Notifications consumes / output it supplies | Ownership and absence |
-|---|---|---|
-| Identity, Authentication, Authorisation, Profile | Tenant/eligible target, session assurance, decision, contact/locale → scoped notice status | IAM/Profile own source; protection required; no cross-tenant parent access |
-| Privacy, Legal Compliance | Purpose/consent, retention, mandatory notice applicability → delivery evidence to lawful owner | Qualified constraints required where relevant; unknown legal requirement held |
-| Configuration, Clock | Approved routing preferences/policy, time semantics → notice of effective policy change, status | Values/time owned by peers; do not overwrite setting or time authority |
-| Mailer and optional SMS/push/Integrations | Validated channel send request → qualified hand-off/error status | Mailer/adapter owns transport; unavailable external channel explicit; no circular import |
-| Message Queue | Own committed outbox messages → transport acknowledgement/replay data | Transport owner does not own notice intent or domain event; queue failure leaves committed notice pending |
-| Scheduler, Workflow | Due-work invocation and separately authorised escalation/approval → pending/failed notice result | Scheduler executes; Workflow decides its own process, never driven by presumed receipt |
-| Booking, Billing, Invoice, Course, Assessment, Credentials, Comments Engine | Minimised committed-domain notice intents → status/attempt evidence | Each source owns booking, charge, invoice, award, publication, moderation or appeal decisions |
-| Audit, Logging, Reporting, Observability | Independent audit append and sanitised diagnostic/metric context → authorised evidence/read models | Notifications history is not the Audit log; diagnostics are not independent audit proof |
-| Localisation, Publisher, Theme Manager/UI | Approved locale/message copy and semantic presentation → rendered, accessible message or inbox feed | Translation/content/theme owned by peers; host provides routes and menu |
-| Verification, Moderation, Content Security | Conditional verified contact/recipient and approved safe-content result → notice of independently committed outcome | No accidental disclosure of rejected/hidden sensitive evidence |
-
-Conceptual cooperation is via published ports and host composition; required, optional and conditional status is **per operation**, not an invented hard compile-time dependency. No cyclic direct imports or private schema access. Mailer PR #90 is merged and conceptually approved; Message Queue MQ-01–MQ-10 are owner-approved and now incorporated on blueprint master, with transport-only authority unchanged. Their public contracts are consumed through host composition.
-
-## Configuration, provider neutrality and safeguards
-
-Host chooses supported channels and injects provider secrets only through host secret management. Notifications owns validation and channel-policy interpretation, Configuration owns approved scoped values, Profile owns personal contact/preferences where assigned, Privacy owns consent constraints and Legal Compliance supplies applicable legal-duty evidence. Support native inbox without external providers; adding/removing or switching providers does not rewrite historic evidence or resend without a deliberate policy. External callback authenticity, correlation, spoofing, replay, template injection, phishing links, recipient enumeration, message amplification, cross-tenant data leakage, BCC-like disclosure, contact reassignment, provider account suspension, spam abuse and dead-letter recovery require threat controls. Rate limits/circuit breaking, safe rendering, request-time access decisions and high-risk step-up are conceptual obligations. Follow OWASP ASVS 5 Level 2 (L3 for critical security actions), WCAG 2.2 AA, UK GDPR/Privacy applicability and jurisdiction-specific notice rules without claiming legal compliance. Retention and storage inventory require future implementation `STORAGE-REGISTER.md` reconciliation.
-
-## Optional GUI and test-host integration — approved 22 November 2026
-
-**Presentation:** optional, role-aware and accessible; the notification service and its public contract operate with `presentation: false`. The reviewed [application test template](../../../RESOURCES.md#application-test-template) has `/` home, `/admin` dashboard, a collapsible **Capabilities** side menu, Theme Manager at `/theme-manager`, responsive mobile overlay and a shared Appearance menu. A derived Notifications test app adds its own side-menu entry and dashboard card **without editing the shared template**. The template's unauthenticated local test mode must not be deployed publicly.
-
-| Screen (illustrative host route) | Purpose | Public contract / permission |
-|---|---|---|
-| **Notifications** (`/notifications`) | Role-aware landing dashboard: status counts, unknown/failed queue, channel health and next actions; non-operators see their inbox | Authorised status and scoped metrics queries |
-| **My Notifications** (`/notifications/inbox`) | Inbox with read/unread, urgency, safe preview, mark-read/dismiss | Self-scoped inbox, detail and state-changing commands |
-| **Notice details** (`/notifications/:id`) | Purpose, allowed content, authorised source link and qualified attempt timeline | Recipient-minimal or privileged status/history query, reauthorised on every view |
-| **Delivery queue** (`/notifications/queue`) | Held, failed, expired and delivery-unknown notices; reconcile/retry/cancel with reason and revision | Operator-only, idempotent protected queue commands |
-| **Definitions and rules** (`/notifications/definitions`) | Versioned purpose/template definitions, channel rules, localised preview and effective policy references | Privileged registry; Configuration and Localisation/Publisher retain their source values and content |
-| **Preferences** (`/notifications/preferences`) | Personal channels and quiet hours; links to consent and tenant rules | Profile, Privacy and Configuration **public contracts**, not duplicate Notifications-owned settings |
-| **Reports** (`/notifications/reports`) | Delivery trends, failures, evidence limits and authorised exports | Reporting-owned analytics, using Notifications' scoped read models |
-
-**Recommended minimal UI:** one side-menu entry, an inbox, an operator queue and a contextual details view. Use tabs for Definitions/Reports where permitted, and link to existing preference screens. All routes are examples, not mandatory package exports or a second application shell. Host controls navigation, branding, visibility and routes. Notifications offers optional public presentation components/composables and server-side protected commands/queries; direct-route access, export and every mutation must independently enforce Authorisation (no parent-tenant implicit access).
-
-Use Theme Manager's public semantic styles and the host's light/dark mode; meet WCAG 2.2 AA with keyboard access, focus, contrast, reduced motion, accessible status feedback, safe announcement throttling, responsive tables, understandable empty/unknown states, Clock/Localisation formatting and i18n. Do not expose secrets, contact directories, raw provider payloads or unauthorised message bodies. If Mailer is absent, the native inbox still works; if Reporting is absent, hide reports rather than block delivery. A derived **local-only** acceptance application should simulate recipient/operator roles, tenant isolation, provider timeout/bounce, duplicate retries, inaccessible routes, mobile navigation and `presentation: false`, without introducing unauthenticated production permissions.
-
-
-
-## Conceptual acceptance scenarios
-
-| Input → expected behaviour | Public output / authoritative owner |
+| Responsibility outside the artefact | Owner |
 |---|---|
-| Valid Booking cancellation event with verified recipient → persist idempotently, render allowed content, route inbox/email as configured | Accepted notice ID; later qualified channel status. Booking owns cancellation |
-| Duplicate/out-of-order Billing charge notice → same original result, source revision check, no unbounded repeat send | Prior notice/status or held stale revision; Billing owns charge |
-| Authorisation revokes a user's tenant access before deferred send → revalidate and suppress disclosure | Suppressed/rejected with minimised reason; IAM owns revocation |
-| Parent tenant admin requests child inbox → no implicit right | Denied without disclosure; Authorisation/Identity own access |
-| Optional channel consent withdrawn → no fresh optional channel send | Suppressed/alternate permitted channel status; Privacy owns consent |
-| Mandatory jurisdiction-specific notice rule unknown → hold and escalate; no false compliance or override | Held/unknown status; Legal Compliance supplies applicability |
-| Mailer timeout after hand-off → preserve unknown, reconcile before retry, allow safe duplicate tolerance | Delivery-unknown then evidence-backed outcome; Mailer owns hand-off |
-| Scheduler invocation repeats and queue replays event → task/idempotency prevents duplicate owned transition | Same committed notification revision and outbox fact; Scheduler/Message Queue only execute/transport |
-| Provider says accepted but no receipt → don't claim human read or domain success | Provider-accepted status only; Notifications owns qualified evidence |
-| Template contains unsafe URL or secret placeholder → reject definition/send | Stable invalid-template error; Notifications enforces rendering security |
-| Approved in-app-only host with no email provider → notice visible and read state maintained | Inbox status, external channel unavailable; Notifications owns inbox |
-| Already sent message cancellation request → reject impossible retraction, optionally initiate new corrective notice | Already-transmitted result; original domain owns correction decision |
-| Retention expiry under legal hold → retain minimal evidence per authorised policy, no arbitrary erase | Scoped retention/held status; Privacy/Legal Compliance own constraints |
+| Business facts, source revisions, notice necessity, corrections, lawful deadlines and resulting business actions | Originating artefact |
+| Principals, membership, standing, authenticated identity, grants, contact destinations, personal channel and quiet-hour preferences | Identity, Authentication, Authorisation and Profile (IAM suite) |
+| Consent, restrictions, rights, legal obligations and qualification of mandatory notices | Privacy and Legal Compliance |
+| Approved organisation and installation settings, commercial entitlements and approval rules | Configuration and responsible policy owners under ADR-0018 |
+| Published content and translations; content safety assessment | Publisher, Localisation and Content Security where selected |
+| Email transport, protocol receipts, bounce handling and external credentials | Mailer; Integrations and selected channel adapters for other transports |
+| Scheduled invocation, approval process and event transport | Scheduler, Workflow and Message Queue respectively |
+| Independent accountability, diagnostic records, system monitoring, reports and shared discovery | Audit, Logging, Observability, Reporting and Search respectively |
 
-## Fully open-source library choices — owner-approved 22 November 2026
+A submitted notice is not a business event, evidence of consent, identity verification, legal service, acknowledgement of an alert or completion of a task or approval. No transport result proves a human read or understood a message. Notifications does not own campaign management, contact lists, address books, general-purpose messaging, arbitrary bulk mail, device tokens or authentication challenges. Direct marketing campaign creation and tracking are outside scope; a notice classified as marketing is refused rather than relabelled as service communication. Source owners can use the same intake for individually authorised service notices to a bounded group; no recipient directory is exposed.
 
-**Policy:** Use only current public complete codebases under genuinely commercial-use-permissive licences; pin and verify exact licences, maintenance, supply-chain security, transitive dependencies and runtime compatibility before implementation. An open-source client does not make a hosted provider open-source. Avoid duplicating Mailer, Message Queue, Scheduler, Localisation, Content Security or Observability.
+## 2. Functional design and lifecycle
 
-| Library / source | Licence | Decision and owner |
+### 2.1 Definitions, admission and audience
+
+A definition registers a stable purpose, authorised source, permitted recipient selectors, bounded typed parameter schema, immutable versions of safe message text, channel policy, priority, classification, locale coverage, maximum lifetime and whether a qualified mandatory notice or preference exception may apply. Only authorised administrators publish or retire versions; editing creates a draft version, publication makes it available for new intake, retirement prevents new intake. Revocation blocks undelivered use of a compromised version. A replacement version does not silently change accepted notices. Preview uses sample data, never real contact information, and cannot send.
+
+Submission requires a registered active definition, trusted source, tenant, committed source reference and revision, recipient selector, typed values, stable idempotency key, correlation and permitted earliest/latest times. A service identity must be authorised for the definition and source resource; a user cannot assert origin or pass an address. The source guarantees the meaning and correctness of its submitted facts and supplies correction/revocation information. Source revision is an opaque owner-issued version; compare via the source's documented authority, not lexical ordering. Ingestion refuses stale or withdrawn facts when current validity is required; source authority unavailable holds otherwise admissible work, with explicit reason and expiry.
+
+The unique admission key is tenant + source + idempotency key. Validate and authenticate before lookup; compare a canonical digest of the full instruction including source revision and definition version. An authorised identical replay returns the existing receipt without duplicating work or resetting deadlines; different content conflicts. Rejected malformed or unauthorised requests do not reserve keys or create recipient records. Replays after disposal cannot resurrect notices. Replacement requires a new key, source revision and optional supersedes reference to a same-scope notice. A source may cancel its prior pending notice; replacements cannot retract a transmitted message.
+
+Resolve explicit principal IDs or one source-authorised group/audience reference through Identity and the source resource policy. Snapshot the authorised candidate set at admission; later expansion is prohibited, and all recipients must still be eligible at delivery and protected viewing. Reject excessive audience rather than silently truncate. Duplicate recipients within a notice collapse to one recipient record. Never imply that membership alone establishes disclosure rights. An inactive or ineligible recipient is suppressed, not replaced by a tenant administrator. If complete authorised resolution cannot be obtained, hold admission without selecting partial recipients; retry until expiry. A legitimately empty audience yields a suppressed receipt, not success at delivery. For a recipient with no account, only an explicitly permitted, purpose-scoped recipient reference from IAM/Profile may be used for external delivery; no inbox or raw address intake. Without that contract, refuse the affected notice.
+
+### 2.2 Routing, rendering and delivery (NOT-03–05, NOT-07–10)
+
+Evaluate current standing, source permission and disclosure, lawful purpose, privacy restrictions, entitlement, mandatory-channel constraints, approved definition, tenant settings, recipient preferences and channel availability. Apply the following precedence: security and privacy floors; qualified legal and policy constraints; allowed definition channels and tenant limits; personal channel and quiet-hour choices; safe defaults. A qualified legal, security or emergency exception requires explicit registered authority and evidence for each overridden optional preference; it never overrides legal/privacy/security floors. Do not infer urgency from source text. Unavailable required decisions hold; known prohibitions suppress with safe reason. Personal preferences and consent remain with their owners.
+
+A definition selects either all permitted channels or the first permitted channel in an ordered list, with explicit fallback on definitive non-submission only. The native inbox is available by default for eligible authenticated recipients; external email via Mailer is optional. Additional SMS or push adapters may be bound only when their public contracts meet the same authority, idempotency, evidence and reconciliation obligations. An optional unconfigured channel is explicitly unavailable, never successful. A required channel being absent holds affected work even if another channel succeeds. Do not silently substitute another channel for a legally specified one. No fallback on unknown outcome unless a newly approved corrective instruction expressly accepts the duplicate risk. Route choices and evidence record the effective definition, setting and authority versions and evaluation time.
+
+Resolve locale from the current permitted Profile preference, host-approved locale and definition fallback, in that order. Required copy missing holds the channel; a safe approved fallback is permitted only when the definition allows it. Render escaped plain text and structured title/body/action label with allowlisted HTTPS or host-relative links, never arbitrary HTML or code, untrusted redirects or secrets. Parameters may be strings, booleans, safe integers, instants or approved resource references; validate sizes and permitted values. Resolve protected content through the source at view time, not embedded in links or external payloads. Email/push previews contain only explicitly permitted minimal content; high-sensitivity notices use a neutral prompt to sign in. No tracking pixels, marketing material, attachment retrieval or open-tracking. A purpose-scoped action link is not proof of identity or authority; the destination reauthorises the action. Authentication and verification own their token lifetime and secure delivery procedure.
+
+The inbox is a persisted delivery channel, independent of Mailer. Commit a visible entry only once per recipient after current authorisation and rendering. Read/unread and dismissed are recipient-controlled presentation states, independent of delivery; dismissal hides by default, restore shows it again, and neither erases evidence. Expiry stops new attempts, but previously visible items remain until retention or withdrawal; revoked disclosure hides content immediately, including previews, counts and source links. An authorised unread count is derived from visible, non-dismissed unread entries. Viewing is not an automatic read receipt to a source; a deliberate mark-read records inbox state only.
+
+External dispatch is asynchronous. Commit an attempt identity and claim before calling a provider; recheck latest scope, content, contact verification, policy, expiry and quiet hours immediately before submission. Obtain destinations only through purpose-scoped current resolution, pass them transiently to the provider and retain opaque evidence references, not addresses. Use a stable provider idempotency identity across ambiguous repeats; distinguish the provider's durable custody from its attempt and its transport acceptance. For Mailer, submit a durable dispatch and retain its dispatch ID; poll/reconcile or consume authenticated correlated status through its public contract. Mailer owns its retries; Notifications must not submit a second mail while the original dispatch is pending, retryable or unknown. A transport adapter unable to provide definitive safe retry or reconciliation never qualifies for automatic resubmission after uncertainty.
+
+### 2.3 State and time
+
+Use Clock's authoritative UTC instant with millisecond precision for recorded times, due times and expiry; keep source occurrence time separately with provenance. A notice expires at now >= expiresAt. No new timed send or disposal when time is unavailable or invalid. Quiet hours use the recipient's valid IANA time zone and half-open local interval, including midnight crossing; if a local end falls in a gap use the first valid later instant, if ambiguous use the later instant. Recalculate on zone/preference changes, defer rather than guess, and never extend a notice beyond its expiry. Urgent authorised exceptions may bypass quiet hours only as in §2.2.
+
+| Function / state transition | Trigger and preconditions | Behaviour and invariants | Result and certainty |
+|---|---|---|---|
+| Admit | Valid authorised instruction | Atomically record notice, key and event; resolve candidates or hold | Accepted custody, held custody or suppressed; refusal means no custody |
+| Held → ready/scheduled/suppressed/expired | Fresh authority or due invocation | Re-evaluate held reason and deadline; snapshot eligible routes | Durable decision; not sent |
+| Scheduled → ready | Due time reached | Revalidate expiry, eligibility and policy | Ready, held, suppressed or expired |
+| Ready → attempting | Exclusive bounded claim | Persist attempt and revision before hand-off; revalidate | In-flight; no success implied |
+| Attempting → provider-pending/provider-accepted/delivery-evidenced/retryable/failed/delivery-unknown | Verified outcome | Preserve append-only evidence and provider identity; native inbox commit yields visible | Qualified per-channel outcome |
+| Provider-pending/accepted → delivery-evidenced/failed/delivery-unknown | Correlated subsequent evidence | Accept positive evidence or explicit bounce/rejection with provenance; preserve earlier evidence | Transport evidence only, not human receipt |
+| Retryable → ready/exhausted/expired | Definitive non-submission and retry due | Exponential bounded delay, jitter and provider retry-after within deadline; no second concurrent attempt | New attempt only after fresh claim |
+| Attempting → delivery-unknown | Worker interruption or timeout | Fence stale worker; prove quiescence before any reattempt; reconcile existing provider identity | Unknown until reliable evidence |
+| Delivery-unknown → accepted/delivery-evidenced/failed/retryable | Verified reconciliation | Retryable only on definitive non-submission and proven quiescence; contradictory evidence remains unknown and alerts operator | Evidence-qualified outcome |
+| Pending → cancelled | Source or authorised operator, current revision | Cancel scheduled work and unsubmitted claims; coordinate Mailer cancellation; ambiguous provider cancellation remains unknown | Cancelled, already transmitted or unknown per channel |
+| Any unsent → expired | Deadline reached | Stop new sends; maintain in-flight/unknown evidence and reconcile after deadline | Expired only for proven unsent work |
+| Inbox unread ↔ read; visible ↔ dismissed | Recipient, current revision | Atomic state change; idempotent target state; reauthorise | Updated inbox state only |
+
+Persist admission state and channel states separately. Aggregate status is derived, not a replacement for channel evidence: held, pending, complete or partial, failed, suppressed, cancelled, expired or unknown; unknown takes precedence over a definitive failure or completion; report all channel counts including unavailable and pending. Complete means all required routes satisfied by their qualified success criterion and no pending routes, not human delivery. Where no required routes exist, at least one selected route must succeed. Mixed successes and definitive failures/unavailability are partial. No success and remaining pending is pending; with no pending, display applicable terminal failure/suppression/cancellation/expiry and counts. Delivery evidence can arrive after expiry or cancellation and must not restart work. Correct contradictory evidence by appending a reasoned correction, never overwriting history.
+
+### 2.4 Information model
+
+Notifications owns the logical schema `notifications`; storage is transactional and durable. Models below are versioned conceptual types, not physical tables. Every owned persistent record is tenant-scoped (installation-only definition defaults are separately controlled), with owner-assigned opaque UUID, UTC creation time and monotonically increasing integer revision for mutable records. All references are opaque bounded identifiers (1–96 ASCII token characters unless UUID); no public identifier grants access. External reference includes owner, type, ID and revision when applicable. Required fields are singular unless stated; optional means absent is distinguishable from empty. Protected data is tenant-confidential; recipients see only their own permitted content, sources their own permitted status, operators minimised evidence. Text is Unicode; reject invalid encoding, unknown fields, duplicate map keys and control characters other than safe line breaks.
+
+| Field | Type | Required / cardinality | Meaning, authority and constraints |
+|---|---|---|---|
+| Definition: purpose, source, version, state | Token, artefact ID, positive integer, enum | Required | Unique tenant/source/purpose/version; draft, active, retired, revoked; published fields immutable |
+| Definition: selectors, parameters, locale templates | Enum set, typed field declarations, locale-to-template map | Required, 1–3 selector kinds, 0–32 fields, 1–20 locales | Required/optional fields, type, length/range, allowed values, sensitivity and channel disclosure; title ≤160, body ≤4,096, action label ≤80 characters |
+| Definition: routes, mode, priority, classification | Ordered channel rules, all/first, routine/important/urgent, service/security/legal | Required; 1–3 routes | Each route has required flag and success criterion visible/provider-accepted/delivery-evidenced; external criterion must be supported; first mode has one required choice |
+| Definition: maximum lifetime, fallback, exception rule | Duration, locale, policy ref | Required duration; other fields optional | At most 30 days; no exception by default; approved fallback only |
+| Notice: definition ref, source resource/revision, key digest, correlation | References, digest, token | Required | Immutable accepted instruction identity; source owns facts; canonical digest protected |
+| Notice: selector, parameters, sourceAt, notBefore, expiresAt, supersedes | Principal list or audience ref, typed map, instants, notice ref | Required selector, parameters, expiry; other fields optional | Max 1,000 recipients; earliest defaults admission time; sourceAt not authoritative time; same tenant/source replacement |
+| Notice: admission status, reason, policy evidence, resolution time | Enum, safe reason, decision refs/versions, instant | Required status; conditional evidence | Accepted, held, suppressed, cancelled or expired; derive delivery separately |
+| Recipient: notice, principal/eligible target, eligibility state | Notice ref, external ref, enum | Required | Unique notice+target; eligible, held, suppressed, withdrawn; current scope independently checked |
+| Route: recipient, channel, provider binding, status, nextAt, deadline, decision evidence | References, enum, instants, decision refs | Required except provider/nextAt conditional | Unique recipient+channel; immutable identity, current state per §2.3; provider binding pinned after submission |
+| Route: render locale, content revision, content reference, dispatch reference | Locale, integer, opaque refs | Conditional | No contact addresses or transport secrets; approved immutable rendering; external provider custody correlated |
+| Attempt: route, sequence, idempotency identity, claim/fence, startedAt, finishedAt, outcome | Ref, integer, token, claim token, instants, enum | Required except finish/outcome while active | Unique route+sequence; monotonic sequence; one live claim; append evidence, definitive non-submission distinguished |
+| Evidence: route/attempt, provider event ID, kind, sourceAt, recordedAt, evidence ref, correctionOf | Refs, token, enum, instants | Required route, kind, recordedAt; others conditional | Dedup provider binding+event ID; authenticated correlation; kinds custody, accepted, delivered, rejected, bounced, rate-limited, non-submission, unknown, corrected; no raw payload |
+| Inbox entry: recipient/route, title/body/action ref, locale, visibleAt, readAt, dismissedAt | Refs, bounded text, locale, instants | Required except action and read/dismiss times | Exactly one per inbox route; null read/dismiss means not read/dismissed; content protected |
+| Hold: target, authority decision, reason, placedAt, releasedAt | Notice or scoped retention ref, policy ref, reason token, instants | Required except release | Legal/administrative retention hold separately versioned; no automatic release |
+| Outbox: event ID, stream, sequence, event kind, recordedAt, minimal payload, custody receipt | UUID, ref, integer, token, instant, typed data, receipt ref | Required except custody | Same transaction as source change; unique stream+sequence; retain until durable custody |
+| Tombstone: admission-key digest, instruction digest, erasedAt, disposition ref | Keyed digests, instant, ref | Required | No body/recipient; prevents resurrection while lawful replay window remains |
+| Operation receipt: actor scope, operation, key, request digest, outcome ref, recordedAt | Scope/ref, tokens, digest, refs, instant | Required for commands | Unique tenant+actor+operation+key; exact replay returns original outcome subject to current disclosure |
+
+| Relationship | Target model / owner | Cardinality | Integrity and lifecycle rule |
+|---|---|---|---|
+| Notice → definition revision | Definition | Many to one | Retain referenced version or safe evidence until notice disposal |
+| Notice → recipient → route → attempt/evidence | Notifications | 0–1,000; 0–3; bounded attempts and evidence | Same tenant; no orphan records; do not erase unresolved work |
+| Inbox entry → route | Notifications | 0–1 per route | Atomic visibility and route result; only eligible principal |
+| Notice → source, recipient → principal | External authority | One each | Verify through owner; no private foreign keys/joins; withdrawal never grants fallback |
+| Event/hold/receipt/tombstone → owned subject | Notifications | Many to one | Retain minimal evidence, scoped disposition and independent custody; never disclose an erased payload |
+
+Store rendered content only when needed for inbox or immutable approved provider resolution, with retention and access identical to the parent notice. Hash idempotency keys with protected tenant-separated key material; retain key versions through the lawful replay horizon. Source parameters and rendered content are sensitive by default; prohibit credentials, raw verification codes, unnecessary special-category data and arbitrary documents. Derived counts, reports and health are not authoritative facts. Cache only immutable approved template versions and public locale resources; bounded 5-minute cache, key by tenant/definition/version/locale, invalidate on revoke or config change. Never cache access, consent, contact destinations, standing, legal decisions or unseen inbox content; a cache outage bypasses cache, not authority.
+
+### 2.5 Consistency, retention and operational limits
+
+Use transactional admission, unique keys, revision checks, fenced work claims and atomic inbox/outbox updates. Never hold a database transaction across external I/O. A worker crash after hand-off is unknown even if a local write fails; recover existing claim and provider reference, never create a fresh dispatch to repair uncertainty. Retain conflicting provider evidence and flag it for review. Outbox relay is at least once, marks custody only on independent durable acceptance, retries safely without changing the originating outcome. No global event order.
+
+Retention starts at terminal local work or last qualified evidence, whichever is later. Default content 90 days, minimal delivery evidence 365 days and dedup tombstones 365 days after disposal, subject to approved shorter/longer lawful policy and source replay horizon. Expiry is not erasure. Holds and pending or unknown attempts, unacknowledged outbox and required evidence block ordinary disposal; resolve or coordinate a lawful restrictive disposition before deletion. A rights request may immediately restrict visibility while pending. Erase atomically when Privacy/Legal authority establishes current lawful disposition and hold status; remove content, routes, inbox, local acknowledged events and unnecessary personal references, retaining only lawful minimum evidence and keyed tombstone. If a tombstone cannot lawfully remain, require source validity and reject expired/replayed instructions rather than resurrect. Provide scoped access/export and erasure receipts; independent Mailer, Audit, Queue and backup owners must confirm their own disposition. A local receipt does not assert deletion elsewhere. Export portable versioned JSON and redacted aggregate CSV, no arbitrary import of historical notices or evidence. Restore only from authorised owner backups; before resuming delivery reconcile provider custody, claims, outbox, current authority and deletion/hold decisions. Never resend merely because a backup lacks later evidence.
+
+| Operational concern | Requirement / limit | Failure and recovery behaviour |
 |---|---|---|
-| [Zod](../../../RESOURCES.md#zod) | MIT | **Conditional core candidate:** Notifications validates input/outputs and mappings; use existing approved schema validation instead if sufficient |
-| [p-limit](../../../RESOURCES.md#p-limit) | MIT | **Optional Notifications-local** concurrency back-pressure only; never durable jobs, distributed retry or transport |
-| [FormatJS](../../../RESOURCES.md#formatjs) (`intl-messageformat`) | BSD-3-Clause | **Via Localisation**, if locale/ICU message formatting is not already provided |
-| [DOMPurify](../../../RESOURCES.md#cure53dompurify) | Apache-2.0/MPL-2.0 | **Via Content Security**, only for approved HTML and correctly configured secure server-side DOM; prefer escaped plain text |
-| [OpenTelemetry JS](../../../RESOURCES.md#opentelemetry-js) | Apache-2.0 | **Via Observability/Logging**, never a second telemetry store; sanitise traces and labels |
-| [VueUse](../../../RESOURCES.md#vueuse) | MIT | **Optional UI** helper; not notification state authority |
-| [Nodemailer](../../../RESOURCES.md#nodemailer), [MJML](../../../RESOURCES.md#mjml) | MIT-0, MIT | **Mailer-owned only**, not direct Notifications dependencies |
-| [web-push](../../../RESOURCES.md#web-push) | MIT | **Optional future channel adapter**, only if Web Push is added |
-| [pg-boss](../../../RESOURCES.md#pg-boss), [Graphile Worker](../../../RESOURCES.md#graphile-worker), [pgmq](../../../RESOURCES.md#pgmq) | MIT, MIT, PostgreSQL Licence | **Scheduler/Message Queue infrastructure alternatives**, not Notifications-owned queue engines; do not introduce competing implementations |
+| Intake and work | 32 KiB instruction; 1,000 recipients; 3 routes/recipient; default 60 new intents/minute and 10,000 pending routes/tenant; 100 concurrent claims/installation, 10/tenant, 5/provider binding | Atomic tenant quota before admission; no truncation; throttle with retry-after; fair tenant dispatch; accepted work retained |
+| Retry and reconciliation | Up to 5 attempts/route, delays 30s, 2m, 10m, 1h with ≤20% jitter; respect later provider retry-after and expiry; unknown reconciliation at 1m, 5m, 30m, then hourly for 24h, then daily to 7 days and operator alert | Only definitive non-submission permits automatic retry; unknown remains visible beyond deadline; no unbounded automatic sends |
+| Provider calls and claims | 15s call timeout, 60s renewable claim, fenced ownership; circuit opens after 5 transient failures in 60s, cools 60s, one probe | Unknown if submission may have happened; isolate failing binding; no expiry extension |
+| Read and export | Cursor pages default 50/max 100; bulk self actions max 100; 256 provider evidence facts/route before restricted reconciliation; export max 10,000 rows per job, expiry 24h | Stable cursor, scoped queries and explicit incomplete/export status; retain minimal conflict evidence at cap and block further sends if certainty affected |
+| Reference workload | On accepted local infrastructure with 4 vCPU/8 GiB application allocation, 20 admissions/s at one recipient, 10 concurrent inbox readers, 100,000 retained notices, 10,000 pending routes; p95 intake ≤500ms and inbox list ≤300ms excluding external authority latency, measure total separately; 95% of eligible immediate inbox routes visible within 5s of custody | Measure over 15 minutes; no lost accepted notice or cross-tenant starvation; report backlog age and apply back-pressure |
+| Recovery | Durable acknowledged custody survives process restart; resume eligible work within 60s of dependencies becoming ready; host backup objectives RPO ≤15min, RTO ≤4h for disaster recovery, with reconciled uncertainty | No promise of zero disaster loss; disclose recovery window, hold uncertain sends, reconcile owner and provider facts |
 
-**Excluded/deferred:** Redis-dependent BullMQ, open-core or restricted/proprietary products, archived original `sanitize-html` upstream, the old Handlebars release line as a new actively maintained default, and React Email as an unnecessary React dependency in the Nuxt/Vue core. A provider's SMTP/SMS/push service may still cost money or require external terms. No exact versions, deployment or test acceptance are claimed.
+Schedule due work through Scheduler when delayed/retry/retention operation is selected; immediate native work uses a bounded durable worker. Scheduler registers due invocation, not notification state. Repeated, missed or overlapping triggers scan due work in bounded batches and use claims; overdue work is recovered rather than silently dropped. Retention runs daily, relay scans at least every 30s when enabled, reconciliation uses the above cadence. Cancel schedules for terminal work; a missed schedule never proves delivery. Workflow only supplies verified approval completion when required; its own escalation, task or alert remains pending until its owner resolves it.
 
+## 3. Public interfaces
 
+The intended typed operations below are provider-neutral TypeScript interfaces, asynchronous for authority, persistence or external I/O. The optional server HTTP adapter maps them without duplicating domain logic. Operation context is trusted tenant, principal/service, authenticated assurance, resource access and correlation supplied server-side; never accept these as caller assertions. Commands take idempotency key and current revision for existing resources; repeat exact request returns original safe outcome after current authority. Creation takes no expected revision. All list inputs include bounded cursor/limit, allowed filters and stable sort; use descending recorded time then ID by default, ascending due time then ID for queue. Cursor binds tenant, viewer, filters and order; invalid or expired cursor is an error. Search only authorised definition names, purpose, source reference, status and inbox permitted text; no global recipient search. Bulk results identify each item and its actual outcome; no blanket success. Status includes revision, recorded time, completeness, safe reasons, aggregate and channel states as allowed. Dates use UTC ISO 8601, identifiers and enums as §2.4.
 
-## Standards and specialist guidance
+The prefix `/api/notifications/v1` applies to all paths below. HTTP is optional when headless; the typed operations remain available. Permissions have the `notifications.` prefix (omitted in this table only).
 
-The **governing platform minimum** is OWASP ASVS 5 L2 (L3 for critical operations), WCAG 2.2 AA, accepted architecture/ADR rules and applicable Privacy/Legal Compliance obligations. Other standards are supporting or conditional **by channel and jurisdiction**, not blanket certifications or mandatory dependency packages.
+| Typed operation | HTTP method and path | Permission | Input → Output |
+|---|---|---|---|
+| submitNotice | POST /notices | submit | Instruction → custody receipt (accepted/held/suppressed, ID, revision, reason, time); rejected error with no custody |
+| getNotice | GET /notices/:id | status.read or inbox.read | ID → scoped status and permitted content/evidence summary |
+| listNotices | GET /notices | status.read | Source/purpose/status/channel/time filters, cursor → page of scoped status |
+| getAttempts | GET /notices/:id/attempts | evidence.read | Notice, cursor → minimised route/attempt/evidence page |
+| cancelNotice | POST /notices/:id/cancel | cancel | ID, revision, reason → per-route cancelled/already-transmitted/unknown |
+| retryNotice | POST /routes/:id/retry | recover | Route, revision, reason → scheduled/held/exhausted/refused; only proven non-submission |
+| reconcileRoute | POST /routes/:id/reconcile | recover | Route, revision, reason → reconciliation job receipt, later qualified state |
+| listQueue | GET /queue | operate | Status/due/channel/priority filters, cursor → scoped work page |
+| getInbox | GET /inbox | inbox.read | Read/dismissed/priority/purpose/time filters, authorised text query, cursor → own entries and unread count |
+| setInboxState | PATCH /inbox/:id | inbox.manage | Entry, revision, read or dismissed target value → own updated entry |
+| setInboxStates | POST /inbox/bulk | inbox.manage | ≤100 entry IDs/revisions and target value → per-entry results |
+| listDefinitions | GET /definitions | definitions.read | Source/purpose/state filters, cursor → scoped definition page |
+| getDefinition | GET /definitions/:id | definitions.read | Definition/version → permitted definition |
+| saveDefinition | POST /definitions; PATCH /definitions/:id | definitions.manage | Draft fields and revision when editing → validated draft |
+| previewDefinition | POST /definitions/preview | definitions.manage | Definition/draft, locale, channel, sample values → safe render or errors, no send |
+| publishDefinition | POST /definitions/:id/publish | definitions.publish | ID, revision, approval/reason → active immutable version |
+| retireDefinition | POST /definitions/:id/retire | definitions.publish | ID, revision, reason, revoke flag → retired or revoked, affected pending work held |
+| getSettings | GET /settings | settings.read | Scope → effective setting values, versions, channel readiness, authority references |
+| changeSettings | POST /settings/changes | settings.manage | Validated owner-scoped setting changes, expected revision, justification/approval → Configuration change receipt; effective only after approved activation |
+| getHealth | GET /health | operate | Scope → readiness, backlog, oldest due, channel status, evidence age |
+| getMeasures | GET /measures | report.read | Scope/time/bucket/channel/purpose/status → aggregates, asOf and coverage |
+| requestExport | POST /exports | export | Scoped filters, format, reason → bounded asynchronous job ID |
+| getExport | GET /exports/:id | export | Job ID → pending/ready/failed/expired and authorised download when ready |
+| getRetention | GET /notices/:id/retention | retention.read | ID → applicable deadline, hold and disposal status |
+| setRetentionHold | POST /notices/:id/hold | retention.manage | ID, hold revision, authority evidence, reason, place/release → qualified hold receipt |
+| disposeNotice | POST /notices/:id/dispose | retention.manage | ID, revision, current disposition authority, reason → erased/held/restricted/pending/refused receipt |
+| getDisposition | GET /dispositions/:id | retention.read | Receipt ID → local disposition, remaining independent owner actions |
+| resolveDueWork | No HTTP; trusted scheduled/worker invocation | worker | Scope, due time, invocation ID, batch limit → examined/claimed/held/completed counts and continuation |
+| recordChannelEvidence | No public HTTP; trusted adapter callback after verification | evidence.ingest | Correlated typed evidence → recorded/duplicate/conflicting/rejected receipt |
+| relayEvents | No HTTP; trusted relay | worker | Scope, limit → independent custody count, pending and continuation |
 
-| References | What they guide |
+The source-specific operation context constrains status and cancellation to the submitting source/resource. No endpoint accepts arbitrary recipient addresses or raw provider callbacks. A host callback adapter verifies provider authenticity, maps to recordChannelEvidence and supplies trusted identity; an external route is provider-specific and belongs to that adapter. For command HTTP use Idempotency-Key and If-Match for revision-bearing mutations; return 201 for new durable admission/creation, 202 for held or asynchronous work, 200 for query, replay or definite result; per-item bulk result is 200. Error response codes: 400 invalid, 401 missing authentication, 403 denied, 404 absent/hidden, 409 conflict or unsafe transition, 412 stale revision, 429 capacity, 503 dependency unavailable, 500 internal. Include retry-after when known. RFC 9457 safe Problem Details; status alone never establishes commit or safe retry. Use private/no-store responses, bounded bodies, CSRF protection where cookie credentials are used, versioned schemas and no unauthenticated routes. Direct typed calls and HTTP independently enforce identical procedure, authorisation and evidence prerequisites; required procedures cannot be bypassed via API Gateway or internal invocation.
+
+### 3.1 Errors
+
+Use Error Normalisation's source catalogue, category, outcome, retry and disclosure contracts. Stable codes below have prefix `NOTIFICATIONS_`; message key is `notifications.error.<lowercase suffix>`. All messages are safe, no raw provider response, payload, address or stack. Expose safe field identifiers only for authorised validation, and retry-after as bounded transport metadata; diagnostic references require explicit approval. Unless stated, outcome is rejected/not committed only when established; otherwise uncertain/unknown and reconcile. Retry advice is conditional when permitted and no automatic retry is inferred from a timeout.
+
+| Code | Meaning / category | Outcome and retry | Message reference / disclosure |
+|---|---|---|---|
+| INVALID_INPUT, INVALID_DEFINITION, INVALID_TEMPLATE, INVALID_CURSOR, INVALID_TIME | Malformed, unsupported or unsafe input / invalid | Refuse, correct input; no retry unchanged | Corresponding safe key; field only |
+| UNAUTHENTICATED | Missing/invalid caller / unauthenticated | Refuse; authenticate | Generic |
+| FORBIDDEN, PROCEDURE_REQUIRED, ASSURANCE_REQUIRED | Denied scope, missing procedure or step-up / forbidden | Refuse; obtain authority/evidence | Generic denial or permitted next action |
+| NOT_FOUND | Absent or withheld resource / not_found | Refuse; no retry unchanged | Indistinguishable hidden/absent |
+| IDEMPOTENCY_CONFLICT, STALE_REVISION, INVALID_TRANSITION, SOURCE_STALE, ALREADY_TRANSMITTED | Conflicting instruction/state / conflict | Refuse; refresh or correct; no retraction | Scope-safe reason |
+| POLICY_DENIED, RECIPIENT_INELIGIBLE, CONTENT_RESTRICTED | Known prohibited disclosure / forbidden | Suppress affected work or refuse; no retry until lawful change | No recipient enumeration |
+| CAPACITY_EXCEEDED, RATE_LIMITED | Work or rate ceiling / throttled | Refuse admission or defer existing work; conditional | Safe retry-after |
+| AUTHORITY_UNAVAILABLE, CLOCK_UNAVAILABLE, STORAGE_UNAVAILABLE, CONFIGURATION_UNAVAILABLE, CHANNEL_UNAVAILABLE, AUDIT_UNAVAILABLE, SCHEDULER_UNAVAILABLE, QUEUE_UNAVAILABLE | Required dependency cannot establish condition / unavailable | Refuse or hold; conditional after recovery | Safe dependency class only |
+| DELIVERY_UNKNOWN, EVIDENCE_CONFLICT, RECONCILIATION_REQUIRED | Ambiguous external outcome / conflict | Uncertain, reconcile; no resend | Qualified uncertainty |
+| RETENTION_HELD, EXPORT_LIMIT, RETRY_EXHAUSTED, EXPIRED | Hold or bounded lifecycle limit / conflict | Refuse or terminal unsent; correct only through lawful new instruction | Safe state/limit |
+| INTERNAL | Unexpected source fault / internal | Unknown unless proved otherwise; conditional reconciliation | Generic |
+| Unrecognised/malformed error | Unclassified | Unknown, no inferred retry | Shared error.unclassified |
+
+### 3.2 Events, diagnostics, reporting and interoperability
+
+Publish Notifications-owned version 1 events after committed transitions: `notifications.notice.accepted`, `.held`, `.suppressed`, `.cancelled`, `.expired`, `notifications.route.scheduled`, `.attempted`, `.status-changed`, `.exhausted`, `.reconciled`, `notifications.inbox.read-changed`, `.dismissed-changed`, `notifications.definition.published`, `.retired`, `notifications.retention.disposed`. Relative names expand against the immediately preceding full family prefix. Envelope: event ID, schema version, source, tenant, notice or definition ID, stream ID, revision/sequence, event kind, UTC recordedAt, correlation, optional previous/new state, channel, safe reason and evidence ref. No body, recipient address, secret, personal preference or unrestricted recipient ID. Scope subscriber access independently. Per-stream monotonic revision; at-least-once delivery, subscribers dedup by tenant/event ID and reconcile gaps via permitted queries. Source-owned intents may arrive directly or from explicitly registered subscriptions; consume only validated source/version/tenant/authority, acknowledge transport only after durable admission or durable permanent rejection disposition; temporary failure leaves retryable. Event replay never resends without admission and current eligibility checks. Consumer-specific status subscriptions cannot drive source decisions from transport acceptance.
+
+Structured diagnostic codes with prefix `notifications.`: `intake.rejected` (warn), `intake.throttled` (warn), `route.held` (info), `route.suppressed` (info), `attempt.started` (debug), `attempt.failed` (warn), `attempt.unknown` (error), `attempt.reconciled` (info), `retry.exhausted` (warn), `evidence.conflict` (error), `outbox.delayed` (warn), `worker.interrupted` (warn), `dependency.unavailable` (error), `dependency.recovered` (info), `configuration.rejected` (warn), `retention.blocked` (warn), `security.denied` (warn), `service.started`/`service.stopped` (info), `internal.failure` (error). Supply source/version, timestamp, severity, safe operation and outcome, correlation/trace, scoped opaque resource ref and dependency class if authorised. Never log body, contact, tokens, raw exceptions or sensitive parameters. Logging unavailable uses bounded sanitised local operational signal and increments dropped count; no recursive logging or delivery of notifications about its own failed notification alerts.
+
+Measures: accepted/held/suppressed/expired/cancelled notice counts; per-channel attempted, custody, accepted, reported-delivered, failed, unknown, exhausted and retry counts; inbox visible/unread/dismissed counts; acceptance-to-visible and attempt latency histograms; pending depth/oldest age, outbox lag, throttles and provider readiness. Define each count over committed fact transitions (unique event IDs) or current snapshot, label which. Rates use explicit denominator (e.g. reported-delivered/attempted routes), no implied human reach. Group by tenant, authorised group when recorded, purpose, channel, state and hour/day/week/month in approved time zone; bounded date interval 366 days and suppress small sensitive cells under Privacy policy. Provide asOf, coverage, missing provider evidence and late-event corrections; operational snapshot ≤30s old in ready mode, otherwise mark stale/unavailable. Reporting owns report definitions, exports and broader analysis; Notifications provides scoped source aggregates and a versioned authorised read projection. Search may index only source-approved minimal inbox material with current access recheck, invalidation on withdrawal/read model change/erasure and no shared confidential full-text corpus. Native inbox search remains authoritative when Search absent. Do not use private cross-owner joins.
+
+Provider exchange uses versioned typed JSON and opaque IDs through Mailer or Integrations, no provider-specific shapes in the core; authenticated callbacks, bounded payload and replay protection per adapter. Record provider custody, qualified evidence and unknown explicitly. Switching provider binding affects unsubmitted work only; reconcile old bindings before any deliberate new instruction. No external data import or general broadcast API.
+
+## 4. Roles, permissions and data protection
+
+Use IAM standing, authenticated caller and resource-specific Authorisation for every server operation, including service tasks and HTTP. No anonymous inbox, implicit parent access or tenant ID supplied as proof. Active tenant comes from trusted host installation context; group access requires explicit membership plus permission and disclosure. Tenant-wide or installation administration is explicitly scoped; no wildcard cross-tenant query. Delegation is IAM-owned, bounded, revocable and rechecked. Roles are assignable by authorised organisations; the following permissions do not prescribe role names.
+
+| Permission | Purpose / action | Resource and scope | Authority / constraints |
+|---|---|---|---|
+| notifications.submit | Submit notice | Registered source/purpose/resource in tenant | Trusted service or explicitly delegated source actor |
+| notifications.status.read | Read scoped status/list | Own source or authorised operator scope | No recipient bodies by default |
+| notifications.evidence.read | Read attempt evidence | Authorised source/operator scope | Minimised, current disclosure |
+| notifications.cancel | Cancel pending | Own source or delegated operator | Current revision; reason |
+| notifications.recover | Retry/reconcile | Scoped operator route | Step-up and independent audit; no unknown resend |
+| notifications.operate | Queue and health | Operator scope | No content or recipient directory |
+| notifications.inbox.read / inbox.manage | Own inbox/view and state changes | Active recipient only | Separate authority per entry, no impersonation |
+| notifications.definitions.read / definitions.manage | View/edit/preview | Scoped definition | Registered source; draft changes audited |
+| notifications.definitions.publish | Publish/retire/revoke | Scoped definition | Step-up, approved procedure, Audit receipt |
+| notifications.settings.read / settings.manage | Read/change approved settings | Installation or tenant scope | Configuration authority, step-up for changes |
+| notifications.report.read / export | Aggregates/export | Authorised source/operator or rights scope | Export step-up, purpose and Audit receipt |
+| notifications.retention.read / retention.manage | Retention/hold/disposition | Scoped notice or rights request | Step-up for changes; current Privacy/Legal decision and Audit receipt |
+| notifications.worker / evidence.ingest | Execute claimed work or append qualified evidence | Assigned tenant/source/binding | Scoped service credential, not browser permissions |
+
+Step-up for high-risk operations means fresh phishing-resistant AAL2 within 10 minutes or stricter governing policy; verified service delegation and procedural evidence for non-interactive actions, not fabricated human assurance. Recheck approval scope, revision, expiry and completion before commit, including direct calls; no procedure bypass. Privileged export, override, provider change, recovery, hold and disposal require independent Audit custody of attributable intent before committing and subsequent outcome evidence via durable accountable outbox. Reject/hold if required Audit unavailable; an intent receipt is not proof of success. For routine recipient state changes and machine work, persist source lifecycle and policy-selected audit events without making independent telemetry a mandatory availability dependency.
+
+Audit event vocabulary (prefix `notifications.`): `definition.changed`, `definition.published`, `definition.revoked`, `settings.changed`, `notice.admitted`, `notice.denied`, `notice.cancelled`, `preference.override`, `route.recovery-requested`, `route.recovery-outcome`, `evidence.conflict`, `access.denied`, `evidence.accessed`, `export.requested`, `export.completed`, `retention.hold-changed`, `retention.disposition`, `provider.binding-changed`. Supply actor/service, action, exact resource/scope, decision and outcome certainty, UTC time, correlation, policy/approval revision and safe reason; distinguish attempted, committed and failed outcomes. Required high-risk evidence gate as above; other required outcome events remain durable pending until independent custody. Audit owns independent evidence and access; no message content, raw addresses, provider secrets or protected source facts. Logging and Audit are distinct.
+
+Protect against tenant leakage, spoofed intents/callbacks, template injection, phishing, amplification, replay, contact reassignment, provider abuse, enumeration, stale authorisation, conflicting claims and resource exhaustion. Validate schema, rate-limit per tenant/source/binding, cap fan-out and evidence, use scoped service identities and TLS, protect data at rest and cryptographic key custody through approved Cryptographic/infrastructure contracts, and restrict runtime database role. No shared provider account or fallback route without explicit tenant authorisation. Use secure content rendering, source reauthorisation, sanitised diagnostics and no secrets in client bundles, logs or outbox. Revocation clears protected UI state immediately and denies future operations. Apply the Security, Privacy and Identity and Access Standards, OWASP ASVS 5 L2 and L3 for critical actions as applicable.
+
+Apply UK GDPR and Data Protection Act 2018, EU GDPR where applicable, and UK PECR for electronic communications where applicable; apply jurisdiction-specific rules through Legal Compliance/Privacy, not hard-coded conclusions. Ordinary service notices must not carry promotional content; consult [ICO guidance on electronic and telephone marketing](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guide-to-pecr/electronic-and-telephone-marketing/) and [identifying direct marketing](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/direct-marketing-guidance/identify-direct-marketing/). A qualified lawful basis and purpose are required even for mandatory notices; where electronic marketing rules apply, refusal under §1 is stricter than a possible statutory exception. No assumption of legal service from transport evidence. Maintain data inventory, lawful retention, consent and rights coordination, provider processor and transfer constraints through responsible owners; unknown applicable authority holds affected operation. Provide secure access/erasure/export status, no tracking or unauthorised onward transfer.
+
+## 5. Dependencies and composition
+
+Apply ADR-0001/0002/0006/0011/0012/0016/0017/0018/0019/0020/0022, [Information](../../architecture/information.md), [Persistence](../../architecture/persistence.md), [Installation Architecture](../../architecture/installation-architecture.md) and applicable standards. Required contracts are semantic requirements, not assertions of existing exports. Host-selected public ports are bound through one documented composition operation; selected feature dependencies must be compatible and ready, with no private imports, private database reads or cyclic blocking calls. Notifications accepts source-owned information; sources need not synchronously wait for delivery. Diagnostic producers must not depend on successful notification delivery to complete their own operations. No recursive alert path.
+
+| Dependency or contribution | Public contract / resource | Required or optional / applicability | Inputs, outputs and behaviour when unavailable or failing |
+|---|---|---|---|
+| Authentication, Identity, Authorisation | authentication-assertion, standing-query, access-decision | Required | Trusted actor, current standing/audience and resource decision; refuse/hold when absent |
+| Clock | current-time, temporal-arithmetic, temporal-validation | Required | UTC, deadlines and zone calculations; refuse timed change if unavailable |
+| Error Normalisation; UUID Generator; Cryptographic | normalise-error, generate-uuid, approved cryptographic operations | Required | Safe source errors, opaque IDs, protected digests and keys; fail safely |
+| Configuration | setting-declaration/effective-settings | Required for governed runtime settings | Approved version/scope; hold affected routing if invalid/unavailable; no local competing store |
+| Profile | purpose-scoped disclosure-view, verified contact and preferences | Optional; required for external contact resolution and personal preference use | Native inbox may use approved default only when personal choice is inapplicable; unavailable applicable preference/contact holds; no stale fallback |
+| Privacy; Legal Compliance | disclosure-constraint, consent-choice, retention-coordination; qualified-constraint | Required where disclosure/consent/retention/legal qualification applies | Current decision, purpose, validity and version; missing authority holds, never assume consent |
+| Audit | evidence-intake | Required for operations demanding independent custody | Attributable intent receipt and outcomes; block gated actions if unavailable |
+| Logging; Observability | diagnostic-intake; signal-intake | Optional | Sanitised diagnostics/metrics; degraded independent delivery never blocks unrelated notices |
+| Mailer | mail-dispatch, mail-reconciliation, transport-status | Optional external email mode | Durable dispatch ID and qualified state; no SMTP client or credentials in Notifications; absent means unavailable |
+| Integrations | provider-operation, callback-intake | Optional additional channel mode | Authenticated qualified adapter, provider ID, reconciliation; unsupported mode not advertised |
+| Scheduler | schedule-registration, occurrence-dispatch, execution-reconciliation | Required for delayed/retry/retention schedules | Due invocation and cancellation, missed work scans; missing scheduler prevents admission of work requiring that schedule and holds previously accepted work |
+| Message Queue | message-handoff, consumer-acknowledgement, message-replay | Optional distributed event intake/relay | Independent durable transport receipt; retained outbox if absent; direct typed intake remains |
+| Workflow | approval-outcome | Optional when procedure policy applies | Current verified completion; refuse affected change absent evidence |
+| Localisation; Publisher; Content Security | translation-review, published copy, assessment-request | Optional when external approved content or translation is selected | Source revision/qualification; unavailable required content holds; native plain text remains |
+| Reporting; Search | report-query; source-registration/index-projection | Optional consumer/discovery mode | Scoped projection contribution, no authority transfer; absent hides associated features, native queries remain |
+| Theme Manager and UI | effective-theme, component-library | Required for optional GUI | Shared semantic presentation; no GUI registration when disabled or unavailable |
+| Help | Native resource contribution envelope | Contribution, not dependency | Host selects help resources; no mandatory Help runtime |
+| Scoped transactional database | Provider-neutral owner transaction/storage port | Required | Durable schema, atomic uniqueness/revisions/outbox, scoped migration/runtime/diagnostic roles; no memory fallback |
+
+Profile owns personal channel/quiet-hour preferences and consent remains Privacy-owned. Existing IAM and Profile integration may supply only currently supported projections; do not expose privileged profile data to fill a missing purpose-scoped delivery contract. Mandatory notices and retention require the appropriate actual authority contracts. No provider availability is asserted by this design.
+
+Other source owners (Booking, Billing, Invoice, Course, Assessment, Credentials, Comments Engine, Moderation, Task, Observability, Scheduler and Workflow) exchange authorised purpose intents and qualified outcomes; no package dependency on those originators. Moderation keeps case/appeal decisions; Task keeps assignment/completion; Observability keeps alert acknowledgement/recovery; Scheduler keeps missed execution and unresolved incidents; Workflow keeps review decisions. Operational alerts target administrators with current permission to act on the specific issue, not a generic admin group. No eligible recipient leaves the originating incident unresolved and visible to its owner; avoid notification failure loops. Installation invitations and account recovery use verified purpose-scoped authority, anti-enumeration and source-owned token procedure; delivery is never activation or verification.
+
+### Configuration
+
+Settings use the `notifications.` namespace in Configuration. Installation ceilings are upper bounds; tenant/group policies may narrow only, with most-specific authorised value applied within legal/security floors. No per-account settings duplicated: Profile and Privacy supply their own values. Missing mandatory value or invalid effective revision prevents affected work; defaults below apply only when explicitly permitted by the registered schema. Effective revision and authority retained with every route; changes apply prospectively at next evaluation, not retroactively to evidence. Secrets are references to provider-owned protected configuration, never settings values.
+
+| Setting | Type / default | Scope / constraints | Authority and activation |
+|---|---|---|---|
+| channels.enabled | Set / inbox | Installation/tenant; subset of inbox,email,approved adapter IDs; inbox may be disabled only when explicitly configured with another valid mode | settings.manage, approved revision; missing required route holds |
+| channels.bindings | Map / empty | Tenant; channel → opaque compatible provider binding, no secrets | Approved provider selection, step-up and audit; pin in-flight binding |
+| priority.exceptions | Set of approved policy refs / empty | Tenant; only registered qualified exception | Legal/Privacy/policy authority; no blanket override |
+| limits.intentsPerMinute, limits.pendingRoutes, limits.tenantConcurrency, limits.providerConcurrency | Integers / 60, 10000, 10, 5 | Tenant may lower; installation limits §2.5 | Effective setting; never silently discard accepted work |
+| limits.installationConcurrency | Integer / 100 | Installation 1–1000 with capacity evidence | Operator-approved change |
+| retry.maxAttempts, retry.delays | Integer / 5; durations / §2.5 | Tenant 1–5, delays 30s–24h, monotonic | Approved revision; may narrow, no uncertainty override |
+| retention.contentDays, retention.evidenceDays, retention.tombstoneDays | Integers / 90,365,365 | Tenant 1–3650, lawful authority and replay horizon | Approved retention policy; current holds take precedence |
+| locale.fallback | BCP 47 / en-GB | Tenant; supported approved copy only | Approved locale revision |
+| presentation.enabled, http.enabled | Boolean / false,false | Installation composition | Host-selected before registration; no core behavioural difference |
+| work.enabled, relay.enabled | Boolean / true,false | Installation; worker readiness required for delivery; relay needs Queue | Operator-controlled; pause new claims, preserve custody |
+
+Host declares database resource in infrastructure-requirements.json; accepted Docker Desktop development environment exposes PostgreSQL 18 owner-scoped connection with separate roles and explicit grants/RLS. Notifications requires DB-01; DB-SEARCH-01 is applicable only to selected database search facilities beyond native bounded inbox queries; UTC-01 belongs to Infrastructure/Clock; email mode uses Mailer's ML-01 synthetic Mailpit acceptance, never real personal data or external relay in that environment. Scheduler's underlying Temporal acceptance WF-01/WF-02 and SEC-01 apply through its owner where selected; Notifications never connects directly to Temporal or provisions resources. Host coordinates INF-01, applicable infrastructure controls and APP-01–04 for selected installation. No direct object store, SMTP or separate cache resource is required; no uncatalogued production connection assumptions.
+
+Initialisation validates compatible providers, schema migration and runtime privileges, setting declarations, active definitions, clock and protected keys. Required storage unavailable makes service unready; affected feature readiness is explicit, not inferred from configuration. Start workers only after recovery scan and migration; register public lifecycle, permission, configuration, route, help, i18n and optional presentation contributions through host discovery. On shutdown stop admission/claims, allow bounded in-flight settlement, persist uncertain outcomes and release resources without resetting claims or losing outbox. Pause/resume is an approved configuration action. Compatible version upgrades preserve typed contract semantics, historical versions, keys, cursor/version handling and event schemas; additive changes default safely; breaking changes require versioned migration and owner-approved consumer adoption. During rolling upgrade only compatible workers may claim shared work; otherwise drain first. Restore, reconcile and verify before resume (§2.5). Follow accepted toolchain and commercial-use-permissive open-source dependency policy; use existing schema validation and safe rendering rather than imposing new libraries. Mailer owns Nodemailer/MJML and transport choices.
+
+## 6. Presentation, help and internationalisation
+
+Presentation is optional; all functionality is independently usable headlessly. When enabled supply source-owned reusable components, typed bindings and default routes below. Host owns navigation, branding, workspace placement and route overrides. Provide one Notifications navigation entry, inbox shortcut/unread badge and contextual notice link; no duplicate application shell. Use Theme Manager semantic tokens, UI primitives and accepted operational workspace patterns, light/dark, adaptive layout, keyboard/touch, focus return, labelled controls, live status without excessive announcements and WCAG 2.2 AA. Never rely on colour alone; explicit unknown/partial states. Clear scope-sensitive state on tenant/viewer change, revocation or logout; reauthorise direct route, refresh, download and each command. Every screen supports loading, empty, unavailable, stale, successful and failed states, safe validation, inline errors, pending feedback, revision-conflict refresh and accessible confirmation for destructive or privileged actions. Preserve filters during ordinary navigation, clear them on context change.
+
+| Aspect | Requirement |
 |---|---|
-| W3C [WCAG 2.2](../../../RESOURCES.md#w3c-wcag-22-aa), [WAI-ARIA](../../../RESOURCES.md#wai-aria); [ETSI EN 301 549](../../../RESOURCES.md#etsi-en-301-549-2) | Accessible inbox, notification controls, keyboard/focus/status announcements, responsive operator UI; verify the legally relevant ETSI edition/harmonisation separately |
-| [ISO/IEC 27001](../../../RESOURCES.md#isoiec-270012022), [27002](../../../RESOURCES.md#isoiec-270022022), [NIST SP 800-53](../../../RESOURCES.md#nist-sp-800-53-rev-5-au-2au-3au-6au-9au-11), [OWASP ASVS](../../../RESOURCES.md#owasp-asvs-500) | Access, transport/callback integrity, tamper resistance, abuse/rate-limit safeguards, recovery and sensitive security alerts |
-| [ISO/IEC 27701](../../../RESOURCES.md#isoiec-277012025), [ICO UK GDPR principles](../../../RESOURCES.md#ico-uk-gdpr-principles), [ICO PECR marketing guidance](../../../RESOURCES.md#pecr-and-ico-storageaccess-guidance) | Lawful purpose, minimisation, consent/opt-outs, retention and **service-versus-marketing content** distinction; mandatory classifications cannot override legal/privacy constraints without qualification |
-| [ISO 22301](../../../RESOURCES.md#iso-223012019), [ISO 15489-1](../../../RESOURCES.md#iso-15489-12016) | Continuity, recovery, durable evidence, records and holds; no automatic proof of statutory service |
-| [CNCF CloudEvents](../../../RESOURCES.md#cloudevents-2), [IETF RFC 3339](../../../RESOURCES.md#rfc-3339), [RFC 9557](../../../RESOURCES.md#rfc-9557-3), [BCP 47](../../../RESOURCES.md#bcp-47-4), [Unicode CLDR](../../../RESOURCES.md#unicode-cldr-2) | Optional event interchange, unambiguous time/zone semantics, localisation; retain Clock/Localisation authority |
-| [WHATWG Notifications](../../../RESOURCES.md#whatwg-notifications), [W3C Push API](../../../RESOURCES.md#w3c-push-api), IETF [RFC 8030](../../../RESOURCES.md#rfc-8030), [8291](../../../RESOURCES.md#8291--wwwrfc-editororginforfc8291), [8292](../../../RESOURCES.md#8292--wwwrfc-editororginforfc8292) | **Optional Web Push only:** permissions, encryption, subscription/revocation and VAPID; push provider acceptance does not prove reading; Push API remains a Working Draft rather than a W3C Recommendation |
-| Email [RFC 5322](../../../RESOURCES.md#rfc-5322), [6376](../../../RESOURCES.md#6376--wwwrfc-editororginforfc6376), [7208](../../../RESOURCES.md#7208--wwwrfc-editororginforfc7208), [7489](../../../RESOURCES.md#7489--wwwrfc-editororginforfc7489), [8058](../../../RESOURCES.md#8058--wwwrfc-editororginforfc8058), [NCSC email security](../../../RESOURCES.md#uk-ncsc) | **Mailer-owned** message format, DKIM/SPF/DMARC and applicable one-click list unsubscribe; Notifications supplies purpose, recipient and policy, not SMTP operations |
-| [OASIS CAP 1.2](../../../RESOURCES.md#oasis-cap-12) | Optional specialist public-warning exchange, not a default capability or claim of emergency-alerting authority |
+| Purpose | Notifications landing, /notifications: recipient's own inbox summary; authorised operators see queue health, counts, oldest due and next actions |
+| Presentation | Scoped counts and labelled channel readiness; no operator data on recipient view |
+| Interaction and behaviour | Navigate to inbox or permitted queue/details; refresh and show freshness |
+| Public operations | getInbox, getHealth, getMeasures |
+| Permissions | inbox.read; operate/report.read for operator content |
+| Help resources | notifications.overview |
+| Internationalisation resources | notifications.screen.overview.*, notifications.state.* |
 
-**Resulting acceptance requirements:** versioned purpose and audience classification; accessible safe content; approved provider channels and legally qualified marketing/urgent exceptions; redacted evidence and authenticated callbacks; explicit accepted/provider-accepted/delivery-evidenced/unknown distinctions; recovery, retention and provenance. Follow local law only as qualified by Legal Compliance; standards do not themselves establish compliance.
+| Aspect | Requirement |
+|---|---|
+| Purpose | My notifications, /notifications/inbox, with embeddable unread indicator and recipient detail |
+| Presentation | Title, safe preview, priority, received time, read/dismissed, permitted action; unread count; search, filters, cursor |
+| Interaction and behaviour | Open detail, mark read/unread, dismiss/restore, select up to 100 and apply target state; explicit per-item result; source link independently authorised |
+| Public operations | getInbox, getNotice, setInboxState, setInboxStates |
+| Permissions | inbox.read/manage, own entry only |
+| Help resources | notifications.inbox, notifications.inbox.state |
+| Internationalisation resources | notifications.screen.inbox.*, notifications.action.*, notifications.state.* |
 
+| Aspect | Requirement |
+|---|---|
+| Purpose | Notice details, /notifications/:id |
+| Presentation | Recipient-minimal permitted content or source/operator status, qualified channel evidence, times, reason, source revision, next action; evidence separate from human receipt |
+| Interaction and behaviour | Inspect paged attempts; navigate to permitted source; cancel/recover only when valid; require reason, revision and assurance |
+| Public operations | getNotice, getAttempts, cancelNotice, retryNotice, reconcileRoute, getRetention |
+| Permissions | inbox.read or status.read; evidence.read/cancel/recover/retention.read as applicable |
+| Help resources | notifications.details, notifications.delivery-evidence |
+| Internationalisation resources | notifications.screen.details.*, notifications.channel.*, notifications.state.*, notifications.reason.* |
 
+| Aspect | Requirement |
+|---|---|
+| Purpose | Delivery queue, /notifications/queue |
+| Presentation | Held, pending, unknown, failed, expired work, channel/provider readiness, due/age, source/purpose, revision, safe reasons and next permitted action |
+| Interaction and behaviour | Filter/sort/page, select details, confirm cancellation or definitive retry, request reconciliation and inspect job outcome; no force-send unknown |
+| Public operations | listQueue, getNotice, getAttempts, getHealth, cancelNotice, retryNotice, reconcileRoute |
+| Permissions | operate/status.read/evidence.read, cancel/recover as applicable |
+| Help resources | notifications.queue, notifications.recovery |
+| Internationalisation resources | notifications.screen.queue.*, notifications.action.*, notifications.state.*, notifications.reason.* |
 
-## Error Normalisation, Logging, Audit and Reporting
+| Aspect | Requirement |
+|---|---|
+| Purpose | Definitions and rules, /notifications/definitions |
+| Presentation | Versioned registry, source/purpose, parameter schema, allowed channel/priority, locale copy and effective policy; draft/active/retired/revoked |
+| Interaction and behaviour | Search/filter/page, create/edit draft, validate fields/limits, sample preview, publish/retire/revoke with justification and procedure; no real recipients in preview |
+| Public operations | listDefinitions, getDefinition, saveDefinition, previewDefinition, publishDefinition, retireDefinition |
+| Permissions | definitions.read/manage/publish |
+| Help resources | notifications.definitions, notifications.templates, notifications.policy |
+| Internationalisation resources | notifications.screen.definitions.*, notifications.validation.*, notifications.action.* |
 
-These **separate** public exchanges do not change the delivery owner. The approved [stateless Error Normalisation contract](../../libraries/error-normalisation/stateless-library-record.md#conceptual-public-contract-inputs-and-outputs) describes pure functions, not an independently deployed logging/queue service.
+| Aspect | Requirement |
+|---|---|
+| Purpose | Settings and preferences, /notifications/preferences |
+| Presentation | Effective tenant/channel configuration and revision, permitted change controls; personal channel/quiet hours and consent links to Profile/Privacy |
+| Interaction and behaviour | Validate setting changes, show approval/effective state, confirm provider/override changes; personal preferences edited only through owner contracts |
+| Public operations | getSettings, changeSettings; owner-provided preference links/components |
+| Permissions | settings.read/manage for admin; personal owner permissions for links |
+| Help resources | notifications.preferences, notifications.settings |
+| Internationalisation resources | notifications.screen.preferences.*, notifications.validation.* |
 
-| Cooperator | Input supplied by Notifications | Output received; authority |
+| Aspect | Requirement |
+|---|---|
+| Purpose | Reports and retention, /notifications/reports and /notifications/retention |
+| Presentation | Scoped measures, freshness, denominator and uncertainty; retention status, hold, disposition and export job state |
+| Interaction and behaviour | Filter dates/group/channel/purpose, page results, request/export securely; inspect notice hold, place/release or dispose with reason, current authority and confirmation; broader Reporting views only if selected |
+| Public operations | getMeasures, requestExport, getExport, getRetention, setRetentionHold, disposeNotice, getDisposition |
+| Permissions | report.read/export/retention.read/manage as applicable |
+| Help resources | notifications.reports, notifications.retention |
+| Internationalisation resources | notifications.screen.reports.*, notifications.screen.retention.*, notifications.state.* |
+
+Native help is applicable even without presentation: publish protected, versioned `help/en-GB` resources under ADR-0011, with topic/context IDs below and compatible release metadata. Help resolves and displays, not authors; no confidential examples in public resources. Developer integration documentation in root CONTRACT.md covers all modes, composition, operations and types, permissions, schemas, limits, errors, dependency absence, event/worker semantics and resource contributions; actual technical detail remains in implementation repository.
+
+| Context / topic | Audience and access | Required coverage | Locale / contribution constraints |
+|---|---|---|---|
+| notifications.overview, notifications.inbox, notifications.inbox.state | Recipient, protected | Discover notices, read/dismiss/restore, expiry, safe source links | en-GB, equivalent enabled variants |
+| notifications.details, notifications.delivery-evidence | Recipient/source/operator as permitted | Meaning of status, partial/unknown and no human receipt | No protected evidence in help |
+| notifications.queue, notifications.recovery | Operator | Hold, retry, cancellation, uncertainty, outages and escalation | Protected context |
+| notifications.definitions, notifications.templates, notifications.policy | Definition administrator | Versioning, schema, preview, approval, mandatory exceptions and safe content | Protected context |
+| notifications.preferences, notifications.settings | Recipient/admin as permitted | Preference ownership, quiet hours, channel readiness and configuration | Owner-specific visibility |
+| notifications.reports, notifications.retention | Report/retention authority | Coverage, exports, holds, rights and disposition | Protected context |
+| notifications.integration, notifications.errors | Developer/operator | Public contracts, source custody, provider prerequisites, safe recovery | Complete versioned guidance |
+
+Own initial complete `i18n/en-GB.json` interface catalogue, stable namespaced keys, host-approved overrides and enabled locale variants. Use BCP 47, ECMA-402/CLDR, Clock-aware dates and times, pluralisation and direction-aware layout. Fallback to approved en-GB interface messages, record missing key without showing raw error; content fallback separately follows definition rules. No hard-coded interface text. Source owners supply message facts and their published content; Notifications owns its registered template text/rendering and interface wording, Localisation coordinates approved translation where selected.
+
+| Message key / key family | Usage and coverage | Approved parameters | Locale / formatting constraints |
+|---|---|---|---|
+| notifications.error.<lowercase code suffix> | Every defined source error in §3.1 | Optional allowlisted field/limit, safe integer count | Safe approved text only |
+| notifications.state.<state> | Every admission, route, inbox, export, hold and readiness state in §§2–3 | count integer, optional time instant | Distinguish uncertainty, accessible wording |
+| notifications.channel.<channel>, notifications.reason.<reason> | All configured channel names and qualified suppression/hold/failure reasons | No personal data | Approved labels and fallback |
+| notifications.action.<operation> | All user-facing commands and confirmations in §3 | count, safe limit, date | Confirmation and outcome text |
+| notifications.validation.<field> | All editable definition/settings/filter fields and constraints | field token, min/max integer | Clear corrective wording |
+| notifications.screen.<screen>.<element> | All headings, fields, controls, empty/loading/stale/error/success and accessible labels for §6 screens | count, time, safe scope label | Complete catalogue per enabled locale; no raw codes |
+
+## 7. Acceptance criteria
+
+Apply the Artefact definition and governing four gates. Preserve NOT-01–10. The following are additional observable conditions, not implementation evidence.
+
+| Gate | Outcome / requirement reference | Acceptance condition |
 |---|---|---|
-| **Error Normalisation** | Recognised Notifications/provider error, owned code map/version and safe disclosure context | Pure normalised code, category, message key, redacted views and **advisory** retry classification; Notifications alone decides actual failure, unknown outcome and next action |
-| **Logging** | Bounded diagnostics for validation, rendering, provider timeout, callback, retry and queue errors, with safe correlation | Qualified diagnostic receipt/query/health; Logging stores technical diagnostics, not delivery evidence or an Audit record |
-| **Audit** | Risk-based, attributable notice-policy changes, privileged read/export, override, resend/cancel, and source-owned committed evidence references | Independent evidence receipt, custody/integrity/coverage; mandatory capture is policy-gated and may hold unsafe actions; not proof of legal service |
-| **Reporting** | Authorised versioned notice/attempt/read models, status measures, latency, backlog and committed refresh events | Derived reports, trends, completeness/freshness and authorised exports; does not own notice records or change delivery |
+| G2 | Complete native service, §2, NOT-01–03 | Every defined state, model and public operation implemented with bounded validation, immutable versions, persistence, atomic dedup/claims/outbox and qualified outcomes; no host-owned routing or retry |
+| G2 | Contracts and security, §§3–5, NOT-04–05, NOT-07–10 | Typed/HTTP parity, complete source error catalogue, stable permissions, current authority, procedure/evidence enforcement, event/log/audit vocabularies and safe disclosure; reject direct bypass, malformed and cross-tenant inputs |
+| G2 | Resources and presentation, §§5–6, NOT-06 | Public composition and resource declarations, no private imports/cycles; complete optional GUI, help and i18n resources; presentation:false/HTTP disabled register no corresponding runtime routes |
+| G3 | Independent native consumption, NOT-02, NOT-06 | Consumer uses root CONTRACT.md alone and real scoped database, Clock and IAM; submit source notice, replay, conflict, hold, expiry, inbox read/dismiss/restore, query and cancel; no external provider; verify required infrastructure DB-01 and applicable time gate |
+| G3 | Delivery and reconciliation, NOT-03, NOT-08–09 | With real accepted Mailer development provider, one durable dispatch per route, synthetic custody only; definitive failure, unknown timeout, delayed/duplicate/conflicting evidence, restart, cancellation and provider outage demonstrate no false receipt or automatic duplicate; Mailer ML-01 owner evidence; additional adapters accepted separately against same semantics |
+| G3 | Authority and privacy, NOT-04–05, NOT-07, NOT-10 | Revocation between admission and send/view, changed contact, no eligible group member, absent lawful basis, preference/quiet-hour change, permitted exception, unknown legal constraint, unauthorised source/recipient/parent tenant and direct API bypass all produce specified refusal/hold/suppression; no sensitive exposure |
+| G3 | Lifecycle, §2.5 | Concurrent claims and replays, lease interruption, outage, retention hold/rights/export/erasure, restore and outbox retry preserve evidence and prevent resurrection; distinguish local deletion and other owners; verify reference workload, limits and recovery objectives |
+| G3 | Diagnostics and reports, §§3–4 | Real source paths emit specified sanitised facts, independent Audit receipt gates privileged actions, unavailable Logging does not block routine work; aggregation reconciles committed facts and late evidence; access, freshness, counts and export limits verified |
+| G4 | Integrated source journeys, §§1–5 | Booking cancellation, Task assignment, Workflow reminder, Observability/Scheduler operational incident and security notice exercise source authority, inbox/email, scope, failure and qualified status without changing source business state; deferred work via real Scheduler where selected; event subscriptions via real Queue where selected |
+| G4 | Composition and infrastructure, §5 | One public composition operation and applicable 50-line integration ceiling, declared provider/resource bindings, missing/incompatible provider refusal, actual restart and compatible unchanged-consumer upgrade; applicable APP-01–04 coordinated by host, no inferred production readiness |
+| G4 | Recipient and administrator journeys, §6 | Optional GUI presents all authorised workflows, direct URL denial, no protected cache leakage, accessible keyboard/touch/focus/status, responsive light/dark and owner visual approval; complete help and locale coverage, protected contextual resources and no raw message keys |
 
-**Example:** A Mailer timeout is safely classified as **delivery unknown**, not confirmed failure. Logging receives a redacted diagnostic; Audit receives only applicable accountable facts; Reporting counts unknown separately. None of their receipts proves provider delivery or human reading. Normal Logging/Reporting outages do not roll back a committed notice. No private data access or circular package imports.
-
-
-
-## Approved decisions and completion boundary
-
-**NOT-01–NOT-10 approved 22 November 2026; optional detailed GUI also approved.** The following is the definitive decision register; explanations above implement each decision without separate competing drafts.
-
-| Decision | Approved rule |
-|---|---|
-| NOT-01 | Notifications owns notice custody, routing, inbox, attempts, evidence and its outbox, not domain facts, Mailer transport or queue transport |
-| NOT-02 | Native in-app inbox works without external delivery providers; unavailable channels report this accurately |
-| NOT-03 | Durable idempotency, revision checks, bounded retries/reconciliation and distinct accepted, attempted, provider-accepted, delivery-evidenced, unknown and read states; no exactly-once/human receipt claim |
-| NOT-04 | Mandatory notice handling follows source purpose and qualified Legal Compliance/Privacy rules, never a blanket bypass of consent or restrictions |
-| NOT-05 | Recheck eligible identity, verified contact, revocation and disclosure before deferred sends and sensitive views |
-| NOT-06 | Optional role-aware, accessible GUI and host contextual views; headless mode and host-owned navigation remain complete |
-| NOT-07 | Profile owns personal channel/quiet-hours, Configuration organisation rules, Privacy consent; Notifications owns effective route/evidence snapshots |
-| NOT-08 | First channels: in-app and Mailer email; other versioned adapters optional; channel-specific evidence is qualified |
-| NOT-09 | Source domain/Legal Compliance own statutory obligations and legal effectiveness; Notifications supplies dispatch evidence only |
-| NOT-10 | Registered, approved emergency/security/legal-purpose exception classes may qualify preference overrides, never legal/privacy floor bypass |
-
-**Complete at conceptual level:** classification, purpose, excluded ownership, native lifecycle, idealised public commands/queries/events and inputs/outputs, provider neutrality, security/privacy/legal/policy constraints, standards, fully open-source library choices, all material reciprocal interfaces, accessible optional GUI and test-host composition, acceptance scenarios, and approved decisions have been documented. No unresolved **Notifications owner-level conceptual decision** is identified.
-
-**Not verified or complete at implementation/merge level:** `nuxt-layers/notifications` exists, but its root `CONTRACT.md` could not be retrieved. Published callable exports, Nuxt host one-call composition/50-line budget, storage register, provider adapter behaviour, authentication and permissions, implementation tests/security/accessibility/CI, actual deployment/availability, qualified legal compliance and release evidence remain implementation/acceptance tasks. Compare newest governance and blueprint `master`, reconcile independent parallel capability PRs and Git/CI/branch policies before merging. No local builds/tests or implementation repository edits were performed; no squash merge is authorised by conceptual approval. Historical drafts remain in the branch's Git history, not as a second competing specification.
-
-## Moderation — approved current reciprocal contract (PR #96)
-
-**Moderation-side concept approved; not an implemented adapter or an independent approval of this capability.** Moderation supplies authorised, privacy-minimised recipient intent, safe decision message references and case/appeal notification requirements. Notifications owns channel selection, suppression and delivery/unknown receipts, never case decision, actual source enforcement or legally proven receipt. [Canonical Moderation specification](../../capabilities/moderation/capability-record.md). Public versioned, scoped ports preserve source ownership and acyclic package dependencies.
-
-
-## Reciprocal interface — Profile conceptual review (22 November 2026)
-
-**Status: proposed in Profile draft PR #123; not independently approved or implemented.** Notifications must obtain an authorised current, preferably verified destination and personal channel/quiet-hour preference through Profile's purpose-scoped public projection at send time; Privacy determines consent/suppression and Notifications owns delivery outcome. A stale or revoked contact route must not be used as fallback; verification code delivery is evidence of transport attempt, not proof of human receipt. Profile does not own message dispatch or destination caches. See [Profile's idealised public contract](../../capabilities/profile/capability-record.md#idealised-public-inbound-contracts). This bounded note does not supersede this capability's approved decisions; reconcile any concurrent unmerged work before integration.
-
-
-## Profile approved decisions — bounded reciprocal alignment (22 November 2026)
-
-**Owner-approved Profile PRO-02/05, 22 November 2026.** Profile owns personal contact destinations, channel/quiet-hour preferences and verification; Privacy owns consent/suppression; Notifications owns delivery attempts and provider outcomes. Resolve a currently permitted destination at send time with no stale fallback. Account-claim/recovery notices require purpose-scoped authority, careful anti-enumeration and protection of existing account owners; delivery is not proof of receipt. See [Profile's canonical contract](../../capabilities/profile/capability-record.md#approved-conceptual-decisions-and-remaining-verification). This records approved principles, not implemented new APIs or a completed review of this neighbour.
-
-## Reciprocal interface — Observability review (22 November 2026)
-
-**Status: Observability conceptual interface owner-approved (OBS-01–OBS-10, 22 November 2026); does not alter NOT-01–10 or assert an implemented port.** [Observability](../../services/observability/services-record.md) supplies an authorised, deduplicated alert intent and its revision/severity/source evidence. Notifications controls audience, preferences, channels, message sending and recipient delivery outcomes, optionally returning qualified outcome status. Alert acknowledgement and source recovery are Observability-owned and distinct from notification read/delivery state.
-
-
-## Task conceptual review — reciprocal public boundary (23 November 2026)
-
-**Status: Task TASK-01–08 and operating safeguards owner-approved conceptually 23 November 2026 in draft PR #138; TASK-09–14 extensions are now owner-approved conceptually (23 November 2026), not implemented or a completed review of notifications.** [Task canonical conceptual contract](../../capabilities/task/capability-record.md). Task may request recipient-scoped assignment/due/blocker notices through a public intent, with revision and minimised payload. Notifications owns orchestration and channel delivery evidence, not Task assignment/acknowledgement/completion. Absent delivery must not alter authoritative Task state. Preserve prior approvals and provisional neighbouring work; reconcile overlaps against latest master before merging.
-
-## Scheduler reciprocal conceptual interface — 23 November 2026 (draft PR #131)
-
-**Status: Scheduler concept and reciprocal boundaries owner-approved on 23 November 2026; implementation adapter unverified.** [Scheduler conceptual contract](../../services/scheduler/services-record.md). **Scheduler SCH-01–08 and the five operating defaults were owner-approved conceptually on 23 November 2026; no implemented port is asserted.** Notifications owns recipient channels/preferences, provider attempts and qualified delivery evidence. Scheduler owns the detection, durable unresolved status and deduplicated alert intent for retry exhaustion, missed/overdue work, material time-rule intervention, unknown recovery and retention actions requiring attention. At send time, Identity and Authorisation must establish suitable tenant/account administrators **with permission to take the specific corrective action**; mere admin labels or stale group membership are insufficient. Scheduler provides safe scoped issue references, severity, action/deadline and correlation; Notifications returns accepted, rejected or unknown delivery status, not proof of administrator action. Delivery failure or no eligible recipient leaves the Scheduler incident pending/visible for secure operator escalation, avoiding loops and cross-tenant disclosure. Ordinary successful runs and mechanically resolved DST transitions do not trigger noisy notices. Separately, Scheduler may trigger Notifications-owned due/reminder work; a scheduled acknowledgement does not prove a notice reached a recipient.
-
-
-## Workflow conceptual review — reciprocal alignment (23 November 2026; draft PR #150)
-
-**Status: Proposed Workflow-side consolidation, not new approval of this neighbouring capability or an implemented integration.** [Workflow's idealised public contract](../../capabilities/workflow/capability-record.md) keeps human review-route definitions, approver eligibility/assignment, delegation and qualified approval evidence with Workflow; each originator retains its own authoritative source record and final decision. Notifications owns delivery channels and receipts. Workflow may request invitations/reminders and track their uncertain delivery, but a delivered notice is not a vote and a failure is not a rejection.
-
-Dependencies are host-composed public ports/events, not private storage or automatic package imports. Resolve concurrent draft changes against latest master before merging.
-
-## Installation security domains (29 November 2026)
-
-Apply [Installation Architecture](../../architecture/installation-architecture.md). Deliver applicable invitations and lifecycle notifications through public contracts; delivery is not identity verification, privilege assignment or activation. These are conceptual conformance requirements, not claims of implemented interfaces.
+No unresolved notification-domain design choice remains within the native inbox scope. External-channel, deferred scheduling, privacy/retention and procedural modes require the specified compatible owner contracts before affected functionality can be accepted; missing contracts must not be invented or bypassed. G1 owner acceptance is separate from implementation, independent and integrated acceptance.

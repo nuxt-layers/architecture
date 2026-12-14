@@ -423,7 +423,7 @@ Denials are recorded by the authority that denies them, not by Caching.
 | `evidence.failed` | error | Audit hand-off abandoned after 7 days |
 | `signal.dropped` | warn | Signal batches dropped; count (reported through health, not recursively) |
 
-**Metrics** (Observability signal intake; OpenTelemetry semantic conventions where applicable). Labels are namespace, tier, status, outcome and reason only; never tenant, group, audience or key.
+**Metrics** (published for Observability's collection; OpenTelemetry semantic conventions where applicable). Labels are namespace, tier, status, outcome and reason only; never tenant, group, audience or key.
 
 | Metric | Kind | Meaning |
 |---|---|---|
@@ -453,7 +453,7 @@ Live statistics come from Caching (§3); history, alerting and trends are Observ
 | Host task runner | ADR-0012 `tasks` shape, run by Scheduler or the host's own scheduler | Required when the shared tier is enabled | Readiness `degraded`; entries still expire on read; space reclaimed only by eviction |
 | Audit | `evidence-intake`, through the signal sink | Required when administration is enabled | Not composed: startup refuses administration. Unavailable at runtime: operations proceed with evidence `pending` and the sweep retries |
 | Logging | `diagnostic-intake`, through the signal sink | Optional | Diagnostics dropped and counted |
-| Observability | `signal-intake`, through the signal sink | Optional | Metrics unavailable; live status unaffected |
+| Observability | Collects Caching's published metric signals through the host-composed sink | Contribution only; not a Caching requirement | Metrics unavailable; live status unaffected |
 | Configuration | Caching's `settings-declaration`, contributed; effective values passed by the host | Optional | Host values or defaults |
 | Authentication, Authorisation (IAM Integration) | Verified caller and decision at the application composition boundary | Required for enabled routes; not Caching service dependencies | Routes not registered without binding; failures fail closed |
 | Identity | Opaque tenant, group and personal group identifiers in partitions | Information only | Not applicable |
@@ -462,7 +462,7 @@ Live statistics come from Caching (§3); history, alerting and trends are Observ
 
 Caching uses no external system and no Integrations connection; the shared tier is the installation's own database.
 
-**Dependency direction.** Caching imports no consumer, never queries Configuration, Identity or IAM, and its signal sink is a host-composed hand-off. Artefacts that Caching requires (Clock, Cryptographic, Error Normalisation, UUID Generator, Audit, Logging, Observability, Scheduler) must not require Caching; their designs already use only internal caching. Any other artefact, including Authorisation, Identity and Configuration, may consume Caching as an optional acceleration, keeping the graph acyclic (ADR-0016). A source must remain correct with Caching absent, refused or suspended.
+**Dependency direction.** Caching imports no consumer, never queries Configuration, Identity or IAM, and its signal sink is a host-composed hand-off. Artefacts that Caching requires (Clock, Cryptographic, Error Normalisation, UUID Generator, Audit, Logging, Scheduler) must not require Caching; their designs use only internal caching. Observability is not a Caching requirement: it collects Caching's metric signals as a source contribution, so it may optionally use Caching for its own derived queries. Any other artefact, including Authorisation, Identity and Configuration, may consume Caching as an optional acceleration, keeping the graph acyclic (ADR-0016). A source must remain correct with Caching absent, refused or suspended.
 
 ### Settings
 

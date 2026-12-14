@@ -162,14 +162,6 @@
       "absenceMode": "Diagnostics dropped and counted; caching unaffected."
     },
     {
-      "id": "observability",
-      "interface": "signal-intake",
-      "optional": true,
-      "rationale": "Hit, miss, eviction, invalidation, latency, capacity and tier-health metrics without tenant or key labels.",
-      "scope": "Operational telemetry",
-      "absenceMode": "Metrics unavailable; live status unaffected."
-    },
-    {
       "id": "ui",
       "interface": "component-library",
       "optional": true,
@@ -244,8 +236,8 @@
     },
     {
       "target": "observability",
-      "type": "interface-consumption",
-      "rationale": "Cache metrics through the signal sink."
+      "type": "information-exchange",
+      "rationale": "Observability collects Caching's published metric signals through the host-composed sink; Caching does not require Observability, which may optionally consume Caching."
     },
     {
       "target": "scheduler",

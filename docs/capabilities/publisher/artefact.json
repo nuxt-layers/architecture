@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "publisher",
   "name": "Publisher",
-  "description": "Owns registered document publication lifecycle, validated content, immutable versions, revision-bound approval, addresses and safe discovery.",
+  "description": "Owns registered document content, collaborative checkpoints, structured workbooks and whiteboards, immutable versions, revision-bound approval, addresses and publication.",
   "kind": "capability",
   "subtype": "service",
   "classification": "platform",
@@ -34,9 +34,64 @@
       "id": "publication-query",
       "type": "service",
       "description": "publication query within the stated ownership boundary."
+    },
+    {
+      "id": "collaborative-authoring",
+      "type": "service",
+      "description": "Authorised source-owned sessions, ordered updates, durable checkpoints, commit and recovery."
+    },
+    {
+      "id": "structured-document-content",
+      "type": "data",
+      "description": "Canonical workbook and whiteboard definitions, calculation and native exchange."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "authentication",
+      "scope": "Managed collaboration",
+      "rationale": "Trusted caller and session authority",
+      "optional": false
+    },
+    {
+      "id": "authorisation",
+      "scope": "Managed collaboration",
+      "rationale": "Current resource access",
+      "optional": false
+    },
+    {
+      "id": "clock",
+      "scope": "Managed collaboration",
+      "rationale": "Qualified persisted time and expiry",
+      "optional": false
+    },
+    {
+      "id": "rich-text",
+      "scope": "Formatted document content",
+      "rationale": "Canonical source validation",
+      "optional": false
+    },
+    {
+      "id": "error-normalisation",
+      "scope": "Managed collaboration",
+      "rationale": "Canonical safe outcome definitions",
+      "optional": false
+    },
+    {
+      "id": "audit",
+      "scope": "Risk-selected evidence",
+      "rationale": "Required independent evidence custody",
+      "optional": true,
+      "absenceMode": "Block affected risk-selected operation if required evidence unavailable."
+    },
+    {
+      "id": "media",
+      "scope": "Typed asset references",
+      "rationale": "Authorised reference eligibility",
+      "optional": true,
+      "absenceMode": "Refuse unresolved required assets; other content remains."
+    }
+  ],
   "relationships": [
     {
       "target": "page-builder",

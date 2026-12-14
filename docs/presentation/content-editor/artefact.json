@@ -68,23 +68,9 @@
     {
       "id": "publisher",
       "optional": true,
-      "rationale": "Authoritative document queries, revision and lifecycle; collaboration contract required.",
-      "scope": "Document workspace",
-      "absenceMode": "Document workspace unavailable; standalone field mode remains."
-    },
-    {
-      "id": "authentication",
-      "optional": true,
-      "rationale": "Trusted caller and step-up through owner binding.",
-      "scope": "Protected workspace and session",
-      "absenceMode": "Protected modes unavailable; supplied field mode remains."
-    },
-    {
-      "id": "authorisation",
-      "optional": true,
-      "rationale": "Current resource access through owner binding.",
-      "scope": "Protected workspace and session",
-      "absenceMode": "Protected modes unavailable; supplied field mode remains."
+      "rationale": "Authoritative document, structured-content, collaborative-session, checkpoint, revision and lifecycle contracts.",
+      "scope": "Managed document, workbook and whiteboard modes",
+      "absenceMode": "Managed modes unavailable; standalone supplied field editor remains."
     },
     {
       "id": "media",
@@ -108,39 +94,10 @@
       "absenceMode": "Disable panel."
     },
     {
-      "id": "localisation",
-      "optional": true,
-      "rationale": "Authorised translation workflow.",
-      "scope": "Translation panel",
-      "absenceMode": "Disable panel; interface i18n remains."
-    },
-    {
-      "id": "search",
-      "optional": true,
-      "rationale": "Authorised search queries.",
-      "scope": "Discovery",
-      "absenceMode": "Use source queries only."
-    },
-    {
-      "id": "clock",
-      "optional": true,
-      "rationale": "Qualified instant and zone interpretation.",
-      "scope": "Scheduling presentation",
-      "absenceMode": "Disable scheduling where interpretation unavailable."
-    },
-    {
       "id": "error-normalisation",
-      "optional": true,
-      "rationale": "Preserve source facts and safe error projection.",
-      "scope": "Workspace error boundary",
-      "absenceMode": "Disable incompatible integration or use generic safe failure; field remains."
-    },
-    {
-      "id": "logging",
-      "optional": true,
-      "rationale": "Optional trusted diagnostic intake.",
-      "scope": "Diagnostics",
-      "absenceMode": "Drop non-required diagnostics safely."
+      "optional": false,
+      "scope": "All presentation modes",
+      "rationale": "Canonical safe error definitions and normalisation."
     },
     {
       "id": "export",
@@ -173,13 +130,13 @@
     },
     {
       "target": "authentication",
-      "type": "interface-consumption",
-      "rationale": "Trusted caller and step-up through owner binding."
+      "type": "information-exchange",
+      "rationale": "Source-qualified facts or independently host-composed provider view; no Editor service call."
     },
     {
       "target": "authorisation",
-      "type": "interface-consumption",
-      "rationale": "Current resource access through owner binding."
+      "type": "information-exchange",
+      "rationale": "Source-qualified facts or independently host-composed provider view; no Editor service call."
     },
     {
       "target": "media",
@@ -198,18 +155,18 @@
     },
     {
       "target": "localisation",
-      "type": "interface-consumption",
-      "rationale": "Authorised translation workflow."
+      "type": "information-exchange",
+      "rationale": "Source-qualified facts or independently host-composed provider view; no Editor service call."
     },
     {
       "target": "search",
-      "type": "interface-consumption",
-      "rationale": "Authorised search queries."
+      "type": "information-exchange",
+      "rationale": "Source-qualified facts or independently host-composed provider view; no Editor service call."
     },
     {
       "target": "clock",
-      "type": "interface-consumption",
-      "rationale": "Qualified instant and zone interpretation."
+      "type": "information-exchange",
+      "rationale": "Source-qualified facts or independently host-composed provider view; no Editor service call."
     },
     {
       "target": "error-normalisation",
@@ -218,8 +175,8 @@
     },
     {
       "target": "logging",
-      "type": "interface-consumption",
-      "rationale": "Optional trusted diagnostic intake."
+      "type": "information-exchange",
+      "rationale": "Source-qualified facts or independently host-composed provider view; no Editor service call."
     },
     {
       "target": "export",
@@ -241,20 +198,5 @@
     "ADR-0019",
     "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "target": "publisher",
-      "description": "Mandatory first-release collaborative session, durable checkpoints and owner revision/approval reconciliation.",
-      "reason": "Current Publisher contract has version-conditioned saves but no collaborative checkpoint or recovery contract; owner must approve responsibility and semantics."
-    },
-    {
-      "description": "Canonical workbook and whiteboard data, calculation/format and lifecycle authority, and reusable collaboration transport responsibility.",
-      "reason": "Approved first-release scope requires an architectural ownership decision; no current approved owner is established and Content Editor owns no durable domain records."
-    },
-    {
-      "target": "help",
-      "description": "Selected-mode dependency paths involving supplementary authoring and other optional provider modes.",
-      "reason": "Potential return paths in the current index require FAC-10 mode-specific reconciliation; host Help composition is independent and no direct reverse dependency is permitted."
-    }
-  ]
+  "unresolvedRelationships": []
 }

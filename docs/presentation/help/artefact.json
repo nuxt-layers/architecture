@@ -196,13 +196,6 @@
       "absenceMode": "Coverage remains locally available."
     },
     {
-      "id": "content-editor",
-      "optional": true,
-      "rationale": "Generic editing of supplementary publications",
-      "scope": "Supplementary authoring",
-      "absenceMode": "No editing link; Help remains read-only."
-    },
-    {
       "id": "localisation",
       "optional": true,
       "rationale": "Optional source translation workflow",
@@ -291,8 +284,8 @@
     },
     {
       "target": "content-editor",
-      "type": "interface-consumption",
-      "rationale": "Generic editing of supplementary publications"
+      "type": "information-exchange",
+      "rationale": "Authorised document reference and independent host navigation link; no Help-to-Editor runtime call."
     },
     {
       "target": "localisation",

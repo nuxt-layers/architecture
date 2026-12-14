@@ -226,6 +226,67 @@
       "scope": "Native GUI",
       "rationale": "Accessible reusable components.",
       "absenceMode": "Headless service remains; native presentation unavailable."
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "scope": "Deadline and retention calculation",
+      "rationale": "Qualified temporal arithmetic for rights and retention."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "rule-qualification",
+      "optional": false,
+      "scope": "Applicable legal decisions",
+      "rationale": "Qualified rule interpretation and evidence."
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "scope": "Governed settings",
+      "rationale": "Privacy declares owned operational setting definitions."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-case",
+      "optional": true,
+      "scope": "Applicable selected procedure",
+      "rationale": "Reference required approval case.",
+      "absenceMode": "Refuse action requiring an unavailable procedure."
+    },
+    {
+      "id": "mailer",
+      "interface": "mail-dispatch",
+      "optional": true,
+      "scope": "Selected direct mail delivery",
+      "rationale": "Authorised notice channel.",
+      "absenceMode": "Alternative authorised delivery or explicit pending notice."
+    },
+    {
+      "id": "storage",
+      "interface": "file-delivery",
+      "optional": true,
+      "scope": "Selected external result custody",
+      "rationale": "Scoped protected result delivery.",
+      "absenceMode": "Use bounded owner storage and protected streaming when selected; otherwise affected release unavailable."
+    },
+    {
+      "id": "storage",
+      "interface": "file-placement",
+      "optional": true,
+      "scope": "Selected external result custody",
+      "rationale": "Scoped placement of protected result.",
+      "absenceMode": "Owner storage alternative or affected release unavailable."
+    },
+    {
+      "id": "storage",
+      "interface": "file-deletion",
+      "optional": true,
+      "scope": "Selected external result custody",
+      "rationale": "Scoped result disposal and actual custody receipt.",
+      "absenceMode": "Retain pending disposal and revoke access; never claim deletion."
     }
   ],
   "relationships": [
@@ -372,6 +433,54 @@
       "type": "interface-consumption",
       "interface": "component-library",
       "rationale": "Accessible reusable components."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "temporal-arithmetic",
+      "rationale": "Qualified temporal arithmetic for rights and retention."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "interface-consumption",
+      "interface": "rule-qualification",
+      "rationale": "Qualified rule interpretation and evidence."
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "setting-declaration",
+      "rationale": "Privacy declares owned operational setting definitions."
+    },
+    {
+      "target": "workflow",
+      "type": "interface-consumption",
+      "interface": "approval-case",
+      "rationale": "Reference required approval case."
+    },
+    {
+      "target": "mailer",
+      "type": "interface-consumption",
+      "interface": "mail-dispatch",
+      "rationale": "Authorised notice channel."
+    },
+    {
+      "target": "storage",
+      "type": "interface-consumption",
+      "interface": "file-delivery",
+      "rationale": "Scoped protected result delivery."
+    },
+    {
+      "target": "storage",
+      "type": "interface-consumption",
+      "interface": "file-placement",
+      "rationale": "Scoped placement of protected result."
+    },
+    {
+      "target": "storage",
+      "type": "interface-consumption",
+      "interface": "file-deletion",
+      "rationale": "Scoped result disposal and actual custody receipt."
     }
   ],
   "governingDecisions": [

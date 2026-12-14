@@ -183,6 +183,53 @@
       "scope": "Selected GUI",
       "rationale": "Effective shared theme",
       "absenceMode": "Headless only"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "scope": "Protected retrieval and administration",
+      "rationale": "Trusted current caller, assurance and context"
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-replay",
+      "optional": true,
+      "scope": "Event-driven intake and relay",
+      "rationale": "Bounded committed event replay",
+      "absenceMode": "Owner replay or release reconciliation; event-driven mode unavailable"
+    },
+    {
+      "id": "federation",
+      "interface": "withdrawal",
+      "optional": true,
+      "scope": "Selected federated discovery",
+      "rationale": "Verified peer withdrawal instructions",
+      "absenceMode": "Local sources only"
+    },
+    {
+      "id": "caching",
+      "interface": "cache-write",
+      "optional": true,
+      "scope": "Selected result caching",
+      "rationale": "Scoped authorised result cache writes",
+      "absenceMode": "Bounded direct retrieval"
+    },
+    {
+      "id": "caching",
+      "interface": "cache-invalidation",
+      "optional": true,
+      "scope": "Selected result caching",
+      "rationale": "Revision, revocation and restriction invalidation",
+      "absenceMode": "Bounded direct retrieval"
+    },
+    {
+      "id": "integrations",
+      "interface": "synchronisation",
+      "optional": true,
+      "scope": "Selected external sources or models",
+      "rationale": "Approved external source synchronisation",
+      "absenceMode": "External mode unavailable"
     }
   ],
   "relationships": [
@@ -344,6 +391,42 @@
       "target": "legal-compliance",
       "type": "information-exchange",
       "rationale": "Approved independently available contributions or scoped facts; see canonical record."
+    },
+    {
+      "target": "iam-integration",
+      "type": "interface-consumption",
+      "interface": "caller-resolution",
+      "rationale": "Trusted current caller, assurance and context"
+    },
+    {
+      "target": "message-queue",
+      "type": "interface-consumption",
+      "interface": "message-replay",
+      "rationale": "Bounded committed event replay"
+    },
+    {
+      "target": "federation",
+      "type": "interface-consumption",
+      "interface": "withdrawal",
+      "rationale": "Verified peer withdrawal instructions"
+    },
+    {
+      "target": "caching",
+      "type": "interface-consumption",
+      "interface": "cache-write",
+      "rationale": "Scoped authorised result cache writes"
+    },
+    {
+      "target": "caching",
+      "type": "interface-consumption",
+      "interface": "cache-invalidation",
+      "rationale": "Revision, revocation and restriction invalidation"
+    },
+    {
+      "target": "integrations",
+      "type": "interface-consumption",
+      "interface": "synchronisation",
+      "rationale": "Approved external source synchronisation"
     }
   ],
   "governingDecisions": [

@@ -54,14 +54,19 @@
       "id": "internationalisation-resources",
       "type": "data",
       "description": "Native interface message resources."
+    },
+    {
+      "id": "gallery-contribution-presentation",
+      "type": "presentation",
+      "description": "Conditional member submission, receipt and cancellation presentation using Publisher-owned intake and Workflow-qualified review."
     }
   ],
   "requires": [
     {
       "id": "publisher",
       "optional": false,
-      "rationale": "Authoritative album documents and publication eligibility.",
-      "scope": "Album presentation"
+      "rationale": "Authoritative album documents, protected publication eligibility and, when selected, durable submission and inclusion receipts.",
+      "scope": "Album types, publication and conditional member submission"
     },
     {
       "id": "media",
@@ -75,7 +80,7 @@
       "optional": true,
       "rationale": "Required effective theme for presentation.",
       "scope": "Enabled Gallery presentation",
-      "absenceMode": "Gallery presentation cannot be enabled."
+      "absenceMode": "Declaration-only mode; no Gallery presentation can be enabled."
     },
     {
       "id": "ui",
@@ -184,7 +189,7 @@
     {
       "target": "workflow",
       "type": "information-exchange",
-      "rationale": "Scoped public cooperation or resource contribution; see canonical record."
+      "rationale": "Publisher coordinates qualified review; Gallery consumes Publisher receipts and links to the authorised Workflow workspace."
     },
     {
       "target": "moderation",
@@ -204,31 +209,5 @@
     "ADR-0021",
     "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "target": "media",
-      "description": "Published scoped image, private rendition, original and safety contract.",
-      "reason": "No current root public contract; required for presentation acceptance."
-    },
-    {
-      "target": "publisher",
-      "description": "Protected group/tenant read and source-enforced album/featured type constraints.",
-      "reason": "Current published contract does not establish these guarantees."
-    },
-    {
-      "target": "theme-manager",
-      "description": "Conforming effective-theme composition.",
-      "reason": "Public contract records a composition blocker."
-    },
-    {
-      "target": "content-editor",
-      "description": "Ordered-field integration.",
-      "reason": "Root public contract unavailable; required for editorial journey."
-    },
-    {
-      "target": "workflow",
-      "description": "Source-owned member intake, review, cancellation and inclusion receipts.",
-      "reason": "Conditional mode remains disabled pending published conforming intake contract."
-    }
-  ]
+  "unresolvedRelationships": []
 }

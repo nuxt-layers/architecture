@@ -34,9 +34,391 @@
       "id": "media-retirement",
       "type": "service",
       "description": "media retirement within the stated ownership boundary."
+    },
+    {
+      "id": "media-usage",
+      "type": "query",
+      "description": "Scoped allowance, retained/reserved usage and cleanup candidates."
+    },
+    {
+      "id": "media-reference-admission",
+      "type": "service",
+      "description": "Revision/audience-bound reference reservations, confirmation and reconciliation."
+    },
+    {
+      "id": "media-enforcement",
+      "type": "service",
+      "description": "Qualified restrictions, revocation and disposition receipts."
+    },
+    {
+      "id": "media-portability",
+      "type": "service",
+      "description": "Scoped inventory export and manifest import."
+    },
+    {
+      "id": "media-events",
+      "type": "event",
+      "description": "Committed versioned source facts and durable outbox."
+    },
+    {
+      "id": "media-report-source",
+      "type": "query",
+      "description": "Authorised native measures and reporting contributions."
+    },
+    {
+      "id": "media-source-projection",
+      "type": "data",
+      "description": "Versioned authorised discovery projections and withdrawals."
+    },
+    {
+      "id": "media-jobs",
+      "type": "service",
+      "description": "Bounded durable work, maintenance and status."
+    },
+    {
+      "id": "media-configuration",
+      "type": "configuration",
+      "description": "Owned technical setting declarations and effective inputs."
+    },
+    {
+      "id": "media-errors",
+      "type": "errors",
+      "description": "Stable source error definitions."
+    },
+    {
+      "id": "media-http",
+      "type": "http-api",
+      "description": "Guarded typed operation transport."
+    },
+    {
+      "id": "media-presentation",
+      "type": "presentation",
+      "description": "Optional library, picker, preview and administrative workspace."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native contextual and operational help."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Source-owned namespaced interface messages."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "storage",
+      "interface": "staged-transfer",
+      "optional": false,
+      "scope": "Private upload staging and claim"
+    },
+    {
+      "id": "storage",
+      "interface": "byte-integrity",
+      "optional": false,
+      "scope": "Actual immutable byte verification"
+    },
+    {
+      "id": "storage",
+      "interface": "file-placement",
+      "optional": false,
+      "scope": "Scoped rendition custody"
+    },
+    {
+      "id": "storage",
+      "interface": "file-delivery",
+      "optional": false,
+      "scope": "Authorised scoped byte streaming"
+    },
+    {
+      "id": "storage",
+      "interface": "file-deletion",
+      "optional": false,
+      "scope": "Confirmed removal"
+    },
+    {
+      "id": "storage",
+      "interface": "storage-usage",
+      "optional": false,
+      "scope": "Provider usage reconciliation"
+    },
+    {
+      "id": "storage",
+      "interface": "quota-admission",
+      "optional": false,
+      "scope": "Technical capacity admission"
+    },
+    {
+      "id": "storage",
+      "interface": "protection-and-recovery",
+      "optional": false,
+      "scope": "Recovery and copy-disposition evidence"
+    },
+    {
+      "id": "identity",
+      "interface": "standing-query",
+      "optional": false,
+      "scope": "Current principal and scope standing"
+    },
+    {
+      "id": "authentication",
+      "interface": "authentication-assertion",
+      "optional": false,
+      "scope": "Trusted caller and service identity"
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": false,
+      "scope": "Protected operations and resource decisions"
+    },
+    {
+      "id": "content-security",
+      "interface": "assessment-request",
+      "optional": false,
+      "scope": "Mandatory upload and release assessments"
+    },
+    {
+      "id": "content-security",
+      "interface": "scanner-finding",
+      "optional": false,
+      "scope": "Revision-bound required safety evidence"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Qualified instants and expiry"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "scope": "Expiry, retention and retry intervals"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "Source record and event identifiers"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "scope": "Byte integrity and intent commitments"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "Shared safe error representation"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": true,
+      "scope": "Selected IAM suite composition",
+      "absenceMode": "Host binds trusted equivalent underlying IAM contracts."
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": true,
+      "scope": "Selected IAM suite composition",
+      "absenceMode": "Host binds underlying Authorisation contract."
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": true,
+      "scope": "Governed settings mode",
+      "absenceMode": "Only explicitly approved static defaults remain; refuse affected changes."
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": true,
+      "scope": "Governed settings mode",
+      "absenceMode": "No governed configuration changes until available."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": true,
+      "scope": "Policy-required independent evidence custody",
+      "absenceMode": "Hold/refuse actions requiring independent acceptance; emergency protection persists local evidence."
+    },
+    {
+      "id": "subscription",
+      "interface": "entitlement-decision",
+      "optional": true,
+      "scope": "Entitled allowance mode",
+      "absenceMode": "No new entitled allocations on stale or absent decision; explicit non-entitled defaults only."
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": true,
+      "scope": "Applicable privacy restrictions",
+      "absenceMode": "Hold affected disclosure when required constraint unavailable."
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": true,
+      "scope": "Qualified rights and disposition",
+      "absenceMode": "Hold affected disposition pending qualified instructions."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "scope": "Applicable legal restrictions",
+      "absenceMode": "Hold affected operations pending qualified decision."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": true,
+      "scope": "Preservation and disposal obligations",
+      "absenceMode": "Preserve affected bytes without disclosure pending resolution."
+    },
+    {
+      "id": "moderation",
+      "interface": "moderation-decision",
+      "optional": true,
+      "scope": "Case-based enforcement",
+      "absenceMode": "Native emergency protection remains; no invented case outcome."
+    },
+    {
+      "id": "moderation",
+      "interface": "case-intake",
+      "optional": true,
+      "scope": "Public report entry",
+      "absenceMode": "Disable report entry unless required reporting mode is available; refuse affected public exposure if mandated."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "Policy-mandated procedures",
+      "absenceMode": "Refuse affected action without verified completion."
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "scope": "Unattended maintenance",
+      "absenceMode": "Durable jobs remain pending; no claim of unattended readiness."
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": true,
+      "scope": "Unattended maintenance",
+      "absenceMode": "Explicit authenticated maintenance handler remains; expiry enforced synchronously."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "scope": "Distributed event relay",
+      "absenceMode": "Durable outbox retained; no distributed delivery claim."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-replay",
+      "optional": true,
+      "scope": "Distributed replay",
+      "absenceMode": "Source reconciliation remains available; no replay claim."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "scope": "Diagnostic sink",
+      "absenceMode": "Bounded local health and non-recursive fallback."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "Operational signals",
+      "absenceMode": "Qualified native status remains available."
+    },
+    {
+      "id": "search",
+      "interface": "source-registration",
+      "optional": true,
+      "scope": "Shared discovery contribution",
+      "absenceMode": "Native scoped inventory remains; no shared discovery."
+    },
+    {
+      "id": "search",
+      "interface": "index-projection",
+      "optional": true,
+      "scope": "Shared discovery contribution",
+      "absenceMode": "Native reads remain; no derived discovery claims."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-read",
+      "optional": true,
+      "scope": "Selected immutable manifest acceleration",
+      "absenceMode": "Use authoritative path."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-write",
+      "optional": true,
+      "scope": "Selected immutable manifest acceleration",
+      "absenceMode": "Use authoritative path."
+    },
+    {
+      "id": "metadata",
+      "interface": "classification-assignment",
+      "optional": true,
+      "scope": "Optional shared vocabulary",
+      "absenceMode": "Native metadata unaffected; no taxonomy enrichment."
+    },
+    {
+      "id": "profile",
+      "interface": "profile-query",
+      "optional": true,
+      "scope": "Permitted uploader display",
+      "absenceMode": "Use minimal authorised identifier or omit display name."
+    },
+    {
+      "id": "localisation",
+      "interface": "translation-request",
+      "optional": true,
+      "scope": "Selected translation coordination",
+      "absenceMode": "Source locale and approved interface fallback remain."
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "Selected external exchange",
+      "absenceMode": "Native upload/export remains; reject unavailable exchange."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Enabled GUI",
+      "absenceMode": "Headless only; disable unavailable presentation."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Enabled GUI",
+      "absenceMode": "Headless only; disable unavailable presentation."
+    }
+  ],
   "relationships": [
     {
       "target": "storage",
@@ -72,18 +454,166 @@
       "target": "search",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "identity",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "authentication",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "iam-integration",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "clock",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "cryptographic",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "subscription",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "moderation",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "caching",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "profile",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "theme-manager",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "ui",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "gallery",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "content-editor",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
+    },
+    {
+      "target": "location",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and ownership defined in the canonical Media specification."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0019",
+    "ADR-0022"
   ],
   "unresolvedRelationships": [
     {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
+      "target": "content-security",
+      "description": "Published revision-bound assessment contract and verified modality coverage",
+      "reason": "No root public contract exists; required release remains held until conforming provider is available."
+    },
+    {
+      "target": "storage",
+      "description": "Technical quota admission and verified revocable byte delivery",
+      "reason": "Existing published Storage contract predates approved quota admission and full recovery evidence; required operations cannot rely on absent guarantees."
+    },
+    {
+      "target": "publisher",
+      "description": "Typed attachment and reference admission interoperability",
+      "reason": "Existing image resolver does not implement attachment resolution or reference reservation confirmation; optional integration must be reconciled before activation."
     }
   ]
 }

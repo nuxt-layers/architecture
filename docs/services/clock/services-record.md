@@ -198,13 +198,13 @@ The same operations and results apply through three entries: a framework-indepen
 
 ### Diagnostics route
 
-The route is opt-in. The host enables it by setting `clock.diagnostics.route` to true and supplying two ADR-0012 ports: the caller port and the access-decision port. If the route is enabled without both ports, startup fails with `CLOCK_INVALID_CONFIG` and the route is never registered without protection. The host may also supply a preference resolver for the viewer, and the clock provider.
+The route is opt-in. The host enables it through `clock.diagnostics.route` and composes Clock's source-owned protected route declaration (method/path, permission, resource, response/error contract and sample handler) using the reusable application composition boundary. That boundary independently resolves the verified caller and Authorisation decision before invoking the handler with the bound current authority and effective presentation preferences. Clock supplies the complete reusable declaration and handler; no per-host diagnostic security implementation or reverse IAM provider call within Clock. If the enabled route lacks a conforming protected binding, startup fails with `CLOCK_INVALID_CONFIG`; no unprotected route is registered. The host supplies a clock provider and optional verified preferences.
 
 | Method and path | Typed operation | Permission | Request | Responses |
 |---|---|---|---|---|
 | `GET /api/clock/diagnostics` (and `HEAD`) | read diagnostic sample | `clock.diagnostics.read` on resource `clock:diagnostics` | No query or body; any supplied query or body is ignored. Preferences come only from the host resolver. | `200`: the diagnostic sample. <br>`401` `CLOCK_UNAUTHENTICATED`: no caller. <br>`403` `CLOCK_FORBIDDEN`: access denied. <br>`503` `CLOCK_AUTHORISATION_UNAVAILABLE`: the decision could not be obtained. <br>`503` `CLOCK_PROVIDER_UNAVAILABLE`: the provider failed. <br>`405` `CLOCK_UNSUPPORTED_OPERATION` with `Allow: GET, HEAD`: any other method. <br>`500`: an unclassified fault, with the generic fallback. |
 
-Every response carries `Cache-Control: no-store`. The route resolves the caller first and the decision second, and fails closed on any absent, failed or negative result. It never returns a partial sample. Error bodies are the default safe projection from Error Normalisation. The request is safe and idempotent, so a client may retry `503` responses after a pause. The route sets no rate limit of its own; the host's request limits apply. Calling the server sample operation directly does not bypass this check: a host that exposes the sample itself must authorise with the same permission.
+Every response carries `Cache-Control: no-store`. The protected composition boundary resolves caller first and decision second and fails closed on absent, failed, expired or negative authority. The Clock handler verifies the bound invocation; no callback into Authentication, Authorisation or IAM Integration. It never returns a partial sample. Error bodies use the default safe projection from Error Normalisation. Safe/idempotent requests may retry `503` after a pause. Host request limits apply. The sample is a server-only internal-service operation; any user-facing exposure, including a typed endpoint, must use the same protected permission and current authority. Pure temporal operations remain independent of IAM.
 
 ### Errors
 
@@ -266,7 +266,7 @@ Privacy: Clock retains no input or output and emits no telemetry. Times, zones a
 | Runtime | Native Temporal, `Intl` including duration formatting, and IANA data release 2024b or later | Required | Import refused on unsupported runtimes |
 | Error Normalisation | Canonical catalogue type and normalisation contract | Required for the catalogue (design and type); at runtime only for the helper and route errors | Core operations unaffected |
 | Host clock provider | ADR-0012 clock port | Optional in general use; required for authoritative current time | The system clock is used and reported as `system-clock`; a provider-required instance refuses |
-| Authentication and Authorisation | ADR-0012 caller and access-decision ports (`authentication-assertion`, `access-decision`) | Required only when the diagnostics route is enabled | Startup fails if missing; the route fails closed if they fail at runtime |
+| Authentication and Authorisation | Verified caller and resource decision inputs at the protected application composition boundary, under the [directed IAM authority model](../../compositions/iam-integration/compositions-record.md#directed-authority-model) | Required for enabled route, not Clock service dependencies | Startup refuses unprotected route; invalid or unavailable authority fails closed |
 | Infrastructure UTC assurance | `utc-assurance` resource (requirement kind `utc-synchronisation`), consumed by the host and the protected operation, not by Clock | Required only for authoritative mode | Protected operations fail closed; Clock unaffected. Infrastructure currently publishes it for the Desktop development environment only |
 | Configuration | `setting-declaration`, to which Clock contributes its declarations; effective values reach Clock from the host | Optional | Clock defaults or host values apply |
 | Profile and host | Viewer locale and zone, resolved by the host into presentation preferences | Optional | Tenant or Clock defaults apply |
@@ -287,7 +287,7 @@ Clock declares these settings in namespace `clock` to Configuration's setting de
 | `clock.firstDayOfWeek` | 1–7 / `1` (Monday) | As above | Integer |
 | `clock.calendar` | Display calendar / `gregory` | As above | One of the supported display calendars |
 | `clock.datePattern`, `clock.timePattern`, `clock.dateTimePattern` | Pattern / `dd/MM/yyyy`, `HH:mm:ss`, `dd/MM/yyyy HH:mm:ss` | As above | Valid lossless or presentation pattern of its kind |
-| `clock.diagnostics.route` | Boolean / `false` | Deployment only | Requires the caller and access ports |
+| `clock.diagnostics.route` | Boolean / `false` | Deployment only | Requires independently composed protected route binding; no Clock-to-IAM provider calls |
 
 Precedence, highest first:
 

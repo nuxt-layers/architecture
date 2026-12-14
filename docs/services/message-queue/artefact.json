@@ -29,9 +29,187 @@
       "id": "message-replay",
       "type": "service",
       "description": "message replay within the stated ownership boundary."
+    },
+    {
+      "id": "transport-interrogation",
+      "type": "query",
+      "description": "Authorised scoped redacted history, status and native export."
+    },
+    {
+      "id": "transport-administration",
+      "type": "service",
+      "description": "Protected revision-checked transport and policy controls."
+    },
+    {
+      "id": "transport-lifecycle",
+      "type": "service",
+      "description": "Preservation, retirement, disposition and provider recovery."
+    },
+    {
+      "id": "operator-workspace",
+      "type": "presentation",
+      "description": "Optional operator-only presentation through public contracts."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Source-owned contextual native help."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Source-owned interface and error messages."
+    },
+    {
+      "id": "error-definitions",
+      "type": "errors",
+      "description": "Source-owned safe error definitions."
+    },
+    {
+      "id": "transport-evidence",
+      "type": "event",
+      "description": "Scoped committed transport facts and independent evidence relay."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "clock",
+      "optional": false,
+      "interface": "current-time",
+      "scope": "Qualified transport time; core mode",
+      "rationale": "Establish trusted instants for leases, receipts and lifecycle."
+    },
+    {
+      "id": "authorisation",
+      "optional": false,
+      "interface": "access-decision",
+      "scope": "Trusted request and disclosure authority",
+      "rationale": "Enforce current scoped access and disclosure decisions."
+    },
+    {
+      "id": "identity",
+      "optional": false,
+      "interface": "standing-query",
+      "scope": "Trusted principal and ownership context; independent standing query",
+      "rationale": "Resolve current principal standing and authoritative ownership context."
+    },
+    {
+      "id": "authentication",
+      "optional": false,
+      "interface": "authentication-assertion",
+      "scope": "Trusted actor assurance and recency; independent assertion",
+      "rationale": "Establish trusted actor assertion, assurance and recency."
+    },
+    {
+      "id": "configuration",
+      "optional": false,
+      "interface": "effective-settings",
+      "scope": "Live mode; synthetic development policy is explicitly restricted",
+      "rationale": "Apply authorised live settings and provenance."
+    },
+    {
+      "id": "error-normalisation",
+      "optional": false,
+      "interface": "normalise-error",
+      "scope": "Source-owned error normalisation",
+      "rationale": "Normalise source-owned safe error definitions through the shared contract."
+    },
+    {
+      "id": "uuid-generator",
+      "optional": false,
+      "interface": "generate-uuid",
+      "scope": "Owned stable identifiers",
+      "rationale": "Generate stable non-time-revealing owned identifiers."
+    },
+    {
+      "id": "cryptographic",
+      "optional": false,
+      "scope": "Canonical immutable claim integrity",
+      "rationale": "Generate and verify exact versioned content digests through the approved cryptographic owner.",
+      "interface": "content-digests"
+    },
+    {
+      "id": "audit",
+      "optional": false,
+      "interface": "evidence-intake",
+      "scope": "Independent direct evidence intake; no selected reverse MQ dependency",
+      "rationale": "Accountable evidence must complete independently of transport."
+    },
+    {
+      "id": "privacy",
+      "optional": false,
+      "interface": "retention-coordination",
+      "scope": "Live mode; current retention and restriction coordination",
+      "rationale": "Determine lawful retention, holds and disposition without reowning privacy policy."
+    },
+    {
+      "id": "legal-compliance",
+      "optional": true,
+      "interface": "qualified-constraint",
+      "scope": "Where applicable legal or preservation authority is required",
+      "absenceMode": "Refuse affected disclosure or disposal if required legal authority is absent",
+      "rationale": "Obtain qualified applicable legal constraints and preservation authority."
+    },
+    {
+      "id": "workflow",
+      "optional": true,
+      "interface": "approval-outcome",
+      "scope": "Policy-mandated approval",
+      "absenceMode": "Refuse the protected action when required approval cannot be established",
+      "rationale": "Qualify policy-required approval against the actual immutable action."
+    },
+    {
+      "id": "ui",
+      "optional": true,
+      "interface": "component-library",
+      "scope": "Optional Nuxt workspace",
+      "absenceMode": "Headless remains complete",
+      "rationale": "Use reusable accessible components in the selected operator workspace."
+    },
+    {
+      "id": "theme-manager",
+      "optional": true,
+      "interface": "effective-theme",
+      "scope": "Optional Nuxt workspace",
+      "absenceMode": "Headless remains complete",
+      "rationale": "Resolve the effective semantic theme in the selected operator workspace."
+    },
+    {
+      "id": "clock",
+      "optional": false,
+      "interface": "temporal-arithmetic",
+      "scope": "Lease, retry and retention deadlines",
+      "rationale": "Apply owner-defined time arithmetic."
+    },
+    {
+      "id": "clock",
+      "optional": false,
+      "interface": "temporal-validation",
+      "scope": "Qualified instant validation",
+      "rationale": "Reject malformed or untrusted time."
+    },
+    {
+      "id": "privacy",
+      "optional": false,
+      "interface": "disclosure-constraint",
+      "scope": "Live mode; source and recipient disclosure",
+      "rationale": "Obtain current privacy constraints before disclosure."
+    },
+    {
+      "id": "cryptographic",
+      "optional": false,
+      "interface": "authenticated-encryption",
+      "scope": "Protected opaque query cursors",
+      "rationale": "Bind cursor contents and context to an approved protected profile."
+    },
+    {
+      "id": "cryptographic",
+      "optional": false,
+      "interface": "cryptographic-profiles",
+      "scope": "Digest and cursor profile eligibility",
+      "rationale": "Establish approved profile eligibility and historical verification."
+    }
+  ],
   "relationships": [
     {
       "target": "scheduler",
@@ -47,13 +225,185 @@
       "target": "observability",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Scoped public resource or information cooperation; no private dependency."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Scoped public resource or information cooperation; no private dependency."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Scoped public resource or information cooperation; no private dependency."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Scoped public resource or information cooperation; no private dependency."
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "Scoped public resource or information cooperation; no private dependency."
+    },
+    {
+      "target": "federation",
+      "type": "information-exchange",
+      "rationale": "Scoped public resource or information cooperation; no private dependency."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Scoped public resource or information cooperation; no private dependency."
+    },
+    {
+      "target": "process",
+      "type": "information-exchange",
+      "rationale": "Scoped public resource or information cooperation; no private dependency."
+    },
+    {
+      "target": "publisher",
+      "type": "information-exchange",
+      "rationale": "Scoped public resource or information cooperation; no private dependency."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "current-time",
+      "rationale": "Establish trusted instants for leases, receipts and lifecycle."
+    },
+    {
+      "target": "authorisation",
+      "type": "interface-consumption",
+      "interface": "access-decision",
+      "rationale": "Enforce current scoped access and disclosure decisions."
+    },
+    {
+      "target": "identity",
+      "type": "interface-consumption",
+      "interface": "standing-query",
+      "rationale": "Resolve current principal standing and authoritative ownership context."
+    },
+    {
+      "target": "authentication",
+      "type": "interface-consumption",
+      "interface": "authentication-assertion",
+      "rationale": "Establish trusted actor assertion, assurance and recency."
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "effective-settings",
+      "rationale": "Apply authorised live settings and provenance."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "interface": "normalise-error",
+      "rationale": "Normalise source-owned safe error definitions through the shared contract."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "interface-consumption",
+      "interface": "generate-uuid",
+      "rationale": "Generate stable non-time-revealing owned identifiers."
+    },
+    {
+      "target": "cryptographic",
+      "type": "interface-consumption",
+      "interface": "content-digests",
+      "rationale": "Generate and verify exact versioned content digests through the approved cryptographic owner."
+    },
+    {
+      "target": "audit",
+      "type": "interface-consumption",
+      "interface": "evidence-intake",
+      "rationale": "Accountable evidence must complete independently of transport."
+    },
+    {
+      "target": "privacy",
+      "type": "interface-consumption",
+      "interface": "retention-coordination",
+      "rationale": "Determine lawful retention, holds and disposition without reowning privacy policy."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "interface-consumption",
+      "interface": "qualified-constraint",
+      "rationale": "Obtain qualified applicable legal constraints and preservation authority."
+    },
+    {
+      "target": "workflow",
+      "type": "interface-consumption",
+      "interface": "approval-outcome",
+      "rationale": "Qualify policy-required approval against the actual immutable action."
+    },
+    {
+      "target": "ui",
+      "type": "interface-consumption",
+      "interface": "component-library",
+      "rationale": "Use reusable accessible components in the selected operator workspace."
+    },
+    {
+      "target": "theme-manager",
+      "type": "interface-consumption",
+      "interface": "effective-theme",
+      "rationale": "Resolve the effective semantic theme in the selected operator workspace."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "temporal-arithmetic",
+      "rationale": "Apply owner-defined time arithmetic."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "temporal-validation",
+      "rationale": "Reject malformed or untrusted time."
+    },
+    {
+      "target": "privacy",
+      "type": "interface-consumption",
+      "interface": "disclosure-constraint",
+      "rationale": "Obtain current privacy constraints before disclosure."
+    },
+    {
+      "target": "cryptographic",
+      "type": "interface-consumption",
+      "interface": "authenticated-encryption",
+      "rationale": "Bind cursor contents and context to an approved protected profile."
+    },
+    {
+      "target": "cryptographic",
+      "type": "interface-consumption",
+      "interface": "cryptographic-profiles",
+      "rationale": "Establish approved profile eligibility and historical verification."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0019",
+    "ADR-0021",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": []
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ],
+  "presentation": "optional"
 }

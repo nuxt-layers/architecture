@@ -61,6 +61,10 @@ The owner approved **PRO-01–PRO-05 and the supplementary design directions** o
 
 **Interactions:** commands carry the trusted actor or origin, exact target, purpose/scope, expected revision where relevant, correlation and idempotency key; queries enforce visibility at read time; committed events contain only minimally necessary identifiers, type, revision and time, with no raw contact details, exported personal records or secrets. Retry after uncertain results must check authoritative status before repeating an effect. No exactly-once distributed delivery promise. Specific ID types, deadlines and port parameters follow the published v2 contract until a deliberate revision.
 
+### IAM dependency direction
+
+Apply [IAM Integration's directed authority model](../../compositions/iam-integration/compositions-record.md#directed-authority-model). Profile requires Identity's independent, purpose-scoped directory/disclosure context for personal records and current standing; protected administrative disclosure and changes require Authorisation's independent resource decisions. The authenticated subject and achieved assurance are supplied by the trusted outer request boundary, never resolved through an Authentication callback by the Profile operation. Profile enforces its own field/purpose, owner, privacy, lifecycle and disclosure rules, and the suite's current authority, invocation and protected-effect guarantees. Missing context refuses disclosure; missing decision refuses affected administration. No dependency on IAM Integration, direct member imports or copy of Identity/Authorisation facts. The current callback-style HTTP subject resolver is to be reconciled to the protected route composition at implementation stage.
+
 ## Cooperating capabilities — reciprocal input/output
 
 Only the **necessary operation-specific context** is required; this table does **not** create mandatory imports or a universal shared context type. Source and consumer remain separately authoritative.

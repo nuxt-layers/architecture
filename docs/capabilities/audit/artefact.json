@@ -259,6 +259,21 @@
       "scope": "Supporting attachment verification",
       "absenceMode": "Only independently supplied reference evidence; unavailable bytes qualify verification.",
       "rationale": "Storage owns file custody and its observations."
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "scope": "Unattended operational maintenance",
+      "absenceMode": "On-demand headless authorised handlers remain available; unattended operational readiness is not established.",
+      "rationale": "Selected operational mode requires recurring maintenance through Scheduler, without making core intake depend on dispatch."
+    },
+    {
+      "id": "message-queue",
+      "optional": true,
+      "scope": "Selected distributed delivery",
+      "absenceMode": "Direct native submission and independently consumed outbox remain available; distributed delivery unavailable.",
+      "rationale": "Use provider-owned transport for committed claims and events when selected."
     }
   ],
   "relationships": [
@@ -660,7 +675,7 @@
   "unresolvedRelationships": [
     {
       "description": "Shared provider readiness",
-      "reason": "Cryptographic and UUID Generator root contracts could not be retrieved; mandatory reusable protection and identifiers require conforming published contracts before implementation acceptance."
+      "reason": "Cryptographic and UUID Generator root contracts not retrieved. Cryptographic design does not identify a public profile-bound digest operation needed by evidence commitments; resolve within the owning contract, without Audit-local duplication."
     },
     {
       "description": "Cross-cutting independent authority",

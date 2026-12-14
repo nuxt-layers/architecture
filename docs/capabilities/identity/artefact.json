@@ -34,6 +34,16 @@
       "id": "standing-query",
       "type": "service",
       "description": "standing query within the stated ownership boundary."
+    },
+    {
+      "id": "directory-query",
+      "type": "service",
+      "description": "Independently available scoped source reads of current tenant/group context and direct memberships; only necessary trusted service facts, no user permission decision or mutation."
+    },
+    {
+      "id": "governance-facts",
+      "type": "service",
+      "description": "Independently available current source facts for digital owner, group and tenant governance and applicable lifecycle revisions; not an access decision or procedural approval."
     }
   ],
   "requires": [

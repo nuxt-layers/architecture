@@ -46,7 +46,7 @@
     },
     {
       "id": "identity",
-      "interface": "membership-management",
+      "interface": "directory-query",
       "optional": false,
       "scope": "Group and tenant disclosure context",
       "rationale": "Read permitted source membership/relationship facts."

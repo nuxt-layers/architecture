@@ -53,14 +53,14 @@
     },
     {
       "id": "identity",
-      "interface": "membership-management",
+      "interface": "directory-query",
       "optional": false,
       "scope": "Resource and membership decisions",
       "rationale": "Read verified direct membership/group context from the independently available directory contract; no protected mutation."
     },
     {
       "id": "identity",
-      "interface": "tenant-governance",
+      "interface": "governance-facts",
       "optional": false,
       "scope": "Scoped governance facts",
       "rationale": "Read independent tenant/group and owner governance facts required for applicable decisions; no recursive protected command."

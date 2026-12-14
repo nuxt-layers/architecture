@@ -36,7 +36,30 @@
       "description": "profile rights disposition within the stated ownership boundary."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "identity",
+      "interface": "standing-query",
+      "optional": false,
+      "scope": "Profile disclosure context",
+      "rationale": "Read current standing and scope through independent source context."
+    },
+    {
+      "id": "identity",
+      "interface": "membership-management",
+      "optional": false,
+      "scope": "Group and tenant disclosure context",
+      "rationale": "Read permitted source membership/relationship facts."
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": true,
+      "scope": "Protected administrative disclosure and change",
+      "rationale": "Independent resource decision; verified caller supplied by outer boundary.",
+      "absenceMode": "Refuse affected administrative operations; independently authorised personal disclosure remains subject to source and privacy constraints."
+    }
+  ],
   "relationships": [
     {
       "target": "identity",
@@ -46,7 +69,7 @@
     {
       "target": "authentication",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Verified caller and assurance supplied at outer composition boundary; no Authentication callback."
     },
     {
       "target": "authorisation",
@@ -88,7 +111,7 @@
   "unresolvedRelationships": [
     {
       "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
+      "reason": "Directed IAM authority boundary established in the canonical record; remaining broader interface/selected-host detail is outside this focused reconciliation. Published implementation ports require later contract conformance; no circular IAM requirement remains."
     }
   ]
 }

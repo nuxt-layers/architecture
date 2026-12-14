@@ -450,13 +450,7 @@
     "ADR-0020",
     "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "target": "identity",
-      "description": "Selected protected IAM operating modes require an acyclic dependency direction between Identity and Authentication.",
-      "reason": "Authentication requires Identity for principal authentication; Identity declares an optional Authentication contract for protected interactive changes. The owning artefacts must reconcile the selected requirements under ADR-0016 and FAC-10 before affected composition is accepted."
-    }
-  ],
+  "unresolvedRelationships": [],
   "presentation": "optional",
   "implementation": [
     "typescript",

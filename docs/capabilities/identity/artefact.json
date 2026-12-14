@@ -38,20 +38,6 @@
   ],
   "requires": [
     {
-      "id": "authentication",
-      "optional": true,
-      "rationale": "Verified caller and session assurance; bootstrap is separately governed.",
-      "scope": "Protected interactive changes",
-      "absenceMode": "Refuse or require step-up."
-    },
-    {
-      "id": "authorisation",
-      "optional": true,
-      "rationale": "Independent resource-specific decisions protect access and mutation.",
-      "scope": "Protected access and mutation",
-      "absenceMode": "Deny or report unavailable."
-    },
-    {
       "id": "configuration",
       "optional": true,
       "rationale": "Effective bounded settings where applicable.",
@@ -63,12 +49,12 @@
     {
       "target": "authentication",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Publishes independent standing/lifecycle facts; protected operations receive verified caller and assurance as bound inputs, without reverse service calls."
     },
     {
       "target": "authorisation",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Publishes independent directory/governance facts; protected operations consume pre-established scoped decision evidence without a reverse decision callback."
     },
     {
       "target": "profile",
@@ -105,7 +91,7 @@
   "unresolvedRelationships": [
     {
       "description": "Detailed interface and dependency mapping",
-      "reason": "Conceptual discovery summary; exact selected-host bindings and reciprocal approval require reconciliation."
+      "reason": "Directed IAM authority boundary established in the canonical record; remaining broader interface/selected-host detail is outside this focused reconciliation. Published implementation ports require later contract conformance; no circular IAM requirement remains."
     }
   ]
 }

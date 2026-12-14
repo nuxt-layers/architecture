@@ -154,10 +154,9 @@
     },
     {
       "id": "privacy",
-      "optional": true,
-      "scope": "Applicable disclosure, consent and retention",
-      "rationale": "Qualified privacy authority",
-      "absenceMode": "Hold affected operations; no assumed consent"
+      "optional": false,
+      "scope": "Protected notice disclosure and lifecycle",
+      "rationale": "Qualified privacy authority"
     },
     {
       "id": "legal-compliance",
@@ -206,10 +205,9 @@
     },
     {
       "id": "scheduler",
-      "optional": true,
-      "scope": "Delayed, retry and retention schedules",
-      "rationale": "Due invocation and recovery",
-      "absenceMode": "Refuse affected new work; hold accepted affected work"
+      "optional": false,
+      "scope": "Complete service scheduling and retention",
+      "rationale": "Due invocation and recovery"
     },
     {
       "id": "message-queue",
@@ -263,6 +261,13 @@
       "scope": "GUI enabled",
       "rationale": "Shared presentation",
       "absenceMode": "Do not register GUI"
+    },
+    {
+      "id": "caching",
+      "optional": true,
+      "scope": "Selected immutable resource cache",
+      "rationale": "Optional reusable cache for immutable approved resources",
+      "absenceMode": "Uncached rendering; never cache authority or durable state"
     }
   ],
   "relationships": [
@@ -370,6 +375,11 @@
       "target": "search",
       "type": "information-exchange",
       "rationale": "Scoped cooperation through public contracts; ownership and applicable mode defined in canonical record."
+    },
+    {
+      "target": "caching",
+      "type": "information-exchange",
+      "rationale": "Optional immutable resource caching only."
     }
   ],
   "governingDecisions": [

@@ -34,9 +34,200 @@
       "id": "retention-coordination",
       "type": "service",
       "description": "retention coordination within the stated ownership boundary."
+    },
+    {
+      "id": "privacy-http",
+      "type": "http-api",
+      "description": "Typed operation transport mapping."
+    },
+    {
+      "id": "privacy-events",
+      "type": "event",
+      "description": "Committed source privacy events."
+    },
+    {
+      "id": "privacy-errors",
+      "type": "errors",
+      "description": "Source-owned error definitions."
+    },
+    {
+      "id": "privacy-settings",
+      "type": "configuration",
+      "description": "Scoped operational setting declarations."
+    },
+    {
+      "id": "privacy-report-source",
+      "type": "data",
+      "description": "Authorised source measures and coverage."
+    },
+    {
+      "id": "privacy-presentation",
+      "type": "presentation",
+      "description": "Optional native officer and personal workspaces."
+    },
+    {
+      "id": "privacy-work",
+      "type": "service",
+      "description": "Bounded due-work, reconciliation and status."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native privacy help."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Native privacy interface message resources."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Native operation",
+      "rationale": "Authoritative effective time and deadline evidence."
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "Native operation",
+      "rationale": "Normalised source-owned failures."
+    },
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "scope": "Protected operation",
+      "rationale": "Trusted caller and scoped guest or workload context."
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "scope": "Protected operation",
+      "rationale": "Current access decision; no fabricated authority."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": false,
+      "scope": "Applicable legal decisions",
+      "rationale": "Qualified legal conditions; affected acts restricted while unavailable."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": true,
+      "scope": "Applicable holds",
+      "rationale": "Independently qualified hold authority.",
+      "absenceMode": "No hold release or affected irreversible disposition without qualified evidence."
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "scope": "Governed settings",
+      "rationale": "Effective revision and configuration validation."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "scope": "Required independent evidence",
+      "rationale": "Attributable independent evidence custody; local pending evidence does not imply receipt."
+    },
+    {
+      "id": "publisher",
+      "interface": "publication-query",
+      "optional": true,
+      "scope": "Consent requiring published notice",
+      "rationale": "Effective publication provenance.",
+      "absenceMode": "No positive choice requiring notice without qualified version."
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "scope": "Unattended execution",
+      "rationale": "Due-work scheduling.",
+      "absenceMode": "Operator-driven mode only with documented cadence and visible deadline risk."
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": true,
+      "scope": "Unattended execution",
+      "rationale": "Bounded due-work dispatch.",
+      "absenceMode": "Operator-driven runDueWork; no missed work hidden."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "Applicable selected procedure",
+      "rationale": "Qualified procedure completion evidence.",
+      "absenceMode": "Refuse action requiring unavailable approval."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "scope": "Distributed transport",
+      "rationale": "Durable source event delivery.",
+      "absenceMode": "Local owner exchange and reconciliation; distributed mode unavailable."
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "scope": "Selected notice delivery",
+      "rationale": "Scoped delivery request and status.",
+      "absenceMode": "Authorised alternative channel; pending delivery visible."
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "Selected external processor",
+      "rationale": "Qualified external exchange.",
+      "absenceMode": "Native service remains; affected external activity unavailable."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "scope": "Selected diagnostic sink",
+      "rationale": "Safe diagnostic events.",
+      "absenceMode": "Report degraded diagnostics without rollback."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "Selected telemetry sink",
+      "rationale": "Minimised operational signals.",
+      "absenceMode": "Local readiness remains; external monitoring degraded."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Native GUI",
+      "rationale": "Semantic visual tokens.",
+      "absenceMode": "Headless service remains; native presentation unavailable."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Native GUI",
+      "rationale": "Accessible reusable components.",
+      "absenceMode": "Headless service remains; native presentation unavailable."
+    }
+  ],
   "relationships": [
     {
       "target": "legal-compliance",
@@ -67,6 +258,120 @@
       "target": "configuration",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "current-time",
+      "rationale": "Authoritative effective time and deadline evidence."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "interface": "normalise-error",
+      "rationale": "Normalised source-owned failures."
+    },
+    {
+      "target": "iam-integration",
+      "type": "interface-consumption",
+      "interface": "caller-resolution",
+      "rationale": "Trusted caller and scoped guest or workload context."
+    },
+    {
+      "target": "iam-integration",
+      "type": "interface-consumption",
+      "interface": "access-decision-port",
+      "rationale": "Current access decision; no fabricated authority."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "interface-consumption",
+      "interface": "qualified-constraint",
+      "rationale": "Qualified legal conditions; affected acts restricted while unavailable."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "interface-consumption",
+      "interface": "hold-instruction",
+      "rationale": "Independently qualified hold authority."
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "effective-settings",
+      "rationale": "Effective revision and configuration validation."
+    },
+    {
+      "target": "audit",
+      "type": "interface-consumption",
+      "interface": "evidence-intake",
+      "rationale": "Attributable independent evidence custody; local pending evidence does not imply receipt."
+    },
+    {
+      "target": "publisher",
+      "type": "interface-consumption",
+      "interface": "publication-query",
+      "rationale": "Effective publication provenance."
+    },
+    {
+      "target": "scheduler",
+      "type": "interface-consumption",
+      "interface": "schedule-registration",
+      "rationale": "Due-work scheduling."
+    },
+    {
+      "target": "scheduler",
+      "type": "interface-consumption",
+      "interface": "occurrence-dispatch",
+      "rationale": "Bounded due-work dispatch."
+    },
+    {
+      "target": "workflow",
+      "type": "interface-consumption",
+      "interface": "approval-outcome",
+      "rationale": "Qualified procedure completion evidence."
+    },
+    {
+      "target": "message-queue",
+      "type": "interface-consumption",
+      "interface": "message-handoff",
+      "rationale": "Durable source event delivery."
+    },
+    {
+      "target": "notifications",
+      "type": "interface-consumption",
+      "interface": "notice-intake",
+      "rationale": "Scoped delivery request and status."
+    },
+    {
+      "target": "integrations",
+      "type": "interface-consumption",
+      "interface": "provider-operation",
+      "rationale": "Qualified external exchange."
+    },
+    {
+      "target": "logging",
+      "type": "interface-consumption",
+      "interface": "diagnostic-intake",
+      "rationale": "Safe diagnostic events."
+    },
+    {
+      "target": "observability",
+      "type": "interface-consumption",
+      "interface": "signal-intake",
+      "rationale": "Minimised operational signals."
+    },
+    {
+      "target": "theme-manager",
+      "type": "interface-consumption",
+      "interface": "effective-theme",
+      "rationale": "Semantic visual tokens."
+    },
+    {
+      "target": "ui",
+      "type": "interface-consumption",
+      "interface": "component-library",
+      "rationale": "Accessible reusable components."
     }
   ],
   "governingDecisions": [
@@ -77,8 +382,21 @@
   ],
   "unresolvedRelationships": [
     {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
+      "target": "legal-compliance",
+      "description": "Publication of qualified legal constraint and hold provider contracts",
+      "reason": "No current root CONTRACT.md verified; conceptual scope defined; affected live operations fail closed until conforming provider available."
+    },
+    {
+      "description": "Source owner rights and disposition bindings",
+      "reason": "Published source-specific ports and evidence compatibility required for integrated acceptance; no private access or inferred runtime exports."
     }
+  ],
+  "presentation": "optional",
+  "implementation": [
+    "typescript"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
   ]
 }

@@ -483,12 +483,8 @@
   ],
   "unresolvedRelationships": [
     {
-      "description": "Selected source projection contracts and host bindings",
-      "reason": "At least one authorised source is mandatory for execution; source-specific public interfaces and selected provider readiness require owning-contract reconciliation. No source is presumed ready."
-    },
-    {
-      "description": "Policy capability and independent review evidence",
-      "reason": "ADR-0018 approves Policy, but its catalogue descriptor and published contract are absent. Sensitive/external plans require independently verified governed policy and completion before activation."
+      "description": "Policy catalogue representation",
+      "reason": "ADR-0018 defines the authority boundary. Reporting specifies the required governed evaluation and completion semantics in §§4–5; the Policy artefact is not yet defined in the catalogue. This is a provider delivery prerequisite, not an unresolved Reporting requirement or permission to bypass governance."
     }
   ]
 }

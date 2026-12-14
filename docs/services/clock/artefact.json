@@ -3,44 +3,123 @@
   "profile": "conceptual",
   "id": "clock",
   "name": "Clock",
-  "description": "Provides deterministic instant, calendar, zone, DST, arithmetic, comparison and formatting semantics plus trusted time-provider interface.",
+  "description": "Owns deterministic temporal semantics: canonical kinds, strict parsing, patterns, protocol interchange, time-zone and daylight-saving interpretation, calendar and elapsed arithmetic, formatting and reading a host-supplied clock provider; not UTC synchronisation, assurance or business time rules.",
   "kind": "service",
   "subtype": "service",
   "classification": "foundation",
   "ownership": "technical",
   "designRecord": "docs/services/clock/services-record.md",
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process"
+  ],
+  "presentation": "optional",
   "provides": [
     {
       "id": "current-time",
       "type": "service",
-      "description": "current time within the stated ownership boundary."
+      "description": "Current instant or zoned date from a per-instance provider; provider-required instances refuse rather than substitute. Not assurance."
     },
     {
       "id": "temporal-validation",
       "type": "service",
-      "description": "temporal validation within the stated ownership boundary."
-    },
-    {
-      "id": "temporal-arithmetic",
-      "type": "service",
-      "description": "temporal arithmetic within the stated ownership boundary."
+      "description": "Strict canonical and explicit-pattern parsing and validation, and IANA zone validation."
     },
     {
       "id": "temporal-formatting",
       "type": "service",
-      "description": "temporal formatting within the stated ownership boundary."
+      "description": "Locale-aware and explicit-pattern presentation and canonical serialisation."
+    },
+    {
+      "id": "temporal-interchange",
+      "type": "service",
+      "description": "Named protocol timestamp formats to and from exact instants."
+    },
+    {
+      "id": "time-zone-interpretation",
+      "type": "service",
+      "description": "Zone conversion, local resolution with explicit daylight-saving policy and the supported zone list."
+    },
+    {
+      "id": "temporal-arithmetic",
+      "type": "service",
+      "description": "Calendar and elapsed arithmetic, comparison, elapsed difference and midpoint."
+    },
+    {
+      "id": "rule-provenance",
+      "type": "query",
+      "description": "Server runtime-reported time-zone rule versions and provenanced local resolution."
+    },
+    {
+      "id": "diagnostic-sample",
+      "type": "query",
+      "description": "Server reading, source, unverified assurance label, effective presentation values and rule provenance for a host-authorised route."
+    },
+    {
+      "id": "error-definitions",
+      "type": "errors",
+      "description": "Versioned Clock error catalogue, message references and normalisation helper."
+    },
+    {
+      "id": "diagnostics-presentation",
+      "type": "presentation",
+      "description": "Optional embeddable diagnostic workspace; the host owns route and authorisation."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native help for the diagnostic workspace contexts."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Namespaced error and diagnostic interface messages."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "error-normalisation",
+      "optional": false,
+      "rationale": "Publish Clock's catalogue using the canonical schema-1 type; the normalisation helper uses its runtime contract.",
+      "scope": "Error catalogue contract (design/type only)"
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "rationale": "Effective theme for the optional diagnostic workspace.",
+      "scope": "Diagnostic presentation enabled",
+      "absenceMode": "Headless Clock unaffected; do not render diagnostics without the effective theme."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "rationale": "Shared components for the optional diagnostic workspace.",
+      "scope": "Diagnostic presentation enabled",
+      "absenceMode": "Headless Clock unaffected; diagnostics unavailable."
+    }
+  ],
   "relationships": [
     {
       "target": "configuration",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "The host passes Configuration-resolved presentation preferences to Clock; Clock never queries Configuration."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "rationale": "Conform to the designated public error catalogue contract."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
     "ADR-0019"

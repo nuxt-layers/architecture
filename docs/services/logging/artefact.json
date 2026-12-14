@@ -259,13 +259,13 @@
       "target": "audit",
       "type": "interface-consumption",
       "interface": "evidence-intake",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "authentication",
       "type": "interface-consumption",
       "interface": "authentication-assertion",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "authorisation",
@@ -277,7 +277,7 @@
       "target": "clock",
       "type": "interface-consumption",
       "interface": "current-time",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "clock",
@@ -300,7 +300,7 @@
     {
       "target": "configuration",
       "type": "interface-consumption",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "cryptographic",
@@ -321,13 +321,13 @@
       "target": "identity",
       "type": "interface-consumption",
       "interface": "standing-query",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "legal-compliance",
       "type": "interface-consumption",
       "interface": "qualified-constraint",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "message-queue",
@@ -338,12 +338,12 @@
       "target": "observability",
       "type": "interface-consumption",
       "interface": "signal-intake",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "privacy",
       "type": "interface-consumption",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "reporting",
@@ -353,7 +353,7 @@
     {
       "target": "scheduler",
       "type": "interface-consumption",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "search",
@@ -364,19 +364,19 @@
       "target": "theme-manager",
       "type": "interface-consumption",
       "interface": "effective-theme",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "ui",
       "type": "interface-consumption",
       "interface": "component-library",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "workflow",
       "type": "interface-consumption",
       "interface": "approval-outcome",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     }
   ],
   "governingDecisions": [
@@ -392,9 +392,16 @@
     "ADR-0017",
     "ADR-0018",
     "ADR-0019",
-    "ADR-0020"
+    "ADR-0020",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [],
+  "unresolvedRelationships": [
+    {
+      "target": "identity",
+      "description": "Selected protected IAM operating modes require an acyclic dependency direction between Identity and Authentication.",
+      "reason": "Authentication requires Identity for principal authentication; Identity declares an optional Authentication contract for protected interactive changes. The owning artefacts must reconcile the selected requirements under ADR-0016 and FAC-10 before affected composition is accepted."
+    }
+  ],
   "presentation": "optional",
   "implementation": [
     "typescript",

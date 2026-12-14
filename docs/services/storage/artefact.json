@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "storage",
   "name": "Storage",
-  "description": "Owns server-controlled file-byte custody, staged transfer, integrity, scoped delivery, copy and deletion; consumers own file business records and rights.",
+  "description": "Owns scoped server-controlled file-byte custody, verified immutable placement, staged transfer, delivery, quota admission, technical recovery and disposal; sources own business records and rights.",
   "kind": "service",
   "subtype": "service",
   "classification": "platform",
@@ -34,9 +34,146 @@
       "id": "file-deletion",
       "type": "service",
       "description": "file deletion within the stated ownership boundary."
+    },
+    {
+      "id": "file-copy",
+      "type": "command",
+      "description": "Verified immutable copy and authorised visibility transition."
+    },
+    {
+      "id": "quota-admission",
+      "type": "service",
+      "description": "Atomic technical reservations, settlement and release against source-authorised allowance."
+    },
+    {
+      "id": "operation-status",
+      "type": "query",
+      "description": "Qualified custody, transfer and reconciliation status."
+    },
+    {
+      "id": "protection-and-recovery",
+      "type": "service",
+      "description": "Object protection, staged disposal, manifest exchange and isolated logical recovery."
+    },
+    {
+      "id": "storage-usage",
+      "type": "query",
+      "description": "Qualified scoped usage, allowance and capacity observations."
+    },
+    {
+      "id": "storage-health",
+      "type": "query",
+      "description": "Provider, ledger, time, capacity and maintenance readiness."
+    },
+    {
+      "id": "storage-configuration",
+      "type": "configuration",
+      "description": "Role-aware resource binding and validated effective settings."
+    },
+    {
+      "id": "storage-tasks",
+      "type": "command",
+      "description": "Scoped durable maintenance task handlers."
+    },
+    {
+      "id": "storage-events",
+      "type": "event",
+      "description": "Durable source custody and protection facts with independent relay."
+    },
+    {
+      "id": "storage-diagnostics",
+      "type": "data",
+      "description": "Minimised diagnostic and operational signal contribution."
+    },
+    {
+      "id": "storage-reporting",
+      "type": "data",
+      "description": "Authoritative scoped technical measurement contribution."
+    },
+    {
+      "id": "storage-errors",
+      "type": "errors",
+      "description": "Stable source-owned error definitions and qualified outcomes."
+    },
+    {
+      "id": "storage-permissions",
+      "type": "data",
+      "description": "Operator permission declarations and source authority constraints."
+    },
+    {
+      "id": "storage-http",
+      "type": "http-api",
+      "description": "Optional protected operator query and command transport."
+    },
+    {
+      "id": "storage-presentation",
+      "type": "presentation",
+      "description": "Optional independent operator workspace and screens."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native versioned operational and consumer help."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Native versioned interface and error message resources."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Live custody and maintenance",
+      "rationale": "Qualified current time for grants, deadlines, receipts and observations."
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "scope": "Live custody and maintenance",
+      "rationale": "Authoritative durations and expiry semantics."
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "All modes",
+      "rationale": "Canonical source error mapping and safe projections."
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": false,
+      "scope": "Unattended live maintenance",
+      "rationale": "Register Storage-owned bounded maintenance handlers."
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": false,
+      "scope": "Unattended live maintenance",
+      "rationale": "Scoped invocation, lease and missed occurrence handling."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Optional operator workspace",
+      "rationale": "Shared semantic presentation tokens.",
+      "absenceMode": "Disable workspace; all core operations remain available."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Optional operator workspace",
+      "rationale": "Accessible reusable components.",
+      "absenceMode": "Disable workspace; all core operations remain available."
+    }
+  ],
   "relationships": [
     {
       "target": "media",
@@ -62,13 +199,123 @@
       "target": "content-security",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "identity",
+      "type": "information-exchange",
+      "rationale": "Trusted standing and explicit tenant/group facts resolved independently by source/gateway."
+    },
+    {
+      "target": "authentication",
+      "type": "information-exchange",
+      "rationale": "Current trusted assurance and actor context supplied as operation facts."
+    },
+    {
+      "target": "authorisation",
+      "type": "information-exchange",
+      "rationale": "Exact action/resource decision supplied by source or standard gateway."
+    },
+    {
+      "target": "iam-integration",
+      "type": "information-exchange",
+      "rationale": "Independent common authority resolution and scoped caller inputs."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Setting declarations and independently resolved effective revisions."
+    },
+    {
+      "target": "subscription",
+      "type": "information-exchange",
+      "rationale": "Versioned effective source-authorised allowance, not pricing."
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Source-resolved restriction, rights and retention facts."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Source-resolved hold and lawful disposal constraints."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Independently obtained procedure outcome when required."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Independent consumption of redacted diagnostics."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Qualified source technical health and capacity signals."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Independent relay of versioned source facts; no custody callback."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Due technical maintenance invocation and qualified outcome."
+    },
+    {
+      "target": "clock",
+      "type": "information-exchange",
+      "rationale": "Qualified time and expiry semantics."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Versioned native help contributions and optional resolution."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Native messages and optional translation coordination."
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "Optional managed external exchange, separate from object-resource provisioning."
+    },
+    {
+      "target": "message-queue",
+      "type": "event-publication",
+      "interface": "storage-events",
+      "rationale": "Independent scoped relay of durable Storage facts; no required reverse custody dependency."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0006",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0010",
+    "ADR-0011",
     "ADR-0012",
+    "ADR-0014",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": []
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ],
+  "presentation": "optional"
 }

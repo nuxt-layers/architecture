@@ -13,31 +13,31 @@
     {
       "id": "report-definition",
       "type": "service",
-      "description": "report definition within the stated ownership boundary."
+      "description": "Authorised template and definition lifecycle, including validation and transient preview."
     },
     {
       "id": "report-execution",
       "type": "service",
-      "description": "report execution within the stated ownership boundary."
+      "description": "Bounded run, refresh, cancellation and durable execution outcomes."
     },
     {
       "id": "report-query",
       "type": "service",
-      "description": "report query within the stated ownership boundary."
+      "description": "Authorised catalogue, status and qualified result queries."
     },
     {
       "id": "report-schedule",
       "type": "service",
-      "description": "report schedule within the stated ownership boundary."
+      "description": "Computation-only and distribution-trigger schedules."
     },
     {
       "id": "report-distribution",
       "type": "service",
-      "description": "report distribution within the stated ownership boundary."
+      "description": "Revision-bound, governed distribution plans and recipient outcomes."
     },
     {
       "id": "report-source",
-      "type": "service",
+      "type": "port",
       "description": "Authorised source contributions and qualified snapshot/batch requests."
     },
     {
@@ -47,42 +47,42 @@
     },
     {
       "id": "report-events",
-      "type": "service",
+      "type": "event",
       "description": "Committed Reporting events, source-change intake and outbox relay."
     },
     {
       "id": "report-task-handlers",
-      "type": "service",
+      "type": "port",
       "description": "Trusted durable run and schedule occurrence handlers."
     },
     {
       "id": "report-status",
-      "type": "service",
+      "type": "query",
       "description": "Scoped readiness, reconciliation and disposition outcomes."
     },
     {
       "id": "report-errors",
-      "type": "service",
+      "type": "errors",
       "description": "Source-owned error catalogue and safe result semantics."
     },
     {
       "id": "report-policy-facts",
-      "type": "service",
+      "type": "data",
       "description": "Reporting policy definitions, typed facts and admissible outcomes."
     },
     {
       "id": "report-presentation",
-      "type": "service",
+      "type": "presentation",
       "description": "Optional authorised screens and embeddable result components."
     },
     {
       "id": "help-resources",
-      "type": "service",
+      "type": "data",
       "description": "Native Reporting help contribution."
     },
     {
       "id": "internationalisation-resources",
-      "type": "service",
+      "type": "data",
       "description": "Reporting message catalogue contribution."
     }
   ],

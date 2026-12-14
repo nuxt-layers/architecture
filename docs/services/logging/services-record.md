@@ -407,39 +407,46 @@ Expose a framework-independent TypeScript `LoggingService` through composition. 
 
 `submit(input: DiagnosticInput): Receipt` performs bounded synchronous local hand-off, even when a remote transport is selected. Bind already established trusted producer context and reject unsafe or oversized input before retaining it; defer policy resolution, expensive validation, persistence and network work. Reject unavailable capacity safely. A pending receipt describes the actual hand-off guarantee, not acceptance. Logging owns local hand-off and shutdown; Message Queue owns transport retry and recovery.
 
-`submitDurable(input: DiagnosticInput): Promise<Receipt>` waits for a qualified durable outcome within the documented deadline, never destination delivery. All other operations return promises of their declared outputs (export content may be a bounded stream). Expected failures have typed safe outcomes; provider exceptions do not escape into routine diagnostic callers.
+`submitBatch(inputs: DiagnosticInput[]): BatchReceipt` is synchronous bounded hand-off using the same validation and capacity budget as submit. `submitDurable(input: DiagnosticInput): Promise<Receipt>` waits up to the configured confirmation deadline, never for destination delivery. Other application operations return promises of their declared outputs (export content may stream). Return typed safe refusals/errors with the qualified source outcome; no provider exception escapes routine producers. A command returns a qualified Operation once its identity is known, including pending work; subsequent status is obtained by getOperation. Queries have no mutation other than required independent evidence and bounded observation.
 
-The following intended operation names, inputs, outputs and permission references are independent of transport. See [data model](#design-data-model), [security](#design-security), [error catalogue](#design-error-catalogue) and [HTTP API](#design-http-api). Root CONTRACT.md defines exact exported signatures, context binding, supporting types, deadlines and error mappings. `getAccess` is presentation-only; other operations are headless.
+The combined table defines every application operation, relative HTTP path under `/api/logging`, permission and input/result contract. The [data model](#design-data-model), [security](#design-security), [error catalogue](#design-error-catalogue) and [HTTP API](#design-http-api) define shared constraints. Root CONTRACT.md publishes exact compatible exports and provider signatures. `getAccess` is presentation-only; all other application operations are headless.
 
-| Typed operation | Permission | Input → Output |
-|---|---|---|
-| `submit` | logging.submit | DiagnosticInput → Receipt |
-| `submitDurable` | logging.submit | DiagnosticInput → Receipt with committed durability or qualified non-commit outcome |
-| `getReceipt` | logging.submit (own submissions) | Scope, event ID → permitted Receipt or safe unknown outcome |
-| `queryRecords` | logging.read | RecordQuery → Page of permitted LoggingRecord projections |
-| `getRecord` | logging.read | Scope, record ID → permitted LoggingRecord projection or safe refusal |
-| `getSummary` | logging.read | Scope and bounded filters → diagnostic counts, severity distribution, coverage |
-| `getHealth` | logging.health.read | Scope, bounded observation range → Health |
-| `getSinks` | logging.delivery.read | Scope, bounded page size/cursor → bounded page of destination status |
-| `queryDelivery` | logging.delivery.read | RecordQuery, optional destination filter → Page of record IDs and delivery projections |
-| `getPolicy` | logging.policy.read | Scope → Policy |
-| `updatePolicy` | logging.policy.change | Command, approved policy change and expected revision → Operation |
-| `retryDelivery` | logging.delivery.retry | Command, record and destination IDs → Operation |
-| `reconcileDelivery` | logging.delivery.reconcile | Command, record and destination IDs → Operation |
-| `exportRecords` | logging.export | Command, RecordQuery, format (CSV/JSON/archive), purpose → Operation |
-| `getExport` | logging.export | Scope, export ID → authorised export content and coverage |
-| `importArchive` | logging.import | Command, bounded archive stream, purpose → Operation with import ID |
-| `getImport` | logging.import.read | Scope, import ID → authorised import status, counts and safe validation results |
-| `runRetention` | logging.retention.run | Command, bounded batch size and optional cursor → Operation |
-| `restrictRecord` | logging.restrict | Command, record ID → Operation |
-| `eraseRecord` | logging.erase | Command, record ID → Operation |
-| `applyProviderRights` | logging.provider.rights | Command, record and destination IDs, restriction/erasure/recovery action → Operation |
-| `queryOperations` | logging.operations.read | OperationQuery → Page of permitted Operation projections |
-| `getOperation` | logging.operations.read | Scope, operation ID → Operation |
-| `getSources` | Applicable declared operation permission for the requested purpose | Requested scope, declared discovery purpose, bounded page size/cursor → Page of sources permitted for that operation |
-| `getAccess` | logging.presentation.read | Requested workspace scope → IAM-qualified screen, action and field visibility, applicable assurance requirements and observation time |
+| Typed operation | HTTP method and path | Permission | Input → Output |
+|---|---|---|---|
+| `submit` | `POST /records` (handoff) | logging.submit | DiagnosticInput → Receipt; synchronous hand-off, never durable confirmation |
+| `submitBatch` | `POST /records/batch` | logging.submit | DiagnosticInput[] → BatchReceipt; synchronous local hand-off, each item independent |
+| `submitDurable` | `POST /records` (durable) | logging.submit | DiagnosticInput → Receipt; asynchronous bounded commitment/known refusal/uncertainty |
+| `getReceipt` | `GET /receipts/:eventId` | logging.submit (own submissions) | Scope, event ID → permitted Receipt or safe unknown outcome |
+| `queryRecords` | `GET /records` | logging.read | RecordQuery → Page&lt;LoggingRecord&gt; of permitted fields |
+| `getRecord` | `GET /records/:id` | logging.read | Scope, record ID → permitted LoggingRecord projection or safe refusal |
+| `getSummary` | `GET /summary` | logging.read | RecordQuery without cursor, optional grouping and bucket width → Diagnostic summary |
+| `getHealth` | `GET /health` | logging.health.read | Scope, bounded UTC from/to → Health |
+| `getSinks` | `GET /sinks` | `logging.delivery.check` | Check approved destination | Permitted destination and revision | Current authority; no arbitrary endpoint or live data |
+| logging.delivery.read | Scope, optional health filter, page size/cursor → Page&lt;Destination status&gt; |
+| `checkDestination` | `POST /sinks/:id/check` | logging.delivery.check | Command, destination ID and expected revision → Operation with qualified connection/capability observation, no live diagnostic |
+| `queryDelivery` | `GET /delivery` | logging.delivery.read | RecordQuery, optional destination/outcome filter → Page of record/attempt projections |
+| `getPolicy` | `GET /policy` | logging.policy.read | Scope → Policy |
+| `updatePolicy` | `PUT /policy` | logging.policy.change | Command, approved candidate values and expected effective revision → Operation; request responsible authority and activate only approved revision |
+| `retryDelivery` | `POST /delivery/retry` | logging.delivery.retry | Command, record/destination IDs and expected work revision → Operation; known eligible non-delivery only |
+| `reconcileDelivery` | `POST /delivery/reconcile` | logging.delivery.reconcile | Command, record/destination IDs and expected work revision → Operation; verify qualified provider evidence, no arbitrary caller attestation |
+| `exportRecords` | `POST /exports` | logging.export | Command, RecordQuery without cursor, permitted field selection, format (CSV/JSON/archive), purpose → Operation with export ID when ready |
+| `getExport` | `GET /exports/:id` | logging.export | Scope, export ID → permitted Export result and bounded stream; recheck before release |
+| `importArchive` | `POST /imports` | logging.import | Command, bounded archive stream, purpose, optional approved foreign-scope mapping reference → Operation with import ID |
+| `getImport` | `GET /imports/:id` | logging.import.read | Scope, import ID → authorised import status, counts and safe validation results |
+| `runRetention` | `POST /retention/run` | logging.retention.run | Command, batch limit/cursor → Operation; current qualified time and preservation, counts and continuation |
+| `runRecovery` | `POST /recovery/run` | logging.recovery.run | Command, work kind (intake, delivery, relay, archive, all), batch limit/cursor → Operation with reconciliation counts and continuation |
+| `restrictRecord` | `POST /records/:id/restrict` | logging.restrict | Command, record ID and expected revision → Operation; apply scope-specific restriction |
+| `releaseRestriction` | `POST /records/:id/release-restriction` | logging.restriction.release | Command, record ID and expected revision → Operation; restore permitted visibility only when all restrictions released and unexpired |
+| `eraseRecord` | `POST /records/:id/erase` | logging.erase | Command, record ID and expected revision → Operation; only confirmed authorised disposal |
+| `applyProviderRights` | `POST /records/:id/provider-rights` | logging.provider.rights | Command, record/destination IDs and expected work revision, restriction/erasure/recovery action → Operation; independent local/provider outcomes |
+| `queryOperations` | `GET /operations` | logging.operations.read | OperationQuery → Page of permitted Operation projections |
+| `getOperation` | `GET /operations/:id` | logging.operations.read | Scope, operation ID → Operation |
+| `cancelOperation` | `POST /operations/:id/cancel` | logging.operations.cancel plus underlying command authority | Command, operation ID and expected revision → Operation with qualified cancellation/partial effect |
+| `getSources` | `GET /sources` | Applicable declared operation permission for the requested purpose | Requested scope, declared discovery purpose, bounded page size/cursor → Page of sources permitted for that operation |
+| `getSourceDefinitions` | `GET /sources/:id/definitions` | logging.read | Scope, source ID, optional version/state, page size/cursor → Page of permitted DiagnosticDefinition |
+| `getAccess` | `GET /access` | logging.presentation.read | Scope → authorised screen/action/field visibility, applicable assurance requirements, observation and coverage |
 
-Only the verified originating producer may retrieve a receipt within its authorised scope; this grants no diagnostic read access. Bind receipt identity to installation, scope, source and event ID. An expired or lost receipt gives a qualified unknown result, not proof of rejection or permission to create a new event identity. Apply the replay rules in [Common API values](#design-data-model-common-api-values).
+Only the verified originating producer may retrieve a receipt within its authorised scope; no general read. Bind receipt to installation, scope, source, producer and event ID. Expired/lost receipt means qualified unknown, not proof of rejection. Use the replay and eligibility rules in §2. Reject unsafe replays rather than generating a new event identity.
 
 Ready exports have a scoped, time-limited export ID. Retrieval requires fresh export, disclosure and preservation decisions and the release checks in [Export and archive import](#design-functional-design-export-and-archive-import). Expired or withdrawn content is unavailable.
 
@@ -489,39 +496,13 @@ Expose the versioned error definitions and safe message references ([error catal
 
 Paths are relative to `/api/logging`. The [typed operations](#design-public-interfaces) define inputs, outputs and permissions; [security](#design-security) and the [error catalogue](#design-error-catalogue) govern every mapping. GET requests use validated path and query inputs; commands use bounded validated bodies and stable request identity; archive upload and download use bounded streams. The server supplies trusted caller context.
 
-| Method and path | Public operation |
-|---|---|
-| `POST /records` | `submit` (handoff, default) |
-| `POST /records` | `submitDurable` (durable mode) |
-| `GET /receipts/:eventId` | `getReceipt` |
-| `GET /records` | `queryRecords` |
-| `GET /records/:id` | `getRecord` |
-| `GET /summary` | `getSummary` |
-| `GET /health` | `getHealth` |
-| `GET /sinks` | `getSinks` |
-| `GET /delivery` | `queryDelivery` |
-| `GET /policy` | `getPolicy` |
-| `PUT /policy` | `updatePolicy` |
-| `POST /delivery/retry` | `retryDelivery` |
-| `POST /delivery/reconcile` | `reconcileDelivery` |
-| `POST /exports` | `exportRecords` |
-| `GET /exports/:id` | `getExport` |
-| `POST /imports` | `importArchive` |
-| `GET /imports/:id` | `getImport` |
-| `POST /retention/run` | `runRetention` |
-| `POST /records/:id/restrict` | `restrictRecord` |
-| `POST /records/:id/erase` | `eraseRecord` |
-| `POST /records/:id/provider-rights` | `applyProviderRights` |
-| `GET /operations` | `queryOperations` |
-| `GET /operations/:id` | `getOperation` |
-| `GET /sources` | `getSources` |
-| `GET /access` | `getAccess` |
+See the combined [typed operation and HTTP mapping](#design-public-interfaces). Every listed mapping uses the same operation contract; relay and scheduled handlers are trusted server ports only.
 
-HTTP returns 200 for successful reads, confirmed durable diagnostic receipts and completed commands; 202 only for pending work with qualified receipt or operation status. Use 400 for invalid input, 401 for missing authentication, 403 for denied action, 404 for absent or concealed resources, 409 for conflicting identities or blocked commands, 413 for excess size, 415 for unsupported media, 429 for throttling and 503 for unavailable dependencies or unresolved commitment. Return qualified uncertainty explicitly; HTTP success alone proves neither persistence, delivery nor business commitment.
+HTTP returns 200 for successful reads, completed operations, filtered receipts and known committed diagnostic outcomes; 202 only for qualified pending work. A valid batch returns ordered per-item receipts (202 if any pending, otherwise 200); a malformed outer batch fails normally. Use 400 for invalid input, 401 missing authentication, 403 denied action/insufficient assurance, 404 absent or concealed resource, 409 conflicting identity/revision or blocked command, 413 excess size, 415 unsupported media, 429 throttling and 503 unavailable dependency or unresolved commitment. Preserve safe outcome on every error; never map unknown commit or provider effect to confirmed success.
 
 The host may disable the HTTP API and separately enable remote service diagnostic submission (off by default). Remote HTTP requires verified producer identity and scope, including trustworthy delegated context where applicable. Browser sessions cannot assert producer identity; any browser diagnostic submission uses a protected, rate-limited host producer.
 
-HTTP diagnostic submission selects handoff or durable mode; network and authentication latency are outside the local synchronous guarantee. Reject incompatible versions, malformed or oversized inputs and unsupported media before effects. Apply anti-forgery, session controls, safe encoding, rate and size limits and server-side authorisation. Logging selects HTTP status and owns the RFC 9457 response using Error Normalisation's permitted public projection and safe source-owned facts; never return its entire result or a raw exception.
+HTTP single-record submission selects handoff (default) or durable mode; batch submission is handoff only. Network and authentication latency are outside local synchronous guarantees. Reject incompatible versions, malformed/oversized input and unsupported media before effects. Apply anti-forgery, session controls, encoding, rate/size limits and server authorisation. No direct API, typed call, relay or scheduler may bypass required policy, procedure, assurance or independent evidence. Logging owns [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) responses and status mapping using only Error Normalisation's approved public projection and safe source-owned facts.
 
 <a id="design-error-catalogue"></a>
 
@@ -604,9 +585,11 @@ Logging declares the following source-owned action permissions to Authorisation'
 | `logging.import` | Import archive | Permitted destination scope and archive | Verified authority, integrity and required approval/evidence |
 | `logging.import.read` | Read import status | Permitted import and result | No general diagnostic access |
 | `logging.retention.run` | Run retention or temporary archive cleanup | Approved scoped batch | Current preservation decision and qualified time |
+| `logging.restriction.release` | Release restriction | Scoped record and revision | All applicable restrictions released, current approval and unexpired retention |
 | `logging.restrict` | Restrict record | Permitted record and scope | Current policy, required approval and preservation |
 | `logging.erase` | Erase record | Permitted record and scope | Current preservation, required approval and evidence |
 | `logging.provider.rights` | Request provider rights action | Permitted record/destination | Qualified provider evidence and current authority |
+| `logging.operations.cancel` | Cancel eligible work | Underlying operation, revision and scope | Separate underlying command authority; no reversal of committed work |
 | `logging.operations.read` | Read operation status/history | Underlying authorised operation/result | No broader grant from status |
 | `logging.presentation.read` | Access Logging workspace | Permitted workspace context | No diagnostic access without operation grants |
 | `logging.events.relay` | Claim, acknowledge and reconcile events | Registered relay and permitted scope | Current disclosure and qualified custody evidence |
@@ -620,10 +603,10 @@ The two task-specific permissions do not grant general diagnostic access, arbitr
 | Contributing artefact | logging.submit for its registered source, permitted scope and own submission receipts |
 | Diagnostic consumer (human or service) | logging.read; logging.health.read and logging.delivery.read only as needed |
 | Workspace user | logging.presentation.read plus the permissions for each visible operation |
-| Delivery operator (human or service) | logging.delivery.read, logging.delivery.retry and/or logging.delivery.reconcile as assigned |
+| Delivery operator (human or service) | logging.delivery.read, logging.delivery.check, logging.delivery.retry and/or logging.delivery.reconcile as assigned |
 | Policy operator | logging.policy.read and logging.policy.change |
-| Data management operator (human or service) | Individual grants for logging.export, logging.import, logging.import.read, logging.retention.run, logging.restrict, logging.erase and logging.provider.rights |
-| Operation-status consumer | logging.operations.read plus authority to view the underlying operation or its permitted result |
+| Data management operator (human or service) | Individual grants for logging.export, logging.import, logging.import.read, logging.retention.run, logging.restrict, logging.restriction.release, logging.erase, logging.provider.rights and logging.operations.cancel plus underlying authority |
+| Operation-status consumer | logging.operations.read plus authority to view the underlying operation/result; logging.operations.cancel plus underlying command authority for eligible cancellation |
 | Lifecycle relay service | logging.events.relay for permitted lifecycle events |
 | Scheduled execution service | Applicable task-specific grants in [Public interfaces](#design-public-interfaces-scheduled-operations), limited to its registered scope and work |
 
@@ -953,7 +936,7 @@ Apply the [four acceptance gates](../../../CONTRIBUTING.md#four-acceptance-gates
 | Outcome / requirement reference | Acceptance condition |
 |---|---|
 | Functional design and model | All diagnostic, delivery, retention, archive, relay and scheduled lifecycle requirements implemented with owned schemas, migrations, bounded work and qualified outcomes; no placeholder behaviour. |
-| Public interfaces and errors | All 25 primary operations, relay/task interfaces, 34 error codes, HTTP mappings, model definitions and permission references implemented and consistent; root CONTRACT.md independently sufficient. |
+| Public interfaces and errors | All 31 application operations, relay/task interfaces, 34 error codes, HTTP mappings, model definitions and permission references implemented and consistent; root CONTRACT.md independently sufficient. |
 | Security and configuration | Scoped IAM enforcement, applicable Audit evidence, privacy, cryptographic protection, settings, operational limits, real-provider requirements and storage register complete; no hidden host logic. |
 | Composition and lifecycle | Documented declarative contributions, public entry point, direct headless mode, compatible optional modes, readiness, recovery/shutdown and actual contract/package/extension declarations complete; no reverse Help dependency. |
 | Presentation and resources | All six optional public screen components and workspace, default and embedded modes, stable context keys, native help and complete initial message catalogue implemented; no duplicated viewer or host adapters. |

@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "temporal-gateway",
   "name": "Temporal Gateway",
-  "description": "Adapts Temporal SDK connections, workers, execution receipts and reconciliation through provider-neutral host ports; owns no business schedules, events or approvals.",
+  "description": "Adapts secured Temporal clients, workers, technical schedules and execution; preserves durable operation claims, explicit uncertainty and scoped observations without owning business effects.",
   "kind": "adapter",
   "subtype": "infrastructure-integration",
   "classification": "technical",
@@ -13,49 +13,185 @@
     {
       "id": "connection-lifecycle",
       "type": "service",
-      "description": "connection lifecycle within the stated ownership boundary."
+      "description": "Validated role-specific client connection, readiness and shutdown."
     },
     {
       "id": "worker-lifecycle",
       "type": "service",
-      "description": "worker lifecycle within the stated ownership boundary."
+      "description": "Trusted registration, start, drain, stop and bounded activity attempts."
     },
     {
       "id": "execution-port",
       "type": "service",
-      "description": "execution port within the stated ownership boundary."
+      "description": "Scoped execution, signal, cancellation and technical schedule commands."
     },
     {
       "id": "technical-status",
+      "type": "query",
+      "description": "Qualified exact observations and bounded authorised installation inventory."
+    },
+    {
+      "id": "operation-reconciliation",
       "type": "service",
-      "description": "technical status within the stated ownership boundary."
+      "description": "Durable ledger claim, receipt, evidence and safe resolution semantics."
+    },
+    {
+      "id": "settings-declaration",
+      "type": "configuration",
+      "description": "Validated binding, limits and effective revision."
+    },
+    {
+      "id": "error-definitions",
+      "type": "errors",
+      "description": "Stable technical error meanings and message references."
+    },
+    {
+      "id": "reporting-source",
+      "type": "data",
+      "description": "Bounded authorised technical projections, coverage and freshness."
+    },
+    {
+      "id": "operations-presentation",
+      "type": "presentation",
+      "description": "Optional independently mountable read-only operations workspace."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Source-owned native operational help."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Namespaced interface messages."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Real provider roles; independent current-time mode",
+      "rationale": "Qualified time for credential validity, deadlines and observations; selected mode must not depend on Gateway."
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": false,
+      "scope": "Protected technical operations",
+      "rationale": "Current resource-aware decision through the bound host authorisation port; source owns eligibility and procedure."
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "Technical errors",
+      "rationale": "Source-owned codes with safe common projections."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Optional operations workspace",
+      "rationale": "Required when workspace selected.",
+      "absenceMode": "Headless modes unaffected; workspace unavailable."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Optional operations workspace",
+      "rationale": "Required when workspace selected.",
+      "absenceMode": "Headless modes unaffected; workspace unavailable."
+    }
+  ],
   "relationships": [
     {
       "target": "scheduler",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
-    },
-    {
-      "target": "message-queue",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Consumer of technical execution, client and worker ports in selected Temporal mode."
     },
     {
       "target": "workflow",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Optional eligible technical execution and observations, never human approval."
+    },
+    {
+      "target": "process",
+      "type": "information-exchange",
+      "rationale": "Optional technical execution observations, never stage advancement."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Host-resolved governed binding values and revision; no live settings dependency in provider call."
+    },
+    {
+      "target": "authorisation",
+      "type": "information-exchange",
+      "rationale": "Trusted current resource-aware decision supplied by source/host."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Host-mediated diagnostic facts; Logging owns custody."
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Source/host accountable evidence and required procedure gate; Audit owns custody."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Authorised bounded technical source projections."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Optional technical measurements and health facts."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Host-mediated safe alert facts, no delivery ownership."
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Source/host-provided disclosure and retention constraints."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Source/host-provided qualified legal constraints."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Native source resource contribution, independently resolved by host."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0008",
     "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0015",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0021",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": []
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ],
+  "presentation": "optional"
 }

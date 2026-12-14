@@ -39,16 +39,25 @@
   "requires": [
     {
       "id": "identity",
+      "interface": "standing-query",
       "optional": false,
-      "rationale": "Principal identity, standing and lifecycle remain Identity-owned.",
-      "scope": "Principal authentication"
+      "scope": "Principal authentication",
+      "rationale": "Current independently available Identity standing; no recursive caller or decision evaluation."
+    },
+    {
+      "id": "identity",
+      "interface": "principal-lifecycle",
+      "optional": false,
+      "scope": "IAM registration and recovery",
+      "rationale": "Independent scoped reservation, confirmation and lifecycle operations."
     },
     {
       "id": "authorisation",
+      "interface": "access-decision",
       "optional": true,
-      "rationale": "Independent decisions protect credential-management actions.",
-      "scope": "Protected management",
-      "absenceMode": "Refuse the protected action."
+      "scope": "Protected credential management",
+      "rationale": "Obtain independent resource decision using already established Authentication assertion.",
+      "absenceMode": "Refuse affected protected management; core authentication does not depend on a management decision."
     }
   ],
   "relationships": [
@@ -107,7 +116,7 @@
   "unresolvedRelationships": [
     {
       "description": "Detailed interface and dependency mapping",
-      "reason": "Conceptual discovery summary; exact selected-host bindings and reciprocal approval require reconciliation."
+      "reason": "Directed IAM authority boundary established in the canonical record; remaining broader interface/selected-host detail is outside this focused reconciliation. Published implementation ports require later contract conformance; no circular IAM requirement remains."
     }
   ]
 }

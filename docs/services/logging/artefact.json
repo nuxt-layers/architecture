@@ -23,22 +23,32 @@
     {
       "id": "delivery-management",
       "type": "service",
-      "description": "Destination attempts, retry and reconciliation."
+      "description": "Destination attempts, checks, retry, reconciliation and qualified provider rights."
+    },
+    {
+      "id": "destination-binding",
+      "type": "service",
+      "description": "Scoped approved destination delivery, acknowledgement, capability checks, reconciliation and rights ports."
+    },
+    {
+      "id": "diagnostic-definitions",
+      "type": "data",
+      "description": "Versioned producer-owned diagnostic definitions, activation and authorised definition projections."
     },
     {
       "id": "diagnostic-health",
       "type": "query",
-      "description": "Scoped health, loss, throttling and backlog."
+      "description": "Scoped readiness, observed counts, filtering/loss, throttling, latency and backlog."
     },
     {
       "id": "diagnostic-intake",
       "type": "service",
-      "description": "Bounded non-blocking diagnostic submission, explicit durable confirmation and optional source-owned outbox hand-off."
+      "description": "Bounded single/batch non-blocking submission, explicit durable confirmation and optional source-owned outbox hand-off."
     },
     {
       "id": "diagnostic-query",
       "type": "service",
-      "description": "Scoped diagnostic record queries, detail and permitted lifecycle history."
+      "description": "Scoped structured queries, correlation and trace references, detail and permitted lifecycle history."
     },
     {
       "id": "diagnostic-receipt",
@@ -48,7 +58,7 @@
     {
       "id": "diagnostic-summary",
       "type": "query",
-      "description": "Permitted aggregate diagnostics and coverage."
+      "description": "Authorised time buckets, groupings, qualified totals, freshness and coverage."
     },
     {
       "id": "error-definitions",
@@ -78,7 +88,7 @@
     {
       "id": "lifecycle-management",
       "type": "service",
-      "description": "Retention, restriction, erasure and provider rights."
+      "description": "Retention, restriction and release, erasure and qualified provider rights."
     },
     {
       "id": "logging-http",
@@ -86,14 +96,19 @@
       "description": "Optional protected HTTP transport for the typed service."
     },
     {
+      "id": "operation-control",
+      "type": "service",
+      "description": "Authorised bounded recovery and cancellation of eligible outstanding work with qualified outcomes."
+    },
+    {
       "id": "operation-status",
       "type": "query",
-      "description": "Authorised operation history queries and individual qualified command outcomes."
+      "description": "Authorised operation history and individual qualified command outcomes."
     },
     {
       "id": "policy-management",
       "type": "service",
-      "description": "Effective policy queries and authorised change requests."
+      "description": "Effective named settings, revision and authorised change requests."
     },
     {
       "id": "presentation-access",
@@ -108,7 +123,7 @@
     {
       "id": "source-discovery",
       "type": "query",
-      "description": "Purpose-specific discovery of sources permitted by Authorisation for the requested operation."
+      "description": "Purpose-specific authorised source and definition discovery."
     },
     {
       "id": "task-handlers",
@@ -193,6 +208,14 @@
       "scope": "Core intake and protected access"
     },
     {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "rationale": "Managed external diagnostic delivery through approved scoped connections and provider operations; Integrations owns remote authentication, mapping, technical acknowledgement and reconciliation.",
+      "scope": "Managed external destinations",
+      "absenceMode": "Disable the affected external destination and report qualified delivery/backlog; no credential or vendor workaround."
+    },
+    {
       "id": "legal-compliance",
       "interface": "qualified-constraint",
       "optional": true,
@@ -246,6 +269,20 @@
       "absenceMode": "Headless Logging remains available; disable Logging presentation when the required public UI components are unavailable."
     },
     {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "rationale": "Allocate collision-resistant UUIDv4 opaque Logging-owned IDs without disclosing creation time.",
+      "scope": "Core allocation"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "validate-uuid",
+      "optional": false,
+      "rationale": "Validate canonical Logging-owned identifiers without interpreting external source IDs.",
+      "scope": "Core operation and record identity"
+    },
+    {
       "id": "workflow",
       "interface": "approval-outcome",
       "optional": true,
@@ -259,13 +296,13 @@
       "target": "audit",
       "type": "interface-consumption",
       "interface": "evidence-intake",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "authentication",
       "type": "interface-consumption",
       "interface": "authentication-assertion",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "authorisation",
@@ -277,7 +314,7 @@
       "target": "clock",
       "type": "interface-consumption",
       "interface": "current-time",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "clock",
@@ -300,7 +337,7 @@
     {
       "target": "configuration",
       "type": "interface-consumption",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "cryptographic",
@@ -321,13 +358,19 @@
       "target": "identity",
       "type": "interface-consumption",
       "interface": "standing-query",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
+    },
+    {
+      "target": "integrations",
+      "type": "interface-consumption",
+      "interface": "provider-operation",
+      "rationale": "Managed external diagnostic delivery through approved scoped connections and provider operations; Integrations owns remote authentication, mapping, technical acknowledgement and reconciliation."
     },
     {
       "target": "legal-compliance",
       "type": "interface-consumption",
       "interface": "qualified-constraint",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "message-queue",
@@ -338,12 +381,12 @@
       "target": "observability",
       "type": "interface-consumption",
       "interface": "signal-intake",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "privacy",
       "type": "interface-consumption",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "reporting",
@@ -353,7 +396,7 @@
     {
       "target": "scheduler",
       "type": "interface-consumption",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "search",
@@ -364,19 +407,31 @@
       "target": "theme-manager",
       "type": "interface-consumption",
       "interface": "effective-theme",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     },
     {
       "target": "ui",
       "type": "interface-consumption",
       "interface": "component-library",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "interface-consumption",
+      "interface": "generate-uuid",
+      "rationale": "Allocate collision-resistant UUIDv4 opaque Logging-owned IDs without disclosing creation time."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "interface-consumption",
+      "interface": "validate-uuid",
+      "rationale": "Validate canonical Logging-owned identifiers without interpreting external source IDs."
     },
     {
       "target": "workflow",
       "type": "interface-consumption",
       "interface": "approval-outcome",
-      "rationale": "Declared public provider contract under the applicability and absence rules in composition.md."
+      "rationale": "Declared public provider contract under the applicability and absence rules in the Logging conceptual specification, §5."
     }
   ],
   "governingDecisions": [
@@ -392,7 +447,8 @@
     "ADR-0017",
     "ADR-0018",
     "ADR-0019",
-    "ADR-0020"
+    "ADR-0020",
+    "ADR-0022"
   ],
   "unresolvedRelationships": [],
   "presentation": "optional",

@@ -34,6 +34,61 @@
       "id": "access-review",
       "type": "service",
       "description": "access review within the stated ownership boundary."
+    },
+    {
+      "id": "access-administration",
+      "type": "service",
+      "description": "Guarded immutable access intents, scoped commands, execution receipts, eligibility and review dispositions."
+    },
+    {
+      "id": "access-scope-query",
+      "type": "query",
+      "description": "Authorised candidate scopes, qualification and access explanations; no transferable decision."
+    },
+    {
+      "id": "access-policy-settings",
+      "type": "configuration",
+      "description": "Validated source-owned intrinsic security settings and applicable policy fact declarations."
+    },
+    {
+      "id": "access-http",
+      "type": "http-api",
+      "description": "Guarded server-resolved administration and self-service HTTP mappings."
+    },
+    {
+      "id": "access-lifecycle",
+      "type": "service",
+      "description": "Authenticated source lifecycle reconciliation, scoped maintenance, recovery and portable role/access information."
+    },
+    {
+      "id": "access-events",
+      "type": "event",
+      "description": "Committed scoped origin events, selected security attempts and evidence reconciliation."
+    },
+    {
+      "id": "access-report-source",
+      "type": "query",
+      "description": "Authorised source access reports and operational status with freshness and coverage."
+    },
+    {
+      "id": "error-definitions",
+      "type": "errors",
+      "description": "Source-owned schema-1 error definitions and safe message references."
+    },
+    {
+      "id": "access-presentation",
+      "type": "presentation",
+      "description": "Optional embeddable access-management, self-access, review, reporting and installation views."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Source-owned contextual native help."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Source-owned interface and error messages."
     }
   ],
   "requires": [
@@ -64,6 +119,119 @@
       "optional": false,
       "scope": "Scoped governance facts",
       "rationale": "Read independent tenant/group and owner governance facts required for applicable decisions; no recursive protected command."
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "scope": "Expiry, elapsed durations and deadlines",
+      "rationale": "Use canonical time semantics."
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "scope": "Trusted instant and interval validation",
+      "rationale": "Reject invalid temporal inputs."
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "All modes",
+      "rationale": "Use canonical source catalogue and safe normalisation."
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "Owned record, event and command identifiers",
+      "rationale": "Generate approved opaque identifiers."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "scope": "Canonical intent and role document integrity",
+      "rationale": "Use approved versioned content digest contract."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "cryptographic-profiles",
+      "optional": false,
+      "scope": "Integrity profile validity and migration",
+      "rationale": "Require approved current profile."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "authenticated-encryption",
+      "optional": false,
+      "scope": "Protected query cursors",
+      "rationale": "Bind opaque cursor context and protect integrity."
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": true,
+      "scope": "Governed settings mode",
+      "rationale": "Receive independently resolved applicable settings without reciprocal protected query.",
+      "absenceMode": "Use secure validated baseline only where no required governed setting applies; otherwise refuse."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "Policy-mandated procedure",
+      "rationale": "Consume independently verified exact completion evidence; no callback that re-enters Authorisation.",
+      "absenceMode": "No dependency when confirmed no procedure; refuse affected changes when required evidence is unavailable."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": true,
+      "scope": "Mandatory independent evidence custody modes",
+      "rationale": "Consume independently authenticated source intake and qualified receipt, not protected evidence-query authority.",
+      "absenceMode": "Ordinary decisions unaffected by absence; refuse effects requiring custody if unavailable."
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": true,
+      "scope": "Applicable disclosure restriction",
+      "rationale": "Receive independently qualified disclosure constraints.",
+      "absenceMode": "Refuse affected disclosure when required facts are unavailable."
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": true,
+      "scope": "Applicable rights and disposition",
+      "rationale": "Receive scoped retention and erasure authority.",
+      "absenceMode": "Refuse affected disposition when required authority unavailable; revocation remains effective."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "scope": "Applicable legal constraint",
+      "rationale": "Receive qualified legal restrictions and holds.",
+      "absenceMode": "Refuse affected operations when required legal constraints are unknown."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Optional native presentation selected",
+      "rationale": "Use governing semantic theme.",
+      "absenceMode": "Headless remains complete; do not activate incomplete selected presentation."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Optional native presentation selected",
+      "rationale": "Use reusable accessible components.",
+      "absenceMode": "Headless remains complete; native presentation unavailable."
     }
   ],
   "relationships": [
@@ -101,18 +269,78 @@
       "target": "clock",
       "type": "information-exchange",
       "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Independent procedure completion evidence; no IAM approval state."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "interface": "normalise-error",
+      "rationale": "Conform to source error catalogue and normalisation."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "interface-consumption",
+      "interface": "generate-uuid",
+      "rationale": "Approved owned identifier generation."
+    },
+    {
+      "target": "cryptographic",
+      "type": "interface-consumption",
+      "interface": "content-digests",
+      "rationale": "Approved versioned digest and protected cursor profiles."
+    },
+    {
+      "target": "theme-manager",
+      "type": "interface-consumption",
+      "interface": "effective-theme",
+      "rationale": "Optional semantic presentation."
+    },
+    {
+      "target": "ui",
+      "type": "interface-consumption",
+      "interface": "component-library",
+      "rationale": "Optional native administration components."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0003",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0007",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0020",
+    "ADR-0022"
   ],
   "unresolvedRelationships": [
     {
-      "description": "Detailed interface and dependency mapping",
-      "reason": "Directed IAM authority boundary established in the canonical record; remaining broader interface/selected-host detail is outside this focused reconciliation. Published implementation ports require later contract conformance; no circular IAM requirement remains."
+      "description": "Policy evaluation and independently verifiable procedural completion evidence",
+      "reason": "ADR-0018 establishes authority and the intended evidence boundary; Policy has no canonical descriptor at the reviewed baseline and published Policy/Workflow root contracts are unavailable. Affected governed operations refuse until conforming source contracts exist."
+    },
+    {
+      "target": "cryptographic",
+      "description": "Approved public content digest, profile and authenticated cursor protection contracts",
+      "reason": "Conceptual interfaces exist but the published root contract was unavailable. No custom cryptographic fallback; affected operations refuse until a conforming provider is available."
     }
-  ]
+  ],
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process"
+  ],
+  "presentation": "optional"
 }

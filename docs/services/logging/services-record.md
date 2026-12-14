@@ -118,7 +118,7 @@ Logging owns its source-side diagnostic outbox and checkpoint, not a second queu
 
 #### Committed lifecycle facts and custody
 
-Publish only committed Logging-owned lifecycle facts. The [data model](#design-data-model-lifecycle-event) defines the event envelope and the [public interfaces](#design-public-interfaces-lifecycle-events-and-public-relay) define relay operations. Claims and transport custody do not confirm downstream effects.
+Publish only committed Logging-owned lifecycle facts. The [data model](#design-data-model-lifecycle-event) defines the event envelope and the [public interfaces](#design-public-interfaces-lifecycle-events-and-public-relay) define relay operations. Claim, custody, consumer receipt and downstream effect are distinct. Publish only after transaction commitment with a source-owned outbox where reliable delivery is required; no broker dependency for direct use. Retain stable identity and immutable envelope on replay.
 
 Bind claims and checkpoints to authorised scope and consumer identity. Validate current access and disclosure before claim and acknowledgement; preserve recoverability of unconfirmed items. Repeated acknowledgements are idempotent, conflicting or stale tokens are refused, and unknown custody remains unknown pending reconciliation. Message Queue owns transport custody, attempts and redelivery; Logging owns only its committed facts and source-side checkpoints. Neither relay nor transport accesses private stores.
 
@@ -177,12 +177,16 @@ Logging validates this source-owned, transient input against the trusted produce
 | version | integer | Required | Envelope version, initially 1 |
 | eventId | opaque ID | Required | Source-generated event identity for safe resubmission |
 | code | code | Required | Stable source-owned diagnostic code |
+| definitionVersion | positive integer | Optional, default 1 | Immutable source diagnostic definition version; resolve against approved catalogue |
 | severity | enum | Required | debug, info, warn, error, fatal |
 | occurrenceTime | UTC timestamp | Required | Time of the source event |
 | occurrenceTimeEvidence | TimeEvidence | Optional | Source-supplied quality and provenance; not an assertion of Logging-observed time |
-| context | object | Required | Required operation code; optional process and execution IDs |
+| context | object | Required | Required operation code; optional process and execution IDs, actor kind and approved opaque actor reference where policy requires; verify against trusted context |
 | references | ResourceReference[] | Optional; 0 or more | Associated resources |
 | correlationId | opaque ID | Optional | Links related diagnostics across sources |
+| causationId | opaque ID | Optional | Approved opaque cause reference; not an error object |
+| traceId | 32 lowercase hexadecimal characters | Optional | Non-zero W3C trace identifier, policy-approved |
+| spanId | 16 lowercase hexadecimal characters | Optional with traceId | Non-zero W3C span identifier; no raw trace headers or baggage |
 | category | code | Required | Approved technical category |
 | classification | code | Required | Approved data classification |
 | purpose | code | Required | Approved processing purpose |
@@ -216,11 +220,11 @@ Logging creates the record from the validated input and trusted context. Origina
 | id | opaque ID | Required | Logging-generated record identity |
 | recordVersion | integer | Required | Logging record schema version, initially 1 |
 | diagnostic | DiagnosticInput | Required while retained; absent after authorised removal | Validated source event, context, associations and submitted policies; never reconstruct disposed payload |
-| origin | object | Required | Verified artefact ID, producer principal ID and principal kind |
-| scope | object | Required | Trusted installation and security domain; tenant and owning group IDs where applicable |
+| origin | object | Required | Verified artefact ID, producer principal ID and kind (human, service, delegated, automated, anonymous or unknown only where approved), optional initiating actor/delegation reference and assurance provenance; producer authority always verified |
+| scope | object | Required | Trusted installation and security domain; explicit tenant and owning group IDs for tenant records; approved installation/system scope otherwise; never infer from payload |
 | receiptTime | TimeObservation | Required | Logging receipt time and its individual quality/provenance |
 | acceptanceTime | TimeObservation | Required | Logging diagnostic acceptance time and its individual quality/provenance |
-| appliedPolicy | object | Required | Verified policy references, effective purpose, classification, destinations and expiry at diagnostic submission |
+| appliedPolicy | object | Required | Verified policy IDs/revisions, effective purpose, classification, destinations and expiry at submission; definition ID/revision; current restriction/preservation decisions recorded separately |
 | persistence | object | Required | Stored state and commit TimeObservation |
 | delivery | DeliveryAttempt[] | 0 or more | Destination-specific attempts and outcomes |
 | lifecycle | object | Required | active, restricted, expired or erased; effective state TimeObservation, current applicable policy references and preservation outcome |
@@ -238,14 +242,15 @@ A durable record has a committed persistence state; an unconfirmed write is not 
 | Value | Required contents |
 |---|---|
 | Scope | Requested installation and security domain, tenant/group where applicable, and optional source selector (one or a bounded set of artefacts). Submission binds the verified originating source. Queries without a source selector cover only explicitly authorised sources within the requested scope; omission never grants wider access. Values select resources; trusted context and Authorisation determine access. |
-| RecordQuery | Scope, UTC from/to, bounded page size; optional cursor, severity, code, category, operation, reference, correlationId and live/imported origin filters |
+| RecordQuery | Scope, UTC from/to; optional time basis, supported filters, sort, page size and cursor as defined in investigation/coverage rules |
 | Page | Permitted items, next cursor or end, observation TimeObservation, coverage and omissions |
-| Receipt | Diagnostic submission status (pending, accepted, rejected, throttled, unavailable, uncertain), durability (unconfirmed or committed), safe code, eventId and record ID when known; available receipt and acceptance TimeObservations; retry guidance for temporary refusal |
-| Command | Request ID, scope, operation-specific inputs, applicable expected revision and independent approval reference where required |
-| Operation | Operation ID, request ID, scope, action, status, safe code, applicable start, completion and other lifecycle TimeObservations and authorised result or evidence reference; retention returns counts and next cursor; import returns accepted, duplicate, refused and uncertain counts with safe reasons |
+| Receipt | Status (pending, filtered, accepted, rejected, throttled, unavailable, uncertain), durability (unconfirmed or committed), safe code if applicable, eventId and record ID when known; available receipt/acceptance observations, selected hand-off guarantee and qualified retry guidance. Committed requires durable evidence; filtered is not failure or accepted record. |
+| BatchReceipt | Bounded ordered Receipt list, input count and observation; no atomicity across items. |
+| Command | Request ID, scope, action-specific immutable inputs, purpose/reason code for protected changes, expected revision for mutable targets and independent approval reference where required; trusted caller separately bound |
+| Operation | Operation ID, request ID, scope, action, immutable target, revision, state from lifecycle table, safe code, initiation/start/last observation/completion times as available, permitted result/evidence reference, progress counts (total if known, processed, completed, refused, uncertain), cancellable flag and next cursor where applicable; import adds duplicates; retention adds held/disposed counts |
 | OperationQuery | Scope, bounded UTC from/to, page size and optional cursor, action and status filters |
 | Policy | Permitted effective and inherited configuration values, approved rules, policy references, revisions, limits, provenance, authority, editability and activation requirements/status |
-| Health | Scoped counts, loss, backlog age, destination health, observation TimeObservation and coverage |
+| Health | Scope, interval and observation epoch, per-feature readiness, qualified counts, loss, backlog age and utilisation, latency, sink health, last recovery, effective revision, time evidence and coverage per investigation/coverage rules |
 
 Cursors bind to authorised scope, filters and deterministic ordering. Source event identity is unique within the verified installation, security domain, tenant/group where applicable and originating source; a receipt also requires the verified originating producer. Identical scoped requests retrieve known outcomes; conflicting reuse is refused. The approved replay eligibility and deduplication periods must prevent reacceptance of a previously committed or disposed event after its receipt expires. Where eligibility or prior disposition cannot be established, refuse replay rather than treating an unknown outcome as a new event. Do not extend retention solely to preserve a receipt. See [receipt rules](#design-functional-design-receipt-persistence-and-lifecycle).
 
@@ -257,9 +262,10 @@ The named values below are Logging-owned bounded results, not additional authori
 
 | Model | Required information |
 |---|---|
-| Diagnostic summary | Scope and filter binding, permitted totals and severity distribution, observation TimeObservation, coverage and omissions; unknown counts remain unknown. |
-| Destination status | Scoped destination ID, permitted configuration/status reference, qualified observed health, pending/backlog and latest attempt/acknowledgement evidence where permitted, observation TimeObservation and coverage. |
-| Source discovery item | Verified artefact/source identifier permitted for the declared discovery purpose; no unrelated identity attributes or grants. |
+| Diagnostic summary | Scope and filter binding, count/time basis, permitted totals, grouping and optional time buckets, observation TimeObservation, cutoff, coverage and omissions; unknown counts remain unknown. |
+| Destination status | Scoped destination ID, approved type/connection reference and capabilities, activation revision, health (ready, degraded, unavailable, unknown, disabled), pending/backlog and latest check/attempt/acknowledgement evidence where permitted, observation and coverage; no credentials. |
+| Source discovery item | Verified source ID permitted for declared purpose, eligible definition revisions and qualified coverage state where permitted; no unrelated identity attributes/grants. |
+| DiagnosticDefinition | Source, code, version, category, permitted severities, operations, attribute definitions, reference/correlation fields, classification/purpose/policy constraints, optional source message reference, effective revision and active/retired state; immutable semantics. |
 | Presentation access | Workspace scope, permitted screens, fields and actions, applicable assurance requirements, observation TimeObservation; no authority independent of the current server decision. |
 | Export result | Export ID, scoped authorised format, content or bounded stream, filters, limits, observation, coverage and expiry; content available only while authorised. |
 | Import status | Scoped import ID, operation reference, accepted/duplicate/refused/uncertain counts, safe validation results and original provenance where permitted. |
@@ -270,13 +276,20 @@ The named values below are Logging-owned bounded results, not additional authori
 
 Publish committed Logging-owned changes only, using a transactional outbox when reliable delivery is required. A lifecycle event contains schema version, stable event ID, source namespace `logging`, event type, trusted scope, permitted resource or operation reference and revision, transition TimeObservation, qualified outcome, applicable policy reference, optional opaque correlation/causation and a minimal approved payload or reference. The event states the committed Logging fact, not the original business outcome, Audit acceptance or transport success.
 
-| Event family | Meaning |
+The initial event namespace is `logging`, envelope schema 1. Each named type uses the common envelope above and the minimal permitted facts below. Publish only on committed transitions, not every read, poll or unchanged retry. Consumers independently authorise retrieval. No diagnostic payload, credentials or Audit evidence.
+
+| Type | Trigger and additional permitted facts |
 |---|---|
-| Policy | An approved Logging settings revision was activated, rejected or blocked; state the actual recorded disposition. |
-| Security | A Logging-owned restriction, integrity or protection incident/outcome was recorded; no raw secret or security evidence payload. |
-| Export and import | A qualified archive operation status changed; distinguish ready, completed, refused and uncertain outcomes. |
-| Retention, restriction and erasure | A qualified lifecycle operation changed state; confirm disposal only from committed evidence. |
-| Destination health | An observed destination health state changed with its freshness, coverage and qualification. |
+| logging.policy.activated / logging.policy.rejected / logging.policy.blocked | Effective revision activated or qualified change disposition recorded; policy reference and safe reason. |
+| logging.record.restricted / logging.record.restriction-released / logging.record.expired / logging.record.erased | Committed lifecycle transition; previous/new state and disposition reference. |
+| logging.integrity.incident | Recorded integrity discrepancy/restriction; safe classification and affected reference. |
+| logging.protection.changed | Committed rotation/migration disposition; profile revision and status. |
+| logging.export.changed / logging.import.changed | Committed archive state change; operation/archive ID, status, counts and coverage. |
+| logging.destination.health-changed | Committed qualified destination health change; destination, previous/new health and observation. |
+| logging.delivery.changed | Committed terminal/reconciled delivery transition; record/destination, outcome and attempt reference. |
+| logging.operation.changed | Committed cancellation, recovery or other terminal/uncertain disposition not covered above; action and status. |
+
+Publish the most specific event for a transition, not duplicate generic facts. No source business outcome is inferred.
 
 <a id="design-data-model-scheduled-invocation"></a>
 
@@ -288,7 +301,7 @@ A handler receives its registered name, registration identity/revision, trusted 
 
 #### Portable archive
 
-An archive contains an archive ID, schema version, originating installation, authorised scope, export TimeObservation, coverage, original record identities, diagnostic data, timestamps, references, policy provenance and permitted delivery and lifecycle history. A manifest binds the contents and identifies the integrity and authenticity protection. Apply approved encryption, trusted signer verification and key handling appropriate to the classification. A disclosure-limited archive must identify omissions; it cannot claim complete reconstruction.
+An archive contains a manifest with archive ID, version 1, origin installation, authorised scope, filters, cutoff, record and byte counts, classification, coverage/omissions, export TimeObservation, format/protection profile and signer/key reference. The protected payload includes original identities, definition and policy provenance, diagnostics and permitted history. Manifest binds exact payload bytes and versioned authenticated integrity/signature; encrypt according to classification using Cryptographic's public envelope. Verify bytes before parsing protected records. Original provenance is immutable; new import context is separate. An incomplete archive cannot claim reconstruction.
 
 <a id="design-data-model-owned-work-and-custody-state"></a>
 
@@ -304,7 +317,10 @@ These are logical data requirements, not mandated physical tables. Store only th
 | Committed outbox item | Stable scoped event ID, envelope version, source-owned payload or approved reference, commit evidence, applicable policy, qualified custody/checkpoint state | Commit before external claim. Protect against conflicting reuse; retain until proven custody or lawful disposition. Pending local hand-off is a separate volatile state. |
 | Relay claim / checkpoint | Registered relay identity and scope, bounded event set, claim request identity, token, validity, checkpoint, qualified custody result | Claims expire without asserting custody; acknowledge idempotently; recover unconfirmed events and reject stale/conflicting claims. |
 | Scheduled work | Registered handler/revision, execution identity and scope, occurrence and affected-work identity, attempt ID, deadline, qualified result and permitted evidence | Repeated attempts do not duplicate effects; retain enough for reconciliation and current-authority checks within approved retention. |
-| Temporary export/import material | Scoped operation and export/import ID, bounded format/size, authorised purpose, validation/coverage/protection state, expiry and original provenance where applicable | Stage safely; release only after fresh access and mandatory evidence; withdraw and remove expired or prohibited material without resurrecting records. |
+| Temporary export/import material | Scoped operation and export/import ID, format/byte and entry limits, purpose, cutoff, manifest, validation/protection/coverage state, expiry, original provenance | Stage safely; release only after fresh access and evidence; withdraw and remove expired/prohibited content. |
+| Definition revision | Scoped producer/source, code/version, immutable definition, approved activation revision and effective dates | Activation/retirement changes eligibility, not historic meaning; retain authorised definitions while referenced. |
+| Destination binding | Scoped destination ID, type, approved connection/policy references, capabilities, enabled flag, revision and latest health observation | No credentials; changes stop obsolete delivery; retain lawful history. |
+| Coverage observation | Scope, source/destination if permitted, observation epoch and interval, counter kind/value or unknown, quality, omissions and observed time | Bounded derived operational summary, not authoritative receipt or business state. |
 
 <a id="design-data-model-logical-relationships-and-storage"></a>
 
@@ -433,7 +449,7 @@ Queries use stable pagination and return only authorised fields, counts and refe
 
 #### Lifecycle events and public relay
 
-The following headless relay operations describe the logical public contract. Use the compatible Message Queue claim/acknowledgement contract where composed; exact signatures and supported versions belong in root CONTRACT.md.
+Claim, acknowledge and reconcile through the compatible Message Queue public port where composed. A consumer validates version, scope, producer identity and disclosure before accepting; identical duplicate IDs reconcile, conflicts refuse. There is no global ordering guarantee: order by record/operation revision, ignore stale effects, reconcile gaps against authorised current state. Redeliver committed facts with original IDs and bounded retry under transport ownership.
 
 | Operation | Permission | Input | Output and meaning |
 |---|---|---|---|

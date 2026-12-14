@@ -148,13 +148,6 @@
       "rationale": "Authorised owner-selected safe rendering.",
       "scope": "Document export",
       "absenceMode": "Disable export."
-    },
-    {
-      "id": "help",
-      "optional": true,
-      "rationale": "Optional native help resolution.",
-      "scope": "Contextual help resolution",
-      "absenceMode": "Essential instructions remain."
     }
   ],
   "relationships": [
@@ -235,8 +228,8 @@
     },
     {
       "target": "help",
-      "type": "interface-consumption",
-      "rationale": "Optional native help resolution."
+      "type": "information-exchange",
+      "rationale": "Native resource/context contribution; independently mounted Help may consume Editor for supplementary authoring, with no reverse call."
     }
   ],
   "governingDecisions": [
@@ -257,6 +250,11 @@
     {
       "description": "Canonical workbook and whiteboard data, calculation/format and lifecycle authority, and reusable collaboration transport responsibility.",
       "reason": "Approved first-release scope requires an architectural ownership decision; no current approved owner is established and Content Editor owns no durable domain records."
+    },
+    {
+      "target": "help",
+      "description": "Selected-mode dependency paths involving supplementary authoring and other optional provider modes.",
+      "reason": "Potential return paths in the current index require FAC-10 mode-specific reconciliation; host Help composition is independent and no direct reverse dependency is permitted."
     }
   ]
 }

@@ -59,9 +59,125 @@
       "id": "evidence-attestation",
       "type": "query",
       "description": "Supply scoped attestations, proof and declared assurance limits."
+    },
+    {
+      "id": "audit-errors",
+      "type": "errors",
+      "description": "Stable source-owned error definitions and safe message references."
+    },
+    {
+      "id": "audit-http",
+      "type": "http-api",
+      "description": "Optional bounded authenticated operator transport for typed operations."
+    },
+    {
+      "id": "audit-presentation",
+      "type": "presentation",
+      "description": "Optional embeddable evidence review and administration workspace."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Versioned scoped native help contributions."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Versioned namespaced Audit interface messages."
+    },
+    {
+      "id": "audit-events",
+      "type": "event",
+      "description": "Qualified Audit-owned custody, control and verification status events."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Receipt, effective time and expiry",
+      "rationale": "Required trustworthy temporal values and qualified time where policy requires."
+    },
+    {
+      "id": "error-normalisation",
+      "optional": false,
+      "scope": "Shared error contract",
+      "rationale": "Use canonical error definitions and normalised disclosure."
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "Generated evidence and control UUIDs",
+      "rationale": "Use designated identifier generation rather than duplicate it."
+    },
+    {
+      "id": "cryptographic",
+      "optional": false,
+      "scope": "Reusable application-level evidence protection",
+      "rationale": "Apply ADR-0020 and preserve versioned proof verification."
+    },
+    {
+      "id": "authentication",
+      "interface": "authentication-assertion",
+      "optional": false,
+      "scope": "Trusted producer and caller authority",
+      "rationale": "Independently established authentication evidence; no reciprocal blocking capture."
+    },
+    {
+      "id": "identity",
+      "interface": "standing-query",
+      "optional": false,
+      "scope": "Trusted principal and scope",
+      "rationale": "Establish current standing through independent authority or verifiable supplied evidence."
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": false,
+      "scope": "Protected evidence operations",
+      "rationale": "Independent scoped server-side decisions; refusal if authority cannot be established."
+    },
+    {
+      "id": "configuration",
+      "optional": true,
+      "scope": "Selected configuration provider",
+      "absenceMode": "Compose validated effective declarations through the host; no invented legal or governance policy.",
+      "rationale": "Manage declared technical settings when selected."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "scope": "Applicable legal constraint provider",
+      "absenceMode": "Require independently established applicable constraints; block affected operations if unavailable.",
+      "rationale": "Legal duties remain with the governing authority."
+    },
+    {
+      "id": "privacy",
+      "optional": true,
+      "scope": "Applicable privacy and rights provider",
+      "absenceMode": "Require independently established applicable constraints and rights decisions; block affected operations if unavailable.",
+      "rationale": "Privacy authority remains external."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "GUI enabled",
+      "absenceMode": "Headless operation; workspace unavailable.",
+      "rationale": "Reuse designated shared presentation components."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "GUI enabled",
+      "absenceMode": "Headless operation; workspace unavailable.",
+      "rationale": "Reuse designated theme and presentation vocabulary."
+    }
+  ],
   "relationships": [
     {
       "target": "authentication",
@@ -447,20 +563,44 @@
   "governingDecisions": [
     "ADR-0001",
     "ADR-0002",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
     "ADR-0017",
     "ADR-0018",
-    "ADR-0019"
+    "ADR-0019",
+    "ADR-0020",
+    "ADR-0021",
+    "ADR-0022"
   ],
   "unresolvedRelationships": [
     {
       "description": "Capture guarantees and assurance profiles",
-      "reason": "AUD-01–11 directions approved; exact critical capture tiers, anchors and legal applicability remain deployment-specific."
+      "reason": "AUD-01–11 directions retained; exact critical capture tiers, workload bounds, independent anchors and legal applicability require deployment-specific approval."
     },
     {
       "description": "Per-producer reciprocal approval and dependency classification",
-      "reason": "Extensive historical notes include proposals and independently approved counterpart designs; reconcile individual edges before final index adoption."
+      "reason": "Preserve existing conceptual information exchanges; counterpart-specific capture rules remain with their owners. Resolve runtime dependencies in each selected mode."
+    },
+    {
+      "description": "Independent IAM and diagnostic authority",
+      "reason": "Decisions required to authorise Audit operations must not wait for those same operations. Existing cross-cutting dependency cycles require operation-level assessment before acceptance."
+    },
+    {
+      "target": "cryptographic",
+      "description": "Reusable cryptographic public contract",
+      "reason": "No current root contract was retrievable at review; required protection must not be duplicated or assumed."
+    },
+    {
+      "target": "uuid-generator",
+      "description": "Reusable UUID public contract",
+      "reason": "No current root contract was retrievable at review; reconcile before implementation acceptance."
+    },
+    {
+      "description": "External custody activation",
+      "reason": "Native exchange receipts do not activate authority. Owner-approved partition, activation, eligibility and disconnected recovery protocol required."
     }
-  ]
+  ],
+  "presentation": "optional"
 }

@@ -34,9 +34,257 @@
       "id": "translation-handoff",
       "type": "service",
       "description": "translation handoff within the stated ownership boundary."
+    },
+    {
+      "id": "localisation-http",
+      "type": "http-api",
+      "description": "Authority-equivalent typed operation transport."
+    },
+    {
+      "id": "localisation-feedback",
+      "type": "service",
+      "description": "Version-specific reader feedback and correction triage."
+    },
+    {
+      "id": "localisation-coverage",
+      "type": "query",
+      "description": "Scoped revision-bound coverage and owner-observed publication facts."
+    },
+    {
+      "id": "localisation-portability",
+      "type": "service",
+      "description": "Authorised bounded translation resource import and export."
+    },
+    {
+      "id": "localisation-events",
+      "type": "event",
+      "description": "Versioned source-owned committed facts and durable relay."
+    },
+    {
+      "id": "localisation-reporting",
+      "type": "query",
+      "description": "Authorised source measurements, coverage and summaries."
+    },
+    {
+      "id": "localisation-lifecycle",
+      "type": "service",
+      "description": "Work execution, reconciliation, restriction, disposal and readiness."
+    },
+    {
+      "id": "localisation-errors",
+      "type": "errors",
+      "description": "Source-owned stable error definitions."
+    },
+    {
+      "id": "localisation-presentation",
+      "type": "presentation",
+      "description": "Optional workspace and contextual reader controls."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Source-owned contextual help contributions."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Source-owned interface message contributions."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "scope": "Protected and scoped work",
+      "rationale": "Trusted caller and standing context."
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "scope": "Protected and scoped work",
+      "rationale": "Current scoped authority, including worker access."
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "scope": "All selected translation modes",
+      "rationale": "Current scoped translation constraints."
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-change",
+      "optional": false,
+      "scope": "Policy administration",
+      "rationale": "Owner-authorised settings change."
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Durable and timed work",
+      "rationale": "Authoritative UTC and time certainty."
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "Owned records",
+      "rationale": "Stable unique record identities."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "scope": "Durable work and candidate provenance",
+      "rationale": "Exact revision, payload and decision integrity."
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "All modes",
+      "rationale": "Safe source-owned errors and outcome certainty."
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "Remote machine translation",
+      "rationale": "Approved provider execution and reconciliation.",
+      "absenceMode": "Remote automation unavailable; permitted manual/local work remains."
+    },
+    {
+      "id": "verification",
+      "interface": "verification-status",
+      "optional": true,
+      "scope": "Qualified review",
+      "rationale": "Verify specialist evidence validity.",
+      "absenceMode": "Hold required qualified review."
+    },
+    {
+      "id": "verification",
+      "interface": "qualified-finding",
+      "optional": true,
+      "scope": "Qualified review",
+      "rationale": "Competent qualification findings.",
+      "absenceMode": "Hold required qualified review."
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": true,
+      "scope": "Applicable disclosure policy",
+      "rationale": "Qualified purpose and transfer constraints.",
+      "absenceMode": "Block affected disclosure."
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": true,
+      "scope": "Applicable retention and rights",
+      "rationale": "Qualified restriction and disposal evidence.",
+      "absenceMode": "Hold affected disposal or access."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "scope": "Applicable legal conditions",
+      "rationale": "Qualified legal and jurisdiction constraints.",
+      "absenceMode": "Block affected operation."
+    },
+    {
+      "id": "content-security",
+      "interface": "assessment-request",
+      "optional": true,
+      "scope": "Policy-mandated safety assessment",
+      "rationale": "Authoritative safety findings.",
+      "absenceMode": "Hold affected work."
+    },
+    {
+      "id": "moderation",
+      "interface": "moderation-decision",
+      "optional": true,
+      "scope": "Policy-mandated moderation",
+      "rationale": "Current source restrictions.",
+      "absenceMode": "Hold affected work."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "Mandated procedure",
+      "rationale": "Exact candidate-bound procedure outcome.",
+      "absenceMode": "Hold affected action."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": true,
+      "scope": "Policy-required independent acknowledgement",
+      "rationale": "Independent evidence custody gate, not routine diagnostic or audit delivery.",
+      "absenceMode": "Hold affected completion."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "scope": "Selected event relay",
+      "rationale": "Transport only; source outbox remains owned.",
+      "absenceMode": "Retain durable events for later relay."
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "scope": "Selected recurring task trigger",
+      "rationale": "Optional timing trigger, not job authority.",
+      "absenceMode": "Native due-work checkpoints remain."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-read",
+      "optional": true,
+      "scope": "Selected derived cache",
+      "rationale": "Scoped derived reuse only.",
+      "absenceMode": "Use authorised uncached source path."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-write",
+      "optional": true,
+      "scope": "Selected derived cache",
+      "rationale": "Scoped derived cache population.",
+      "absenceMode": "Use authorised uncached source path."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-invalidation",
+      "optional": true,
+      "scope": "Selected derived cache",
+      "rationale": "Invalidate derived entries; source currentness still required.",
+      "absenceMode": "Bypass cache."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Optional presentation",
+      "rationale": "Semantic theme for selected UI.",
+      "absenceMode": "Headless operation remains; selected UI unavailable."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Optional presentation",
+      "rationale": "Designated reusable UI components.",
+      "absenceMode": "Headless operation remains; selected UI unavailable."
+    }
+  ],
   "relationships": [
     {
       "target": "publisher",
@@ -76,14 +324,29 @@
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0006",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0021",
+    "ADR-0022"
   ],
   "unresolvedRelationships": [
     {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
+      "target": "publisher",
+      "description": "Source-owner currentness, exact locale-candidate handoff and adoption receipt bindings",
+      "reason": "Existing published Publisher contract does not establish all revision-bound locale operations; owner pull/export remains available with authorised source proof; integration requires compatible accepted owner contracts."
+    },
+    {
+      "target": "configuration",
+      "description": "Selected-mode dependency graph compatibility",
+      "reason": "Existing descriptor inventory contains reciprocal provider dependencies, including Configuration–Clock and Configuration–Observability–Localisation paths. Verify selected independent provider bindings; no cyclic composition or weakened mandatory authority is permitted."
     }
   ]
 }

@@ -94,6 +94,16 @@
       "id": "report-operational-summary",
       "type": "query",
       "description": "Qualified Reporting-owned operational metrics and derived export."
+    },
+    {
+      "id": "report-maintenance",
+      "type": "command",
+      "description": "Bounded owner-local maintenance, recovery and qualified lifecycle outcomes."
+    },
+    {
+      "id": "report-http",
+      "type": "http-api",
+      "description": "Versioned HTTP mapping of authorised Reporting typed operations."
     }
   ],
   "requires": [
@@ -140,11 +150,10 @@
     },
     {
       "id": "audit",
-      "optional": true,
-      "rationale": "Independent attributable custody.",
-      "scope": "Operations requiring accountable evidence",
-      "interface": "evidence-intake",
-      "absenceMode": "Only operations without a required evidence condition may proceed; hold/refuse affected protected operations."
+      "optional": false,
+      "rationale": "Independent custody for report publication, protected access and release, with required capture and recovery.",
+      "scope": "Operational accountable evidence",
+      "interface": "evidence-intake"
     },
     {
       "id": "observability",
@@ -357,7 +366,7 @@
       "target": "audit",
       "type": "interface-consumption",
       "interface": "evidence-intake",
-      "rationale": "Independent attributable custody."
+      "rationale": "Independent custody for report publication, protected access and release, with required capture and recovery."
     },
     {
       "target": "observability",

@@ -3,52 +3,270 @@
   "profile": "conceptual",
   "id": "caching",
   "name": "Caching",
-  "description": "Provides provider-neutral derived caching, expiry, invalidation and scope-safe recovery without becoming source authority.",
+  "description": "Owns scoped derived-copy caching for source artefacts: namespace declarations and effective policy, partition- and audience-isolated keys, freshness, permitted staleness, expiry, eviction, invalidation barriers and stale-fill fencing across memory and optional shared PostgreSQL tiers, with administration, subject and tenant purge receipts; never source authority or an access decision.",
   "kind": "service",
   "subtype": "service",
   "classification": "foundation",
   "ownership": "technical",
   "designRecord": "docs/services/caching/services-record.md",
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process"
+  ],
+  "presentation": "optional",
   "provides": [
     {
       "id": "cache-read",
       "type": "service",
-      "description": "cache read within the stated ownership boundary."
+      "description": "Namespace-bound lookup and read-through with coalesced fills, returning hit, labelled stale or miss with reason, provenance and fill ticket."
     },
     {
       "id": "cache-write",
       "type": "service",
-      "description": "cache write within the stated ownership boundary."
+      "description": "Guarded store of a source-qualified value with revision ordering, TTL clamping, tags and stale-fill fencing; explicit store outcomes."
     },
     {
       "id": "cache-invalidation",
+      "type": "command",
+      "description": "Idempotent invalidation barriers by key, tag, partition or namespace with optional revision floor; receipts state per-tier results and when invalidation is fully effective."
+    },
+    {
+      "id": "namespace-declaration",
+      "type": "data",
+      "description": "Source-contributed namespace declarations: classification, partitions, audience, key inputs, revision model, TTL and stale bounds, consistency and tier; validated and activated or refused."
+    },
+    {
+      "id": "cache-status",
+      "type": "query",
+      "description": "Scoped service and tier health, namespace effective policy, state and live statistics; never keys or values."
+    },
+    {
+      "id": "cache-administration",
+      "type": "command",
+      "description": "Protected administrator invalidation, namespace suspension and resumption, reset and operation history with receipts and Audit evidence."
+    },
+    {
+      "id": "privacy-custodian",
+      "type": "command",
+      "description": "Subject erasure and partition or tenant purge of derived copies with custody receipts stating unreadable, removal and full-effect times."
+    },
+    {
+      "id": "cache-http",
+      "type": "http-api",
+      "description": "Opt-in /api/caching administration and custodian routes protected through the application composition boundary; no-store, idempotency keys and conditional state changes."
+    },
+    {
+      "id": "task-handlers",
       "type": "service",
-      "description": "cache invalidation within the stated ownership boundary."
+      "description": "Shared-tier sweep task removing expired, invalidated and purged entries, expired barriers and operation records, and retrying evidence hand-off."
+    },
+    {
+      "id": "settings-declaration",
+      "type": "configuration",
+      "description": "Declared caching.* tier, ceiling, limit, sweep, retention and administration settings with types, defaults, scopes and validation."
+    },
+    {
+      "id": "operational-signals",
+      "type": "data",
+      "description": "Caching diagnostic codes, Audit evidence event types and metric definitions, handed to a host-composed signal sink."
+    },
+    {
+      "id": "error-definitions",
+      "type": "errors",
+      "description": "Versioned CACHING_* error catalogue with kebab-case message references and normalisation helper."
+    },
+    {
+      "id": "administration-workspace",
+      "type": "presentation",
+      "description": "Optional embeddable administration workspace: overview, namespaces, namespace detail, operations and operation detail, in installation or tenant scope."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native help for the workspace, invalidation, suspension, reset, operations, erasure and errors."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Namespaced error, workspace, status, outcome and reason interface messages."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "rationale": "Trusted current instant for freshness, expiry, barriers and receipts through the host clock provider.",
+      "scope": "Core operations"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-formatting",
+      "optional": true,
+      "rationale": "Locale-aware presentation of times and durations in the workspace.",
+      "scope": "Administration workspace",
+      "absenceMode": "Workspace not rendered; headless caching unaffected."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "rationale": "Named SHA-256 profile for key, audience, tag and subject digests under cryptographic agility.",
+      "scope": "Core operations"
+    },
+    {
+      "id": "error-normalisation",
+      "optional": false,
+      "rationale": "Publish the Caching catalogue in the canonical schema and project safe public errors and Problem Details.",
+      "scope": "Error catalogue and protected routes"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "rationale": "UUIDv4 identifiers for durable administrative and custodian operations.",
+      "scope": "Durable operations"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": true,
+      "rationale": "Contribute caching.* setting declarations so Configuration governs them with matching validation; the host passes effective values.",
+      "scope": "Governed settings",
+      "absenceMode": "Host-supplied values or defaults apply."
+    },
+    {
+      "id": "scheduler",
+      "optional": true,
+      "rationale": "Run the registered shared-tier sweep task through the ADR-0012 tasks shape, or the host's own scheduler.",
+      "scope": "Shared tier",
+      "absenceMode": "Readiness degraded; entries still expire on read and space is reclaimed only by eviction."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": true,
+      "rationale": "Accountable evidence for administrative and custodian operations through the host-composed signal sink.",
+      "scope": "Administration enabled",
+      "absenceMode": "Administration cannot be enabled; runtime unavailability leaves evidence pending and retried."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "rationale": "Sanitised technical diagnostics through the host-composed signal sink.",
+      "scope": "Diagnostics",
+      "absenceMode": "Diagnostics dropped and counted; caching unaffected."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "rationale": "Hit, miss, eviction, invalidation, latency, capacity and tier-health metrics without tenant or key labels.",
+      "scope": "Operational telemetry",
+      "absenceMode": "Metrics unavailable; live status unaffected."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "rationale": "Shared components for the optional administration workspace.",
+      "scope": "Administration workspace",
+      "absenceMode": "Workspace not rendered; headless caching unaffected."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "rationale": "Effective theme for the optional administration workspace.",
+      "scope": "Administration workspace",
+      "absenceMode": "Workspace not rendered; headless caching unaffected."
+    }
+  ],
   "relationships": [
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "rationale": "Current time for freshness and expiry; formatting in the workspace."
+    },
+    {
+      "target": "cryptographic",
+      "type": "interface-consumption",
+      "rationale": "Content digests for isolated key spaces."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "rationale": "Conform to the designated public error catalogue contract."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "interface-consumption",
+      "rationale": "Operation identifiers."
+    },
     {
       "target": "configuration",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
-    },
-    {
-      "target": "clock",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "The host passes Configuration-resolved effective settings, which may only tighten source declarations; Caching never queries Configuration."
     },
     {
       "target": "privacy",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Privacy requests subject erasure and partition purge through the custodian interface and records Caching's custody receipts."
+    },
+    {
+      "target": "identity",
+      "type": "information-exchange",
+      "rationale": "Opaque tenant, group and personal group identifiers supplied by sources as partitions; Caching copies no membership."
+    },
+    {
+      "target": "authentication",
+      "type": "information-exchange",
+      "rationale": "Protected routes receive independently established caller evidence at the composition boundary; Caching does not invoke Authentication."
+    },
+    {
+      "target": "authorisation",
+      "type": "information-exchange",
+      "rationale": "Caching declares its permissions and enforces decisions bound at the composition boundary; it does not invoke Authorisation, so Authorisation may optionally consume Caching."
+    },
+    {
+      "target": "audit",
+      "type": "interface-consumption",
+      "rationale": "Evidence for administrative and custodian operations through the signal sink."
+    },
+    {
+      "target": "logging",
+      "type": "interface-consumption",
+      "rationale": "Sanitised diagnostics through the signal sink."
+    },
+    {
+      "target": "observability",
+      "type": "interface-consumption",
+      "rationale": "Cache metrics through the signal sink."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Contributes the sweep task for host-run scheduled execution."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0019",
+    "ADR-0020",
+    "ADR-0022"
   ],
   "unresolvedRelationships": []
 }

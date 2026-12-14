@@ -90,6 +90,13 @@
       "rationale": "Authorised reference eligibility",
       "optional": true,
       "absenceMode": "Refuse unresolved required assets; other content remains."
+    },
+    {
+      "id": "configuration",
+      "optional": true,
+      "scope": "Governed collaborative settings",
+      "rationale": "Configuration declarations and effective settings for governed installation/tenant/site overrides.",
+      "absenceMode": "Immutable accepted defaults only where authorised; refuse any required governed setting or policy that cannot be resolved."
     }
   ],
   "relationships": [

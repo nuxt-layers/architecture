@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "profile",
   "name": "Profile",
-  "description": "Owns personal descriptive records, contact verification, personal preferences and purpose-scoped disclosure, not digital principal or access authority.",
+  "description": "Owns personal descriptive records, preferences, contact verification, contextual disclosure, source rights disposition and bounded account-claim assistance, not digital principal or access authority.",
   "kind": "capability",
   "subtype": "service",
   "classification": "foundation",
@@ -12,28 +12,113 @@
   "provides": [
     {
       "id": "profile-query",
-      "type": "service",
-      "description": "profile query within the stated ownership boundary."
+      "type": "query",
+      "description": "Own record and bounded authorised source queries."
     },
     {
       "id": "profile-change",
-      "type": "service",
-      "description": "profile change within the stated ownership boundary."
+      "type": "command",
+      "description": "Revisioned own and qualified delegated descriptive changes."
     },
     {
       "id": "contact-verification",
       "type": "service",
-      "description": "contact verification within the stated ownership boundary."
+      "description": "Value-bound time-limited contact verification."
     },
     {
       "id": "disclosure-view",
-      "type": "service",
-      "description": "disclosure view within the stated ownership boundary."
+      "type": "query",
+      "description": "Current purpose-, context- and field-scoped disclosure."
     },
     {
       "id": "profile-rights-disposition",
       "type": "service",
-      "description": "profile rights disposition within the stated ownership boundary."
+      "description": "Source-owned access, correction, restriction, portability and erasure dispositions and holds."
+    },
+    {
+      "id": "personal-preferences",
+      "type": "service",
+      "description": "Person-owned locale, zone, communication and consented theme references."
+    },
+    {
+      "id": "context-overrides",
+      "type": "service",
+      "description": "Scope- and purpose-specific presentation choices within disclosure ceilings."
+    },
+    {
+      "id": "departure-attribution",
+      "type": "service",
+      "description": "Protected group departure attribution and irreversible anonymity."
+    },
+    {
+      "id": "destination-resolution",
+      "type": "query",
+      "description": "Send-time permitted destination and deferral projection."
+    },
+    {
+      "id": "profile-lifecycle",
+      "type": "command",
+      "description": "Trusted Identity and group lifecycle intake and qualified disposal."
+    },
+    {
+      "id": "claim-assistance",
+      "type": "service",
+      "description": "Bounded approved claim evidence and Profile-only transfer, reversal and receipts."
+    },
+    {
+      "id": "profile-portability",
+      "type": "service",
+      "description": "Bounded authorised native import and CSV/JSON export."
+    },
+    {
+      "id": "profile-reporting",
+      "type": "query",
+      "description": "Minimised source measures, coverage and authorised exports."
+    },
+    {
+      "id": "profile-operation-status",
+      "type": "query",
+      "description": "Qualified operation outcome, work and readiness."
+    },
+    {
+      "id": "profile-events",
+      "type": "event",
+      "description": "Committed minimised source changes and durable outbox."
+    },
+    {
+      "id": "profile-tasks",
+      "type": "service",
+      "description": "Source-owned relay, maintenance and key rewrap task handlers."
+    },
+    {
+      "id": "profile-settings",
+      "type": "configuration",
+      "description": "Validated settings, purposes, limits and activation."
+    },
+    {
+      "id": "profile-errors",
+      "type": "errors",
+      "description": "Source-defined stable error catalogue."
+    },
+    {
+      "id": "profile-http",
+      "type": "http-api",
+      "description": "Protected typed-operation mappings."
+    },
+    {
+      "id": "profile-presentation",
+      "type": "presentation",
+      "description": "Optional reusable themed self-service and operator interfaces."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Source-owned contextual help and developer guidance."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Source-owned complete messages and locale metadata."
     }
   ],
   "requires": [
@@ -58,6 +143,177 @@
       "scope": "Protected administrative disclosure and change",
       "rationale": "Independent resource decision; verified caller supplied by outer boundary.",
       "absenceMode": "Refuse affected administrative operations; independently authorised personal disclosure remains subject to source and privacy constraints."
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Core authoritative time",
+      "rationale": "Use qualified UTC time for time-sensitive effects."
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "scope": "Core temporal validation",
+      "rationale": "Validate instants and temporal inputs."
+    },
+    {
+      "id": "clock",
+      "interface": "calendar-periods",
+      "optional": false,
+      "scope": "Core deadline and retention rules",
+      "rationale": "Qualified calendar arithmetic."
+    },
+    {
+      "id": "clock",
+      "interface": "time-zone-interpretation",
+      "optional": false,
+      "scope": "Preference, deadline and quiet-hour rules",
+      "rationale": "Canonical IANA zones and DST handling."
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-formatting",
+      "optional": true,
+      "scope": "Enabled presentation",
+      "rationale": "Localised temporal presentation.",
+      "absenceMode": "Headless operation remains available; disable affected presentation."
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "All modes",
+      "rationale": "Source error definitions and safe normalisation."
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": true,
+      "scope": "Applicable qualified disclosure and destination decisions",
+      "rationale": "Independently established purpose restrictions at outer boundary.",
+      "absenceMode": "Refuse affected disclosure or delivery when required constraint unavailable."
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": true,
+      "scope": "Qualified rights and disposal mode",
+      "rationale": "Independent source-specific privacy constraint.",
+      "absenceMode": "Refuse or preserve affected information pending authoritative instruction."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "scope": "Applicable rights and preservation instructions",
+      "rationale": "Consume authoritative scoped inputs, never reverse callback.",
+      "absenceMode": "Hold or refuse affected effect."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "Policy-mandated procedure",
+      "rationale": "Verify completion through trusted outer invocation.",
+      "absenceMode": "Refuse effect requiring missing completion."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": true,
+      "scope": "Required evidence for selected protected operation",
+      "rationale": "Independent admission/custody, no reverse Profile callback.",
+      "absenceMode": "Refuse or hold affected protected effect; preserve committed outcomes for reconciliation."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-query",
+      "optional": true,
+      "scope": "Evidence reconciliation",
+      "rationale": "Qualify uncertain admission or custody.",
+      "absenceMode": "Do not assume evidence accepted; hold affected operation."
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "scope": "Enabled contact verification, independent explicit-destination delivery",
+      "rationale": "Bounded verification delivery receipt without reverse Profile lookup.",
+      "absenceMode": "Verification unavailable; own unverified contact remains editable."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "scope": "Enabled durable cross-owner event publication",
+      "rationale": "Verified committed event custody.",
+      "absenceMode": "Retain unacknowledged source outbox; degrade publication mode."
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "scope": "Operational maintenance and relay",
+      "rationale": "Named bounded task registration.",
+      "absenceMode": "Affected unattended operational mode not ready."
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": true,
+      "scope": "Operational maintenance and relay",
+      "rationale": "Durable bounded task execution.",
+      "absenceMode": "Retain due work; refuse affected time-critical effects."
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": true,
+      "scope": "Governed settings mode",
+      "rationale": "Source schema and qualified scope binding.",
+      "absenceMode": "Explicit validated independent composition defaults only where permitted."
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": true,
+      "scope": "Governed settings mode",
+      "rationale": "Current qualified effective values at composition boundary.",
+      "absenceMode": "Refuse unsafe missing mandatory setting."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Presentation enabled",
+      "rationale": "Designated effective semantic theme.",
+      "absenceMode": "Disable presentation, retain headless mode."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "theme-validation",
+      "optional": true,
+      "scope": "Consented theme reference mode",
+      "rationale": "Current reference readability and validity.",
+      "absenceMode": "Do not apply unavailable or invalid preference."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "scope": "Selected diagnostic sink",
+      "rationale": "Independent sanitised diagnostic receipt.",
+      "absenceMode": "Report degradation; no reversal of committed effects."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "Selected telemetry sink",
+      "rationale": "Minimised health and metrics.",
+      "absenceMode": "Report degraded telemetry; no transaction reversal."
     }
   ],
   "relationships": [
@@ -100,18 +356,101 @@
       "target": "audit",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "clock",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation and scoped public inputs or contributions defined in the canonical record."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation and scoped public inputs or contributions defined in the canonical record."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation and scoped public inputs or contributions defined in the canonical record."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation and scoped public inputs or contributions defined in the canonical record."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation and scoped public inputs or contributions defined in the canonical record."
+    },
+    {
+      "target": "theme-manager",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation and scoped public inputs or contributions defined in the canonical record."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation and scoped public inputs or contributions defined in the canonical record."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation and scoped public inputs or contributions defined in the canonical record."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation and scoped public inputs or contributions defined in the canonical record."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation and scoped public inputs or contributions defined in the canonical record."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation and scoped public inputs or contributions defined in the canonical record."
+    },
+    {
+      "target": "iam-integration",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation and scoped public inputs or contributions defined in the canonical record."
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation and scoped public inputs or contributions defined in the canonical record."
+    },
+    {
+      "target": "federation",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation and scoped public inputs or contributions defined in the canonical record."
+    },
+    {
+      "target": "party",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation and scoped public inputs or contributions defined in the canonical record."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Directed IAM authority boundary established in the canonical record; remaining broader interface/selected-host detail is outside this focused reconciliation. Published implementation ports require later contract conformance; no circular IAM requirement remains."
-    }
+  "unresolvedRelationships": [],
+  "presentation": "optional",
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
   ]
 }

@@ -123,22 +123,6 @@
       "absenceMode": "Headless Clock unaffected; diagnostics unavailable."
     },
     {
-      "id": "authentication",
-      "interface": "authentication-assertion",
-      "optional": true,
-      "rationale": "Trusted caller for the diagnostics route through the ADR-0012 caller port.",
-      "scope": "Diagnostics route enabled",
-      "absenceMode": "Startup refuses an enabled route; the route is never registered without protection."
-    },
-    {
-      "id": "authorisation",
-      "interface": "access-decision",
-      "optional": true,
-      "rationale": "Decision on clock.diagnostics.read through the ADR-0012 access port; Clock enforces it and fails closed.",
-      "scope": "Diagnostics route enabled",
-      "absenceMode": "Startup refuses an enabled route; runtime failure returns CLOCK_AUTHORISATION_UNAVAILABLE."
-    },
-    {
       "id": "configuration",
       "interface": "setting-declaration",
       "optional": true,
@@ -162,6 +146,16 @@
       "target": "error-normalisation",
       "type": "interface-consumption",
       "rationale": "Conform to the designated public error catalogue contract."
+    },
+    {
+      "target": "authentication",
+      "type": "information-exchange",
+      "rationale": "Protected diagnostics route receives independently established caller evidence; Clock does not invoke Authentication."
+    },
+    {
+      "target": "authorisation",
+      "type": "information-exchange",
+      "rationale": "Protected diagnostics handler receives independently established resource decision; Clock does not invoke Authorisation."
     }
   ],
   "governingDecisions": [

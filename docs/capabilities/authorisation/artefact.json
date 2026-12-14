@@ -43,6 +43,27 @@
       "rationale": "Trusted time semantics are essential; a structurally equivalent host port is permitted.",
       "scope": "Expiry, freshness and assurance",
       "interface": "current-time"
+    },
+    {
+      "id": "identity",
+      "interface": "standing-query",
+      "optional": false,
+      "scope": "Current access decisions",
+      "rationale": "Obtain authoritative current principal standing and scope from independently available Identity source reads."
+    },
+    {
+      "id": "identity",
+      "interface": "directory-query",
+      "optional": false,
+      "scope": "Resource and membership decisions",
+      "rationale": "Read verified direct membership/group context from the independently available directory contract; no protected mutation."
+    },
+    {
+      "id": "identity",
+      "interface": "governance-facts",
+      "optional": false,
+      "scope": "Scoped governance facts",
+      "rationale": "Read independent tenant/group and owner governance facts required for applicable decisions; no recursive protected command."
     }
   ],
   "relationships": [
@@ -54,7 +75,7 @@
     {
       "target": "authentication",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Consumes independently verified authentication assertion supplied to decision; no session resolver call."
     },
     {
       "target": "configuration",
@@ -91,7 +112,7 @@
   "unresolvedRelationships": [
     {
       "description": "Detailed interface and dependency mapping",
-      "reason": "Conceptual discovery summary; exact selected-host bindings and reciprocal approval require reconciliation."
+      "reason": "Directed IAM authority boundary established in the canonical record; remaining broader interface/selected-host detail is outside this focused reconciliation. Published implementation ports require later contract conformance; no circular IAM requirement remains."
     }
   ]
 }

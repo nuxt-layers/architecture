@@ -94,7 +94,7 @@ The following are *logical contract surfaces*. Their proposed naming is **not** 
 | Logging / Observability | Technical telemetry collection | Sanitised failures, health, performance and correlation | Diagnostic evidence is not Audit evidence |
 | Presentation / Theme Manager | Optional semantic theme, language and layout configuration | Accessible, localisable, replaceable sign-in/security UI or headless contract | Presentation never enforces server-side security |
 
-**Dependency constraint:** cross-capability relationships are not automatically package dependencies. IAM foundational packages remain independent and meet through the application's or IAM suite's public port composition. Verify the combined declared graph, including any Nuxt extension edges, is acyclic.
+**Dependency constraint:** apply [IAM Integration's directed authority model](../../compositions/iam-integration/compositions-record.md#directed-authority-model). Authentication requires Identity's independent principal lifecycle/standing contracts; protected credential management that requires a resource decision additionally requires Authorisation. Supply the already verified Authentication assertion to that decision; never invoke caller resolution recursively. Identity's source reads and protected effects do not call Authentication back. Mandatory IAM mode refuses unavailable/uncertain standing, invalid identity, denied authority or incomplete procedure; the current standalone default that permits every standing does not qualify as operational IAM. Validate the combined selected dependency graph, bootstrap and blocking calls; no private imports.
 
 ## Configuration, governance, security and privacy
 

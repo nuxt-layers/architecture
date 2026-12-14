@@ -126,9 +126,9 @@ Bind claims and checkpoints to authorised scope and consumer identity. Validate 
 
 #### Scheduled execution
 
-Logging exposes named task handlers through the documented ADR-0012 scheduled-work port (`tasks`), with approved recurrence and scope configured through the responsible authority. Scheduler or a conforming execution provider determines due time and dispatches registered handlers. Logging owns execution eligibility, effects, idempotency and qualified results, not a separate scheduling service.
+Logging exposes named handlers through ADR-0012's scheduled-work port (`tasks`). The recurrence, overlap, missed-run, cancellation and deadline rules are in §5. Scheduler or a conforming execution provider dispatches approved external registrations; Logging owns eligibility, effects, idempotency and outcomes, not general scheduling.
 
-Handler results use Operation semantics and safe error codes, with source-owned evidence and applicable TimeObservations. Derive stable work identity from the scoped registration, occurrence and affected work; repeated attempts must not duplicate effects. Enforce current permissions, policy, preservation, approval and delegation at execution, respect bounded deadlines and return qualified pending or uncertain results rather than claiming success. Startup recovery and bounded local processing retain their existing semantics; scheduled processing requires a conforming execution provider. No scheduler reads private stores.
+Handler results use Operation semantics and source-owned evidence. Derive stable work identity from registration, scope, occurrence and affected work. Revalidate authority, delegation, preservation, approval and policy at effect boundaries. Return pending, partial or uncertain where required; no scheduler reads private stores.
 
 <a id="design-functional-design-export-and-archive-import"></a>
 
@@ -510,7 +510,7 @@ HTTP single-record submission selects handoff (default) or durable mode; batch s
 
 Logging owns its error meanings, observed operational outcomes and recovery decisions. Consume the public contract of [Error Normalisation](../../libraries/error-normalisation/stateless-library-record.md) (`@nuxt-layers/error-normalisation`) for pure classification, validation and sanitised public and technical error projections. Do not implement a competing normaliser or let normalisation determine commitment, access, retry or recovery.
 
-The initial catalogue uses source namespace `logging` and version 1. Each definition has a stable code, category, meaning, applicable diagnostic severity, message reference, advisory retry and approved disclosure. Logging publishes the versioned definitions and maps them to its actual outcomes; severity and outcome reflect context.
+The catalogue conforms to Error Normalisation schema 1: source `logging`, revision `1`, each definition has `inputCode` and stable `code` equal to the exact listed token, `category`, `messageKey`, `retry` and optional `severity`/`field`. All tokens meet the published 1–96 character grammar; fewer than 256 definitions. Default severity is warning for invalid/unauthenticated/forbidden/conflict/not_found/throttled, error for unavailable/internal, critical for integrity/protection compromise; severity is distinct from record severity and changes only in a versioned definition. Supply actual outcome in context, not the catalogue.
 
 Every code below has the stable key `logging.error.<CODE>` (exact case), no default parameter, and an approved projection only. Define bounded typed correction or field parameters separately where needed; never include provider text. See [internationalisation](#design-internationalisation). Retry guidance is advisory and the outcome is the actual observed result.
 
@@ -549,9 +549,27 @@ Every code below has the stable key `logging.error.<CODE>` (exact case), no defa
 | `RECOVERY_REQUIRED` | Recovery: An unresolved effect requires reconciliation before further action. (`conflict`) | conditional |
 | `RECOVERY_FAILED` | Recovery: Diagnostic processing recovery failed; preserve the established or uncertain outcome. (`internal`) | unknown |
 | `OPERATION_UNSUPPORTED` | General: Operation is unsupported by the selected interface or mode. (`invalid`) | no |
+| `INVALID_DEFINITION` | Definition absent, retired or invalid for the verified source/code/version. (`invalid`) | no |
+| `INVALID_CURSOR` | Cursor expired, malformed or not bound to current authorised query. (`invalid`) | no |
+| `INPUT_TOO_LARGE` | Request, payload, archive or declared batch exceeds the relevant byte/count bound. (`invalid`) | no |
+| `UNSUPPORTED_MEDIA` | Unsupported input media or encoding. (`invalid`) | no |
+| `INSUFFICIENT_ASSURANCE` | Required assurance or authentication recency not established. (`forbidden`) | conditional |
+| `APPROVAL_REQUIRED` | Required applicable procedure or approval is missing, stale or unverified. (`forbidden`) | conditional |
+| `POLICY_DENIED` | Applicable verified policy refuses the requested processing or disclosure. (`forbidden`) | no |
+| `AUDIT_UNAVAILABLE` | Required independent evidence custody or approved pending guarantee unavailable. (`unavailable`) | conditional |
+| `REPLAY_INELIGIBLE` | Original event outside eligible horizon or prior disposition cannot safely be established. (`conflict`) | no |
+| `DEPENDENCY_INCOMPATIBLE` | Required provider contract, resource or enabled feature is incompatible. (`unavailable`) | conditional |
+| `DESTINATION_INCOMPATIBLE` | Destination lacks required acknowledgement, protection or rights capability. (`unavailable`) | conditional |
+| `EXPORT_UNAVAILABLE` | Export is not ready, withdrawn, expired or cannot lawfully be released. (`not_found`) | conditional |
+| `QUEUE_CUSTODY_UNCERTAIN` | Source outbox or transport custody outcome is unresolved. (`unavailable`) | unknown |
+| `OPERATION_TIMEOUT` | Bounded operation deadline reached; preserve actual known or uncertain effect. (`unavailable`) | conditional |
+| `OPERATION_CANCELLED` | Work cancelled before remaining effects; preserve committed/uncertain effects. (`conflict`) | no |
+| `CANCELLATION_CONFLICT` | Operation cannot be cancelled in its current state or revision. (`conflict`) | no |
+| `RIGHTS_UNSUPPORTED` | Provider cannot perform the requested rights action; no provider compliance asserted. (`conflict`) | no |
+| `QUERY_LIMIT_EXCEEDED` | Query exceeds permitted range, group, scan or time budget. (`invalid`) | conditional |
 | `INTERNAL_ERROR` | General: Unexpected internal failure without safe specific classification. (`internal`) | unknown |
 
-Retry advice uses Error Normalisation's vocabulary (`yes`, `no`, `conditional`, `unknown`). Conditional advice requires the applicable current policy, authority, idempotency and provider evidence; unknown does not permit blind retry. Reconcile uncertain effects before retry. A failed, refused or timed-out call does not itself establish non-commit. Retain the actual observed outcome separately from the error code and retry advice.
+Retry vocabulary is `yes`, `no`, `conditional`, `unknown`. Conditional advice requires fresh authority, correction, safe idempotency and qualified evidence; unknown never authorises blind retry. Normalisation outcome is `rejected`, `failed`, `cancelled`, `timed_out`, `uncertain`, `unknown`, `not_committed` or `committed`, mapped from actual source facts; an uncertain write remains uncertain even at timeout. Pending/filtered and successful receipts are not errors. Default public projection generic; explicit approved code/field and separate diagnostic disclosure only. Never infer commitment from a code.
 
 Supply the explicitly selected input code, immutable source-owned catalogue (schema version, source and mapping revision), known outcome facts and separate public/diagnostic disclosure choices to Error Normalisation. Do not supply raw errors for interpretation; Logging's provider integrations select codes using approved mappings. Logging error families are explanatory groupings, not additional normalised categories. Use only the library's published categories and optional severity vocabulary (info, warning, error, critical), distinct from diagnostic record severity. Approve message parameters, field/correction references, correlation and cause independently as required by the library; correlation and cause never enter the public view. Preserve another artefact's original source namespace and code where safely disclosed; do not redefine its error catalogue. Use a Logging-owned code only for Logging's own qualified outcome, with a permitted cause reference where appropriate. Public and technical projections must remain distinct; never expose raw provider text, credentials, stack traces or protected resource existence by default. Map missing or inaccessible resources to indistinguishable safe public outcomes where required. Expected diagnostic statuses and successful acknowledgements are not themselves errors.
 
@@ -726,32 +744,65 @@ Core direct mode needs Identity, Authentication, Authorisation, Clock, Cryptogra
 
 ### Configuration
 
-Logging owns its versioned configuration schemas, defaults, validation, compatibility and application. The following settings have explicit scopes and authorities; narrower overrides are permitted only by approved policy.
+Logging owns versioned definitions, validation and activation; Configuration owns approved values, effective revisions, distribution and change governance when composed. Otherwise the host supplies approved immutable values through the same contract. Logging's updatePolicy submits a change request to the responsible authority, not a second configuration store. Use Configuration's platform (installation), tenant and group scopes; source-specific rules are entries within scoped settings, not a fictitious Configuration scope. No account overrides except host-owned presentation preferences. Locked deployment settings establish resource/security ceilings; effective platform → tenant → group lineage overrides narrow them, then approved source/category/destination rules select the most restrictive applicable policy. Deny, preservation and mandatory requirements take precedence. Conflicting or ambiguous rules fail closed. Settings are server-visible except separately authorised presentation metadata.
 
-| Setting | Type / default | Scope / constraints | Authority and activation |
-|---|---|---|---|
-| Diagnostic submission | Bounded source/category allowlists, severity thresholds, payload/rate limits, quotas and acceptance priorities; approved policy required | Installation, tenant, source; documented units, finite bounds and deterministic policy precedence | Approved operational policy; validate before activation |
-| Persistence | Storage capacity/thresholds, batch size, flush interval and connection budget; positive bounded quantities, approved limits required | Installation, deployment; within real resource capacity | Infrastructure capacity and approved operational policy; validate dynamic versus restart-required changes |
-| Delivery | Bounded enabled destination set, routing rules, concurrency, retry limits, timeouts and circuit-breaking thresholds; external destinations disabled unless approved | Installation, tenant, source, destination; approved destinations only | Approved operational and disclosure policy; revalidate on activation and delivery |
-| Retention | Policy references, bounded periods, processing frequency and batch limits; approved values required | Installation, tenant, classification, category; current preservation controls take precedence | Privacy and Legal Compliance constraints; approved operational policy |
-| Archive | Permitted format set (CSV, JSON and supported archive; archive-only import), import/export bounds, protection profiles and temporary storage expiry; approved values required | Installation, tenant, classification; bounded staging and disclosure limits | Approved disclosure, retention and security policy; validate before release |
-| Presentation | Explicit enablement, route placement, navigation, locale and wording overrides; host-selected, no automatic privileged exposure | Host application; approved compatible resources; no weakening access or accessibility | Host presentation policy; IAM controls access |
-| Operations | Worker allocation, recovery intervals, health thresholds, local hand-off and configured outbox budgets, shutdown limits; finite approved values | Installation, deployment; scoped workload capacity and qualified observation | Infrastructure capacity and approved operational policy; validate before activation |
-| Cryptographic protection | Approved profiles, scoped key-provider references, rotation intervals and migration requirements; required approved protection | Installation, security domain, tenant, classification; no raw keys or silent downgrade | Security policy, trusted key authority and Cryptographic-supported profiles; controlled migration and activation |
+All keys below begin with `logging.`. Numeric values are positive safe integers unless zero is explicitly allowed; listed units and inclusive bounds are normative. Defaults apply only within an approved effective policy and available resources, never as legal permission. R = required supplied value (no automatic default); D = dynamic approved activation; S = restart or controlled migration. Lists have unique IDs and reject unknown properties. Scope P = platform/installation, T = tenant, G = group; narrower values cannot expand scope, capacity or disclosure beyond authority. Configuration declarations use owner logging, version 1, applicable scopes, server visibility and sensitivity/risk of the setting; bindings and secret references remain server-only.
 
-Configuration owns approved values, revisions and distribution when composed; otherwise the host supplies approved values through the same contract. Logging's policy operation submits change requests to the responsible authority and applies approved effective revisions; it does not maintain a competing configuration registry, approval workflow or policy authority. Authorisation determines permission to view or change settings; Logging enforces its decisions. Infrastructure supplies resources and connections; the host owns composition and presentation choices.
+| Key | Type, default and allowed range | Scope / activation |
+|---|---|---|
+| intake.sources | R approved source IDs, producer standing, scope and required definition revisions; 1–1024 sources, up to 256 definitions/source/version active | P/T/G D |
+| intake.rules | R approved finite source/category/classification/purpose/retention/disclosure/preservation rule set; ≤256 rules/scope; explicit allow only | P/T/G D |
+| intake.minimumSeverity | enum debug/info/warn/error/fatal; debug, no filtering by default | P/T/G D |
+| intake.payloadBytes | 8192; 512–32768 bytes, depth ≤8, ≤32 attributes, ≤16 references, ≤16 destination IDs per record | P S |
+| intake.batchItems | 50; 1–100; outer envelope ≤payloadBytes × batchItems + 4096 bytes, ≤1 MiB | P D |
+| intake.ratePerSecond | 500 installation, 150 per tenant and source; each 1–5000 with narrower shares ≤ installation; one second burst allowance | P/T/G D |
+| intake.pendingItems / pendingBytes | 4096 (64–65536); 32 MiB (1–256 MiB), whichever reached first | P S |
+| intake.replaySeconds / futureSkewSeconds | 604800 (60–2592000); 300 (0–900), qualified UTC; source may supply a shorter eligible period | P/T/G D |
+| intake.confirmationMs | 5000; 100–30000 ms | P D |
+| persistence.capacityBytes | 16 GiB default only with allocated capacity; 1 GiB–1 TiB; warn at 80%, refuse new intake at 95% of budget including owned history/work/staging; preserve required maintenance reserve | P S |
+| persistence.batchItems / flushMs | 100 (1–500); 100 ms (10–1000) | P D |
+| persistence.connections | 8; 2–64; reserve at least half for intake/recovery, never exceed pool allocation | P S |
+| delivery.destinations | R approved destination entries (1–16 including local): id, type, connection/policy refs, supported ack/rights/check capabilities, enabled flag, allowed source/classification/purpose rules; external disabled unless approved | P/T/G D |
+| delivery.concurrency | 2 per destination, total 8; 1–8 per destination and total 1–32; reserve independent healthy-sink capacity | P S |
+| delivery.timeoutMs / attempts | 5000 (100–30000); 5 attempts (1–10), including initial | P/T/G D |
+| delivery.retryBaseSeconds / retryMaxSeconds | 1 (1–60); 60 (1–600), maximum ≥base; bounded exponential delay with jitter ≤max, stop on exhaustion/uncertain outcome | P/T/G D |
+| delivery.circuitFailures / circuitOpenSeconds | 5 (1–20) consecutive known failures; 30 (1–600), bounded single authorised probe after interval | P D |
+| retention.rules | R approved expiry, preservation and disclosure policy references per scope/category/classification; default maximum eligible age 30 days, longer ≤365 days only explicitly approved; holds override expiry, not access | P/T/G D |
+| retention.batchItems / intervalSeconds | 100 (1–500); 300 (60–3600) | P D |
+| retention.receiptSeconds | 691200 (60–2678400), at least replaySeconds + futureSkewSeconds when lawful; if shorter required, refuse affected replay ranges | P/T/G D |
+| retention.operationSeconds / healthSeconds | 2592000 (60–31536000); 604800 (60–2592000); maximum subject to approved retention | P/T/G D |
+| query.pageItems / maxPageItems | 100 (1–500); 500 (1–500), default ≤maximum | P D |
+| query.rangeSeconds / timeoutMs / cursorSeconds | 2678400 (60–2678400); 2000 (100–10000); 300 (10–900) | P D |
+| query.groupLimit / bucketLimit | 100 (1–100); 366 (1–366) | P D |
+| query.cacheSeconds | 0 (0–30), only permitted derived results | P D |
+| archive.formats | enum set CSV, JSON, archive; all enabled within approved disclosure policy, import archive only | P/T/G D |
+| archive.maxRecords / maxBytes / maxEncodedBytes | 10000 (1–100000); 64 MiB (1–256 MiB); 128 MiB (2–512 MiB); encoded ≥decoded, depth ≤16 | P D |
+| archive.ttlSeconds / deadlineSeconds | 3600 (60–86400); 300 (30–1800); no staging beyond current lawful expiry | P/T/G D |
+| archive.protection | R approved format/protection profile, permitted signer and recipient key references, authorised mapping/disclosure policy | P/T/G D |
+| presentation.enabled / httpEnabled / defaultPages | false / false / true when GUI enabled; boolean; GUI requires HTTP and theme/UI; embedding remains independent of pages | P S |
+| presentation.paths | six distinct protected absolute host-relative routes, defaults in §6, no credentials or query strings | P S |
+| presentation.refreshSeconds | 10 (5–60), stop when hidden/unauthorised; no unlimited polling | P D |
+| presentation.messages | approved namespaced key overrides, default en-GB catalogue, parameter contract unchanged | P D |
+| operations.mode | enum direct/http/queue; direct; explicit remote intake enable false by default; no silent downgrade | P S |
+| operations.workers / workBatchItems | 4 (1–32); 100 (1–500) | P S/D respectively |
+| operations.outboxItems / outboxBytes | 10000 (100–100000); 64 MiB (1–512 MiB); required only selected queue/reliable relay mode, stop at either bound | P S |
+| operations.recoverySeconds / deadlineSeconds / shutdownMs | 30 (5–300); 60 (5–300); 10000 (1000–60000) | P D |
+| operations.externalScheduler | false; explicit boolean binding, approved task scope and recurrence | P S |
+| protection.profile / keyReferences | R approved Cryptographic profiles and scoped key references; no key contents | P/T/G S |
+| protection.rotationCheckSeconds | 86400 (3600–604800); schedule eligibility check, never rotate without approved revision | P D |
 
-Validate candidate revisions, scope, compatibility, dependencies and effective override precedence before activation. Apply approved changes atomically within their scope; distinguish dynamic changes from those requiring restart or migration. Retain the last valid revision only while still authorised, current and safe. Reject invalid updates without disrupting unaffected operations; missing or invalid mandatory settings block affected operations. No default or override may weaken mandatory security, privacy, disclosure or preservation requirements. Report effective revision, activation status and safe failure reasons.
+Publish effective values, origin, constraints, revision, activation state and editability in getPolicy. Validate all values and cross-field relationships (budgets, scopes, available providers, key compatibility, bounds, expiry and required evidence) before activation. Apply D changes atomically to future work; revalidate queued work at effect boundary, and apply S only after compatible controlled restart/migration. Keep previous valid revision only while current and authorised; otherwise refuse affected operations. The host supplies resource allocations, not Logging-specific reusable code. No actual secrets, unsafe default tenant, ephemeral persistence or fabricated time.
 
 <a id="design-configuration-defaults-types-and-validation"></a>
 
-#### Defaults, types and validation
+#### Replay, scheduling and limits
 
-The implementation publishes bounded typed settings and exact supported defaults/ranges under the root CONTRACT.md. At conceptual level, numeric capacity, rates, durations, batch and concurrency limits are finite positive values in documented units, bounded by approved policy and available infrastructure; enums and identifiers are validated against supported profiles and scoped allowlists. Boolean feature switches are explicit. Lists of sources, destinations, attributes and rules are finite, scoped and uniquely identified. Policy, key and infrastructure values are opaque references or scoped ports, not secret contents.
+The replay horizon is measured from the immutable source occurrence instant against qualified current time. Refuse new or repeated submissions outside the approved horizon or beyond future skew, except read-only receipt reconciliation. Keep lawful scoped conflict evidence throughout the eligible horizon; if disposal or recovery prevents proving replay eligibility, close the affected source/time range to new admission until reconciled. Never recreate a disposed record to satisfy retry. Cursor expiry and authority revision changes invalidate the cursor, requiring a fresh query.
 
-Routine submission defaults to local hand-off, not durable confirmation. Remote service diagnostic submission is off by default; the HTTP API and GUI are independently enabled by the host, with public component availability independent of default page registration. External destinations, queue transport and external execution are not required for the minimum mode and must be explicitly approved. No unapproved sink, unsafe policy, default tenant, mock durable store or fabricated time is a fallback. Required operational limits, retention/disclosure/preservation settings and trusted resource bindings must be established before enabling affected work; absent approved defaults require supplied values. Choose deployment-specific numeric bounds and targets in the implementation/acceptance plan rather than asserting unsupported performance here.
+The scheduler registers bounded named handlers for retention and temporary archive cleanup every retention.intervalSeconds, diagnostic/relay recovery every operations.recoverySeconds, eligible delivery retries at the policy-calculated due time and protection eligibility checks every protection.rotationCheckSeconds. A host without Scheduler uses the documented bounded local processing and recovery service for minimum mode, not a general scheduler; external scheduled registrations require a conforming provider. Coalesce missed recurring sweeps into one bounded catch-up, never replay every missed tick. No overlap for the same scope/work identity; defer or report an already-running occurrence. Pass a monotonic deadline, checkpoint unfinished work and resume with the original identity. Disable registration or cancel future work without cancelling mandatory preservation/evidence; reconcile interrupted effects before retry. Protection migration starts only with an approved profile/revision. All manual and scheduled operations use the same authority and lifecycle rules.
 
-Settings may be overridden only within approved scope, authority, compatibility and safety limits. The [data model](#design-data-model) defines the effective Policy projection; [composition](#design-composition) defines provider binding; [operational requirements](#design-operational-requirements) defines measurable workload and recovery conditions.
+Operational settings are managed in Settings; locked values and provider references are read-only or lead to the responsible authorised host/Configuration surface. See §2 for measurable reference workload and §7 for acceptance; do not represent these targets as operational evidence.
+
 
 ## 6. Presentation, help and internationalisation (LOG-07)
 
@@ -936,7 +987,7 @@ Apply the [four acceptance gates](../../../CONTRIBUTING.md#four-acceptance-gates
 | Outcome / requirement reference | Acceptance condition |
 |---|---|
 | Functional design and model | All diagnostic, delivery, retention, archive, relay and scheduled lifecycle requirements implemented with owned schemas, migrations, bounded work and qualified outcomes; no placeholder behaviour. |
-| Public interfaces and errors | All 31 application operations, relay/task interfaces, 34 error codes, HTTP mappings, model definitions and permission references implemented and consistent; root CONTRACT.md independently sufficient. |
+| Public interfaces and errors | All 31 application operations, relay/task interfaces, 52 error codes, HTTP mappings, model definitions and permission references implemented and consistent; root CONTRACT.md independently sufficient. |
 | Security and configuration | Scoped IAM enforcement, applicable Audit evidence, privacy, cryptographic protection, settings, operational limits, real-provider requirements and storage register complete; no hidden host logic. |
 | Composition and lifecycle | Documented declarative contributions, public entry point, direct headless mode, compatible optional modes, readiness, recovery/shutdown and actual contract/package/extension declarations complete; no reverse Help dependency. |
 | Presentation and resources | All six optional public screen components and workspace, default and embedded modes, stable context keys, native help and complete initial message catalogue implemented; no duplicated viewer or host adapters. |

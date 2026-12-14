@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "clock",
   "name": "Clock",
-  "description": "Owns deterministic temporal semantics: canonical kinds, strict parsing, patterns, protocol interchange, time-zone and daylight-saving interpretation, calendar and elapsed arithmetic, formatting and reading a host-supplied clock provider; not UTC synchronisation, assurance or business time rules.",
+  "description": "Owns deterministic temporal semantics: canonical kinds, durations and half-open intervals, strict parsing, patterns, protocol interchange, time-zone and daylight-saving interpretation, calendar and elapsed arithmetic, periods, locale-aware formatting and reading a host-supplied clock provider; not UTC synchronisation, assurance, recurrence or business time rules.",
   "kind": "service",
   "subtype": "service",
   "classification": "foundation",
@@ -21,17 +21,17 @@
     {
       "id": "current-time",
       "type": "service",
-      "description": "Current instant or zoned date from a per-instance provider; provider-required instances refuse rather than substitute. Not assurance."
+      "description": "Current instant, date in a zone or sourced reading from a per-instance provider; provider-required instances refuse rather than substitute. Not assurance."
     },
     {
       "id": "temporal-validation",
       "type": "service",
-      "description": "Strict canonical and explicit-pattern parsing and validation, and IANA zone validation."
+      "description": "Strict canonical and explicit-pattern parsing and validation of values, durations and intervals, and IANA zone validation."
     },
     {
       "id": "temporal-formatting",
       "type": "service",
-      "description": "Locale-aware and explicit-pattern presentation and canonical serialisation."
+      "description": "Locale-aware formatting of values, ranges, relative times and durations with display calendars; explicit patterns, HTML datetime values and canonical serialisation."
     },
     {
       "id": "temporal-interchange",
@@ -41,12 +41,22 @@
     {
       "id": "time-zone-interpretation",
       "type": "service",
-      "description": "Zone conversion, local resolution with explicit daylight-saving policy and the supported zone list."
+      "description": "Zone conversion, local resolution with explicit daylight-saving policy, zone descriptions and transitions, runtime zone hint and the supported zone list."
     },
     {
       "id": "temporal-arithmetic",
       "type": "service",
-      "description": "Calendar and elapsed arithmetic, comparison, elapsed difference and midpoint."
+      "description": "Calendar and elapsed arithmetic, comparison, elapsed and calendar difference and midpoint."
+    },
+    {
+      "id": "durations-and-intervals",
+      "type": "service",
+      "description": "ISO 8601 calendar or elapsed durations and half-open intervals: validation, totals, containment, overlap, intersection and length."
+    },
+    {
+      "id": "calendar-periods",
+      "type": "service",
+      "description": "ISO calendar facts, day to year periods as intervals, zone-aware civil days and rounding."
     },
     {
       "id": "rule-provenance",
@@ -56,17 +66,27 @@
     {
       "id": "diagnostic-sample",
       "type": "query",
-      "description": "Server reading, source, unverified assurance label, effective presentation values and rule provenance for a host-authorised route."
+      "description": "Server reading, source, unverified assurance label, effective presentation preferences and rule provenance."
+    },
+    {
+      "id": "diagnostics-api",
+      "type": "http-api",
+      "description": "Opt-in GET /api/clock/diagnostics, protected by clock.diagnostics.read through host caller and access-decision ports; no-store."
+    },
+    {
+      "id": "settings-declaration",
+      "type": "configuration",
+      "description": "Declared clock.* display and diagnostics settings with types, defaults, scopes and validation for Configuration."
     },
     {
       "id": "error-definitions",
       "type": "errors",
-      "description": "Versioned Clock error catalogue, message references and normalisation helper."
+      "description": "Versioned Clock error catalogue, kebab-case message references and normalisation helper."
     },
     {
       "id": "diagnostics-presentation",
       "type": "presentation",
-      "description": "Optional embeddable diagnostic workspace; the host owns route and authorisation."
+      "description": "Optional embeddable diagnostics workspace for holders of clock.diagnostics.read; the host chooses placement."
     },
     {
       "id": "help-resources",
@@ -101,13 +121,42 @@
       "rationale": "Shared components for the optional diagnostic workspace.",
       "scope": "Diagnostic presentation enabled",
       "absenceMode": "Headless Clock unaffected; diagnostics unavailable."
+    },
+    {
+      "id": "authentication",
+      "interface": "authentication-assertion",
+      "optional": true,
+      "rationale": "Trusted caller for the diagnostics route through the ADR-0012 caller port.",
+      "scope": "Diagnostics route enabled",
+      "absenceMode": "Startup refuses an enabled route; the route is never registered without protection."
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": true,
+      "rationale": "Decision on clock.diagnostics.read through the ADR-0012 access port; Clock enforces it and fails closed.",
+      "scope": "Diagnostics route enabled",
+      "absenceMode": "Startup refuses an enabled route; runtime failure returns CLOCK_AUTHORISATION_UNAVAILABLE."
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": true,
+      "rationale": "Contribute Clock's declared settings so Configuration governs them with matching validation.",
+      "scope": "Governed settings",
+      "absenceMode": "Host-supplied values or Clock defaults apply."
     }
   ],
   "relationships": [
     {
       "target": "configuration",
       "type": "information-exchange",
-      "rationale": "The host passes Configuration-resolved presentation preferences to Clock; Clock never queries Configuration."
+      "rationale": "The host passes Configuration-resolved effective settings to Clock in the stated precedence; Clock never queries Configuration."
+    },
+    {
+      "target": "profile",
+      "type": "information-exchange",
+      "rationale": "The host passes the viewer's Profile locale and zone as presentation preferences; Clock never queries Profile."
     },
     {
       "target": "error-normalisation",

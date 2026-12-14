@@ -192,7 +192,7 @@ Where wider discovery is selected, Search may return eligible supplementary or o
 
 ##### Publisher
 
-Publisher is optional. Help provides a reusable help document type through the Publisher public registration contract. Publisher owns each article, revision, approval, address, access and withdrawal. Content Editor supplies the normal editor and history tools. Help links to them and does not add another editor.
+Publisher is optional. Help provides a reusable help document type through the Publisher public registration contract. Publisher owns each article, revision, approval, address, access and withdrawal. Content Editor supplies the normal editor and history tools. Help contributes the authorised document reference and a host-resolved navigation link to that independently composed workspace; it never invokes Editor functions, initialises Editor or depends on its availability for Help operation.
 
 Accept only approved articles with source, version and language facts that fit. Use explicit links to native topics where needed. Label this as extra guidance. It must not silently replace native instructions.
 
@@ -702,7 +702,7 @@ Accountable actions must not disclose article text, raw queries or hidden resour
 | Supplementary | Selected native profile plus Publisher's current publication and access contract; protected prerequisites for restricted articles | Native help remains available, supplementary status is unavailable |
 | Full-text discovery (including optional wider discovery) | Selected native profile plus approved Search query contract and independently available source contribution | Free-text discovery is unavailable; contextual lookup, exact retrieval and direct browsing remain available |
 
-These modes can be used together. They are not separate services. Logging, Clock, Reporting, Content Editor and Localisation are optional. If a selected feature needs a port, it must fail safely when that port is missing.
+These modes can be used together. They are not separate services. Logging, Clock, Reporting and Localisation are optional. Supplementary authoring links to an independently mounted Content Editor workspace where selected. If a selected feature needs a port, it must fail safely when that port is missing.
 
 <a id="design-composition-replaceable-parts"></a>
 
@@ -736,7 +736,7 @@ Publish a complete root CONTRACT.md at implementation. Provide one composition o
 | logging | Redacted operational diagnostics | Optional — Diagnostics | Lookup results remain unchanged; report diagnostic absence. |
 | clock | Qualified operational time where needed | Optional — Timed operational signals | No qualified time claim. |
 | reporting | Scoped aggregate quality reporting | Optional — Quality reporting | Coverage remains locally available. |
-| content-editor | Generic editing of supplementary publications | Optional — Supplementary authoring | No editing link; Help remains read-only. |
+| Content Editor (host navigation) | Link to independently mounted generic editing of supplementary publications | Optional — Supplementary authoring | No editing link; Help remains read-only. No Help service call or dependency on Editor. |
 | localisation | Optional source translation workflow | Optional — Translation coordination | Use approved bundled language variants. |
 | audit | Accountable evidence for applicable privileged Help operations | Optional — Privileged operations requiring evidence | Refuse affected operations when evidence is mandatory; public help remains available. |
 | authentication | Trusted session and assurance facts through host IAM ports | Optional — Protected help | Only approved low-risk public help. |

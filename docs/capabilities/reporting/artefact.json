@@ -84,6 +84,16 @@
       "id": "internationalisation-resources",
       "type": "data",
       "description": "Reporting message catalogue contribution."
+    },
+    {
+      "id": "report-saved-views",
+      "type": "service",
+      "description": "Scoped personal saved views and independent dashboard report references."
+    },
+    {
+      "id": "report-operational-summary",
+      "type": "query",
+      "description": "Qualified Reporting-owned operational metrics and derived export."
     }
   ],
   "requires": [
@@ -263,6 +273,13 @@
       "scope": "Enabled presentation",
       "interface": "effective-theme",
       "absenceMode": "Headless core remains."
+    },
+    {
+      "id": "caching",
+      "optional": true,
+      "rationale": "Shared eligible derived cache acceleration, not authoritative result storage.",
+      "scope": "Selected cache acceleration",
+      "absenceMode": "Bypass to eligible durable results or authorised recomputation."
     }
   ],
   "relationships": [
@@ -435,6 +452,11 @@
       "type": "interface-consumption",
       "interface": "effective-theme",
       "rationale": "Effective theme semantics."
+    },
+    {
+      "target": "caching",
+      "type": "interface-consumption",
+      "rationale": "Shared eligible derived cache acceleration, not authoritative result storage."
     }
   ],
   "governingDecisions": [
@@ -457,11 +479,7 @@
     },
     {
       "description": "Policy capability and independent review evidence",
-      "reason": "ADR-0018 approves Policy, but its catalogue descriptor and published contract are absent. REP-02 sensitive/external plans require applicable governed independent review and verified completion; owner confirmation and provider acceptance are required."
-    },
-    {
-      "description": "Feature-specific operational limits and policy settings",
-      "reason": "Responsible authorities must approve actual disclosure thresholds, review delegation, expiry, channel rules, retry/capacity and recovery limits before affected modes operate."
+      "reason": "ADR-0018 approves Policy, but its catalogue descriptor and published contract are absent. Sensitive/external plans require independently verified governed policy and completion before activation."
     }
   ]
 }

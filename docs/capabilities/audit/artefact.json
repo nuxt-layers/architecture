@@ -89,16 +89,49 @@
       "id": "audit-events",
       "type": "event",
       "description": "Qualified Audit-owned custody, control and verification status events."
+    },
+    {
+      "id": "audit-jobs",
+      "type": "service",
+      "description": "Durable bounded work, progress, cancellation and reconciliation."
+    },
+    {
+      "id": "audit-reports",
+      "type": "query",
+      "description": "Qualified scoped native measures and public reporting projection."
+    },
+    {
+      "id": "audit-configuration",
+      "type": "configuration",
+      "description": "Versioned Audit setting declarations and effective policy view."
+    },
+    {
+      "id": "audit-diagnostics",
+      "type": "event",
+      "description": "Source-owned minimised diagnostic and operational signal contribution."
+    },
+    {
+      "id": "audit-schema",
+      "type": "data",
+      "description": "Versioned canonical Audit Evidence Schema and public model definitions."
+    },
+    {
+      "id": "audit-control-history",
+      "type": "query",
+      "description": "Protected Audit-of-Audit history and qualified disclosure."
+    },
+    {
+      "id": "audit-worker",
+      "type": "port",
+      "description": "Bounded worker, outbox and reconciliation handlers."
+    },
+    {
+      "id": "audit-authority",
+      "type": "service",
+      "description": "Qualified exclusive external authority partition transfer."
     }
   ],
   "requires": [
-    {
-      "id": "clock",
-      "interface": "current-time",
-      "optional": false,
-      "scope": "Receipt, effective time and expiry",
-      "rationale": "Required trustworthy temporal values and qualified time where policy requires."
-    },
     {
       "id": "error-normalisation",
       "optional": false,
@@ -176,6 +209,56 @@
       "scope": "GUI enabled",
       "absenceMode": "Headless operation; workspace unavailable.",
       "rationale": "Reuse designated theme and presentation vocabulary."
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Receipt, effective time and expiry",
+      "rationale": "Canonical current time and separate trusted provider assurance."
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "scope": "Time validation",
+      "rationale": "Validate canonical temporal representations."
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "scope": "Retention and deadlines",
+      "rationale": "Use shared temporal arithmetic."
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-interchange",
+      "optional": false,
+      "scope": "Evidence interchange",
+      "rationale": "Canonical UTC protocol semantics."
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-formatting",
+      "optional": true,
+      "scope": "GUI enabled",
+      "absenceMode": "Headless canonical UTC values remain available.",
+      "rationale": "Locale-sensitive display without changing authoritative instants."
+    },
+    {
+      "id": "integrations",
+      "optional": true,
+      "scope": "External provider feature",
+      "absenceMode": "Native custody; external feature disabled unless a conforming independent public provider is selected.",
+      "rationale": "Provider connection and verified external mapping where selected."
+    },
+    {
+      "id": "storage",
+      "optional": true,
+      "scope": "Supporting attachment verification",
+      "absenceMode": "Only independently supplied reference evidence; unavailable bytes qualify verification.",
+      "rationale": "Storage owns file custody and its observations."
     }
   ],
   "relationships": [
@@ -576,30 +659,16 @@
   ],
   "unresolvedRelationships": [
     {
-      "description": "Capture guarantees and assurance profiles",
-      "reason": "AUD-01–11 directions retained; exact critical capture tiers, workload bounds, independent anchors and legal applicability require deployment-specific approval."
+      "description": "Shared provider readiness",
+      "reason": "Cryptographic and UUID Generator root contracts could not be retrieved; mandatory reusable protection and identifiers require conforming published contracts before implementation acceptance."
     },
     {
-      "description": "Per-producer reciprocal approval and dependency classification",
-      "reason": "Preserve existing conceptual information exchanges; counterpart-specific capture rules remain with their owners. Resolve runtime dependencies in each selected mode."
+      "description": "Cross-cutting independent authority",
+      "reason": "IAM and policy operations must provide independently completing authority evidence; selected operation paths requiring reciprocal Audit completion are prohibited and must be resolved by their owners."
     },
     {
-      "description": "Independent IAM and diagnostic authority",
-      "reason": "Decisions required to authorise Audit operations must not wait for those same operations. Existing cross-cutting dependency cycles require operation-level assessment before acceptance."
-    },
-    {
-      "target": "cryptographic",
-      "description": "Reusable cryptographic public contract",
-      "reason": "No current root contract was retrievable at review; required protection must not be duplicated or assumed."
-    },
-    {
-      "target": "uuid-generator",
-      "description": "Reusable UUID public contract",
-      "reason": "No current root contract was retrievable at review; reconcile before implementation acceptance."
-    },
-    {
-      "description": "External custody activation",
-      "reason": "Native exchange receipts do not activate authority. Owner-approved partition, activation, eligibility and disconnected recovery protocol required."
+      "description": "Counterpart-specific capture coverage",
+      "reason": "Producer instrumentation and deployment-specific risk/retention/assurance policy are governed integration inputs; confirm actual source contracts and coverage at implementation and integrated acceptance."
     }
   ],
   "presentation": "optional"

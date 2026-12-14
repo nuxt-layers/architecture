@@ -342,11 +342,6 @@
       "target": "publisher",
       "description": "Source-owner currentness, exact locale-candidate handoff and adoption receipt bindings",
       "reason": "Existing published Publisher contract does not establish all revision-bound locale operations; owner pull/export remains available with authorised source proof; integration requires compatible accepted owner contracts."
-    },
-    {
-      "target": "configuration",
-      "description": "Selected-mode dependency graph compatibility",
-      "reason": "Existing descriptor inventory contains reciprocal provider dependencies, including Configuration–Clock and Configuration–Observability–Localisation paths. Verify selected independent provider bindings; no cyclic composition or weakened mandatory authority is permitted."
     }
   ]
 }

@@ -29,6 +29,11 @@
       "id": "cryptographic-profiles",
       "type": "data",
       "description": "Approved profile identifiers, compatibility and validation."
+    },
+    {
+      "id": "content-digests",
+      "type": "service",
+      "description": "Profile-bound generation and verification of bounded content digests without key custody."
     }
   ],
   "requires": [],

@@ -85,8 +85,8 @@
     {
       "id": "iam-integration",
       "optional": false,
-      "scope": "Trusted caller and access decisions",
-      "rationale": "Canonical IAM port semantics; member public contract adapters only during isolated development"
+      "scope": "Trusted caller, ownership context and access decisions",
+      "rationale": "Canonical IAM ports resolve installation/security domain, principal, tenant or explicit installation-service scope, resource ownership, delegation and current authority; no Mailer identity state"
     },
     {
       "id": "configuration",
@@ -267,6 +267,8 @@
   "governingDecisions": [
     "ADR-0001",
     "ADR-0002",
+    "ADR-0003",
+    "ADR-0005",
     "ADR-0006",
     "ADR-0008",
     "ADR-0009",
@@ -274,6 +276,7 @@
     "ADR-0012",
     "ADR-0014",
     "ADR-0016",
+    "ADR-0017",
     "ADR-0018",
     "ADR-0019",
     "ADR-0022"

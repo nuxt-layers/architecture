@@ -13,102 +13,570 @@
     {
       "id": "basket-lifecycle",
       "type": "service",
-      "description": "basket lifecycle within the stated ownership boundary."
+      "description": "Create, restore, abandon, close and query scoped persistent intent."
     },
     {
       "id": "basket-line",
       "type": "service",
-      "description": "basket line within the stated ownership boundary."
+      "description": "Validated line edits, selections, preferences and source freshness."
     },
     {
       "id": "guest-claim",
       "type": "service",
-      "description": "guest claim within the stated ownership boundary."
+      "description": "Verified guest proof and explicit account claim."
     },
     {
       "id": "basket-merge",
-      "type": "service",
-      "description": "basket merge within the stated ownership boundary."
+      "type": "command",
+      "description": "Preview and confirm scoped conflict-resolved merge."
     },
     {
       "id": "checkout-preparation",
       "type": "service",
-      "description": "checkout preparation within the stated ownership boundary."
+      "description": "Pinned selected intent and independent checkout correlation."
+    },
+    {
+      "id": "basket-conversion",
+      "type": "service",
+      "description": "Qualified conversion receipt, release and reconciliation."
+    },
+    {
+      "id": "basket-disposition",
+      "type": "service",
+      "description": "Export, erasure, restriction and lifecycle receipts."
+    },
+    {
+      "id": "basket-report-source",
+      "type": "query",
+      "description": "Authorised bounded aggregate source and operational queries."
+    },
+    {
+      "id": "basket-events",
+      "type": "event",
+      "description": "Versioned committed facts and outbox relay."
+    },
+    {
+      "id": "basket-jobs",
+      "type": "port",
+      "description": "Maintenance, reconciliation and work outcomes."
+    },
+    {
+      "id": "basket-settings",
+      "type": "configuration",
+      "description": "Effective settings declarations and qualified revisions."
+    },
+    {
+      "id": "basket-http",
+      "type": "http-api",
+      "description": "Equivalent authorised typed operation transport."
+    },
+    {
+      "id": "basket-errors",
+      "type": "errors",
+      "description": "Source-owned safe error definitions."
+    },
+    {
+      "id": "basket-presentation",
+      "type": "presentation",
+      "description": "Optional themed customer and operational screens."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Versioned native help contribution."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Namespaced interface message contribution."
     }
   ],
   "requires": [
     {
-      "id": "order",
-      "optional": true,
-      "rationale": "Accepted seller commitment status for conversion; intent is independently persistent.",
-      "scope": "Order conversion",
-      "absenceMode": "Keep non-binding intent; do not assert purchase."
+      "id": "authentication",
+      "interface": "authentication-assertion",
+      "optional": false,
+      "rationale": "Trusted account and workload assurance",
+      "scope": "Trusted account and workload assurance"
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": false,
+      "rationale": "Resource and action authority",
+      "scope": "Resource and action authority"
+    },
+    {
+      "id": "identity",
+      "interface": "standing-query",
+      "optional": false,
+      "rationale": "Current account and personal ownership scope",
+      "scope": "Current account and personal ownership scope"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "rationale": "Qualified activity and expiry",
+      "scope": "Qualified activity and expiry"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "rationale": "Elapsed retention and work deadlines",
+      "scope": "Elapsed retention and work deadlines"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "rationale": "Source and receipt time validation",
+      "scope": "Source and receipt time validation"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "rationale": "Owned stable identities",
+      "scope": "Owned stable identities"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "rationale": "Proof verifier and canonical command digest",
+      "scope": "Proof verifier and canonical command digest"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "cryptographic-profiles",
+      "optional": false,
+      "rationale": "Approved proof/digest profiles",
+      "scope": "Approved proof/digest profiles"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "rationale": "Safe source error projection",
+      "scope": "Safe source error projection"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "rationale": "Mandatory independent custody for sensitive operations",
+      "scope": "Mandatory independent custody for sensitive operations"
+    },
+    {
+      "id": "product",
+      "interface": "product-query",
+      "optional": false,
+      "rationale": "Validated item additions and preparation",
+      "scope": "Validated item additions and preparation"
+    },
+    {
+      "id": "product",
+      "interface": "variant-configuration",
+      "optional": false,
+      "rationale": "Valid variants, units and selected options",
+      "scope": "Valid variants, units and selected options"
     },
     {
       "id": "marketplace",
+      "interface": "listing-decision",
       "optional": true,
-      "rationale": "Seller/listing authority for marketplace mode.",
+      "rationale": "Marketplace mode",
       "scope": "Marketplace mode",
-      "absenceMode": "Single-seller basket remains usable."
+      "absenceMode": "Single-seller only"
+    },
+    {
+      "id": "marketplace",
+      "interface": "seller-participation",
+      "optional": true,
+      "rationale": "Marketplace mode",
+      "scope": "Marketplace mode",
+      "absenceMode": "Single-seller only"
+    },
+    {
+      "id": "pricing",
+      "interface": "quote",
+      "optional": true,
+      "rationale": "Price display and applicable preparation",
+      "scope": "Price display and applicable preparation",
+      "absenceMode": "Retain intent without amount; block preparation requiring quote"
+    },
+    {
+      "id": "inventory",
+      "interface": "stock-position",
+      "optional": true,
+      "rationale": "Stock-qualified goods preparation",
+      "scope": "Stock-qualified goods preparation",
+      "absenceMode": "Retain intent; block preparation requiring stock"
+    },
+    {
+      "id": "booking",
+      "interface": "availability",
+      "optional": true,
+      "rationale": "Capacity-qualified service preparation",
+      "scope": "Capacity-qualified service preparation",
+      "absenceMode": "Retain intent; block preparation requiring capacity"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": true,
+      "rationale": "Centrally governed settings",
+      "scope": "Centrally governed settings",
+      "absenceMode": "Use only valid host-approved settings; refuse governed operations absent policy"
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": true,
+      "rationale": "Applicable rights and retention authority",
+      "scope": "Applicable rights and retention authority",
+      "absenceMode": "Refuse affected operations absent required decision"
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": true,
+      "rationale": "Applicable disclosure restrictions",
+      "scope": "Applicable disclosure restrictions",
+      "absenceMode": "Refuse affected disclosure absent required decision"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "rationale": "Applicable commercial and legal restrictions",
+      "scope": "Applicable commercial and legal restrictions",
+      "absenceMode": "Refuse affected actions absent required decision"
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "rationale": "Unattended maintenance",
+      "scope": "Unattended maintenance",
+      "absenceMode": "Expiry enforced at access; operator invokes maintenance"
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "rationale": "Distributed delivery",
+      "scope": "Distributed delivery",
+      "absenceMode": "Retain durable outbox; no claim of delivery"
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "rationale": "Selected diagnostics",
+      "scope": "Selected diagnostics",
+      "absenceMode": "Bounded local counters and recovery signal"
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "rationale": "Selected telemetry",
+      "scope": "Selected telemetry",
+      "absenceMode": "Redacted local health remains"
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "rationale": "Selected external mapped exchange",
+      "scope": "Selected external mapped exchange",
+      "absenceMode": "Native intent remains; no external exchange"
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "rationale": "Native presentation",
+      "scope": "Native presentation",
+      "absenceMode": "Headless operation only"
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "rationale": "Native presentation",
+      "scope": "Native presentation",
+      "absenceMode": "Headless operation only"
+    },
+    {
+      "id": "caching",
+      "interface": "cache-read",
+      "optional": true,
+      "rationale": "Approved public projection cache",
+      "scope": "Approved public projection cache",
+      "absenceMode": "Use qualified direct source"
+    },
+    {
+      "id": "caching",
+      "interface": "cache-write",
+      "optional": true,
+      "rationale": "Approved public projection cache",
+      "scope": "Approved public projection cache",
+      "absenceMode": "Use qualified direct source"
+    },
+    {
+      "id": "checkout",
+      "interface": "attempt-reconciliation",
+      "optional": true,
+      "rationale": "Automated qualified attempt status lookup, without reciprocal runtime calls",
+      "scope": "Automated checkout reconciliation",
+      "absenceMode": "Retain unresolved work and accept independently obtained qualified source receipts; no blind retry."
     }
   ],
   "relationships": [
     {
+      "target": "authentication",
+      "type": "interface-consumption",
+      "interface": "authentication-assertion",
+      "rationale": "Trusted account and workload assurance"
+    },
+    {
+      "target": "authorisation",
+      "type": "interface-consumption",
+      "interface": "access-decision",
+      "rationale": "Resource and action authority"
+    },
+    {
+      "target": "identity",
+      "type": "interface-consumption",
+      "interface": "standing-query",
+      "rationale": "Current account and personal ownership scope"
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "current-time",
+      "rationale": "Qualified activity and expiry"
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "temporal-arithmetic",
+      "rationale": "Elapsed retention and work deadlines"
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "temporal-validation",
+      "rationale": "Source and receipt time validation"
+    },
+    {
+      "target": "uuid-generator",
+      "type": "interface-consumption",
+      "interface": "generate-uuid",
+      "rationale": "Owned stable identities"
+    },
+    {
+      "target": "cryptographic",
+      "type": "interface-consumption",
+      "interface": "content-digests",
+      "rationale": "Proof verifier and canonical command digest"
+    },
+    {
+      "target": "cryptographic",
+      "type": "interface-consumption",
+      "interface": "cryptographic-profiles",
+      "rationale": "Approved proof/digest profiles"
+    },
+    {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "interface": "normalise-error",
+      "rationale": "Safe source error projection"
+    },
+    {
+      "target": "audit",
+      "type": "interface-consumption",
+      "interface": "evidence-intake",
+      "rationale": "Mandatory independent custody for sensitive operations"
+    },
+    {
       "target": "product",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "type": "interface-consumption",
+      "interface": "product-query",
+      "rationale": "Validated item additions and preparation"
+    },
+    {
+      "target": "product",
+      "type": "interface-consumption",
+      "interface": "variant-configuration",
+      "rationale": "Valid variants, units and selected options"
     },
     {
       "target": "marketplace",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "type": "interface-consumption",
+      "interface": "listing-decision",
+      "rationale": "Marketplace mode"
+    },
+    {
+      "target": "marketplace",
+      "type": "interface-consumption",
+      "interface": "seller-participation",
+      "rationale": "Marketplace mode"
     },
     {
       "target": "pricing",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "type": "interface-consumption",
+      "interface": "quote",
+      "rationale": "Price display and applicable preparation"
     },
     {
       "target": "inventory",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "type": "interface-consumption",
+      "interface": "stock-position",
+      "rationale": "Stock-qualified goods preparation"
     },
     {
       "target": "booking",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "type": "interface-consumption",
+      "interface": "availability",
+      "rationale": "Capacity-qualified service preparation"
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "effective-settings",
+      "rationale": "Centrally governed settings"
+    },
+    {
+      "target": "privacy",
+      "type": "interface-consumption",
+      "interface": "retention-coordination",
+      "rationale": "Applicable rights and retention authority"
+    },
+    {
+      "target": "privacy",
+      "type": "interface-consumption",
+      "interface": "disclosure-constraint",
+      "rationale": "Applicable disclosure restrictions"
+    },
+    {
+      "target": "legal-compliance",
+      "type": "interface-consumption",
+      "interface": "qualified-constraint",
+      "rationale": "Applicable commercial and legal restrictions"
+    },
+    {
+      "target": "scheduler",
+      "type": "interface-consumption",
+      "interface": "schedule-registration",
+      "rationale": "Unattended maintenance"
+    },
+    {
+      "target": "message-queue",
+      "type": "interface-consumption",
+      "interface": "message-handoff",
+      "rationale": "Distributed delivery"
+    },
+    {
+      "target": "logging",
+      "type": "interface-consumption",
+      "interface": "diagnostic-intake",
+      "rationale": "Selected diagnostics"
+    },
+    {
+      "target": "observability",
+      "type": "interface-consumption",
+      "interface": "signal-intake",
+      "rationale": "Selected telemetry"
+    },
+    {
+      "target": "integrations",
+      "type": "interface-consumption",
+      "interface": "provider-operation",
+      "rationale": "Selected external mapped exchange"
+    },
+    {
+      "target": "theme-manager",
+      "type": "interface-consumption",
+      "interface": "effective-theme",
+      "rationale": "Native presentation"
+    },
+    {
+      "target": "ui",
+      "type": "interface-consumption",
+      "interface": "component-library",
+      "rationale": "Native presentation"
+    },
+    {
+      "target": "caching",
+      "type": "interface-consumption",
+      "interface": "cache-read",
+      "rationale": "Approved public projection cache"
+    },
+    {
+      "target": "caching",
+      "type": "interface-consumption",
+      "interface": "cache-write",
+      "rationale": "Approved public projection cache"
     },
     {
       "target": "checkout",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Independent source-qualified receipt or resource exchange through public interfaces."
     },
     {
       "target": "order",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Independent source-qualified receipt or resource exchange through public interfaces."
     },
     {
-      "target": "identity",
+      "target": "reporting",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Independent source-qualified receipt or resource exchange through public interfaces."
     },
     {
-      "target": "privacy",
+      "target": "help",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Independent source-qualified receipt or resource exchange through public interfaces."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Independent source-qualified receipt or resource exchange through public interfaces."
+    },
+    {
+      "target": "message-queue",
+      "type": "event-publication",
+      "rationale": "Selected durable outbox transport."
+    },
+    {
+      "target": "checkout",
+      "type": "interface-consumption",
+      "interface": "attempt-reconciliation",
+      "rationale": "Automated qualified attempt status lookup, without reciprocal runtime calls"
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0006",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
-    }
+  "unresolvedRelationships": [],
+  "presentation": "optional",
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
   ]
 }

@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "export",
   "name": "Export",
-  "description": "Renders validated rich-text trees into supported formats without owning durable export jobs, artefacts or delivery.",
+  "description": "Generates and verifies portable documents, workbooks, slide presentations, data files, visual files and packages from authorised semantic inputs without owning source information or export jobs.",
   "kind": "library",
   "subtype": "stateless",
   "classification": "technical",
@@ -34,6 +34,16 @@
       "id": "export-errors",
       "type": "errors",
       "description": "Versioned source-owned Error Normalisation catalogue."
+    },
+    {
+      "id": "discover-files",
+      "type": "query",
+      "description": "Discover supported input-kind, format and profile combinations, options, projections, limits and selected backend availability."
+    },
+    {
+      "id": "generate-file",
+      "type": "service",
+      "description": "Generate verified portable file bytes or a bounded stream with terminal result from a versioned authorised semantic input."
     }
   ],
   "requires": [
@@ -41,14 +51,14 @@
       "id": "rich-text",
       "optional": false,
       "rationale": "Requires canonical versioned safe trees and external-tree validation; refuse incompatible input.",
-      "scope": "Rendering",
+      "scope": "Rich Text-bearing modes",
       "interface": "safe-content-tree"
     },
     {
       "id": "rich-text",
       "optional": false,
       "rationale": "Validate every externally supplied tree through the canonical owner contract.",
-      "scope": "Input validation",
+      "scope": "Rich Text input validation",
       "interface": "validate-content-tree"
     },
     {
@@ -56,6 +66,13 @@
       "optional": false,
       "rationale": "Use the canonical schema-1 public catalogue type and semantics for source-owned error definitions; no runtime projection service or initialisation is required.",
       "scope": "Error catalogue contract (design/type only)"
+    },
+    {
+      "id": "rich-text",
+      "optional": false,
+      "interface": "validate-rich-text",
+      "scope": "Markdown output validation",
+      "rationale": "Use canonical source validation for generated Markdown; refuse unsupported validation."
     }
   ],
   "relationships": [

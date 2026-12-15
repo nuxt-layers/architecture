@@ -13,17 +13,17 @@
     {
       "id": "plan-definition",
       "type": "service",
-      "description": "Draft, publish and retire scoped immutable plan/benefit versions and authorised catalogue queries."
+      "description": "Scoped subscription plan family, tier, term variant, transition and supplement definitions, drafts, immutable publication and retirement."
     },
     {
       "id": "subscription-agreement",
       "type": "service",
-      "description": "Propose and accept versioned recurring agreements with qualified party, authority and terms evidence."
+      "description": "Propose and accept primary or supplementary recurring agreements with exact family/plan revisions, dependency conditions, party, authority and terms evidence."
     },
     {
       "id": "subscription-lifecycle",
       "type": "service",
-      "description": "Activate, renew, amend, pause, resume, cancel, terminate and correct agreements and expose qualified committed results."
+      "description": "Activate, renew, amend tiers/variants and supplements, pause, resume, cancel, terminate and correct agreements; enforce exclusive primary slots and publish qualified results."
     },
     {
       "id": "entitlement-decision",
@@ -38,12 +38,12 @@
     {
       "id": "subscription-queries",
       "type": "query",
-      "description": "Authorised scoped catalogue, agreement, history and operation queries."
+      "description": "Authorised family catalogue, plan comparison, variant and supplement availability, change options, agreement/history and operation queries."
     },
     {
       "id": "subscription-preview",
       "type": "query",
-      "description": "Qualified renewal forecasts and side-effect-free change previews."
+      "description": "Qualified renewal forecasts and side-effect-free tier, variant, benefit and linked supplement change previews."
     },
     {
       "id": "subscription-http",
@@ -98,7 +98,7 @@
     {
       "id": "subscription-presentation",
       "type": "presentation",
-      "description": "Optional complete subscriber, commercial and operations workspace."
+      "description": "Optional independently embeddable family selector, plan card/comparison, term variant selector, current subscription, change/supplement selectors, change summary, family editor and complete subscriber, commercial and operations workspaces."
     },
     {
       "id": "help-resources",

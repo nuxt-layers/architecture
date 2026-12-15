@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "comments-engine",
   "name": "Comments Engine",
-  "description": "Owns comments, replies, thread structure, comment-specific visibility, enforcement and revision history attached to owner resources.",
+  "description": "Owns scoped discussions, comments, replies, revision and visibility lifecycle, local enforcement and private qualitative appreciation attached to registered owner resources.",
   "kind": "capability",
   "subtype": "service",
   "classification": "platform",
@@ -34,9 +34,332 @@
       "id": "comment-history",
       "type": "service",
       "description": "comment history within the stated ownership boundary."
+    },
+    {
+      "id": "comment-appreciation",
+      "type": "service",
+      "description": "Private positive acknowledgement, withdrawal and qualitative recipient signal."
+    },
+    {
+      "id": "comment-http",
+      "type": "service",
+      "description": "Scoped HTTP mapping of canonical operations."
+    },
+    {
+      "id": "comment-errors",
+      "type": "service",
+      "description": "Source-owned error definitions and safe outcomes."
+    },
+    {
+      "id": "comment-events",
+      "type": "service",
+      "description": "Versioned source lifecycle events and delivery receipts."
+    },
+    {
+      "id": "comment-report-source",
+      "type": "service",
+      "description": "Authorised source measures and coverage."
+    },
+    {
+      "id": "comment-discovery",
+      "type": "service",
+      "description": "Authorised published-content projection and invalidation."
+    },
+    {
+      "id": "comment-rights",
+      "type": "service",
+      "description": "Qualified portability, preservation and disposal."
+    },
+    {
+      "id": "comment-operations",
+      "type": "service",
+      "description": "Durable work, status and recovery."
+    },
+    {
+      "id": "comment-presentation",
+      "type": "presentation",
+      "description": "Optional thread embedding and administrative screens."
+    },
+    {
+      "id": "help-resources",
+      "type": "resource",
+      "description": "Native source-owned help."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "resource",
+      "description": "Native interface messages."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "scope": "Trusted caller and standing"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "scope": "Resource-scoped access decisions"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Authoritative instants"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "scope": "Elapsed deadlines"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "Owned record and event identifiers"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "Source errors"
+    },
+    {
+      "id": "publisher",
+      "interface": "publication-query",
+      "optional": true,
+      "scope": "Selected Publisher target class",
+      "absenceMode": "No Publisher targets; other registered owner bindings remain available"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": true,
+      "scope": "Governed settings",
+      "absenceMode": "Native explicit validated settings; governed mode disabled"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": true,
+      "scope": "Governed settings",
+      "absenceMode": "No governed setting registration"
+    },
+    {
+      "id": "content-security",
+      "interface": "assessment-request",
+      "optional": true,
+      "scope": "Applicable mandatory screening",
+      "absenceMode": "Only policies that permit native validation; required screening remains pending or denied"
+    },
+    {
+      "id": "rich-text",
+      "interface": "validate-rich-text",
+      "optional": true,
+      "scope": "Inline text mode",
+      "absenceMode": "Plain text only"
+    },
+    {
+      "id": "rich-text",
+      "interface": "safe-content-tree",
+      "optional": true,
+      "scope": "Inline text mode",
+      "absenceMode": "Plain text only"
+    },
+    {
+      "id": "moderation",
+      "interface": "case-intake",
+      "optional": true,
+      "scope": "Selected case mode",
+      "absenceMode": "Native local review; no required case mode"
+    },
+    {
+      "id": "moderation",
+      "interface": "moderation-decision",
+      "optional": true,
+      "scope": "Selected case mode",
+      "absenceMode": "Native enforcement only; no case decision claim"
+    },
+    {
+      "id": "moderation",
+      "interface": "appeal",
+      "optional": true,
+      "scope": "Selected case mode",
+      "absenceMode": "No external appeal mode; mandatory appeal policy blocks activation"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "scope": "Applicable legal qualification",
+      "absenceMode": "Refuse operations requiring missing qualified constraints"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": true,
+      "scope": "Applicable preservation",
+      "absenceMode": "Suppress and reconcile uncertain disposition"
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": true,
+      "scope": "Applicable privacy qualification",
+      "absenceMode": "Refuse affected disclosure"
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": true,
+      "scope": "Applicable rights and disposition",
+      "absenceMode": "Refuse uncertain disposal"
+    },
+    {
+      "id": "verification",
+      "interface": "qualified-finding",
+      "optional": true,
+      "scope": "Qualified assurance required",
+      "absenceMode": "Deny actions requiring absent evidence"
+    },
+    {
+      "id": "profile",
+      "interface": "disclosure-view",
+      "optional": true,
+      "scope": "Author attribution",
+      "absenceMode": "Neutral permitted label"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": true,
+      "scope": "Mandatory independent evidence mode",
+      "absenceMode": "Refuse gated disclosure/effects; persist local protective evidence and reconcile"
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "scope": "Selected diagnostic sink",
+      "absenceMode": "Redacted degraded status"
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "Selected telemetry sink",
+      "absenceMode": "Redacted local health"
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "scope": "Distributed event delivery",
+      "absenceMode": "Source queries remain available; selected delivery pending"
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "scope": "External scheduling",
+      "absenceMode": "Owned bounded worker"
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": true,
+      "scope": "External scheduling",
+      "absenceMode": "Owned bounded worker"
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "Policy-required procedure",
+      "absenceMode": "Deny affected procedure-dependent action"
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "scope": "Selected notices",
+      "absenceMode": "No notices; local outcome unchanged"
+    },
+    {
+      "id": "search",
+      "interface": "source-registration",
+      "optional": true,
+      "scope": "Selected discovery",
+      "absenceMode": "Native authorised queries only"
+    },
+    {
+      "id": "reporting",
+      "interface": "report-source",
+      "optional": true,
+      "scope": "Selected report assembly",
+      "absenceMode": "Native scoped measures only"
+    },
+    {
+      "id": "caching",
+      "interface": "cache-read",
+      "optional": true,
+      "scope": "Derived acceleration",
+      "absenceMode": "Bypass"
+    },
+    {
+      "id": "caching",
+      "interface": "cache-write",
+      "optional": true,
+      "scope": "Derived acceleration",
+      "absenceMode": "Bypass"
+    },
+    {
+      "id": "caching",
+      "interface": "cache-invalidation",
+      "optional": true,
+      "scope": "Derived acceleration",
+      "absenceMode": "Bypass"
+    },
+    {
+      "id": "federation",
+      "interface": "publication-exchange",
+      "optional": true,
+      "scope": "Explicit public federation",
+      "absenceMode": "Local only"
+    },
+    {
+      "id": "federation",
+      "interface": "withdrawal",
+      "optional": true,
+      "scope": "Explicit public federation",
+      "absenceMode": "Local only; prior remote withdrawal unresolved"
+    },
+    {
+      "id": "federation",
+      "interface": "synchronisation",
+      "optional": true,
+      "scope": "Explicit public federation",
+      "absenceMode": "Local only; prior exchanges reconciled when available"
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Native presentation",
+      "absenceMode": "Headless only"
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Native presentation",
+      "absenceMode": "Headless only"
+    }
+  ],
   "relationships": [
     {
       "target": "publisher",
@@ -82,18 +405,110 @@
       "target": "audit",
       "type": "information-exchange",
       "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+    },
+    {
+      "target": "iam-integration",
+      "type": "information-exchange",
+      "rationale": "Host-bound public contract cooperation; see canonical design."
+    },
+    {
+      "target": "clock",
+      "type": "information-exchange",
+      "rationale": "Host-bound public contract cooperation; see canonical design."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "information-exchange",
+      "rationale": "Host-bound public contract cooperation; see canonical design."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "information-exchange",
+      "rationale": "Host-bound public contract cooperation; see canonical design."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Host-bound public contract cooperation; see canonical design."
+    },
+    {
+      "target": "rich-text",
+      "type": "information-exchange",
+      "rationale": "Host-bound public contract cooperation; see canonical design."
+    },
+    {
+      "target": "verification",
+      "type": "information-exchange",
+      "rationale": "Host-bound public contract cooperation; see canonical design."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Host-bound public contract cooperation; see canonical design."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Host-bound public contract cooperation; see canonical design."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Host-bound public contract cooperation; see canonical design."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Host-bound public contract cooperation; see canonical design."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Host-bound public contract cooperation; see canonical design."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Host-bound public contract cooperation; see canonical design."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Host-bound public contract cooperation; see canonical design."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Host-bound public contract cooperation; see canonical design."
+    },
+    {
+      "target": "caching",
+      "type": "information-exchange",
+      "rationale": "Host-bound public contract cooperation; see canonical design."
+    },
+    {
+      "target": "federation",
+      "type": "information-exchange",
+      "rationale": "Host-bound public contract cooperation; see canonical design."
+    },
+    {
+      "target": "theme-manager",
+      "type": "information-exchange",
+      "rationale": "Host-bound public contract cooperation; see canonical design."
+    },
+    {
+      "target": "ui",
+      "type": "information-exchange",
+      "rationale": "Host-bound public contract cooperation; see canonical design."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0019",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Detailed interface and dependency mapping",
-      "reason": "Conceptual discovery summary; exact selected-host bindings and reciprocal approval require reconciliation."
-    }
-  ]
+  "unresolvedRelationships": []
 }

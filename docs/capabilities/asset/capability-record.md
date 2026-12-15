@@ -117,66 +117,66 @@ On-demand due/eligibility views and explicit maintenance commands work without S
 
 The six existing service surfaces remain stable: asset-registry (identity/type/search), asset-relationships (claims, right, allocation and custody), asset-operations (observations, obligations and restrictions), asset-lifecycle (transition and correction), asset-evidence (evidence and valuations) and asset-integration (handover, exchange and authority). Additional intended interfaces are asset-change, asset-http, asset-errors, asset-settings, asset-presentation, asset-report-source, asset-discovery, asset-jobs, help-resources and internationalisation-resources. These are conceptual contracts, not asserted implementation exports.
 
-All server calls are asynchronous bounded operations over validated typed values; pure value validation may be synchronous. Caller context is trusted server input, never accepted in body as authority. Commands use `Command<T>` = input T, idempotency token, expected aggregate revision where applicable, correlation and required procedure references. Return `Receipt<T>` = operationId, outcome, committed revision and qualified value when known, or safe error and recovery/status reference; pending carries job/handover id. `Query<T>` uses scope, explicit permitted fields, filters, cursor, page size, stable sort and optional effective/recorded as-of. Result `Page<T>` contains rows, next cursor, as-of, coverage and source revision, never unscoped totals. `Ref` is qualified reference, `Id` local UUID, `Interval` validated half-open interval. Mutations return the authorised affected view, not entire internal aggregate. Field validation follows §2; all state changes enforce §4 including procedure outcomes. API prefix `/api/asset/v1`; table paths are relative to that prefix. A permission prefix `asset.` applies to every table permission. Within each row, colon parameters are path identifiers. Required subpermissions on sensitive fields/actions apply in addition.
+All server calls are asynchronous bounded operations over validated typed values; pure value validation may be synchronous. Caller context is trusted server input, never accepted in body as authority. Commands use `Command<T>` = input T, idempotency token, expected aggregate revision where applicable, correlation and required procedure references. Return `Receipt<T>` = operationId, outcome, committed revision and qualified value when known, or safe error and recovery/status reference; pending carries job/handover id. `Query<T>` uses scope, explicit permitted fields, filters, cursor, page size, stable sort and optional effective/recorded as-of. Result `Page<T>` contains rows, next cursor, as-of, coverage and source revision, never unscoped totals. `Ref` is qualified reference, `Id` local UUID, `Interval` validated half-open interval. Mutations return the authorised affected view, not entire internal aggregate. Field validation follows §2; all state changes enforce §4 including procedure outcomes. API prefix `/api/asset/v1`; table paths are relative to that prefix. Permission names use Authorisation's `<resource>:<action>` syntax, as declared in §4. All names in the operation table are exact canonical permission identifiers. Within each row, colon parameters are path identifiers. Required subpermissions on sensitive fields/actions apply in addition.
 
 | Typed operation | HTTP method and path | Permission | Input → Output |
 |---|---|---|---|
-| listAssets | GET /assets | read | Query of label/exact identifier, type, stage, condition, entitlement, manager, custodian, assignee, placement, due range, availability, external status → Page<AssetSummary> |
-| getAsset | GET /assets/:id | read | Id, fields/as-of → AssetView |
-| listHistory | GET /assets/:id/history | history.read | Query by effective/recorded time, fact kind → Page<qualified facts> |
-| listTypes | GET /types | read | Query by family/revision → Page<Type> |
-| saveType | POST /types | settings.manage | Command<Type definition> → Receipt<Type revision> |
-| registerAsset | POST /assets | register | Command<type, label, name, attributes, identifiers, evidence refs> → Receipt<Asset> |
-| updateAsset | PATCH /assets/:id | manage | Command<editable descriptive fields/type migration> → Receipt<Asset> |
-| resolveDuplicate | POST /assets/:id/duplicates | correct | Command<canonical id, conflicts, evidence, reason> → Receipt<lineage> |
-| verifyAsset | POST /assets/:id/verify | verify | Command<verification, qualified evidence> → Receipt<Asset> |
-| listRelationships | GET /assets/:id/relationships | read | Query kind, party, interval → Page<Relationship> |
-| recordRelationship | POST /assets/:id/relationships | relationship.manage | Command<Relationship> → Receipt<Relationship> |
-| endRelationship | POST /relationships/:id/end | relationship.manage | Command<effective end, evidence, reason> → Receipt<Relationship> |
-| linkComponent | POST /assets/:id/components | relationship.manage | Command<child, interval, role, optional replaced child, evidence> → Receipt<Membership> |
-| listRights | GET /assets/:id/rights | rights.read | Query interval/status → Page<Right> |
-| recordRight | POST /assets/:id/rights | rights.manage | Command<Right, evidence, prior right if renewal/revocation> → Receipt<Right> |
-| checkAvailability | GET /assets/:id/availability | read | Interval, purpose, quantity, proposed target, required suitability → qualified Availability |
-| listAllocations | GET /assets/:id/allocations | read | Query interval/state → Page<Allocation> |
-| holdAllocation | POST /assets/:id/allocations | allocate | Command<rightRef, target, interval, quantity, Booking correlation if applicable> → Receipt<held Allocation> |
-| confirmAllocation | POST /allocations/:id/confirm | allocate | Command<confirmation, evidence, optional reservation ref> → Receipt<accepted Allocation> |
-| releaseAllocation | POST /allocations/:id/release | allocate | Command<release/cancel/return, evidence, effective time> → Receipt<Allocation> |
-| assignAsset | POST /assets/:id/assign | allocate | Command<allocation inputs> → Receipt<accepted Allocation> or refused |
-| listHandovers | GET /handovers | transfer.read | Query type/state/asset → Page<Handover> |
-| startHandover | POST /handovers | transfer.manage | Command<kind, assets/source/destination, interval, deadline, evidence> → Receipt<Handover> |
-| progressHandover | POST /handovers/:id/actions | transfer.manage | Command<reserve/release/accept/complete/cancel/compensate, owner confirmation, evidence> → Receipt<Handover> |
-| listObservations | GET /assets/:id/observations | read | Query kind/time/status → Page<Observation> |
-| recordObservation | POST /assets/:id/observations | observe | Command<Observation> → Receipt<Observation, current condition> |
-| listObligations | GET /obligations | read | Query asset/kind/due/responsible/state → Page<ObligationView> |
-| saveObligation | POST /assets/:id/obligations | maintain | Command<Obligation> → Receipt<Obligation> |
-| resolveObligation | POST /obligations/:id/actions | maintain | Command<complete/cancel, result/evidence, reason> → Receipt<Obligation> |
-| listRestrictions | GET /assets/:id/restrictions | read | Query type/interval/state → Page<Restriction> |
-| imposeRestriction | POST /assets/:id/restrictions | restrict | Command<Restriction> → Receipt<Restriction> |
-| releaseRestriction | POST /restrictions/:id/release | restriction.release | Command<qualified remediation, procedure evidence, reason> → Receipt<Restriction> |
-| transitionAsset | POST /assets/:id/transitions | lifecycle.manage | Command<register/activate/suspend/reinstate/retire/archive/restore, effective time, evidence, reason> → Receipt<Asset> |
-| correctFact | POST /assets/:id/corrections | correct | Command<fact id, replacement, reason, effective time, evidence> → Receipt<qualified correction> |
-| listEvidence | GET /assets/:id/evidence | evidence.read | Query kind/source/status → Page<Evidence> |
-| associateEvidence | POST /assets/:id/evidence | evidence.manage | Command<Evidence> → Receipt<Evidence> |
-| listValuations | GET /assets/:id/valuations | value.read | Query kind/as-of/currency → Page<Valuation> |
-| recordValuation | POST /assets/:id/valuations | value.manage | Command<Valuation> → Receipt<Valuation> |
-| previewImport | POST /imports | import | Command<format, mapped rows, scope> → Receipt<job and validation result> |
-| commitImport | POST /imports/:id/commit | import | Command<preview revision, selected rows> → Receipt<job> |
-| requestExport | POST /exports | export | Command<Query, JSON/CSV, projection> → Receipt<job> |
-| getJob | GET /jobs/:id | job.read | Id → JobView with per-row receipts |
-| downloadExport | GET /exports/:id/content | export | Id → authorised stream plus manifest |
-| cancelJob | POST /jobs/:id/cancel | job.manage | Command<reason> → Receipt<Job> |
-| getOperation | GET /operations/:id | job.read | Id → Receipt<authorised result> |
-| listAuthority | GET /authority | integration.manage | Query population/slice/state → Page<Authority> |
-| changeAuthority | POST /authority | integration.manage | Command<population, slice, provider/mode, cut-over proof> → Receipt<job> |
-| acceptSourceEvidence | POST /integrations/observations | integration.ingest | Command<authenticated source, event id/version, mapping, observation or confirmation> → Receipt<qualified fact or conflict> |
-| listConflicts | GET /conflicts | reconcile | Query source/asset/state → Page<conflict> |
-| resolveConflict | POST /conflicts/:id/actions | reconcile | Command<confirm/correct/compensate, source proof, reason> → Receipt<conflict outcome> |
-| getSettings | GET /settings | settings.read | Effective scope → validated policy and provenance |
-| changeSettings | POST /settings | settings.manage | Command<setting patch, policy revision, approval ref> → Receipt<effective or pending revision> |
-| getReport | GET /reports/:report | report.read | Query dimensions, date range, measures, scope → qualified report page |
-| requestDisposition | POST /dispositions | privacy.manage | Command<hold/restrict/release/erase, owner instruction, target ids> → Receipt<job and exact disposition result> |
-| runMaintenance | POST /maintenance | operate | Command<due scan/reconcile/retention, bounded scope> → Receipt<job> |
-| getHealth | GET /health | operate | Scope → readiness, qualified dependency/coverage/backlog counts |
+| listAssets | GET /assets | asset:read | Query of label/exact identifier, type, stage, condition, entitlement, manager, custodian, assignee, placement, due range, availability, external status → Page<AssetSummary> |
+| getAsset | GET /assets/:id | asset:read | Id, fields/as-of → AssetView |
+| listHistory | GET /assets/:id/history | asset.history:read | Query by effective/recorded time, fact kind → Page<qualified facts> |
+| listTypes | GET /types | asset:read | Query by family/revision → Page<Type> |
+| saveType | POST /types | asset.settings:manage | Command<Type definition> → Receipt<Type revision> |
+| registerAsset | POST /assets | asset:register | Command<type, label, name, attributes, identifiers, evidence refs> → Receipt<Asset> |
+| updateAsset | PATCH /assets/:id | asset:manage | Command<editable descriptive fields/type migration> → Receipt<Asset> |
+| resolveDuplicate | POST /assets/:id/duplicates | asset:correct | Command<canonical id, conflicts, evidence, reason> → Receipt<lineage> |
+| verifyAsset | POST /assets/:id/verify | asset:verify | Command<verification, qualified evidence> → Receipt<Asset> |
+| listRelationships | GET /assets/:id/relationships | asset:read | Query kind, party, interval → Page<Relationship> |
+| recordRelationship | POST /assets/:id/relationships | asset.relationship:manage | Command<Relationship> → Receipt<Relationship> |
+| endRelationship | POST /relationships/:id/end | asset.relationship:manage | Command<effective end, evidence, reason> → Receipt<Relationship> |
+| linkComponent | POST /assets/:id/components | asset.relationship:manage | Command<child, interval, role, optional replaced child, evidence> → Receipt<Membership> |
+| listRights | GET /assets/:id/rights | asset.rights:read | Query interval/status → Page<Right> |
+| recordRight | POST /assets/:id/rights | asset.rights:manage | Command<Right, evidence, prior right if renewal/revocation> → Receipt<Right> |
+| checkAvailability | GET /assets/:id/availability | asset:read | Interval, purpose, quantity, proposed target, required suitability → qualified Availability |
+| listAllocations | GET /assets/:id/allocations | asset:read | Query interval/state → Page<Allocation> |
+| holdAllocation | POST /assets/:id/allocations | asset:allocate | Command<rightRef, target, interval, quantity, Booking correlation if applicable> → Receipt<held Allocation> |
+| confirmAllocation | POST /allocations/:id/confirm | asset:allocate | Command<confirmation, evidence, optional reservation ref> → Receipt<accepted Allocation> |
+| releaseAllocation | POST /allocations/:id/release | asset:allocate | Command<release/cancel/return, evidence, effective time> → Receipt<Allocation> |
+| assignAsset | POST /assets/:id/assign | asset:allocate | Command<allocation inputs> → Receipt<accepted Allocation> or refused |
+| listHandovers | GET /handovers | asset.transfer:read | Query type/state/asset → Page<Handover> |
+| startHandover | POST /handovers | asset.transfer:manage | Command<kind, assets/source/destination, interval, deadline, evidence> → Receipt<Handover> |
+| progressHandover | POST /handovers/:id/actions | asset.transfer:manage | Command<reserve/release/accept/complete/cancel/compensate, owner confirmation, evidence> → Receipt<Handover> |
+| listObservations | GET /assets/:id/observations | asset:read | Query kind/time/status → Page<Observation> |
+| recordObservation | POST /assets/:id/observations | asset:observe | Command<Observation> → Receipt<Observation, current condition> |
+| listObligations | GET /obligations | asset:read | Query asset/kind/due/responsible/state → Page<ObligationView> |
+| saveObligation | POST /assets/:id/obligations | asset:maintain | Command<Obligation> → Receipt<Obligation> |
+| resolveObligation | POST /obligations/:id/actions | asset:maintain | Command<complete/cancel, result/evidence, reason> → Receipt<Obligation> |
+| listRestrictions | GET /assets/:id/restrictions | asset:read | Query type/interval/state → Page<Restriction> |
+| imposeRestriction | POST /assets/:id/restrictions | asset:restrict | Command<Restriction> → Receipt<Restriction> |
+| releaseRestriction | POST /restrictions/:id/release | asset.restriction:release | Command<qualified remediation, procedure evidence, reason> → Receipt<Restriction> |
+| transitionAsset | POST /assets/:id/transitions | asset.lifecycle:manage | Command<register/activate/suspend/reinstate/retire/archive/restore, effective time, evidence, reason> → Receipt<Asset> |
+| correctFact | POST /assets/:id/corrections | asset:correct | Command<fact id, replacement, reason, effective time, evidence> → Receipt<qualified correction> |
+| listEvidence | GET /assets/:id/evidence | asset.evidence:read | Query kind/source/status → Page<Evidence> |
+| associateEvidence | POST /assets/:id/evidence | asset.evidence:manage | Command<Evidence> → Receipt<Evidence> |
+| listValuations | GET /assets/:id/valuations | asset.value:read | Query kind/as-of/currency → Page<Valuation> |
+| recordValuation | POST /assets/:id/valuations | asset.value:manage | Command<Valuation> → Receipt<Valuation> |
+| previewImport | POST /imports | asset:import | Command<format, mapped rows, scope> → Receipt<job and validation result> |
+| commitImport | POST /imports/:id/commit | asset:import | Command<preview revision, selected rows> → Receipt<job> |
+| requestExport | POST /exports | asset:export | Command<Query, JSON/CSV, projection> → Receipt<job> |
+| getJob | GET /jobs/:id | asset.job:read | Id → JobView with per-row receipts |
+| downloadExport | GET /exports/:id/content | asset:export | Id → authorised stream plus manifest |
+| cancelJob | POST /jobs/:id/cancel | asset.job:manage | Command<reason> → Receipt<Job> |
+| getOperation | GET /operations/:id | asset.job:read | Id → Receipt<authorised result> |
+| listAuthority | GET /authority | asset.integration:manage | Query population/slice/state → Page<Authority> |
+| changeAuthority | POST /authority | asset.integration:manage | Command<population, slice, provider/mode, cut-over proof> → Receipt<job> |
+| acceptSourceEvidence | POST /integrations/observations | asset.integration:ingest | Command<authenticated source, event id/version, mapping, observation or confirmation> → Receipt<qualified fact or conflict> |
+| listConflicts | GET /conflicts | asset:reconcile | Query source/asset/state → Page<conflict> |
+| resolveConflict | POST /conflicts/:id/actions | asset:reconcile | Command<confirm/correct/compensate, source proof, reason> → Receipt<conflict outcome> |
+| getSettings | GET /settings | asset.settings:read | Effective scope → validated policy and provenance |
+| changeSettings | POST /settings | asset.settings:manage | Command<setting patch, policy revision, approval ref> → Receipt<effective or pending revision> |
+| getReport | GET /reports/:report | asset.report:read | Query dimensions, date range, measures, scope → qualified report page |
+| requestDisposition | POST /dispositions | asset.privacy:manage | Command<hold/restrict/release/erase, owner instruction, target ids> → Receipt<job and exact disposition result> |
+| runMaintenance | POST /maintenance | asset:operate | Command<due scan/reconcile/retention, bounded scope> → Receipt<job> |
+| getHealth | GET /health | asset:operate | Scope → readiness, qualified dependency/coverage/backlog counts |
 
 GET filters use typed query parameters, UTC instants and explicit locale only for presentation; arrays and enum values validated; no arbitrary expressions. Stable sort by label, type, stage, recorded time, next due or availability where applicable, then id; history sorts by effective or recorded instant then id, jobs and handovers by recorded time then id; cursor binds authorised scope, filters, revision/watermark and expiry (15 minutes). Encode cursors as protected opaque tokens or unguessable server-side references; do not disclose protected sort/filter values. Changing scope or query invalidates cursor; historical queries reconstruct only retained facts. No unbounded list. Return 200 for known reads/changes, 201 creation, 202 for durably accepted incomplete operations, 400 validation, 401 missing authentication, 403 denied, 404 absent or concealed, 409 state/revision/idempotency conflict, 429 limits, 503 dependency refusal, 500 unexpected failure; 504 only if timed-out with explicit outcome qualification. Use RFC 9457 safe projection with source code, message reference, correlation, outcome and conditional retry. State-changing browser requests enforce origin/CSRF and trusted server session; idempotency and revision also apply to direct API, worker and typed entry points. HTTP routes are registered only by authorised host composition through API Gateway; never bypass required procedures by direct invocation. Protected data and exports use no-store and no shared browser/CDN cache.
 
@@ -225,20 +225,22 @@ Every protected read/write/worker/exchange uses current trusted principal/servic
 
 | Permission | Purpose / action | Resource and scope | Authority / constraints |
 |---|---|---|---|
-| asset.read, asset.history.read | browse/current, retained historical facts | authorised asset/group, field scope | history separate, no hidden existence |
-| asset.register, asset.manage, asset.verify | register, describe/classify, verify | own authorised scope | verification needs qualified evidence |
-| asset.relationship.manage, asset.rights.read, asset.rights.manage | relationships and rights | asset and permitted party/right fields | title claims never grant access |
-| asset.allocate, asset.observe, asset.maintain | allocation/return, observations, obligations | permitted asset/interval | relevant examiner qualification |
-| asset.restrict, asset.restriction.release | impose/release hold | permitted asset | release requires current evidence; exceptional release high risk |
-| asset.transfer.read, asset.transfer.manage | scoped handover read/action | source/destination separately | bilateral confirmation, no unilateral recipient access |
-| asset.lifecycle.manage, asset.correct | lifecycle and corrections | asset/fact | irreversible actions require qualified evidence |
-| asset.evidence.read, asset.evidence.manage, asset.value.read, asset.value.manage | evidence and valuations | field-scoped asset and target refs | external owner separately authorises retrieval |
-| asset.import, asset.export, asset.job.read, asset.job.manage | exchange and job control | current permitted source and result scope | job owner or explicit scoped delegation; underlying permission also required |
-| asset.integration.manage, asset.integration.ingest, asset.reconcile | authority, inbound evidence, recovery | explicit provider/slice/population | scoped service credential; no arbitrary callback |
-| asset.settings.read, asset.settings.manage | rules and configuration | authorised effective scope | cannot relax platform floor |
-| asset.report.read | aggregate views | same field/resource scope as source | prevent inference, no unauthorised totals |
-| asset.privacy.manage | retention/hold/disposition | exact instruction and scope | authoritative privacy/legal instruction, high-risk gate |
-| asset.operate | health/maintenance | authorised installation or tenant scope | no general register access |
+| asset:read, asset.history:read | browse/current, retained historical facts | authorised asset/group, field scope | history separate, no hidden existence |
+| asset:register, asset:manage, asset:verify | register, describe/classify, verify | own authorised scope | verification needs qualified evidence |
+| asset.relationship:manage, asset.rights:read, asset.rights:manage | relationships and rights | asset and permitted party/right fields | title claims never grant access |
+| asset:allocate, asset:observe, asset:maintain | allocation/return, observations, obligations | permitted asset/interval | relevant examiner qualification |
+| asset:restrict, asset.restriction:release | impose/release hold | permitted asset | release requires current evidence; exceptional release high risk |
+| asset.transfer:read, asset.transfer:manage | scoped handover read/action | source/destination separately | bilateral confirmation, no unilateral recipient access |
+| asset.lifecycle:manage, asset:correct | lifecycle and corrections | asset/fact | irreversible actions require qualified evidence |
+| asset.evidence:read, asset.evidence:manage, asset.value:read, asset.value:manage | evidence and valuations | field-scoped asset and target refs | external owner separately authorises retrieval |
+| asset:import, asset:export, asset.job:read, asset.job:manage | exchange and job control | current permitted source and result scope | job owner or explicit scoped delegation; underlying permission also required |
+| asset.integration:manage, asset.integration:ingest, asset:reconcile | authority, inbound evidence, recovery | explicit provider/slice/population | scoped service credential; no arbitrary callback |
+| asset.settings:read, asset.settings:manage | rules and configuration | authorised effective scope | cannot relax platform floor |
+| asset.report:read | aggregate views | same field/resource scope as source | prevent inference, no unauthorised totals |
+| asset.privacy:manage | retention/hold/disposition | exact instruction and scope | authoritative privacy/legal instruction, high-risk gate |
+| asset:operate | health/maintenance | authorised installation or tenant scope | no general register access |
+
+Declare each exact permission in Authorisation with a stable description, view/change effect and risk: ordinary read, history, report and job reads are view/normal; evidence, rights and valuation reads are view/high; settings, transfer and operator reads are view/high. Registration, descriptive management, ordinary allocation, observation and maintenance are change/normal; verification, relationship and rights changes, evidence/valuation changes, restriction, reconciliation, import, job control and lifecycle changes are change/high; transfer, restriction release, integration administration, export, correction, privacy disposition and settings changes are change/critical. An operation's contextual risk may be higher than its permission floor; high and critical permissions require exact grants, not wildcard coverage. For GUI permission shorthand in §6 and configuration authority references, resolve a single token such as read to asset:read and a dotted token such as settings.manage to asset.settings:manage; these are not additional permission names.
 
 Ordinary operations use the applicable host assurance baseline. Permanent disposal/transfer, bulk sensitive disclosure, external authority change, exception/safety release, destructive disposition and policy weakening require recent phishing-resistant authentication (maximum 5 minutes since qualifying authentication, or stronger applicable policy), current scoped access and evidence. Non-human execution requires an explicitly authorised bounded service intent tied to the verified human decision when required; not self-approved service impersonation. ADR-0018 procedures: configured material approval conditions bind exact action, target, intended payload digest, actor, source revision, policy and expiry; consume Workflow's verified outcome where a procedure is required, revalidate before commit; changed intent, revoked authority or expired decision requires new approval. No self-approval for bilateral transfer, exceptional safety release, destructive disposition or authority cut-over where independent approval is required. Safety and statutory holds cannot be overridden by generic approval. Store only outcome and provenance, not a parallel approval engine.
 
@@ -272,6 +274,26 @@ The host supplies selected contracts through one documented composition operatio
 | Notifications | notice-intake | Optional | due/reference and safe recipient; no delivery claim on failure |
 | Theme Manager, UI | effective-theme, component-library | Required when native presentation enabled | shared theme, accessible controls; headless unaffected |
 | Help, Localisation | contextual resolution, translation-handoff | Optional selected host presentation/translation | own native resources contribute independently; no replacement help engine |
+
+### Cross-domain information exchange
+
+Each interface names the intended conceptual behaviour, not a claim about an existing package export. Independent owners perform their own commands and provide qualified receipts; Asset neither invokes private implementations nor waits on an owner that is waiting for Asset. An exchange uses a stable owner, scope, subject identifier, source revision, effective/recorded time, correlation, outcome and relevant qualification. No unverified receipt authorises a commitment. The following exchanges complete the domain-specific input and output boundaries; platform services use the preceding contract table.
+
+| Owner | Asset consumes | Asset provides | When absent or uncertain |
+|---|---|---|---|
+| Inventory | Identified unit, stock reservation, removal/receipt or compensating confirmation, source movement/revision | Asset candidate, acceptance, retirement or return confirmation with correlation and unit identity | No conversion or return commitment; keep uncertain units unavailable |
+| Booking | Reservation correlation, interval, quantity, confirmed/cancelled outcome | Qualified eligibility, checked allocation/hold/release and restriction facts | Native assignments remain available outside Booking-managed populations; no dependent firm commitment |
+| Accounting | Qualified accounting reference, reconciliation or financial-control hold | Acquisition, improvement, impairment indicator, disposal and right/expiry evidence with source date and currency | Native stewardship remains; no book value or posting is inferred |
+| Product, Order, Invoice, Billing, Policy | Product/version, acquisition/disposal and consideration references, qualified binding terms and restrictions | Managed-unit reference, accepted lifecycle evidence and operational qualification | Native descriptive and evidenced assertions remain; no invented contractual or financial fact |
+| Party, Location, Facility | Qualified party/place references, permitted placement and site restrictions | Asset identity, scoped custody/placement, operational restriction and suitability | Native evidenced references where legitimate; refuse affected qualified placement/use when evidence is missing |
+| Logistics, Warehouse, Manufacturing | Correlated movement, receipt, release, component or work completion evidence | Asset identity, load/suitability, availability, custody and component result | Native maintenance and custody procedures remain; no simulated owner confirmation |
+| Quality, Verification | Qualified inspection issue or finding, authority and validity | Instrument reference, calibration/maintenance and condition status with interval and revision | Unknown qualifying evidence blocks only the affected qualified operation |
+| Task, Workflow, Notifications | Work-result evidence, required approval outcome, optional delivery receipt | Due work, bounded intent, permitted action and source result | Native due list and result recording remain; mandatory procedure cannot be bypassed |
+| Publisher, Media, Storage | Qualified evidence/byte reference, availability and separately authorised retrieval | Scoped association, purpose and source-qualified metadata | Evidence reference remains qualified; no claim of inaccessible document contents |
+| Integrations | Authenticated mapped observation, source version, confirmed provider outcome | Scoped sync requests, source facts, conflict and reconciliation receipts | Native mode remains; externally authoritative change is pending or refused |
+| Office, Reporting, Search | Authorised query scope and selected filters | Scoped summaries, native reports, source discovery, revisions and withdrawal facts | Native register and reports remain; no claim of wider indexing or presentation |
+
+The stock and booking commitments in §2 specify the required conceptual protocol and source authority. They are consistent with Inventory's and Booking's separately governed responsibilities; actual provider delivery and compatible binding are G2–G4 requirements, not additional Asset domain decisions. The host selects only supported combinations, establishes provider readiness before activation and refuses an affected selected feature if the required contract is unavailable. No unresolved Asset-specific conceptual ownership or functional decision remains within this scope.
 
 Application PostgreSQL resource is mandatory (transactions, constraints, scoped runtime/migration roles, tenant and group isolation, durable outbox, backup/restore); use accepted Infrastructure connection schema, not operator credentials or private Temporal DB. Owner schema/migrations/grants and RLS belong to Asset; no unscoped global search or direct foreign writes. No object storage required for native evidence references; selected retained byte export uses Storage's scoped port only. Scheduling uses Scheduler's supported execution provider, no direct Temporal dependency. No dedicated worker, search cluster, IoT broker or financial provider required; bounded jobs may run in host-managed workers. Apply current Infrastructure catalogue and acceptance register for selected environment; provider availability and Desktop readiness are not production acceptance. In the declared Desktop environment, Asset owns DB-01 evidence for application-postgresql (scoped roles, migrations, denial and owner-level recovery); Infrastructure owns UTC-01, consumed through Clock. DB-SEARCH-01 applies to a selected shared search mode and is evidenced by Infrastructure and the search-consuming owner; no Asset search extension is required for native structured browse. ST-01/ST-02 are Storage/Infrastructure obligations only when retained byte storage is selected. WF-01/WF-02 belong to Workflow and Infrastructure when the selected procedure/execution mode requires that provider; Asset never provisions their connections. Host coordinates APP-02–04 and other applicable installation gates. Deferred gates are not passed. Do not infer Debian or Hetzner connections from Desktop. Explicitly distinguish mandatory selected mode from absent optional provider. Declare source contributions for permissions, routes, workspace, settings, errors/messages, help, event definitions, discovery, report and maintenance handlers, resource dependencies and health using common versioned discovery model; host selects, validates and binds them once. Reject incompatible versions/ambiguous providers; no runtime scanning of unrelated packages. Initialise after migrations, required contracts, effective settings, time and scope are validated; recover pending operations and reconcile outbox before readiness. Report capability-specific degraded/unknown mode separately from process liveness. On shutdown stop accepting new jobs/claims, finish bounded commits or release lease safely, preserve receipt/checkpoint and close owner connections only if owned. Compatible upgrades preserve operation meanings, IDs, event schema compatibility and explicit migration; reject incompatible contract activation. No assumption that a published root contract already implements intended interfaces.
 

@@ -19,6 +19,21 @@
       "id": "membership-presentation",
       "type": "presentation",
       "description": "membership presentation within the stated ownership boundary."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native scoped help contribution."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Native localised message contribution."
+    },
+    {
+      "id": "user-presentation-errors",
+      "type": "errors",
+      "description": "Safe presentation-only failure definitions."
     }
   ],
   "requires": [
@@ -46,6 +61,81 @@
       "rationale": "Permitted profile labels and personal detail.",
       "scope": "Person detail",
       "absenceMode": "Show only authorised available information."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": false,
+      "rationale": "Shared accessible widgets",
+      "scope": "Enabled presentation"
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": false,
+      "rationale": "Semantic theme",
+      "scope": "Enabled presentation"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "rationale": "Safe error projection",
+      "scope": "Enabled presentation"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-formatting",
+      "optional": false,
+      "rationale": "Shared time formatting",
+      "scope": "Source time display"
+    },
+    {
+      "id": "iam-integration",
+      "optional": true,
+      "rationale": "Published composition and case interfaces",
+      "scope": "Selected suite and coordinated cases",
+      "absenceMode": "Use owner interfaces; unavailable coordinated cases omitted."
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": true,
+      "rationale": "Validated presentation settings",
+      "scope": "Managed presentation settings",
+      "absenceMode": "Use approved host defaults."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-query",
+      "optional": true,
+      "rationale": "Authorised source evidence",
+      "scope": "Optional evidence view",
+      "absenceMode": "Omit evidence enrichment."
+    },
+    {
+      "id": "reporting",
+      "interface": "report-query",
+      "optional": true,
+      "rationale": "Authorised report selection",
+      "scope": "Optional reports",
+      "absenceMode": "Omit reports."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "rationale": "Redacted diagnostic intake",
+      "scope": "Optional UI diagnostics",
+      "absenceMode": "Continue without diagnostic sink."
+    },
+    {
+      "id": "search",
+      "interface": "search-query",
+      "optional": true,
+      "rationale": "Authorised source search",
+      "scope": "Optional wider discovery",
+      "absenceMode": "Use scoped owner browsing and exact references only."
     }
   ],
   "relationships": [
@@ -78,13 +168,70 @@
       "target": "ui",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "theme-manager",
+      "type": "information-exchange",
+      "rationale": "Public contract cooperation as defined in the canonical record."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "information-exchange",
+      "rationale": "Public contract cooperation as defined in the canonical record."
+    },
+    {
+      "target": "clock",
+      "type": "information-exchange",
+      "rationale": "Public contract cooperation as defined in the canonical record."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Public contract cooperation as defined in the canonical record."
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Public contract cooperation as defined in the canonical record."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Public contract cooperation as defined in the canonical record."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Public contract cooperation as defined in the canonical record."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Public contract cooperation as defined in the canonical record."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Native resource contribution; no required runtime service."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Native resource contribution; no required runtime service."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0005",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0021",
+    "ADR-0022"
   ],
   "unresolvedRelationships": []
 }

@@ -95,16 +95,18 @@
     {
       "id": "iam-integration",
       "interface": "caller-resolution",
-      "optional": false,
+      "optional": true,
       "scope": "Trusted caller and standing",
-      "rationale": "Trusted caller and standing; enforce selected-mode requirements and safe absence as specified in section 5."
+      "rationale": "Optional composed adapter for required IAM authority, not a separate authority.",
+      "absenceMode": "Bind the required public Identity, Authentication and Authorisation member contracts directly; no substitute authority."
     },
     {
       "id": "iam-integration",
       "interface": "access-decision-port",
-      "optional": false,
+      "optional": true,
       "scope": "Resource-scoped access decisions",
-      "rationale": "Resource-scoped access decisions; enforce selected-mode requirements and safe absence as specified in section 5."
+      "rationale": "Optional composed adapter for required IAM authority, not a separate authority.",
+      "absenceMode": "Bind the required public Identity, Authentication and Authorisation member contracts directly; no substitute authority."
     },
     {
       "id": "clock",
@@ -397,6 +399,27 @@
       "scope": "Native presentation",
       "absenceMode": "Headless only",
       "rationale": "Native presentation; enforce selected-mode requirements and safe absence as specified in section 5."
+    },
+    {
+      "id": "identity",
+      "interface": "standing-query",
+      "optional": false,
+      "scope": "Current trusted principal standing",
+      "rationale": "Required IAM authority; may be supplied through the selected suite composition."
+    },
+    {
+      "id": "authentication",
+      "interface": "authentication-assertion",
+      "optional": false,
+      "scope": "Trusted session and service assertions",
+      "rationale": "Required IAM authority; may be supplied through the selected suite composition."
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": false,
+      "scope": "Current resource and action decisions",
+      "rationale": "Required IAM authority; may be supplied through the selected suite composition."
     }
   ],
   "relationships": [
@@ -539,6 +562,11 @@
       "target": "ui",
       "type": "information-exchange",
       "rationale": "Host-bound public contract cooperation; see canonical design."
+    },
+    {
+      "target": "authentication",
+      "type": "information-exchange",
+      "rationale": "Host-bound public IAM contract cooperation; see canonical design."
     }
   ],
   "governingDecisions": [
@@ -549,22 +577,6 @@
     "ADR-0019",
     "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "target": "publisher",
-      "description": "Current target eligibility adapter",
-      "reason": "Published contract does not establish the complete current resource ownership, visibility revision and action-qualified eligibility port; owner contract must be reconciled before enabling Publisher targets."
-    },
-    {
-      "target": "iam-integration",
-      "description": "Current common caller and decision ports",
-      "reason": "Published suite contract states common adapters are not implemented; conforming existing member bindings must be verified or suite contract completed before operational activation."
-    },
-    {
-      "target": "uuid-generator",
-      "description": "Required identifier provider contract",
-      "reason": "No root public contract retrieved; conceptual interface is defined, but compatible runtime provision must be established before implementation acceptance."
-    }
-  ],
+  "unresolvedRelationships": [],
   "presentation": "optional"
 }

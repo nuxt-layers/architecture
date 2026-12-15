@@ -125,24 +125,29 @@ HTTP reads 200, creation 201, durable pending acceptance 202; synchronous comman
 
 ### Error definitions
 
-Error Normalisation catalogue v1 source checkout; stable code/message key `checkout.<suffix>`, mapped to current canonical categories, safe approved parameters, observed outcome and advisory retry. No raw exceptions or automatic money retry from a category. Unknown owner codes map to dependency-failure or outcome-unknown, with private qualified evidence.
+Error Normalisation catalogue v1 source checkout; stable code/message key `checkout.<suffix>`, mapped to the canonical categories below, safe approved parameters, observed outcome and advisory retry. No raw exceptions or automatic money retry from a category. Unknown owner codes map to dependency-failure or outcome-unknown, with private qualified evidence.
 
-| Suffix | Meaning and recovery |
-|---|---|
-| invalid-input, invalid-selection, limit-exceeded | correct malformed, invalid or excessive request |
-| authentication-required, access-denied, scope-invalid, holder-invalid | establish current authority/proof, no enumeration |
-| assurance-required, representation-invalid | step-up or qualified representation |
-| not-found, session-expired, session-closed | safe absence, refresh/restart when allowed |
-| stale-revision, idempotency-conflict, invalid-state | read current record, resolve conflict |
-| unsupported-profile, route-ineligible, source-ineligible | unavailable qualified mode/route/offer |
-| quote-expired, terms-changed, price-inconsistent, hold-unavailable, disclosure-incomplete | refresh and reconfirm; no unsafe commitment |
-| authority-missing, policy-unavailable, procedure-required, procedure-invalid | establish required evidence before affected act |
-| payment-declined, customer-action-required | known owner decline or qualified next action |
-| source-rejected, compensation-rejected, residual-unresolved | known rejection or outstanding obligation; reconcile |
-| dependency-unavailable, dependency-incompatible, dependency-failure, time-unavailable, audit-unavailable | refuse affected uncommitted work; recover required authority/provider |
-| throttled, capacity-unavailable | bounded backpressure; same-key recovery |
-| outcome-unknown, recovery-required | read original operation; never new-key financial retry |
-| internal-error | generic safe failure, preserve actual certainty and correlation |
+| Suffix | Category | Retry | Meaning and recovery |
+|---|---|---|---|
+| invalid-input, invalid-selection, limit-exceeded | invalid | no | correct malformed, invalid or excessive request |
+| authentication-required, holder-invalid | unauthenticated | no | Establish current proof without enumeration |
+| access-denied, scope-invalid | forbidden | no | Establish qualified scope/authority without enumeration |
+| assurance-required, representation-invalid | forbidden | no | step-up or qualified representation |
+| not-found | not_found | no | Safe absence |
+| session-expired, session-closed | conflict | conditional | Refresh/restart if permitted |
+| stale-revision, idempotency-conflict, invalid-state | conflict | conditional | read current record, resolve conflict |
+| unsupported-profile, route-ineligible, source-ineligible | invalid | no | unavailable qualified mode/route/offer |
+| quote-expired, terms-changed, price-inconsistent, hold-unavailable, disclosure-incomplete | conflict | conditional | refresh and reconfirm; no unsafe commitment |
+| authority-missing, procedure-required, procedure-invalid | forbidden | no | Establish required evidence before affected act |
+| policy-unavailable | unavailable | conditional | Recover required policy authority before affected act |
+| payment-declined, customer-action-required | conflict | conditional | known owner decline or qualified next action |
+| source-rejected, compensation-rejected, residual-unresolved | conflict | conditional | known rejection or outstanding obligation; reconcile |
+| dependency-unavailable, dependency-incompatible, dependency-failure, time-unavailable, audit-unavailable | unavailable | conditional | refuse affected uncommitted work; recover required authority/provider |
+| throttled, capacity-unavailable | throttled | conditional | bounded backpressure; same-key recovery |
+| outcome-unknown, recovery-required | unavailable | unknown | read original operation; never new-key financial retry |
+| internal-error | internal | unknown | generic safe failure, preserve actual certainty and correlation |
+
+Source-supplied outcome is one of rejected, failed, cancelled, timed_out, uncertain, unknown, not_committed or committed, never inferred from category. Preserve actual certainty and source correlation; normalisation is pure and does not authorise retry. Unknown or malformed inputs produce a safe unclassified projection. Use only authorised public projection externally.
 
 ### Events and derived information
 
@@ -279,7 +284,7 @@ Dependencies are explicit public-contract requirements, including host-bound por
 
 ### Implementation boundary and library selection
 
-Conceptual preference: framework-independent TypeScript headless service with optional Nuxt adapter if independent consumer evidence warrants; one documented composition entry and independent minimal consumer. Nuxt adapter must meet one install/one server composition call/50-line host budget. Own persistence adapters and test fakes; publish concise root CONTRACT.md, storage register and threat model at implementation. No runtime package chosen.
+Framework-independent TypeScript headless service with optional Nuxt adapter; one documented composition entry and independent minimal consumer. Nuxt adapter must meet one install/one server composition call/50-line host budget. Own persistence adapters and test fakes; publish concise root CONTRACT.md, storage register and threat model at implementation. No runtime package chosen.
 
 ### Permissive open-source library shortlist
 

@@ -596,8 +596,8 @@
   ],
   "unresolvedRelationships": [
     {
-      "description": "Policy catalogue and interface registration",
-      "reason": "ADR-0018 establishes governed policy custody and evaluation; the accepted baseline lacks a Policy descriptor. The specified Policy contract is required; reconcile when the separately governed catalogue change is accepted."
+      "description": "Registry synchronisation for the governed Policy contract established by ADR-0018",
+      "reason": "The conceptual dependency, direction, required mode, inputs, outputs, authority, failure behaviour and non-recursive operation are fully specified in section 5. The accepted catalogue does not yet contain the Policy descriptor, so its machine-readable requirement cannot be indexed until that owner is registered. This is a registry synchronisation item, not an unresolved conceptual decision or prerequisite for Assessment design acceptance."
     }
   ],
   "presentation": "optional",

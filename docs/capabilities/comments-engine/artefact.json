@@ -96,268 +96,307 @@
       "id": "iam-integration",
       "interface": "caller-resolution",
       "optional": false,
-      "scope": "Trusted caller and standing"
+      "scope": "Trusted caller and standing",
+      "rationale": "Trusted caller and standing; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "iam-integration",
       "interface": "access-decision-port",
       "optional": false,
-      "scope": "Resource-scoped access decisions"
+      "scope": "Resource-scoped access decisions",
+      "rationale": "Resource-scoped access decisions; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "clock",
       "interface": "current-time",
       "optional": false,
-      "scope": "Authoritative instants"
+      "scope": "Authoritative instants",
+      "rationale": "Authoritative instants; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "clock",
       "interface": "temporal-arithmetic",
       "optional": false,
-      "scope": "Elapsed deadlines"
+      "scope": "Elapsed deadlines",
+      "rationale": "Elapsed deadlines; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "uuid-generator",
       "interface": "generate-uuid",
       "optional": false,
-      "scope": "Owned record and event identifiers"
+      "scope": "Owned record and event identifiers",
+      "rationale": "Owned record and event identifiers; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "error-normalisation",
       "interface": "normalise-error",
       "optional": false,
-      "scope": "Source errors"
+      "scope": "Source errors",
+      "rationale": "Source errors; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "publisher",
       "interface": "publication-query",
       "optional": true,
       "scope": "Selected Publisher target class",
-      "absenceMode": "No Publisher targets; other registered owner bindings remain available"
+      "absenceMode": "No Publisher targets; other registered owner bindings remain available",
+      "rationale": "Selected Publisher target class; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "configuration",
       "interface": "effective-settings",
       "optional": true,
       "scope": "Governed settings",
-      "absenceMode": "Native explicit validated settings; governed mode disabled"
+      "absenceMode": "Native explicit validated settings; governed mode disabled",
+      "rationale": "Governed settings; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "configuration",
       "interface": "setting-declaration",
       "optional": true,
       "scope": "Governed settings",
-      "absenceMode": "No governed setting registration"
+      "absenceMode": "No governed setting registration",
+      "rationale": "Governed settings; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "content-security",
       "interface": "assessment-request",
       "optional": true,
       "scope": "Applicable mandatory screening",
-      "absenceMode": "Only policies that permit native validation; required screening remains pending or denied"
+      "absenceMode": "Only policies that permit native validation; required screening remains pending or denied",
+      "rationale": "Applicable mandatory screening; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "rich-text",
       "interface": "validate-rich-text",
       "optional": true,
       "scope": "Inline text mode",
-      "absenceMode": "Plain text only"
+      "absenceMode": "Plain text only",
+      "rationale": "Inline text mode; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "rich-text",
       "interface": "safe-content-tree",
       "optional": true,
       "scope": "Inline text mode",
-      "absenceMode": "Plain text only"
+      "absenceMode": "Plain text only",
+      "rationale": "Inline text mode; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "moderation",
       "interface": "case-intake",
       "optional": true,
       "scope": "Selected case mode",
-      "absenceMode": "Native local review; no required case mode"
+      "absenceMode": "Native local review; no required case mode",
+      "rationale": "Selected case mode; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "moderation",
       "interface": "moderation-decision",
       "optional": true,
       "scope": "Selected case mode",
-      "absenceMode": "Native enforcement only; no case decision claim"
+      "absenceMode": "Native enforcement only; no case decision claim",
+      "rationale": "Selected case mode; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "moderation",
       "interface": "appeal",
       "optional": true,
       "scope": "Selected case mode",
-      "absenceMode": "No external appeal mode; mandatory appeal policy blocks activation"
+      "absenceMode": "No external appeal mode; mandatory appeal policy blocks activation",
+      "rationale": "Selected case mode; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "legal-compliance",
       "interface": "qualified-constraint",
       "optional": true,
       "scope": "Applicable legal qualification",
-      "absenceMode": "Refuse operations requiring missing qualified constraints"
+      "absenceMode": "Refuse operations requiring missing qualified constraints",
+      "rationale": "Applicable legal qualification; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "legal-compliance",
       "interface": "hold-instruction",
       "optional": true,
       "scope": "Applicable preservation",
-      "absenceMode": "Suppress and reconcile uncertain disposition"
+      "absenceMode": "Suppress and reconcile uncertain disposition",
+      "rationale": "Applicable preservation; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "privacy",
       "interface": "disclosure-constraint",
       "optional": true,
       "scope": "Applicable privacy qualification",
-      "absenceMode": "Refuse affected disclosure"
+      "absenceMode": "Refuse affected disclosure",
+      "rationale": "Applicable privacy qualification; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "privacy",
       "interface": "retention-coordination",
       "optional": true,
       "scope": "Applicable rights and disposition",
-      "absenceMode": "Refuse uncertain disposal"
+      "absenceMode": "Refuse uncertain disposal",
+      "rationale": "Applicable rights and disposition; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "verification",
       "interface": "qualified-finding",
       "optional": true,
       "scope": "Qualified assurance required",
-      "absenceMode": "Deny actions requiring absent evidence"
+      "absenceMode": "Deny actions requiring absent evidence",
+      "rationale": "Qualified assurance required; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "profile",
       "interface": "disclosure-view",
       "optional": true,
       "scope": "Author attribution",
-      "absenceMode": "Neutral permitted label"
+      "absenceMode": "Neutral permitted label",
+      "rationale": "Author attribution; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "audit",
       "interface": "evidence-intake",
       "optional": true,
       "scope": "Mandatory independent evidence mode",
-      "absenceMode": "Refuse gated disclosure/effects; persist local protective evidence and reconcile"
+      "absenceMode": "Refuse gated disclosure/effects; persist local protective evidence and reconcile",
+      "rationale": "Mandatory independent evidence mode; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "logging",
       "interface": "diagnostic-intake",
       "optional": true,
       "scope": "Selected diagnostic sink",
-      "absenceMode": "Redacted degraded status"
+      "absenceMode": "Redacted degraded status",
+      "rationale": "Selected diagnostic sink; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "observability",
       "interface": "signal-intake",
       "optional": true,
       "scope": "Selected telemetry sink",
-      "absenceMode": "Redacted local health"
+      "absenceMode": "Redacted local health",
+      "rationale": "Selected telemetry sink; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "message-queue",
       "interface": "message-handoff",
       "optional": true,
       "scope": "Distributed event delivery",
-      "absenceMode": "Source queries remain available; selected delivery pending"
+      "absenceMode": "Source queries remain available; selected delivery pending",
+      "rationale": "Distributed event delivery; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "scheduler",
       "interface": "schedule-registration",
       "optional": true,
       "scope": "External scheduling",
-      "absenceMode": "Owned bounded worker"
+      "absenceMode": "Owned bounded worker",
+      "rationale": "External scheduling; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "scheduler",
       "interface": "occurrence-dispatch",
       "optional": true,
       "scope": "External scheduling",
-      "absenceMode": "Owned bounded worker"
+      "absenceMode": "Owned bounded worker",
+      "rationale": "External scheduling; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "workflow",
       "interface": "approval-outcome",
       "optional": true,
       "scope": "Policy-required procedure",
-      "absenceMode": "Deny affected procedure-dependent action"
+      "absenceMode": "Deny affected procedure-dependent action",
+      "rationale": "Policy-required procedure; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "notifications",
       "interface": "notice-intake",
       "optional": true,
       "scope": "Selected notices",
-      "absenceMode": "No notices; local outcome unchanged"
+      "absenceMode": "No notices; local outcome unchanged",
+      "rationale": "Selected notices; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "search",
       "interface": "source-registration",
       "optional": true,
       "scope": "Selected discovery",
-      "absenceMode": "Native authorised queries only"
+      "absenceMode": "Native authorised queries only",
+      "rationale": "Selected discovery; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "reporting",
       "interface": "report-source",
       "optional": true,
       "scope": "Selected report assembly",
-      "absenceMode": "Native scoped measures only"
+      "absenceMode": "Native scoped measures only",
+      "rationale": "Selected report assembly; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "caching",
       "interface": "cache-read",
       "optional": true,
       "scope": "Derived acceleration",
-      "absenceMode": "Bypass"
+      "absenceMode": "Bypass",
+      "rationale": "Derived acceleration; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "caching",
       "interface": "cache-write",
       "optional": true,
       "scope": "Derived acceleration",
-      "absenceMode": "Bypass"
+      "absenceMode": "Bypass",
+      "rationale": "Derived acceleration; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "caching",
       "interface": "cache-invalidation",
       "optional": true,
       "scope": "Derived acceleration",
-      "absenceMode": "Bypass"
+      "absenceMode": "Bypass",
+      "rationale": "Derived acceleration; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "federation",
       "interface": "publication-exchange",
       "optional": true,
       "scope": "Explicit public federation",
-      "absenceMode": "Local only"
+      "absenceMode": "Local only",
+      "rationale": "Explicit public federation; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "federation",
       "interface": "withdrawal",
       "optional": true,
       "scope": "Explicit public federation",
-      "absenceMode": "Local only; prior remote withdrawal unresolved"
+      "absenceMode": "Local only; prior remote withdrawal unresolved",
+      "rationale": "Explicit public federation; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "federation",
       "interface": "synchronisation",
       "optional": true,
       "scope": "Explicit public federation",
-      "absenceMode": "Local only; prior exchanges reconciled when available"
+      "absenceMode": "Local only; prior exchanges reconciled when available",
+      "rationale": "Explicit public federation; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "theme-manager",
       "interface": "effective-theme",
       "optional": true,
       "scope": "Native presentation",
-      "absenceMode": "Headless only"
+      "absenceMode": "Headless only",
+      "rationale": "Native presentation; enforce selected-mode requirements and safe absence as specified in section 5."
     },
     {
       "id": "ui",
       "interface": "component-library",
       "optional": true,
       "scope": "Native presentation",
-      "absenceMode": "Headless only"
+      "absenceMode": "Headless only",
+      "rationale": "Native presentation; enforce selected-mode requirements and safe absence as specified in section 5."
     }
   ],
   "relationships": [
@@ -510,6 +549,22 @@
     "ADR-0019",
     "ADR-0022"
   ],
-  "unresolvedRelationships": [],
+  "unresolvedRelationships": [
+    {
+      "target": "publisher",
+      "description": "Current target eligibility adapter",
+      "reason": "Published contract does not establish the complete current resource ownership, visibility revision and action-qualified eligibility port; owner contract must be reconciled before enabling Publisher targets."
+    },
+    {
+      "target": "iam-integration",
+      "description": "Current common caller and decision ports",
+      "reason": "Published suite contract states common adapters are not implemented; conforming existing member bindings must be verified or suite contract completed before operational activation."
+    },
+    {
+      "target": "uuid-generator",
+      "description": "Required identifier provider contract",
+      "reason": "No root public contract retrieved; conceptual interface is defined, but compatible runtime provision must be established before implementation acceptance."
+    }
+  ],
   "presentation": "optional"
 }

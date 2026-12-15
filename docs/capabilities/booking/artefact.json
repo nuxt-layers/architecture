@@ -77,12 +77,12 @@
     },
     {
       "id": "booking-help",
-      "type": "resource",
+      "type": "data",
       "description": "Native contextual help resources."
     },
     {
       "id": "booking-messages",
-      "type": "resource",
+      "type": "data",
       "description": "Native interface and error messages."
     }
   ],
@@ -183,6 +183,104 @@
       "rationale": "Shared presentation primitives.",
       "scope": "Enabled GUI",
       "absenceMode": "Headless operation only."
+    },
+    {
+      "id": "legal-compliance",
+      "optional": true,
+      "rationale": "Verified applicable legal obligations and exceptions.",
+      "scope": "Applicable legal constraints",
+      "absenceMode": "Affected regulated operations unavailable if obligations cannot be established."
+    },
+    {
+      "id": "privacy",
+      "optional": true,
+      "rationale": "Verified retention, rights, disposition and legal hold decisions.",
+      "scope": "Applicable privacy decisions",
+      "absenceMode": "Refuse affected disposition or processing requiring a decision."
+    },
+    {
+      "id": "asset",
+      "optional": true,
+      "rationale": "Verified asset eligibility, restrictions and custody commitments.",
+      "scope": "Asset-backed offerings",
+      "absenceMode": "Asset-backed offering unavailable; native abstract pools remain available."
+    },
+    {
+      "id": "facility",
+      "optional": true,
+      "rationale": "Verified facility resource constraints.",
+      "scope": "Facility-backed offerings",
+      "absenceMode": "Facility-backed offering unavailable."
+    },
+    {
+      "id": "events",
+      "optional": true,
+      "rationale": "Verified session programme, ceiling and closures.",
+      "scope": "Event-backed offerings",
+      "absenceMode": "Event-backed offering unavailable."
+    },
+    {
+      "id": "course",
+      "optional": true,
+      "rationale": "Verified course/session restrictions where nominated.",
+      "scope": "Course-backed offerings",
+      "absenceMode": "Course-backed offering unavailable."
+    },
+    {
+      "id": "inventory",
+      "optional": true,
+      "rationale": "Authoritative stock commitment receipts.",
+      "scope": "Stock-dependent booking",
+      "absenceMode": "Stock-dependent confirmation unavailable."
+    },
+    {
+      "id": "membership",
+      "optional": true,
+      "rationale": "Verified scheme benefit eligibility/quota.",
+      "scope": "Scheme-dependent booking",
+      "absenceMode": "Scheme-dependent confirmation unavailable."
+    },
+    {
+      "id": "subscription",
+      "optional": true,
+      "rationale": "Verified entitlement facts.",
+      "scope": "Subscription-dependent booking",
+      "absenceMode": "Subscription-dependent confirmation unavailable."
+    },
+    {
+      "id": "order",
+      "optional": true,
+      "rationale": "Verified order acceptance where required.",
+      "scope": "Commercial acceptance prerequisites",
+      "absenceMode": "Affected confirmation unavailable; free booking remains."
+    },
+    {
+      "id": "billing",
+      "optional": true,
+      "rationale": "Verified charge/deposit requirement and receipt where required.",
+      "scope": "Charge and deposit evidence",
+      "absenceMode": "Affected confirmation unavailable; free booking remains."
+    },
+    {
+      "id": "payment-gateway",
+      "optional": true,
+      "rationale": "Verified funds-operation receipt where required.",
+      "scope": "Payment prerequisites",
+      "absenceMode": "Affected confirmation unavailable; free booking remains."
+    },
+    {
+      "id": "attendance",
+      "optional": true,
+      "rationale": "Verified participation evidence where required by configured outcome.",
+      "scope": "Attendance evidence",
+      "absenceMode": "Do not infer presence; native reservation remains."
+    },
+    {
+      "id": "location",
+      "optional": true,
+      "rationale": "Verified location facts when needed.",
+      "scope": "Location-backed constraints",
+      "absenceMode": "Affected location-dependent operation unavailable."
     }
   ],
   "relationships": [
@@ -430,5 +528,6 @@
     "ADR-0020",
     "ADR-0022"
   ],
-  "unresolvedRelationships": []
+  "unresolvedRelationships": [],
+  "presentation": "optional"
 }

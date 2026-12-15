@@ -851,15 +851,6 @@
     "ADR-0021",
     "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Designated Policy authority interface",
-      "reason": "Policy conceptual record has no descriptor/index interface at reviewed baseline; qualified policy evidence required and affected live modes refuse unavailable authority."
-    },
-    {
-      "description": "Qualified commercial and payment commitment contracts",
-      "reason": "Source contracts not published for required modes at reviewed baseline; verify qualified source authority and acyclic selected-mode bindings before implementation/integration; no unsupported profile activation."
-    }
-  ],
+  "unresolvedRelationships": [],
   "presentation": "optional"
 }

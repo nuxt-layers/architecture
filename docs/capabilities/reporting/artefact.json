@@ -289,6 +289,22 @@
       "rationale": "Shared eligible derived cache acceleration, not authoritative result storage.",
       "scope": "Selected cache acceleration",
       "absenceMode": "Bypass to eligible durable results or authorised recomputation."
+    },
+    {
+      "id": "export",
+      "optional": true,
+      "interface": "generate-file",
+      "scope": "Enabled workbook, presentation and expanded document output",
+      "rationale": "Generate qualified report file representations from approved result values.",
+      "absenceMode": "Expanded formats unavailable; native CSV/JSON and independently available compatible document modes remain."
+    },
+    {
+      "id": "export",
+      "optional": true,
+      "interface": "discover-files",
+      "scope": "Enabled expanded format discovery",
+      "rationale": "Select available source-compatible format and projection options.",
+      "absenceMode": "Offer only independently supported formats."
     }
   ],
   "relationships": [
@@ -466,6 +482,18 @@
       "target": "caching",
       "type": "interface-consumption",
       "rationale": "Shared eligible derived cache acceleration, not authoritative result storage."
+    },
+    {
+      "target": "export",
+      "type": "interface-consumption",
+      "interface": "generate-file",
+      "rationale": "Generate files from authorised derived analytical results."
+    },
+    {
+      "target": "export",
+      "type": "interface-consumption",
+      "interface": "discover-files",
+      "rationale": "Discover qualified output modes and options."
     }
   ],
   "governingDecisions": [

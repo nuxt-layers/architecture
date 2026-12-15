@@ -229,6 +229,22 @@
       "rationale": "Scoped projection cache",
       "optional": true,
       "absenceMode": "Use bounded authoritative queries; never stale authority."
+    },
+    {
+      "id": "export",
+      "optional": true,
+      "interface": "generate-file",
+      "scope": "Enabled structured-document file export",
+      "rationale": "Generate approved workbook and whiteboard representations using reusable conversion.",
+      "absenceMode": "Generated file formats unavailable; native JSON/CSV/TSV remain."
+    },
+    {
+      "id": "export",
+      "optional": true,
+      "interface": "discover-files",
+      "scope": "Enabled structured-document format discovery",
+      "rationale": "Present supported compatible format pairs and approved loss options.",
+      "absenceMode": "Offer native exchange formats only."
     }
   ],
   "relationships": [
@@ -366,6 +382,18 @@
       "target": "caching",
       "type": "information-exchange",
       "rationale": "Scoped source-owned cooperation defined in the canonical specification."
+    },
+    {
+      "target": "export",
+      "type": "interface-consumption",
+      "interface": "generate-file",
+      "rationale": "Generate bytes from an authorised source projection without transferring ownership."
+    },
+    {
+      "target": "export",
+      "type": "interface-consumption",
+      "interface": "discover-files",
+      "rationale": "Discover selected available source-compatible generation modes."
     }
   ],
   "governingDecisions": [

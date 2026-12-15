@@ -195,23 +195,23 @@ Ordinary queries and small draft commands are bounded synchronous; runs, imports
 
 ### Errors
 
-Use source-owned stable codes conforming to Error Normalisation's catalogue and message reference contract. Codes below have prefix BILLING_; message key is billing.error. plus lower-case hyphenated suffix. Normalise unknown or malformed failures to safe internal/unavailable outcome, retaining correlation and actual certainty. Never expose raw SQL, provider payload, account existence or private evidence; safe parameters are permitted field, reason category, operation reference, retry delay or expected revision only when authorised. Corrected requests use a new key; uncertain effects use original key and read-back.
+Use Error Normalisation catalogue schema 1, source billing, revisioned definitions, explicit inputCode BILLING_ plus each suffix below, normalised code billing. plus the lower-case hyphenated suffix, and messageKey billing.error. plus that suffix. Each uppercase suffix is a separate definition (slash-separated suffixes share the stated category). Categories in the contract are invalid, unauthenticated, forbidden, not_found, conflict, throttled, unavailable, internal and unclassified; map exactly as specified below. Set retry no for invalid/denied/permanent failures, conditional for correctable conflicts and dependency failures, unknown for uncertain outcomes. Source supplies actual outcome (rejected, failed, cancelled, timed_out, uncertain, unknown, not_committed or committed), never inferred from error. For generic unknown use unclassified; expose only the authorised public projection, not the complete normalisation result. Normalise unknown or malformed failures to safe internal/unavailable outcome, retaining correlation and actual certainty. Never expose raw SQL, provider payload, account existence or private evidence; safe parameters are permitted field, reason category, opaque operation reference, retry delay or expected revision only when authorised and representable as approved tokens, safe integers or booleans (maximum 16). Other presentation values are independently authorised UI data, not normalisation parameters. Corrected requests use a new key; uncertain effects use original key and read-back.
 
 | Code (suffix) | Meaning / category | Outcome and retry | Message reference / disclosure |
 |---|---|---|---|
-| INVALID_INPUT, LIMIT_EXCEEDED | Invalid type, amount, unit, range, size or capacity | No effect; correct or retry after stated limit | Safe field/limit |
-| UNAUTHENTICATED, FORBIDDEN, ASSURANCE_REQUIRED, NOT_FOUND | Identity, scope, permission, assurance or hidden resource | No effect; authenticate/requalify; no enumeration | Generic |
-| STALE_REVISION, IDEMPOTENCY_CONFLICT, INVALID_TRANSITION | Changed revision, reused key/different input or illegal state | No new effect; reload or correct | Permitted revision/state |
-| SCOPE_MISMATCH, PARTY_UNQUALIFIED, AGREEMENT_UNQUALIFIED | Inconsistent commercial attribution or authority | Held/rejected; correct with owner | Reason only |
-| EVIDENCE_MISSING, EVIDENCE_CONFLICT, EVIDENCE_LATE, UNIT_MISMATCH | Missing/contradictory/late or incompatible source facts | Held; qualified correction | Safe reason |
-| PRICE_UNQUALIFIED, TAX_UNQUALIFIED, FX_UNQUALIFIED, CALCULATION_INVALID | Missing/expired qualified price, tax, FX or invalid arithmetic | Held; supply valid basis | Safe category |
-| PERIOD_INVALID, TIME_UNAVAILABLE, OBLIGATION_EXISTS | Invalid calendar or unqualified time; already assessed obligation | No duplicate; reconcile original or correct | Safe reference |
-| APPROVAL_REQUIRED, PROCEDURE_INCOMPLETE, AUDIT_PENDING | Binding approval, notice/procedure or evidence not proven | Held/pending; obtain or reconcile before effect | Safe requirement |
-| CREDIT_LIMIT, DISPUTE_INELIGIBLE, COLLECTION_UNQUALIFIED | Excess adjustment, ineligible case or absent independent collection authority | No new effect; correct | Safe reason |
-| AUTHORITY_CONFLICT, PROVIDER_UNSUPPORTED, CUTOVER_HELD | Overlap, unsupported external operation or unverified transfer | Held; resolve, no fallback | Mode/category |
-| HANDOFF_REJECTED, OUTCOME_UNKNOWN, RECONCILIATION_REQUIRED | Owner rejection, uncertain effect or mismatch | Qualified rejected/unknown/inconsistent; read-back before replay | Operation reference |
-| DEPENDENCY_UNAVAILABLE, STORAGE_UNAVAILABLE, CONFIGURATION_INVALID | Required contract/store/effective setting unavailable | Refuse new effect or pending if uncertain; bounded retry | Safe dependency category |
-| EXPORT_RESTRICTED, IMPORT_INVALID, INTERNAL | Disclosure denied, invalid staged data or unexpected error | No disclosure; reject/hold; reconcile if effect uncertain | Generic/correlation |
+| INVALID_INPUT (invalid), LIMIT_EXCEEDED (throttled) | Invalid type, amount, unit, range, size or capacity | No effect; correct or retry after stated limit | Safe field/limit |
+| UNAUTHENTICATED (unauthenticated), FORBIDDEN/ASSURANCE_REQUIRED (forbidden), NOT_FOUND (not_found) | Identity, scope, permission, assurance or hidden resource | No effect; authenticate/requalify; no enumeration | Generic |
+| STALE_REVISION, IDEMPOTENCY_CONFLICT, INVALID_TRANSITION (conflict) | Changed revision, reused key/different input or illegal state | No new effect; reload or correct | Permitted revision/state |
+| SCOPE_MISMATCH (forbidden), PARTY_UNQUALIFIED/AGREEMENT_UNQUALIFIED (conflict) | Inconsistent commercial attribution or authority | Held/rejected; correct with owner | Reason only |
+| EVIDENCE_MISSING/EVIDENCE_CONFLICT/EVIDENCE_LATE (conflict), UNIT_MISMATCH (invalid) | Missing/contradictory/late or incompatible source facts | Held; qualified correction | Safe reason |
+| PRICE_UNQUALIFIED/TAX_UNQUALIFIED/FX_UNQUALIFIED (conflict), CALCULATION_INVALID (invalid) | Missing/expired qualified price, tax, FX or invalid arithmetic | Held; supply valid basis | Safe category |
+| PERIOD_INVALID (invalid), TIME_UNAVAILABLE (unavailable), OBLIGATION_EXISTS (conflict) | Invalid calendar or unqualified time; already assessed obligation | No duplicate; reconcile original or correct | Safe reference |
+| APPROVAL_REQUIRED/PROCEDURE_INCOMPLETE (forbidden), AUDIT_PENDING (unavailable) | Binding approval, notice/procedure or evidence not proven | Held/pending; obtain or reconcile before effect | Safe requirement |
+| CREDIT_LIMIT/DISPUTE_INELIGIBLE (invalid), COLLECTION_UNQUALIFIED (forbidden) | Excess adjustment, ineligible case or absent independent collection authority | No new effect; correct | Safe reason |
+| AUTHORITY_CONFLICT/CUTOVER_HELD (conflict), PROVIDER_UNSUPPORTED (invalid) | Overlap, unsupported external operation or unverified transfer | Held; resolve, no fallback | Mode/category |
+| HANDOFF_REJECTED/RECONCILIATION_REQUIRED (conflict), OUTCOME_UNKNOWN (unavailable) | Owner rejection, uncertain effect or mismatch | Qualified rejected/unknown/inconsistent; read-back before replay | Operation reference |
+| DEPENDENCY_UNAVAILABLE/STORAGE_UNAVAILABLE/CONFIGURATION_INVALID (unavailable) | Required contract/store/effective setting unavailable | Refuse new effect or pending if uncertain; bounded retry | Safe dependency category |
+| EXPORT_RESTRICTED (forbidden), IMPORT_INVALID (invalid), INTERNAL (internal) | Disclosure denied, invalid staged data or unexpected error | No disclosure; reject/hold; reconcile if effect uncertain | Generic/correlation |
 
 ### Events, accountability and diagnostics
 
@@ -272,8 +272,8 @@ Use provider-neutral public ports and the current governing Composition Standard
 | Audit | evidence-intake, evidence-definition | Required accountable mode | Tier/receipt; enforce required guarantee before effect |
 | Logging | diagnostic-intake | Required operational binding | Safe diagnostics; runtime outage degraded, not false business failure |
 | Legal Compliance, Privacy | qualified-constraint, hold-instruction, privacy-custodian; disclosure-constraint, retention-coordination | Required applicable protected operations | Qualified law/retention/disclosure; fail closed for affected effect/disclosure |
-| Message Queue | message-handoff | Required distributed relay | Stable events/transport receipts; local outbox retained on failure |
-| Scheduler | schedule-registration, occurrence-dispatch | Required recurring/unattended mode | Due occurrence and stable dispatch; no new untracked schedule; manual one-off remains possible |
+| Message Queue | message-handoff | Required distributed relay; optional direct-consumption mode | Stable events/transport receipts; local outbox retained on failure |
+| Scheduler | schedule-registration, occurrence-dispatch | Required recurring/unattended mode; optional manual mode | Due occurrence and stable dispatch; no new untracked schedule; manual one-off remains possible |
 | Pricing | price-decision, quote | Required rated-price mode | Qualified tariff, price, discount, tax/FX certainty; hold missing basis |
 | Source domains | Approved source evidence/term contracts | Conditional on selected arrangement | Qualified agreement, usage, fulfilment and correction via host-bound ports or verified source events; hold missing facts |
 | Invoice, Accounting, Payment Gateway | invoice-issue, credit-debit-document, document-settlement-status; financial-operation-result, authority-reconciliation; payment-initiation, payment-refund, payment-reconciliation | Optional selected downstream workflow | Independent intents, receipts and reconciliation; absent destination unavailable/pending, native charge unaffected unless binding policy requires |

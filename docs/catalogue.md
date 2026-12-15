@@ -4,7 +4,13 @@
 
 The [generated architecture index](architecture-index.json) lets development tools find artefacts, their identifiers and relationships. The [Artefact Definition](artefact-definition.md) defines the descriptor and classification rules. The [document hierarchy](../README.md#which-document-wins) determines which requirements take precedence. Inclusion in the catalogue or index does not prove implementation readiness.
 
-The [Policy capability decision](decisions/ADR-0018-policy-governance-and-commercial-entitlements.md#policy-capability-boundary) approves a new reusable responsibility. The canonical inventory and index register it with its complete human-accepted conceptual specification and descriptor; this decision alone is not a design or implementation claim.
+## Approved capability awaiting conceptual design
+
+| Artefact | Type | Proposed classification | Conceptual design proforma |
+|---|---|---|---|
+| `policy` | capability | foundation | [Policy](capabilities/policy/capability-record.md) |
+
+The [Policy capability decision](decisions/ADR-0018-policy-governance-and-commercial-entitlements.md#policy-capability-boundary) approves this reusable responsibility. Registration in the canonical inventory and generated index requires its complete human-accepted conceptual specification and descriptor; the proforma is not a design acceptance or implementation claim.
 
 ## Canonical inventory
 

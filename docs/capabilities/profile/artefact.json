@@ -119,6 +119,11 @@
       "id": "internationalisation-resources",
       "type": "data",
       "description": "Source-owned complete messages and locale metadata."
+    },
+    {
+      "id": "group-member-name-query",
+      "type": "query",
+      "description": "Bounded current-disclosure name-prefix filtering over one independently authorised Identity group membership query; no general people discovery."
     }
   ],
   "requires": [

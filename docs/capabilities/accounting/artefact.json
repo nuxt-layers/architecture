@@ -102,7 +102,7 @@
     },
     {
       "id": "accounting-settings",
-      "type": "service",
+      "type": "configuration",
       "description": "Governed financial settings and effective revision."
     },
     {

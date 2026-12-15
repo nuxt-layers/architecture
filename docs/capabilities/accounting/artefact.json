@@ -54,9 +54,350 @@
       "id": "financial-operation-result",
       "type": "data",
       "description": "Distinguish requested, confirmed and uncertain accounting outcomes."
+    },
+    {
+      "id": "accounting-source",
+      "type": "port",
+      "description": "Qualified source fact intake, revision and recognition receipts."
+    },
+    {
+      "id": "accounting-events",
+      "type": "event",
+      "description": "Committed accounting events and transactional outbox relay."
+    },
+    {
+      "id": "accounting-tasks",
+      "type": "port",
+      "description": "Durable accounting work, occurrence intake and reconciliation."
+    },
+    {
+      "id": "accounting-errors",
+      "type": "errors",
+      "description": "Source-owned stable error definitions and safe outcome projection."
+    },
+    {
+      "id": "accounting-http",
+      "type": "http-api",
+      "description": "Versioned authorised HTTP mapping of typed operations."
+    },
+    {
+      "id": "accounting-presentation",
+      "type": "presentation",
+      "description": "Optional complete accounting workspace and scoped embedding."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Source-owned contextual finance help."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Namespaced accounting messages and locale contribution."
+    },
+    {
+      "id": "accounting-portability",
+      "type": "service",
+      "description": "Staged validated imports, qualified exports and disposition."
+    },
+    {
+      "id": "accounting-settings",
+      "type": "configuration",
+      "description": "Governed financial settings and effective revision."
+    },
+    {
+      "id": "accounting-health",
+      "type": "query",
+      "description": "Qualified readiness, work status and redacted operational evidence."
+    },
+    {
+      "id": "accounting-report-source",
+      "type": "data",
+      "description": "Scoped authoritative financial snapshots, measures and change positions."
+    },
+    {
+      "id": "accounting-tax",
+      "type": "service",
+      "description": "Qualified tax control, return preparation and confirmed filing status."
+    },
+    {
+      "id": "accounting-schedules",
+      "type": "service",
+      "description": "Financial schedules and controlled occurrence processing."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "scope": "Required accountable evidence"
+    },
+    {
+      "id": "caching",
+      "interface": "cache-invalidation",
+      "optional": true,
+      "scope": "Selected acceleration",
+      "absenceMode": "Disable unsafe cache"
+    },
+    {
+      "id": "caching",
+      "interface": "cache-read",
+      "optional": true,
+      "scope": "Selected acceleration",
+      "absenceMode": "Read authoritative source"
+    },
+    {
+      "id": "caching",
+      "interface": "cache-write",
+      "optional": true,
+      "scope": "Selected acceleration",
+      "absenceMode": "Read authoritative source"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Durable and timed operations"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "scope": "Financial schedules and periods"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "scope": "Time and date validation"
+    },
+    {
+      "id": "clock",
+      "interface": "time-zone-interpretation",
+      "optional": false,
+      "scope": "Book calendar"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "scope": "Governed settings"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "scope": "Registered settings"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "scope": "Canonical evidence commitments"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "cryptographic-profiles",
+      "optional": false,
+      "scope": "Qualified digest profiles"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "Shared errors"
+    },
+    {
+      "id": "export",
+      "interface": "generate-file",
+      "optional": true,
+      "scope": "Selected expanded exports",
+      "absenceMode": "Native JSON/CSV"
+    },
+    {
+      "id": "export",
+      "interface": "render-document",
+      "optional": true,
+      "scope": "Selected formatted export",
+      "absenceMode": "Native JSON/CSV"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "scope": "Protected operation"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "scope": "Protected operation"
+    },
+    {
+      "id": "integrations",
+      "interface": "connection-management",
+      "optional": true,
+      "scope": "Selected external connection",
+      "absenceMode": "No selected connection activation"
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "Selected external authority, feed or filing",
+      "absenceMode": "No external mode without provider; native books independent"
+    },
+    {
+      "id": "integrations",
+      "interface": "synchronisation",
+      "optional": true,
+      "scope": "Selected external synchronisation",
+      "absenceMode": "Hold affected remote work"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": false,
+      "scope": "Applicable financial and legal qualification"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "rule-qualification",
+      "optional": false,
+      "scope": "Applicable rule qualification"
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "scope": "Selected diagnosis",
+      "absenceMode": "Bounded degraded diagnostics"
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "scope": "Distributed event delivery",
+      "absenceMode": "Durable local outbox; selected distributed relay unavailable"
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "scope": "Selected notice delivery",
+      "absenceMode": "Workspace status"
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "Selected telemetry",
+      "absenceMode": "Redacted local health remains"
+    },
+    {
+      "id": "party",
+      "interface": "party-reference",
+      "optional": true,
+      "scope": "Selected qualified party source",
+      "absenceMode": "Qualified manual evidence or hold unresolved operation"
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": false,
+      "scope": "Live protection"
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": false,
+      "scope": "Live rights and retention"
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": true,
+      "scope": "Unattended work",
+      "absenceMode": "Manual authorised initiation only"
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "scope": "Unattended work",
+      "absenceMode": "Manual authorised initiation only"
+    },
+    {
+      "id": "search",
+      "interface": "search-query",
+      "optional": true,
+      "scope": "Selected reusable discovery",
+      "absenceMode": "Native structured search"
+    },
+    {
+      "id": "storage",
+      "interface": "file-deletion",
+      "optional": true,
+      "scope": "Selected object custody",
+      "absenceMode": "Hold affected disposal"
+    },
+    {
+      "id": "storage",
+      "interface": "file-delivery",
+      "optional": true,
+      "scope": "Selected object custody",
+      "absenceMode": "No object delivery"
+    },
+    {
+      "id": "storage",
+      "interface": "file-placement",
+      "optional": true,
+      "scope": "Selected object custody",
+      "absenceMode": "Bounded protected database staging"
+    },
+    {
+      "id": "subscription",
+      "interface": "entitlement-decision",
+      "optional": true,
+      "scope": "Policy-mandated entitlement",
+      "absenceMode": "Refuse affected action where mandatory"
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Optional GUI",
+      "absenceMode": "Headless only"
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Optional GUI",
+      "absenceMode": "Headless only"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "Owned identities"
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-case",
+      "optional": true,
+      "scope": "Mandated procedure",
+      "absenceMode": "Hold action requiring missing case"
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "Mandated procedure",
+      "absenceMode": "Refuse action requiring missing outcome"
+    }
+  ],
   "relationships": [
     {
       "target": "order",
@@ -207,6 +548,71 @@
       "target": "checkout",
       "type": "information-exchange",
       "rationale": "Source-owned commercial or project evidence may inform recognition, never automatic posting."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Qualified public contribution or coordination; Accounting retains financial authority."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Qualified public contribution or coordination; Accounting retains financial authority."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Qualified public contribution or coordination; Accounting retains financial authority."
+    },
+    {
+      "target": "subscription",
+      "type": "information-exchange",
+      "rationale": "Qualified public contribution or coordination; Accounting retains financial authority."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Qualified public contribution or coordination; Accounting retains financial authority."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Qualified public contribution or coordination; Accounting retains financial authority."
+    },
+    {
+      "target": "caching",
+      "type": "information-exchange",
+      "rationale": "Qualified public contribution or coordination; Accounting retains financial authority."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Qualified public contribution or coordination; Accounting retains financial authority."
+    },
+    {
+      "target": "storage",
+      "type": "information-exchange",
+      "rationale": "Qualified public contribution or coordination; Accounting retains financial authority."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Qualified public contribution or coordination; Accounting retains financial authority."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Qualified public contribution or coordination; Accounting retains financial authority."
+    },
+    {
+      "target": "recruitment",
+      "type": "information-exchange",
+      "rationale": "Qualified public contribution or coordination; Accounting retains financial authority."
+    },
+    {
+      "target": "verification",
+      "type": "information-exchange",
+      "rationale": "Qualified public contribution or coordination; Accounting retains financial authority."
     }
   ],
   "governingDecisions": [
@@ -218,14 +624,6 @@
     "ADR-0018",
     "ADR-0019"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Exact mandatory and optional port bindings",
-      "reason": "No package-level requires approved; qualify selected host contracts and absence modes."
-    },
-    {
-      "description": "Applicable reporting and statutory regimes",
-      "reason": "Exact jurisdiction, rule coverage and external provider capabilities remain deployment gates."
-    }
-  ]
+  "unresolvedRelationships": [],
+  "presentation": "optional"
 }

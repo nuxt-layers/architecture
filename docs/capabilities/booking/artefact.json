@@ -528,11 +528,6 @@
     "ADR-0020",
     "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Policy governed terms and procedure binding",
-      "reason": "ADR-0018 establishes the responsibility, but Policy is not yet in the accepted catalogue and its public contract is unpublished. Native scope remains feasible; affected governed-policy flows cannot activate until the catalogue and compatible binding are accepted."
-    }
-  ],
+  "unresolvedRelationships": [],
   "presentation": "optional"
 }

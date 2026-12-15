@@ -13,12 +13,12 @@
     {
       "id": "user-administration",
       "type": "presentation",
-      "description": "user administration within the stated ownership boundary."
+      "description": "Cohesive scoped workspace, ordinary administrative journeys and contextual source presentation."
     },
     {
       "id": "membership-presentation",
       "type": "presentation",
-      "description": "membership presentation within the stated ownership boundary."
+      "description": "Group-wide membership directory, scoped detail, invitation and membership workflow."
     },
     {
       "id": "help-resources",
@@ -58,9 +58,9 @@
     {
       "id": "profile",
       "optional": true,
-      "rationale": "Permitted profile labels and personal detail.",
-      "scope": "Person detail",
-      "absenceMode": "Show only authorised available information."
+      "rationale": "Current permitted names, personal details and preferences.",
+      "scope": "Named directory and person detail",
+      "absenceMode": "Explicit structural-only mode; no name search or personal enrichment."
     },
     {
       "id": "ui",
@@ -130,12 +130,12 @@
       "absenceMode": "Continue without diagnostic sink."
     },
     {
-      "id": "search",
-      "interface": "search-query",
+      "id": "profile",
+      "interface": "group-member-name-query",
       "optional": true,
-      "rationale": "Authorised source search",
-      "scope": "Optional wider discovery",
-      "absenceMode": "Use scoped owner browsing and exact references only."
+      "rationale": "Required in selected named-directory mode for group-wide operational name filtering.",
+      "scope": "Named-directory mode",
+      "absenceMode": "Only explicitly selected structural-only mode; no page-local name-search substitute."
     }
   ],
   "relationships": [
@@ -205,11 +205,6 @@
       "rationale": "Public contract cooperation as defined in the canonical record."
     },
     {
-      "target": "search",
-      "type": "information-exchange",
-      "rationale": "Public contract cooperation as defined in the canonical record."
-    },
-    {
       "target": "help",
       "type": "information-exchange",
       "rationale": "Native resource contribution; no required runtime service."
@@ -218,6 +213,12 @@
       "target": "localisation",
       "type": "information-exchange",
       "rationale": "Native resource contribution; no required runtime service."
+    },
+    {
+      "target": "profile",
+      "type": "interface-consumption",
+      "interface": "group-member-name-query",
+      "rationale": "Selected named-directory mode consumes the narrow Profile-owned authorised group filter."
     }
   ],
   "governingDecisions": [

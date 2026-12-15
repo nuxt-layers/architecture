@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "profile": "conceptual",
   "id": "iam-integration",
-  "name": "Iam Integration",
-  "description": "Composes Identity, Authentication, Authorisation and Profile through one secure host entry point without becoming a fifth data owner.",
+  "name": "IAM Integration",
+  "description": "Provides reusable in-process composition of Identity, Authentication, Authorisation and Profile, with shared authority interfaces and recoverable cross-owner coordination without owning member domain data.",
   "kind": "composition",
   "subtype": "suite",
   "classification": "foundation",
-  "ownership": "none",
+  "ownership": "technical",
   "designRecord": "docs/compositions/iam-integration/compositions-record.md",
   "provides": [
     {
       "id": "iam-composition",
       "type": "service",
-      "description": "iam composition within the stated ownership boundary."
+      "description": "One public entry point for the IAM suite; hosts supply resources and application decisions, not reusable IAM adapters."
     },
     {
       "id": "caller-resolution",
@@ -29,6 +29,71 @@
       "id": "background-task-registration",
       "type": "service",
       "description": "background task registration within the stated ownership boundary."
+    },
+    {
+      "id": "coordinated-operations",
+      "type": "command",
+      "description": "Named cross-owner intents, suite-owned technical checkpoints, cancellation and authorised reconciliation only where coordination is needed."
+    },
+    {
+      "id": "operation-status",
+      "type": "query",
+      "description": "Scoped source-confirmed stage, disposition and revocation status."
+    },
+    {
+      "id": "suite-readiness",
+      "type": "query",
+      "description": "Qualified per-member and per-operation readiness and operator health."
+    },
+    {
+      "id": "rights-manifest",
+      "type": "query",
+      "description": "Authorised per-owner rights and portability disposition references."
+    },
+    {
+      "id": "iam-http",
+      "type": "http-api",
+      "description": "Protected mappings for suite status, coordination and reconciliation."
+    },
+    {
+      "id": "iam-errors",
+      "type": "errors",
+      "description": "Stable source error definitions and safe outcome semantics."
+    },
+    {
+      "id": "iam-events",
+      "type": "event",
+      "description": "Technical coordination stage events with durable source references."
+    },
+    {
+      "id": "iam-settings",
+      "type": "configuration",
+      "description": "Suite-owned validated coordination and presentation settings."
+    },
+    {
+      "id": "iam-reporting",
+      "type": "data",
+      "description": "Authorised bounded reporting projections."
+    },
+    {
+      "id": "iam-dashboard",
+      "type": "presentation",
+      "description": "Optional suite dashboard and coordination views."
+    },
+    {
+      "id": "iam-system-health",
+      "type": "presentation",
+      "description": "Separate optional privileged system-health view."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Source-owned contextual help contributions."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Source-owned interface messages and locale contributions."
     }
   ],
   "requires": [
@@ -55,6 +120,92 @@
       "optional": false,
       "rationale": "Essential public member contract; no shared private implementation.",
       "scope": "IAM suite composition"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "rationale": "Require qualified current time for new protected admissions.",
+      "scope": "Core qualified current time and authority validity"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "rationale": "Use canonical source-safe error normalisation.",
+      "scope": "All modes"
+    },
+    {
+      "id": "temporal-gateway",
+      "interface": "execution-port",
+      "optional": true,
+      "rationale": "Reference provider for durable cross-owner coordination only; suite owns checkpoint management, host supplies generic resources.",
+      "scope": "Selected reference durable execution provider for recoverable operations",
+      "absenceMode": "Refuse new work requiring durable coordination without a compatible provider; direct member calls, shared IAM interfaces and owner-local containment remain available."
+    },
+    {
+      "id": "temporal-gateway",
+      "interface": "worker-lifecycle",
+      "optional": true,
+      "rationale": "Registered compatible workers, bounded lifecycle.",
+      "scope": "Selected Temporal workers",
+      "absenceMode": "Affected durable work unavailable; preserve checkpoints."
+    },
+    {
+      "id": "temporal-gateway",
+      "interface": "operation-reconciliation",
+      "optional": true,
+      "rationale": "Qualified exact provider observation and technical reconciliation.",
+      "scope": "Selected Temporal recovery",
+      "absenceMode": "Hold uncertain affected work; no blind replay."
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": true,
+      "rationale": "Validated effective settings and provenance.",
+      "scope": "Governed settings mode",
+      "absenceMode": "Use only declared secure defaults; hold work requiring unavailable governed settings."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "rationale": "Shared semantic theme.",
+      "scope": "Enabled presentation",
+      "absenceMode": "Disable affected presentation; headless unaffected."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": true,
+      "rationale": "Applicable mandatory evidence via scoped independent producer, not protected audit consumer query.",
+      "scope": "Selected independent producer custody path",
+      "absenceMode": "Hold effect when required evidence is unavailable; containment remains independent."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "rationale": "Scoped technical diagnostics only.",
+      "scope": "Selected independent diagnostic sink",
+      "absenceMode": "Expose bounded diagnostic loss; no security fallback."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "rationale": "Minimised operational signals.",
+      "scope": "Selected independent telemetry sink",
+      "absenceMode": "No new authority; safe degraded telemetry."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "rationale": "Durable source-owned handoff via independent producer path.",
+      "scope": "Selected committed event transport",
+      "absenceMode": "Use conforming durable equivalent; pending handoff is not completion."
     }
   ],
   "relationships": [
@@ -77,13 +228,134 @@
       "target": "profile",
       "type": "composition",
       "rationale": "Essential IAM member."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "current-time",
+      "rationale": "Require qualified current time for new protected admissions."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "interface": "normalise-error",
+      "rationale": "Use canonical source-safe error normalisation."
+    },
+    {
+      "target": "temporal-gateway",
+      "type": "interface-consumption",
+      "interface": "execution-port",
+      "rationale": "Reference provider for durable cross-owner coordination only; suite owns checkpoint management, host supplies generic resources."
+    },
+    {
+      "target": "temporal-gateway",
+      "type": "interface-consumption",
+      "interface": "worker-lifecycle",
+      "rationale": "Registered compatible workers, bounded lifecycle."
+    },
+    {
+      "target": "temporal-gateway",
+      "type": "interface-consumption",
+      "interface": "operation-reconciliation",
+      "rationale": "Qualified exact provider observation and technical reconciliation."
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "effective-settings",
+      "rationale": "Validated effective settings and provenance."
+    },
+    {
+      "target": "theme-manager",
+      "type": "interface-consumption",
+      "interface": "effective-theme",
+      "rationale": "Shared semantic theme."
+    },
+    {
+      "target": "audit",
+      "type": "interface-consumption",
+      "interface": "evidence-intake",
+      "rationale": "Applicable mandatory evidence via scoped independent producer, not protected audit consumer query."
+    },
+    {
+      "target": "logging",
+      "type": "interface-consumption",
+      "interface": "diagnostic-intake",
+      "rationale": "Scoped technical diagnostics only."
+    },
+    {
+      "target": "observability",
+      "type": "interface-consumption",
+      "interface": "signal-intake",
+      "rationale": "Minimised operational signals."
+    },
+    {
+      "target": "message-queue",
+      "type": "interface-consumption",
+      "interface": "message-handoff",
+      "rationale": "Durable source-owned handoff via independent producer path."
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Qualified disclosure and retention evidence from responsible owner, not a reverse protected call."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Qualified legal constraints and holds supplied by responsible owner."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Independent procedural completion evidence where binding; no generic approval dependency."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Host registration of source-owned task descriptors and occurrence handling."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Owner-authorised notice and delivery outcomes."
+    },
+    {
+      "target": "mailer",
+      "type": "information-exchange",
+      "rationale": "Owner-authorised secure mail delivery."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Scoped reporting projection consumption."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Native resource contribution and resolution."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0005",
+    "ADR-0007",
+    "ADR-0010",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
+    "ADR-0017",
+    "ADR-0018",
     "ADR-0019"
   ],
-  "unresolvedRelationships": []
+  "unresolvedRelationships": [],
+  "presentation": "optional",
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ]
 }

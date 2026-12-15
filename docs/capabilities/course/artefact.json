@@ -368,6 +368,14 @@
       "scope": "Enabled presentation",
       "rationale": "Shared accessible UI.",
       "absenceMode": "Headless operation remains."
+    },
+    {
+      "id": "assessment",
+      "interface": "instrument-governance",
+      "optional": true,
+      "scope": "Referenced assessment instruments",
+      "rationale": "Validate exact versioned instrument references and source status; no learner result or marking access.",
+      "absenceMode": "Block release requiring instrument verification; native unlinked criteria and draft editing remain."
     }
   ],
   "relationships": [

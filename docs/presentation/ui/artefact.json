@@ -24,15 +24,40 @@
       "id": "rich-text-rendering",
       "type": "presentation",
       "description": "rich text rendering within the stated ownership boundary."
+    },
+    {
+      "id": "component-metadata",
+      "type": "presentation",
+      "description": "Versioned descriptive public component metadata, not an executable registry."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "presentation",
+      "description": "UI-owned interface message catalogue contribution."
     }
   ],
   "requires": [
     {
       "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": false,
+      "rationale": "Host supplies the effective semantic theme for application GUI; native semantics in isolation are not an unstyled deployment mode.",
+      "scope": "Application GUI"
+    },
+    {
+      "id": "rich-text",
+      "interface": "safe-content-tree",
       "optional": true,
-      "rationale": "Effective semantic tokens through host.",
-      "scope": "Styled components",
-      "absenceMode": "Safe usable unstyled display."
+      "rationale": "Required for the safe-tree renderer; ordinary controls remain independently usable.",
+      "scope": "Safe-tree rendering",
+      "absenceMode": "Safe-tree rendering unavailable; no substitute format."
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "rationale": "Normalises UI-originated presentation errors without a service.",
+      "scope": "Presentation error normalisation"
     }
   ],
   "relationships": [
@@ -50,13 +75,27 @@
       "target": "localisation",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "interface": "normalise-error",
+      "rationale": "Safe local presentation error projection."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Optional source context markers and assistance slots; no reverse runtime dependency."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0019",
+    "ADR-0022"
   ],
   "unresolvedRelationships": []
 }

@@ -104,6 +104,11 @@
       "id": "workflow-discovery",
       "type": "query",
       "description": "Authorised native discovery and source projection."
+    },
+    {
+      "id": "procedure-requirement-evidence",
+      "type": "port",
+      "description": "Workflow-defined source binding and independent current policy-requirement evidence verification contract; Policy retains policy evaluation and provenance."
     }
   ],
   "requires": [
@@ -591,12 +596,7 @@
     "ADR-0021",
     "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Designated Policy capability registration and independently verifiable requirement evidence contract",
-      "reason": "ADR-0018 establishes the separate Policy authority but the current catalogue has no Policy descriptor/interface. Governed procedures remain blocked until the source can supply verified current policy evidence; Workflow does not implement Policy."
-    }
-  ],
+  "unresolvedRelationships": [],
   "implementation": [
     "typescript",
     "nuxt-layer"

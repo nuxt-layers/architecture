@@ -13,27 +13,27 @@
     {
       "id": "plan-definition",
       "type": "service",
-      "description": "plan definition within the stated ownership boundary."
+      "description": "Draft, publish and retire scoped immutable plan/benefit versions and authorised catalogue queries."
     },
     {
       "id": "subscription-agreement",
       "type": "service",
-      "description": "subscription agreement within the stated ownership boundary."
+      "description": "Propose and accept versioned recurring agreements with qualified party, authority and terms evidence."
     },
     {
       "id": "subscription-lifecycle",
       "type": "service",
-      "description": "subscription lifecycle within the stated ownership boundary."
+      "description": "Activate, renew, amend, pause, resume, cancel, terminate and correct agreements and expose qualified committed results."
     },
     {
       "id": "entitlement-decision",
       "type": "service",
-      "description": "entitlement decision within the stated ownership boundary."
+      "description": "Qualified scoped commercial eligibility, benefit/allowance limits, revision and validity, independent of IAM."
     },
     {
       "id": "licensed-allocation",
       "type": "service",
-      "description": "licensed allocation within the stated ownership boundary."
+      "description": "Authorised seat pool capacity and atomic reserve, assign, convert and release, including bulk changes."
     },
     {
       "id": "subscription-queries",
@@ -63,7 +63,7 @@
     {
       "id": "subscription-evidence",
       "type": "port",
-      "description": "Qualified external and source evidence intake and reconciliation."
+      "description": "Declared consumer-side source-evidence bindings (including Policy resolution/evaluation under ADR-0018), qualified intake, verification and reconciliation; provider identifiers registered by their owners."
     },
     {
       "id": "subscription-migration",
@@ -749,12 +749,7 @@
     "ADR-0019",
     "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Governed Policy evaluation for binding organisational/domain policy",
-      "reason": "ADR-0018 approves Policy but the accepted catalogue/index does not register a canonical Policy descriptor or public interface. No invented dependency target or substitute evaluator; governed-policy mode requires the accepted provider contract."
-    }
-  ],
+  "unresolvedRelationships": [],
   "implementation": [
     "typescript",
     "nuxt-layer"

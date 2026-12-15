@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "iam-integration",
   "name": "IAM Integration",
-  "description": "Composes Identity, Authentication, Authorisation and Profile through one secure host entry point without becoming a fifth data owner.",
+  "description": "Provides reusable in-process composition of Identity, Authentication, Authorisation and Profile, with shared authority interfaces and recoverable cross-owner coordination without owning member domain data.",
   "kind": "composition",
   "subtype": "suite",
   "classification": "foundation",
@@ -13,7 +13,7 @@
     {
       "id": "iam-composition",
       "type": "service",
-      "description": "iam composition within the stated ownership boundary."
+      "description": "One public entry point for the IAM suite; hosts supply resources and application decisions, not reusable IAM adapters."
     },
     {
       "id": "caller-resolution",
@@ -33,7 +33,7 @@
     {
       "id": "coordinated-operations",
       "type": "command",
-      "description": "Named cross-owner intents, cancellation and authorised reconciliation."
+      "description": "Named cross-owner intents, suite-owned technical checkpoints, cancellation and authorised reconciliation only where coordination is needed."
     },
     {
       "id": "operation-status",
@@ -139,9 +139,9 @@
       "id": "temporal-gateway",
       "interface": "execution-port",
       "optional": true,
-      "rationale": "Provider-neutral durable cross-owner coordination; required in Temporal mode.",
-      "scope": "Selected reference durable execution provider",
-      "absenceMode": "Refuse new durable multi-owner work without a compatible durable provider; independent owner-local restrictions remain available."
+      "rationale": "Reference provider for durable cross-owner coordination only; suite owns checkpoint management, host supplies generic resources.",
+      "scope": "Selected reference durable execution provider for recoverable operations",
+      "absenceMode": "Refuse new work requiring durable coordination without a compatible provider; direct member calls, shared IAM interfaces and owner-local containment remain available."
     },
     {
       "id": "temporal-gateway",
@@ -245,7 +245,7 @@
       "target": "temporal-gateway",
       "type": "interface-consumption",
       "interface": "execution-port",
-      "rationale": "Provider-neutral durable cross-owner coordination; required in Temporal mode."
+      "rationale": "Reference provider for durable cross-owner coordination only; suite owns checkpoint management, host supplies generic resources."
     },
     {
       "target": "temporal-gateway",

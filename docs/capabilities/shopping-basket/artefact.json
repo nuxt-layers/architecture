@@ -326,6 +326,14 @@
       "rationale": "Approved public projection cache",
       "scope": "Approved public projection cache",
       "absenceMode": "Use qualified direct source"
+    },
+    {
+      "id": "checkout",
+      "interface": "attempt-reconciliation",
+      "optional": true,
+      "rationale": "Automated qualified attempt status lookup, without reciprocal runtime calls",
+      "scope": "Automated checkout reconciliation",
+      "absenceMode": "Retain unresolved work and accept independently obtained qualified source receipts; no blind retry."
     }
   ],
   "relationships": [
@@ -544,6 +552,12 @@
       "target": "message-queue",
       "type": "event-publication",
       "rationale": "Selected durable outbox transport."
+    },
+    {
+      "target": "checkout",
+      "type": "interface-consumption",
+      "interface": "attempt-reconciliation",
+      "rationale": "Automated qualified attempt status lookup, without reciprocal runtime calls"
     }
   ],
   "governingDecisions": [

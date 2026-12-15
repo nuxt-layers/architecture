@@ -31,7 +31,14 @@
       "description": "theme selection within the stated ownership boundary."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "error-normalisation",
+      "optional": false,
+      "interface": "normalise-error",
+      "scope": "Source-owned error catalogue and safe error projection"
+    }
+  ],
   "relationships": [
     {
       "target": "configuration",
@@ -47,6 +54,12 @@
       "target": "ui",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "interface": "normalise-error",
+      "rationale": "Required peer for source-owned safe error projections."
     }
   ],
   "governingDecisions": [

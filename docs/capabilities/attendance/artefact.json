@@ -495,17 +495,7 @@
     "ADR-0018",
     "ADR-0019"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Policy governance public contract not yet indexed",
-      "reason": "ADR-0018 requires qualified governed policy and procedure decisions. No Policy descriptor exists at the reviewed architecture baseline; compatible policy evidence must be established before affected live operations or integration."
-    },
-    {
-      "target": "authentication",
-      "description": "Accountless participant authentication implementation contract",
-      "reason": "Current published Authentication contract does not establish scoped guest proof, revocation and independent claim binding. The approved accountless conceptual mode must not be activated until the compatible public contract is available."
-    }
-  ],
+  "unresolvedRelationships": [],
   "presentation": "optional",
   "implementation": [
     "typescript",

@@ -24,9 +24,184 @@
       "id": "rescan",
       "type": "service",
       "description": "rescan within the stated ownership boundary."
+    },
+    {
+      "id": "eligibility",
+      "type": "query",
+      "description": "Current exact-revision stage eligibility and qualified uncertainty."
+    },
+    {
+      "id": "assessment-lifecycle",
+      "type": "command",
+      "description": "Durable cancellation, invalidation, correction and reconciliation."
+    },
+    {
+      "id": "assessment-query",
+      "type": "query",
+      "description": "Scoped status, findings and invalidation history."
+    },
+    {
+      "id": "detector-qualification",
+      "type": "command",
+      "description": "Qualified detector activation and emergency isolation."
+    },
+    {
+      "id": "coverage",
+      "type": "query",
+      "description": "Effective check catalogue, coverage, limits and readiness."
+    },
+    {
+      "id": "profile-settings",
+      "type": "configuration",
+      "description": "Governed profile and scoped operational declarations."
+    },
+    {
+      "id": "assessment-events",
+      "type": "event",
+      "description": "Committed assessment, invalidation, qualification and disposition facts."
+    },
+    {
+      "id": "assessment-reporting",
+      "type": "data",
+      "description": "Minimised authorised report measures and protected exports."
+    },
+    {
+      "id": "privacy-disposition",
+      "type": "command",
+      "description": "Scoped privacy export and disposition receipts."
+    },
+    {
+      "id": "content-security-api",
+      "type": "http-api",
+      "description": "Optional protected typed-operation HTTP mapping."
+    },
+    {
+      "id": "content-security-errors",
+      "type": "errors",
+      "description": "Versioned source-owned error catalogue."
+    },
+    {
+      "id": "operator-presentation",
+      "type": "presentation",
+      "description": "Optional protected technical workspace and status embedding."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native scoped help topics."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Namespaced interface messages."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "clock",
+      "optional": false,
+      "rationale": "Trusted current time and temporal semantics."
+    },
+    {
+      "id": "uuid-generator",
+      "optional": false,
+      "rationale": "Opaque owned identifiers."
+    },
+    {
+      "id": "error-normalisation",
+      "optional": false,
+      "rationale": "Canonical error definitions and safe normalisation."
+    },
+    {
+      "id": "iam-integration",
+      "optional": false,
+      "rationale": "Trusted scoped authority and assurance through host ports."
+    },
+    {
+      "id": "configuration",
+      "optional": false,
+      "rationale": "Effective governed settings and approval revisions."
+    },
+    {
+      "id": "audit",
+      "optional": false,
+      "rationale": "Independent evidence gate and receipt."
+    },
+    {
+      "id": "logging",
+      "optional": false,
+      "rationale": "Operational diagnostics; failures independently observable."
+    },
+    {
+      "id": "message-queue",
+      "optional": false,
+      "rationale": "Durable event delivery from owner outbox."
+    },
+    {
+      "id": "scheduler",
+      "optional": false,
+      "rationale": "Durable due execution."
+    },
+    {
+      "id": "cryptographic",
+      "optional": false,
+      "rationale": "Approved digest and integrity primitives."
+    },
+    {
+      "id": "legal-compliance",
+      "optional": true,
+      "rationale": "Applicable qualified legal duties.",
+      "absenceMode": "Required for affected legally constrained modes; refuse without qualified authority."
+    },
+    {
+      "id": "privacy",
+      "optional": true,
+      "rationale": "Qualified processing, rights and holds.",
+      "absenceMode": "Refuse affected rights, disclosure or custody actions if authority unavailable."
+    },
+    {
+      "id": "integrations",
+      "optional": true,
+      "rationale": "Approved external detector mode.",
+      "absenceMode": "Local checks continue; selected required external coverage unavailable."
+    },
+    {
+      "id": "storage",
+      "optional": true,
+      "rationale": "Scoped reference material where source selects Storage.",
+      "absenceMode": "Direct bounded stream mode remains; inaccessible required references are incomplete."
+    },
+    {
+      "id": "reporting",
+      "optional": true,
+      "rationale": "Minimised report contributions.",
+      "absenceMode": "Native authorised queries remain."
+    },
+    {
+      "id": "observability",
+      "optional": true,
+      "rationale": "Safe operational signals.",
+      "absenceMode": "Native health and diagnostics remain."
+    },
+    {
+      "id": "caching",
+      "optional": true,
+      "rationale": "Bounded non-sensitive cache.",
+      "absenceMode": "Recompute or refuse at capacity; no clearance cache."
+    },
+    {
+      "id": "theme-manager",
+      "optional": true,
+      "rationale": "Effective theme for optional workspace.",
+      "absenceMode": "Headless unaffected; workspace unavailable."
+    },
+    {
+      "id": "ui",
+      "optional": true,
+      "rationale": "Shared components for optional workspace.",
+      "absenceMode": "Headless unaffected; workspace unavailable."
+    }
+  ],
   "relationships": [
     {
       "target": "publisher",
@@ -57,13 +232,141 @@
       "target": "integrations",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "clock",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "iam-integration",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "cryptographic",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "caching",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "theme-manager",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "ui",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "federation",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "marketplace",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "course",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "reviews",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "content-editor",
+      "type": "information-exchange",
+      "rationale": "Scoped public contract cooperation as defined in the canonical specification."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0005",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0020",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": []
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker",
+    "standalone"
+  ],
+  "presentation": "optional"
 }

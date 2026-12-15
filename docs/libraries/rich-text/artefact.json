@@ -100,11 +100,6 @@
   ],
   "unresolvedRelationships": [
     {
-      "target": "publisher",
-      "description": "Declare the actual formatted-field dependency in Publisher's conceptual descriptor.",
-      "reason": "Publisher public contract requires Rich Text; its descriptor does not declare this dependency. Publisher owner must reconcile before G4."
-    },
-    {
       "target": "ui",
       "description": "Reconcile intended rich-text rendering and its dependency on canonical Rich Text definitions.",
       "reason": "Current UI public contract does not supply the renderer; UI owner must establish selected-mode dependency before G4."

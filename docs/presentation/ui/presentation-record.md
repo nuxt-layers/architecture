@@ -1,204 +1,201 @@
 # UI — Presentation Record
 
-**Artefact classification:** Presentation (CLS-10, approved 24 November 2026); existing governing responsibility labels and conditional future service proposals do not alter this blueprint placement.
+UI is the shared, independently consumable Vue/Nuxt presentation library. It gives application and artefact developers consistent, accessible components with which to present information and complete interactions without repeatedly implementing the same controls.
 
-**Capability:** `ui` · **Class:** presentation artefact · **Conceptual status:** Owner-approved, 23 November 2026; implementation and acceptance evidence outstanding. **Review:** draft PR #146.
+## 1. Purpose and ownership
 
-**Authority:** [Accepted ADR-0009](../../decisions/ADR-0009-headless-capability-layers.md) (presentation), [ADR-0011](../../decisions/ADR-0011-content-rich-text-help-and-internationalisation.md) (safe rich text), [ADR-0012](../../decisions/ADR-0012-trivial-composition.md) (consumer contract/composition) and the [normative presentation standard](../../standards/presentation-standard.md). This blueprint does not supersede accepted governance or prove runtime compliance.
+UI (CLS-10; UI-01–04) is a presentation artefact, not a business capability, application shell or design-token authority. It owns generic component behaviour, public component types, local interaction state, descriptive component metadata, its own interface messages and safe rich-text rendering. It supports public visitors, signed-in users, administrators and operators equally, through the screens of the responsible presenting owner.
 
-## Purpose, ownership and exclusions
+The accepted component library is an evolving foundation. Preserve its existing public component names, semantics, supported composition and metadata; add functionality compatibly. The required design covers the reusable interaction families in §2, not a frozen inventory of shipped components. A new generic component, variant or extension is justified by a concrete consumer task, a repeated presentation pattern or a necessary accessibility or safety improvement. It must meet the same public contract and acceptance requirements before release. No arbitrary catalogue-size target, wholesale framework replacement or simultaneous migration of existing screens is required.
 
-`ui` supplies generic, styled, accessible and localisable Vue/Nuxt presentation components. Capability screens, optional kits and applications reuse these components without importing another domain's private code. It remains a **presentation artefact**, not a stateless utility-library relocation or a business service.
-
-**UI owns** its public component interfaces, generic interaction and accessibility behaviour, local message catalogue, safe structured-rich-text rendering and temporary client-side state (such as focus, draft input, menu visibility and selection). Its lifecycle is mount → interact → update → unmount. UI has **no business source of truth**, persisted records, provider accounts, database, migrations, durable outbox, scheduled tasks, independent domain commands or evidence custody.
-
-Ownership boundaries:
-
-| Owner | Responsibility — never transferred to UI |
+| Responsibility outside the artefact | Owner |
 |---|---|
-| **[Page Builder](../page-builder/presentation-record.md) (candidate; PB-01–PB-10 approved)** | Composition-specific schemas, registered block assembly, layout and visual authoring; consumes generic UI public components; approved conceptual interface supplies typed props, content, layout, approved variants and interaction handlers (PB-11–PB-16 approved). UI does not own page definitions, the block registry, template evaluation or the editor. Approved STD-PB-01–07 apply ATAG/WCAG to integrated authoring; generic controls preserve accessible semantics. Approved PB-22–28 use generic accessible controls for the three-panel editor, keyboard alternatives, responsive drawers and quality diagnostics; Page Builder owns the editor. No reverse runtime dependency |
-| **Theme Manager** | Semantic token vocabulary, theme definitions, effective theme, validation/application, contrast rules and preference persistence. UI consumes its public vocabulary; it defines no competing theme |
-| **Host application** | Tenant/caller integration, routing, branding, top bar, sidebar, navigation, component mounting and optional screen replacement |
-| **Source/domain capability** | Records, authoritative outcomes, business rules, access and disclosure decisions, revisions, event/outbox, retry, historical evidence and server enforcement |
-| **Each capability's presentation part / optional kit** | Domain-specific screens or cross-capability journeys, built through published headless contracts |
-| **Rich Text / Content Editor** | Rich Text owns syntax, profiles and safe-tree validation; Content Editor owns authoring widgets and editorial workflows; UI draws safe trees and generic controls |
-| **Localisation, Clock, Configuration, Profile** | Respectively language services, temporal semantics, registered operational settings and personal context; UI owns none of their authoritative values |
+| Semantic token vocabulary, effective theme, contrast validation, application and stored appearance preferences | [Theme Manager](../theme-manager/presentation-record.md) |
+| Shell, branding, routes, product-specific journeys, composition and active account/tenant context | Host |
+| Domain screens, authoritative data, rules, validation, decisions, permissions, execution and outcomes | Presenting/source artefact |
+| Page composition, block registration, declarative bindings, layout authoring and editor diagnostics (PB-01–37) | [Page Builder](../page-builder/presentation-record.md); consumes UI, never the reverse |
+| Rich-text format, profiles and safe-tree validation; formatted-field authoring and editorial workflow | Rich Text; Content Editor; source document owner |
+| Document and asset resolution, storage, publishing and conversion/export | Source owner, Media, Storage, Publisher, Export as applicable |
+| Identity, assurance, access decisions, tenancy, commercial entitlements and required procedures | IAM suite and respective policy, procedure and execution owners |
+| Help discovery, contextual resolution and assistance UI; locale preference and translation services | Help; host, Localisation and Profile as applicable |
+| Time meaning, settings, audit evidence, diagnostic records, reports and discovery | Clock, Configuration, Audit, Logging, Reporting and Search |
 
-A rendered button or disabled control is **not an access decision**. A callback is not evidence that an operation committed. Production capability screens are owned by their presenting capability or host, not by UI.
+Apply the [Presentation Standard](../../standards/presentation-standard.md), [Engineering Standard](../../standards/engineering-standard.md), ADR-0009, ADR-0011, ADR-0012, ADR-0016, ADR-0019 and ADR-0022. The host provides the effective Theme Manager presentation contract; UI has no competing palette or theme. A component may preserve native semantics in isolation without styling, as the accepted library does, but an unstyled application GUI is not an approved operating mode.
 
-**Navigation extension (PB-29–37 approved):** Page Builder consumes generic accessible navigation landmarks, link/disclosure/menu primitives and keyboard interaction controls; supplies authorised resolved items, labels, current-page state and layout. UI owns neither menu definitions nor discovery/permissions.
+## 2. Functional design and lifecycle
 
-## Native presentation services
+### Component scope and operating rules
 
-The initial public design covers labelled inputs, buttons/links, validation and statuses, menus/dialogues/tabs/disclosures, tables/lists/selection, navigation building blocks, responsive layouts, progress/loading/empty/failure states, accessible images and a safe-tree renderer. Trees, advanced data grids, charts and other complex controls are added only where genuine consumers justify them; no domain-specific editor, business graph model, report engine or navigation registry is embedded in UI.
+The initial public library provides the following components. Their current supported names and behaviour are retained; the implementation contract owns exact TypeScript signatures and source exports.
 
-Each component exposes stable props, slots and typed local interaction events, with semantic HTML, keyboard support, visible focus, accessible names, reduced motion, responsive reflow and locale-aware presentation. Local component state can be reset without losing business records. UI must not perform direct protected data fetches or automatically repeat uncertain business mutations.
+| Component | Behaviour and boundary |
+|---|---|
+| UiButton | Native button or form submit/reset control; primary, secondary, link-style, danger and quiet variants; disabled or busy prevents activation; optional 44 CSS-pixel touch target. Link-style is a button, not a destination. |
+| UiInput | Controlled text, search or email input; native validation attributes, disabled/required, change intent; caller associates a visible label and describes errors. |
+| UiSelectMenu | Controlled native string selection; unique nonempty option values, separate display labels, empty string reserved for blank/placeholder; optional blank choice retains native required validation; keyboard type-ahead. No remote searching or custom listbox. |
+| UiTable | Labelled semantic table of caller-supplied rows and columns, own-property lookup, safe primitive/array text and optional cell slot; stable row keys for changing lists, local labelled overflow region. No automatic retrieval, sorting, pagination or mutation. |
+| UiBadge | Passive borderless classification pill with explicit localised text and semantic tone. No click, focus, hover or live announcement. |
+| UiAlert | Informational, success, warning or error condition with optional title and appropriate alert/status semantics; optional explicit error focus on mount. |
+| UiEmptyState | Title, optional explanation, decorative icon and permitted action slots; confirmed absence only. |
+| UiSurface | Semantic article, aside, section or div, optional label reference and border. |
+| UiWorkspace | Container-aware toolbar, navigation and content slots; caller owns landmarks and navigation; layout reflows within the available space. |
+| UiAdaptiveRow | Content, actions and details slots; actions reflow below content and details retain full width; preserve one logical DOM order. |
+| UiNavigation | Labelled landmark, genuine Nuxt links, caller-supplied authorised destinations, stable keys, wording and at most one current item; optional decorative icon; 44-pixel targets, wrapping and current-page semantics. |
 
-**Safe rich text:** accept supported, bounded, validated `RichTextNode[]` structures, including version/profile context where relevant. Revalidate external trees. Render text as text, never raw HTML. Resolve `doc:` and `asset:` references only via host-supplied, source-authorised references; missing, revoked, malformed or unsupported items produce non-disclosing safe fallbacks. SSR and hydration must preserve safe output and accessible meaning. Other export formats are deferred until an identified consumer justifies them and ownership with `export` is agreed.
+The complete design also requires the following reusable interaction patterns, whether composed from these primitives or exposed as additional public components where a consumer needs a reusable implementation. They are library functionality, not claims about currently shipped exports. Native controls remain valid where they fulfil the pattern.
 
-### Optional assistance integration
-
-UI provides generic public lifecycle markers and optional presentation slots for source-declared stable context keys. Without a composed provider the marker is inert and the slot renders no assistance control. UI does not import Help, discover resources, resolve topics, perform protected reads or own Help state. Help consumes the public primitives and supplies its own optional provider, single global top-right toolbar button and optional local contextual controls. UI does not own Help resolution or access decisions. Source screens remain usable without Help and retain essential labels, instructions and error corrections. The public contract and acceptance must prove mount, update, release, focus and absent-provider behaviour without reverse dependencies.
-
-## Adaptive presentation patterns (UX-01–12)
-
-The [Presentation Standard §2.1](../../standards/presentation-standard.md#21-adaptive-presentation-and-user-experience) governs consumers. UI supplies generic container-aware layout primitives: a workspace with optional caller-supplied navigation and toolbar slots, compact rows that reflow, and accessible controls sized for touch where appropriate. Navigation models, labels, search, editing forms, approval/history routes and selection remain with the presenting owner. Prefer a single logical DOM and native controls; alternate responsive affordances must preserve accessible names, selection and focus. Theme Manager remains the sole token and theme authority. Configuration remains the adaptive presentation reference consumer; Logging is the primary operational workspace composition reference under [Presentation Standard §2.2](../../standards/presentation-standard.md#22-shared-visual-language). Concrete APIs live in UI's implementation contract. New patterns require genuine consumers. Acceptance covers narrow embedded containers, tablet orientations, desktop, light/dark, keyboard, touch and manual review; hosts verify composed workflows.
-
-### Shared visual language (owner-approved 6 December 2026)
-
-- **Actions** perform or request a task; use clearly interactive controls with keyboard, focus, hover/pressed and disabled states as appropriate.
-- **Navigation** moves between destinations; use genuine accessible links with a consistent icon-led navigation bar, visible current-page state and `aria-current`. Presenting owners supply routes and authorised scope. For in-place section selection, use native buttons with explicit selected/pressed state, visually consistent with the reference navigation without inventing routes. Document-section links identify the selected location rather than a different page. Inline prose links may remain underlined.
-- **Badges** communicate passive classifications; use compact borderless pills with matched semantic Fill/Pen roles and explicit localised wording. No focusability, click, hover or pressed treatment. Use neutral/base for ordinary classification, success for favourable qualified status, info for informational status, warning for caution, error for failure/critical risk, notification for attention required. The Configuration reference maps low/medium/high/critical risk to success/info/warning/error respectively; awaiting a decision uses notification. Low-risk classification does not prove authorisation, safety, approval or a committed change. Other artefacts map their own domain states by meaning, not by colour resemblance.
-- **Alerts** communicate outcomes or conditions requiring attention; preserve pending, uncertain and failed states and appropriate live-region semantics. Badges are not a replacement for alerts.
-- **Empty states** communicate confirmed absence only; use a concise localised title, optional explanation, decorative icon and relevant permitted action. Do not show an empty state for denied access, errors, loading or uncertain results.
-
-Use the shared UI components and Theme Manager's existing public semantic vocabulary; do not introduce local palettes. Verify visual distinction, contrast, reflow and non-colour meaning in light/dark themes and representative containers. Adopt these patterns in existing artefacts as their presentation is revised, with targeted consumer verification; no simultaneous rewrite of accepted capabilities is mandated. Theme Manager's own redesign remains separate.
-
-## Idealised public input contract
-
-These are conceptual inputs, **not claims about shipped function signatures**.
-
-| Provider and need | Information supplied | Validation, absence and authority |
+| Function | Inputs and behaviour | Observable result |
 |---|---|---|
-| **Host / presenting screen — essential** | Component content, labels, descriptions, variant, state, stable item keys, event callbacks, permitted actions, loading/unknown/error flags | Check props and supported variants, require accessible names; render safely when partial; host/source owns all data and permission truth |
-| **Theme Manager through host — conditional on styling** | Effective semantic tokens and presentation preferences: colour, type, size, focus, density, contrast and motion | Apply public token vocabulary only; without Theme Manager, controls remain usable but may be unstyled; UI cannot validate or persist themes |
-| **Presentation catalogue/locale — essential when wording appears** | BCP 47 locale, direction, UI-owned `messageKey` translations, approved overrides and formatted values | Missing keys fail visibly in development; escape interpolation, support RTL; Clock/source owner supplies time meaning |
-| **Authorised source read model — conditional** | Records, status, provenance/freshness, known or uncertain outcomes, revision, permitted action callback | Refuse unsafe disclosure or unsupported shapes; preserve stale/partial/unknown; never infer permission from browser-supplied tenant IDs |
-| **Rich Text and host resolution — conditional** | Validated bounded safe tree, profile/version, approved document/asset resolution result | Reject or render inert malformed/unsafe nodes and URLs; a syntactically safe link does not prove access |
-| **Browser/assistive environment — interactive use** | Pointer/keyboard input, viewport, reduced-motion and relevant platform support | Progressive behaviour and meaningful SSR; degrade safely where APIs are unavailable |
+| Form fields and grouped choices | Controlled text and multiline fields, boolean/tri-state checkbox, radio group, native single/multiple choice, field label, description, required/read-only/disabled state, field and group errors. Values and constraints belong to caller; preserve draft on validation failure; no coercion or hidden submission. | Accessible labels, associated instructions/errors and typed value or submit intent. |
+| Searchable choice | Caller supplies bounded available options, stable keys, labels, selected keys, query and result state. Single/multiple selection, clear where permitted, keyboard navigation, explicit unavailable/loading/empty states. Emits query and selection changes; caller owns matching or retrieval and ignores stale responses. | Accessible combobox/listbox interaction with focus, selection and results accurately represented; no invented results or implicit fetch. |
+| Dialogues and confirmation | Caller controls visibility, title, description, permitted actions, pending state and dismissibility. Modal confines focus and makes background inert; non-modal preserves appropriate navigation. Escape and close produce dismissal intent when allowed; restore focus to opener or logical fallback; cancellation never confirms. | Confirm, cancel or dismiss intent, never a committed outcome. |
+| Menus, disclosures, tabs and tooltips | Stable item keys, labels, enabled state and selected/open value; distinguish actions, links and section selection. Keyboard, pointer and touch equivalents; focus moves according to widget semantics; tooltips supplement rather than replace labels and dismiss without focus loss. | Typed activation or open/selection change; hidden panels not keyboard reachable. |
+| Lists, selection and data navigation | Ordered or unordered rows with stable keys; selected set, optional select-all limited to explicitly supplied scope; sort field/direction, filter value, page/size or opaque cursor and source-qualified availability. | Selection, sort, filter or page request; no implicit cross-page selection, domain query or authority. |
+| Progress and outcome feedback | Indeterminate or bounded determinate progress (finite value within declared range), labels and caller-qualified state; loading, refreshing, pending, confirmed empty/success, failed, denied, unavailable, stale, partial or uncertain. | Accessible progress/status and optional explicit corrective, refresh or retry intent; do not disguise a failure as empty or success. |
+| Links, images and structured content | Caller-supplied approved destination, alternative text or explicit decorative image, optional caption and safe fallback; no arbitrary HTML. Safe-tree rendering below. | Semantic content and explicit navigation; no unauthorized reference resolution. |
+| Accessible composition | Container-aware panels, workspace, rows, labelled groups, toolbar and navigation landmarks; optional help marker and slots (§6). | Equivalent authorised functions at all sizes; host retains shell, route and journey. |
 
-Only necessary context travels through each surface: locale/direction, theme state, accessible identifiers, qualified owner status and optional sanitised correlation. **No universal request object or UI-owned tenant/permission model** is required.
+Trees, specialist grids, chart visualisation, drag/drop and other advanced controls are justified extensions, not mandatory general-purpose engines. Page Builder's three-panel authoring workspace uses the generic patterns above, including keyboard alternatives and responsive drawers; it supplies its own block data, layout, operations and quality diagnostics. Reporting supplies its own chart specification and equivalent accessible data when a chart component is justified; UI does not calculate measures. Do not duplicate an existing capability or introduce speculative third-party dependencies.
 
-## Idealised public output contract
+### Interaction, state and isolation
 
-| Recipient | Output and permitted conclusion |
+Components render an initial supplied state, accept local input, emit typed intents, reconcile with new props and release state on unmount. Controlled values belong to the caller; local transient focus, open state, draft or selection belong only to the component instance. Updates must not mutate caller values or infer identity from a key. A disabled control cannot activate through its own interaction; programmatic callbacks and direct HTTP calls still require source enforcement.
+
+When input is incomplete, show only valid available information and prevent invalid local activation. Associate validation with its field; distinguish native input constraints from source validation. A component may emit repeated intents; the presenting owner gates a pending action and handles idempotency, concurrency, revision conflicts, retries, compensation and commit certainty. A busy mutation control prevents repeat activation until the caller resolves it. Closing a dialogue, leaving a screen or cancelling a local wait does not cancel a source operation. A late result is not applied to a replaced context. Preserve a still-valid draft or selection across ordinary updates; reset on explicit replacement, revoked data or changed ownership context. After removal of an item, restore focus predictably without selecting an unrelated item.
+
+SSR and hydration produce equivalent safe, meaningful content from the same props, locale and theme context. Browser-only enhancements must not block content rendering. Local asynchronous interactions, where needed, are tied to the current instance and request generation; obsolete work is ignored or cancelled and listeners, observers and timers are released. UI never automatically retries a source mutation or emits a domain receipt.
+
+### Safe rich-text rendering
+
+Use Rich Text's public tree types, schemas, profile definitions and link validation, never a parallel Markdown grammar. Render all supported node kinds: text, paragraph, emphasis, strong, deletion, blockquote, list/item, headings, code, links, document links, images, tables, breaks and rules. Inline profiles produce phrasing content only; respect the supplied profile and the surrounding heading/landmark context. Preserve list order/start, table alignment and meaningful headers, code as text and image alternatives. Do not expand source-defined formatting permissions.
+
+Validate tree shape, profile compatibility, depth and destinations before drawing. The public Rich Text maximum depth is 64 and source limit 1,000,000 characters; additionally reject cyclic or non-plain trees, more than 10,000 nodes or 1,000,000 total text characters before rendering. Never inspect executable getters or accept raw HTML, script, event attributes, arbitrary CSS, embedded components or expression evaluation. Use only the owning format's allowed ordinary links; recheck resolved document and asset destinations against the host's approved navigation/asset policy. No implicit external image fetch, unrestricted URI resolution or third-party tracking.
+
+The presenting owner supplies a finite map of source-authorised resolved document and asset references, scoped to this rendering and current authority. A missing, revoked or invalid reference renders the link's text or image alternative without an actionable destination; no protected identifier or reason for denial is exposed. An invalid or over-limit tree yields a localised non-disclosing content-unavailable state, not partial unsafe HTML. An ordinary missing reference does not invalidate unrelated safe nodes. Server and browser use the same contract. As ADR-0011 requires, when the first authorised non-page consumer needs HTML for email or a feed, expose a deterministic non-interactive safe-tree rendering function with the same validation, reference and escaping rules; no publishing, transport or general export engine. The caller supplies absolute permitted reference destinations for that format.
+
+### Capacity, durability and recovery
+
+UI owns no durable information, schema, cache service, provider account, transaction, migration, archive, import/export of records, outbox, scheduled job, workflow or business clock (Not Applicable — presentation-only). Package resources are versioned release assets. Local controls render independently per instance and request; no global mutable caller data or persistent browser storage. UI does not make protected network calls.
+
+Bound collection input to the supplied presentation window. For new collection controls support at least 500 options and 100 rows × 20 columns; refuse larger windows beyond documented limits rather than silently omit data, and allow callers to page or window their data. These are minimum supported workloads, not a restriction on the accepted UiTable contract; existing compatible consumers retain their published behaviour. Use finite plain data and stable keys, no recursive arbitrary object display. Document supported maxima for component-specific input, including item and label lengths and nested structures. Keep large rendering work bounded and avoid eager rendering of whole remote collections. At G3 measure the representative workload on the accepted reference consumer: p95 local action-to-visible-feedback within 100 ms and p95 render/update of 100 × 20 primitive cells within 200 ms on the reference desktop browser, excluding source retrieval, font/network loading and initial host startup; record device, browser, theme and workload. No unexpected global state growth after 100 repeated mount/unmount cycles. Failure in one component must not disclose data, falsely report an action outcome or prevent unrelated controls from remaining usable. No infrastructure recovery objective is created.
+
+## 3. Public interfaces
+
+The owning repository publishes a self-contained root CONTRACT.md, typed component names and supported slots/events, native attribute forwarding, defaults, supported values, validation, constraints and failure behaviour. Conceptual surface identifiers below describe intended functionality; only the current published contract establishes shipped imports.
+
+| Surface | Input → Output |
 |---|---|
-| **Presenting application / capability / kit** | Versioned public generic components, prop/event types, slots, message keys and documented supported variants; UI's library contract, not a guarantee of whole-page conformance |
-| **Browser and assistive technology** | Semantic responsive HTML/SSR content, accessible focus/keyboard behaviour, safe rich-text content and localised status/error messages |
-| **Host / source owner** | Typed **interaction intents** (change, submit, select, sort, filter, paginate, request confirmation, dismiss or retry request), not completed business commands |
-| **Host diagnostic adapter** | Optional bounded safe rendering/validation/hydration diagnostics and explicit unsupported states; never raw input or private data |
+| component-library | Typed component props and slots (§2) → semantic themed HTML/SSR and accessible state; public Nuxt registration. |
+| interaction-primitives | Local user input, current controlled state and permitted affordances → typed synchronous value, activation, selection, navigation, visibility, confirmation, query, sort, page, refresh, retry or dismissal intent. No business result or asynchronous job receipt. |
+| rich-text-rendering | RichTextNode[], declared profile, approved reference map and rendering context → safe semantic content or safe unavailable/reference fallback (§2). Browser/SSR; conditional non-page rendering as specified above. |
+| Component metadata | Versioned read-only public descriptive catalogue → component identity, supported source export, prop names/types/defaults/required status, slots and events. Discovery only; not executable configuration or an authoring registry. |
+| Context and message resources | Source-owned stable context key, optional assistance slot and host locale → inert marker or provider-composed assistance; UI-owned versioned message catalogue contribution. |
 
-**No independent domain commands, queries, business events, durable outbox, report records or job surfaces.** The host or presenting owner converts UI intents into separately authorised public-domain commands and reads their results; the owner handles idempotency, concurrency, retries, reversals and disclosure. UI may see repeated interaction events. It must display pending, failed, stale, partial and unknown outcomes honestly, rather than claiming success. Component API, safe-tree, token compatibility and message-key changes are versioned; breaking revisions require downstream compatibility checks.
+### Common public value model
 
-## Cross-capability public relationships
+Values are transient, supplied by the presenting owner unless stated; the originating owner retains provenance, authority and persistence. All arrays are finite, read-only at the component boundary. Required values must be present and correctly typed; optional values are absent rather than guessed.
 
-| Cooperator | Inputs/UI consumes | Outputs/UI supplies; ownership and absence |
+| Field | Type | Contents |
 |---|---|---|
-| **Theme Manager** | Semantic token vocabulary and effective values via host | Styled, accessible components; without it, safe usable unstyled display; no package import cycle or competing theme store |
-| **Host/application** | Routes, shell, trusted scope, locale, owner-authorised props and handlers | Components and local event intents; host owns routing, server composition and permissions |
-| **Rich Text / Content Editor / Publisher** | Validated safe tree; field constraints and authorised document read model through the presenting owner | Accessible safe rendering, forms and input events; Rich Text owns format, editor owns authoring and Publisher owns document state |
-| **Identity / Authentication / Authorisation** | Trusted scope and outcome from server/host | Accessible UI affordances, never a grant or session assertion; protected operations remain server-authorised |
-| **Localisation / Clock** | Message catalogue/locale and qualified formatted values supplied through host | Localised controls and time display, no translation/time-source authority |
-| **Configuration / Profile** | Approved display context where supplied by host | Presentation only; personal and registered settings stay with their owners |
-| **Media / Storage / Export** | Authorised image/link references, alt descriptions, permitted safe-tree/export status | Safe accessible content display and action intents; source owns permissions, Storage bytes, Export conversion |
-| **Metadata / Process / Pricing / other domain screens** | Domain-owned read models and permitted callbacks through each presentation part | Generic tables/forms/dialogues, structured keyboard alternatives and event intents; no direct domain imports |
+| key / id | Nonempty string | Stable unique key within the supplied collection or DOM scope; no personal data; opaque, not an access token. |
+| label / description / title | Plain localised string | Label nonempty where it identifies a control; description/title optional unless needed for comprehension. Accessible name includes visible wording. |
+| value / modelValue | Component-specific primitive or typed readonly selection | Caller-controlled; native string/boolean/number or stable option key(s), never an implicit domain identifier lookup. |
+| items / rows / columns | Readonly typed collections | Unique stable keys; columns identify own fields and localised headings; only already-authorised fields/rows. Selection refers to available authorised keys, or explicitly supplied wider selection state. |
+| state | Qualified presentation state (§2) | Caller distinguishes loading/refreshing/pending from confirmed, unavailable or uncertain; optional permitted correction; no default success. |
+| disabled / busy / required / readOnly | Boolean | Default false where supported; native constraint or local interaction restriction, not an access decision. |
+| variant / tone | Documented finite enumeration | Semantic presentation purpose, not raw colour; default as stated in component contract. |
+| destination / reference | Typed route or approved URL / resolved reference | Optional; only caller-authorised destinations, no credentials or unapproved schemes. |
+| locale / direction | BCP 47 tag / ltr or rtl | Effective host context; no UI-owned preference. |
+| outcome / error | Source-qualified status, safe message reference and optional field hint | Caller supplies disclosure-approved projection; retry advice is advisory, not permission or commit evidence. |
+| intent | Discriminated typed event with relevant value/key/query/page or native activation event | Instance-local; no actor assertion, tenant claim or durable execution guarantee. |
+| diagnostic | Stable code, severity, component identifier, release revision; optional trusted opaque correlation | No raw value, route, user content, exception stack, secret, actor or tenant identifier. |
 
-These are conceptual **public-contract exchanges**, not automatic mandatory package dependencies. Consumers depend on generic UI; UI does not import their domains. No directed package dependency cycle is introduced. Reciprocal notes for Content Editor, Rich Text and other consumers retain their independently recorded status.
+Existing concrete contracts retain their defaults and slots, including UiButton click, UiInput and UiSelectMenu update:modelValue, UiTable cell, UiWorkspace toolbar/navigation/default, UiAdaptiveRow actions/details/default, UiNavigation icon and UiEmptyState icon/actions. New public patterns expose typed controlled state, events and named content slots sufficient for §2; do not require consumers to implement reusable focus, keyboard or safety logic themselves. No runtime component registration from untrusted metadata; Page Builder independently validates declared allowed props, actions and bindings.
 
-## Error Normalisation, Logging, Audit and Reporting — reciprocal public interfaces (23 November 2026)
+### Failures and diagnostics
 
-**Owner-approved conceptual separation; not evidence of implemented adapters.**
+UI does not originate business errors. Render the source's approved Error Normalisation public projection, resolve its message reference and preserve the source-qualified outcome. For UI-originated recoverable rendering failures use the following source-owned codes in a versioned catalogue conforming to Error Normalisation; the source adapter explicitly selects a code and never passes raw errors or user content to a message. The codes describe presentation only.
 
-| Cooperator | Public input to UI / presentation | Public output from UI and non-transferable authority |
-|---|---|---|
-| [`error-normalisation`](../../libraries/error-normalisation/stateless-library-record.md) | Source-approved safe code, `messageKey`, field hint, qualified outcome and **advisory** retry classification | Accessible error/field/status presentation; originator alone knows commit outcome and controls retry; pure library receives no UI log/audit event |
-| [`logging`](../../services/logging/services-record.md) | Optional intake status or authorised scoped operational health | UI/host submits only sanitised component/render/hydration code, severity and trusted opaque correlation through Logging's public intake; Logging returns accepted/rejected/throttled/unavailable/uncertain. Not business success or Audit proof |
-| [`audit`](../../capabilities/audit/capability-record.md) | Only owner-authorised redacted evidence and receipt/integrity/coverage/review/unknown status | UI renders accessible timeline/status/review **intents**; source owner emits selected attributable assertions, Audit owns evidence custody; UI never creates a receipt or claims approval |
-| [`reporting`](../../capabilities/reporting/capability-record.md) | Authorised report tables/chart specifications, parameters, provenance, completeness, freshness and permitted export states | Accessible table/chart and equivalent structured view; filtering/run/refresh/export **requests** go through Reporting's public contract; Reporting owns measures, execution, privacy and results |
+| Code | Meaning / category | Outcome and retry | Message reference / disclosure |
+|---|---|---|---|
+| ui.invalid_input | Invalid component data or local constraints / invalid | Rejected local input; correct, no automatic retry | ui.invalid_input; generic, optional approved field |
+| ui.unsupported | Unsupported variant, format or incompatible metadata / invalid | Rendering refused for affected surface; compatible input required | ui.unsupported; generic |
+| ui.content_invalid | Invalid, cyclic or over-limit safe tree / invalid | Content not rendered; replace input | ui.content_invalid; generic |
+| ui.reference_unavailable | No usable approved reference / unavailable | Reference inert; refresh via source only | ui.reference_unavailable; no identifier/reason |
+| ui.limit_exceeded | Declared rendering limit exceeded / invalid | Affected collection refused; narrower input | ui.limit_exceeded; generic |
+| ui.render_failed | Unexpected rendering or hydration failure / internal | Affected presentation failed; domain outcome unknown | ui.render_failed; generic |
+| ui.message_unavailable | Missing or invalid message resource / unavailable | Approved fallback or safe generic wording; correct resources | ui.message_unavailable; generic |
 
-Logging submission, Audit evidence receipt, Reporting execution receipt and a domain business result remain **four separate assertions**. Their failure modes are not interchangeable. Routine logging loss does not undo a valid domain action; required risk-based Audit capture must be enforced by its originator, not by the UI. No sensitive form contents, credentials or raw exception stacks go into routine diagnostics.
+A missing label, invalid key or unknown variant must not create an unlabelled unsafe action; report a development diagnostic and use a safe inert fallback as needed. Unknown exceptions map to a generic unclassified presentation error using Error Normalisation, never arbitrary exception text. No raw provider error crosses the boundary. Mandatory local validation feedback is accessible even without diagnostics. An optional host diagnostic adapter accepts bounded, deduplicated codes above: warning for invalid input, unsupported, reference unavailable, limits or missing messages; error for rendering failure or rejected unsafe content. Avoid routine logging of normal user corrections and expected missing references; diagnostics for configuration defects, unexpected or unsafe input and rendering failures are appropriate. Host owns trusted correlation, source identity, intake, throttling and retention through Logging; failure of diagnostic delivery never recurses or changes a business result.
 
-## Security, accessibility, privacy and recovery
+No UI-owned HTTP endpoints, headless domain commands, permissions, message-queue events, durable task handlers, reporting queries, search index, data portability operations or independent service protocol (Not Applicable — generic presentation). Audit evidence, Logging receipts and Reporting results shown through UI remain distinct source assertions; no presentation event is accountable evidence or proof of execution.
 
-**Engineering floors:** OWASP ASVS 5.0 Level 2 (applicable Level 3 for critical interfaces); WCAG 2.2 AA; semantic HTML and WAI-ARIA where needed; BCP 47/Unicode CLDR/ECMA-402 internationalisation; accessible SSR; safe text/URL handling, reflow, visible focus, labelled controls, target size, zoom, keyboard, contrast, reduced motion, touch and RTL. UI's component catalogue owns its messages; host may override them. Missing translations fail visibly in development.
+## 4. Roles, permissions and data protection
 
-The server-side owner independently verifies every protected read and command, including any action reached through a disabled/hidden or manipulated UI. Do not put secrets, user text or protected personal identifiers into DOM attributes, links, URLs or telemetry. Retention, consent, legal hold, disclosure and subject-rights responsibilities remain with domain/Privacy/Legal Compliance owners. UI holds only ephemeral drafts unless an explicit source owner persists them. Host and source owner apply anti-framing, no-store, referrer, secure input/autocomplete and other page-level controls on administrative/credential screens. Provider error, stale state or unknown outcome must not become a false success or unsafe automatic retry.
+UI has no IAM permissions vocabulary, authentication ceremony, authorisation policy, tenant model, role assignment or privileged operation of its own (Not Applicable — no authoritative resources or commands). All protected inputs, resource scope and enabled actions come from the authorised presenting owner. It remains responsible for server-side checks, disclosure, recency, assurance and any required procedures on every operation, including direct API invocation. UI does not use client-provided account or tenant identifiers as authority and does not retain a universal caller object. Public use does not require IAM; absent or invalid authority never enables a protected affordance or causes UI to retrieve protected data.
 
-**Supporting references and status:**
+Isolate public, personal, group, organisation, tenant and installation presentation contexts. The host/presenter replaces or unmounts protected views on context change, sign-out, permission loss or data withdrawal; UI releases previous drafts, selection, overlays and callbacks and ignores obsolete asynchronous results. No cross-request SSR state, shared mutable instance values, background retrieval, cross-account browser storage or hidden caching. A disabled or hidden element is not a secrecy boundary: protected information must not be supplied to unauthorised components or serialised into hydration, markup, hidden fields, metadata, browser caches or diagnostics. Context switching cannot transfer a selection or intent to another resource. Cross-tenant and administrative access is explicitly decided by the responsible owner; UI confers no privilege inheritance.
 
-| References | Role in conceptual design |
+Treat content, URLs, metadata and event inputs as untrusted; render plain text with escaping, validate structured input and safe destinations, avoid executable content or arbitrary bindings, and constrain external navigation and asset resolution. Do not add tracking, secret storage, cookies, personal identifiers in URLs/titles/DOM keys, raw form telemetry or permission-bearing tokens. No independent encryption, cryptography, retention, legal-hold, deletion or consent store is required. Host and source enforce secure transport, CSP, anti-framing, no-store and referrer controls for administrative/credential views, appropriate autocomplete and applicable privacy/consent. UI supports those controls without weakening them. Apply Security, Privacy and Identity and Access Standards and the installation architecture proportionately; legal and jurisdiction-specific obligations remain with the competent service owner. Do not claim that component conformance establishes legal or whole-page compliance.
+
+## 5. Dependencies and composition
+
+| Dependency or contribution | Public contract / resource | Required or optional / applicability | Inputs, outputs and behaviour when unavailable or failing |
+|---|---|---|---|
+| Host Vue/Nuxt environment | Public Nuxt layer contribution and typed component registration | Required for components | Compatible accepted Nuxt/Vue/TypeScript baseline; register once, fail composition on incompatibility or conflicting public names. |
+| Theme Manager through host | effective-theme and published semantic vocabulary | Required for application GUI | Host composes the effective theme and existing Tailwind pipeline; no UI-owned theme, reset or second token source. Native semantic rendering remains possible in isolation for diagnostics, not an approved unstyled deployment. Missing required theme blocks GUI acceptance. |
+| Rich Text | Public safe-tree types, validation and link rules | Required for safe-tree rendering; independent ordinary controls do not need renderer | Use public definitions and validate external trees. Missing or incompatible renderer dependency prevents that feature; no substitute grammar. |
+| Error Normalisation | Public catalogue and safe projection | Required for UI-owned error normalisation | Synchronous local safe mapping; source/presenter supplies already-normalised business projections. No network or recursive error service. |
+| Host/presenting artefact | Props, slots, handlers, authorised references and current locale | Required for corresponding interaction | Render supplied inputs; absent optional fields remain absent; invalid required inputs fail safely. Caller owns data access, domain operations and result handling. |
+| Help and Localisation | Source context markers/slots, native resource discovery and host locale | Optional host composition; messages required when UI supplies copy | No reverse Help import or direct translation service dependency. Marker is inert and slot empty without provider; approved default locale remains usable. |
+| Logging/Observability | Host diagnostic adapter | Optional | Safe diagnostic signals only; no direct provider call or mandatory telemetry, no logging failure cascade. |
+| Component catalogue | Versioned public metadata export | Required contribution | Read-only descriptive discovery; incompatible format refused by consumer, never interpreted as code. |
+
+The library is a Nuxt presentation layer rather than an artificial framework-independent business core. Keep reusable pure helpers independently bounded where appropriate, without requiring another package or mandatory service. Compose UI once via its documented Nuxt extension, use its registered component names or documented typed imports, and include its source discovery in the existing Theme Manager Tailwind pipeline. Declare public extension edges and public contribution precedence under ADR-0016; consumer-specific overrides must not alter another artefact's authority. The current SFC subpaths are descriptive discovery exports, not verified direct TypeScript imports. Do not promote unsupported paths. Host may replace components or decline the library provided it meets the governing presentation requirements; no headless domain artefact depends on UI.
+
+No database, queue, scheduler, infrastructure connection, secret, external integration account, operational configuration schema or installation initialisation (Not Applicable — no service or durable state). Component props and slots are per-instance configuration, not Configuration settings; defaults and supported variations belong to the public component contract. The host supplies its own theme, locale, navigation and context through existing composition. Initialisation consists of compatible package/resource registration, rendering and mounting; teardown releases local resources. No readiness HTTP endpoint or background process. Host deployment controls installation isolation and maintenance; UI requires no special infrastructure allocation.
+
+Retain the accepted native Vue/Nuxt implementation, with Tailwind source discovery and no external component framework. The previously approved permissive-source selection direction remains conditional: Reka UI is the preferred candidate if a complex accessible primitive genuinely needs a foundation; Floating UI, VueUse, TanStack Table, Lucide and schema tooling only where justified, not a cumulative stack. Evaluate exact release and all transitive/asset licences, active maintenance, security, SSR, RTL, accessibility, bundle impact and substitutability before adoption. No proprietary runtime or online licensing; keep third-party types behind UI-owned public boundaries. New dependencies or changes to accepted implementation are not authorised by this record alone.
+
+Version component types, metadata, message/context identifiers and renderer compatibility. Extend additively by default; preserve the current defaults, events and supported Nuxt composition. A breaking change requires explicit migration guidance, affected-consumer acceptance and owner approval under ADR-0008. Do not introduce compatibility shims without a real supported consumer. No automatic activation of newly installed arbitrary components or unapproved overrides.
+
+## 6. Presentation, help and internationalisation
+
+UI provides embedded presentation only; no production dashboard, route, navigation registry, administration screen or operational console. Presenting artefacts supply their own complete authorised journeys. A local derived reference host may expose a component showcase at host-owned /ui via its Capabilities navigation and /admin card; this is optional acceptance evidence, not a runtime route or a mandatory separate test application. The showcase covers component catalogue, controls, forms, data display, content and accessibility/localisation, using synthetic authorised values and local callbacks. Existing accepted Logging and Configuration presentation patterns remain the operational and adaptive reference respectively.
+
+<a id="adaptive-presentation-patterns-ux-0112"></a>
+<a id="shared-visual-language-owner-approved-6-december-2026"></a>
+
+Apply UX-01–12 and the [shared visual language](../../standards/presentation-standard.md#22-shared-visual-language). Use a rounded workspace and semantic typography/spacing. Clearly distinguish tasks, navigation, passive classifications, alerts and confirmed empty states. Actions show interactive focus, hover, pressed and disabled states. Route navigation uses real links, icon-led layout, semantic selected surface, visible bottom indicator and aria-current; document-section links indicate location, in-place selection uses buttons with selected/pressed state. Inline prose links may remain underlined. Badges use compact borderless pills with matched Fill/Pen roles and explicit wording: neutral ordinary, success favourable, info informational, warning caution, error failure/critical and notification attention. Configuration's low/medium/high/critical risk mapping is success/info/warning/error; awaiting decision is notification. Tone never proves authority, assurance or completion. Alerts announce actual conditions; empty states require confirmed absence. Use only Theme Manager's published roles, never raw competing palette values.
+
+Meet WCAG 2.2 AA with semantic HTML and WAI-ARIA when native semantics are insufficient. Support keyboard navigation, logical tab order, visible and unobscured focus, labelled controls, appropriate live announcements, screen readers, reduced motion, forced colours, zoom, touch and RTL. Target 44 × 44 CSS pixels for touch where appropriate; meet WCAG target-size requirements throughout. Preserve task equivalence at narrow embedded widths; no clipped controls or page-level unintended horizontal scrolling. Dense semantic tables may scroll within a labelled keyboard-operable region. Maintain readable hierarchy, long-word wrapping and locale expansion. No duplicate interactive DOM or colour-only meaning. Present pending, denied, stale, partial, unavailable and uncertain information distinctly. Source screens retain essential instructions, correction guidance and usable actions without optional assistance.
+
+### Help
+
+UI has no native operational or administrative workflow needing a separate Help topic (Not Applicable — component library). It owns developer documentation: root consumer contract, component behaviour, accessible labels and focus obligations, examples, variant and state selection, safe-tree/reference rules, metadata, integration and migration guidance. Each presenting source owns its native help and stable context identifiers. Preserve the optional assistance integration: component context markers carry source-approved namespaced keys; mount, update and release them with the view; optional local slot allows a composed Help provider to render an appropriate affordance. No UI import of Help, topic discovery, access decision or global help state. Help owns the single global top-right entry and contextual resolution. Absent provider leaves marker inert and slot empty; focus remains predictable.
+
+### Internationalisation
+
+Apply ADR-0011 and BCP 47, Unicode CLDR and ECMA-402. All consumer-visible content and accessible labels originate in caller message catalogues or UI-owned resources, never hard-coded copy. UI supplies an en-GB default catalogue in /i18n for its own generated fallback, validation, status and accessibility wording, including the seven error keys in §3 and stable ui.state.*, ui.control.* and ui.accessibility.* families for any generated status, controls or announcements introduced by §2. Use meaningful stable suffixes per state/action, document required parameters and accept only approved typed interpolation (counts, ranges, safe message references); no raw exception text or executable markup. Source field errors and domain status wording remain source-owned. Where current components accept all wording from callers they do not invent a second catalogue.
+
+Distribute catalogue resources with the release through the governed discovery contribution, validate identities and parameters, apply host-approved overrides and deterministic approved locale fallback (effective locale, approved parent/fallback, en-GB). Missing keys fail visibly in development and produce safe intelligible generic wording in production; no raw keys as accessible names. Support RTL and text expansion. Display source-qualified formatted dates, times, numbers and currencies, or use effective locale formatting for caller-supplied typed values with caller-supplied units/time zone; no domain calculation, clock authority or translation of user content. Localisation and Profile retain their respective translation and preference responsibilities.
+
+## 7. Acceptance criteria
+
+The following criteria supplement the governing G2–G4 gates and Presentation Standard screen checklist. They apply to the supported release scope and the complete intended design; acceptance of an increment does not establish that unimplemented components or renderers exist.
+
+| Gate | Condition and required evidence |
 |---|---|
-| [W3C WCAG 2.2](../../../RESOURCES.md#wcag-22) and ISO/IEC 40500:2025; [WAI-ARIA](../../../RESOURCES.md#wai-aria-12), [APG](../../../RESOURCES.md#aria-apg); [WHATWG HTML](../../../RESOURCES.md#whatwg-html), W3C CSS | Mandatory accessibility/web engineering baseline where normative; APG informs widget patterns, not an additional binding standard |
-| [BCP 47](../../../RESOURCES.md#bcp-47-2), [Unicode CLDR](../../../RESOURCES.md#unicode-cldr), [ECMA-402](../../../RESOURCES.md#ecma-402-2), [W3C internationalisation](../../../RESOURCES.md#w3c-internationalisation) | Governing language, direction and locale formatting |
-| [OWASP ASVS 5.0](../../../RESOURCES.md#owasp-asvs-50), frontend and XSS guidance | Mandatory governing security floor plus practical defensive guidance |
-| ISO 9241-210:2019, 9241-110:2020, 9241-115:2024; ISO/IEC 30071-1:2019; [GOV.UK Design System](../../../RESOURCES.md#govuk-design-system) | Recommended human-centred interaction, navigation, accessibility-process and tested UI-pattern guidance |
-| [Design Tokens Community Group format 2025.10](../../../RESOURCES.md#w3c-design-tokens-community-group-202510) | Optional token interchange guidance for Theme Manager; **not** a W3C Recommendation |
-| [UK Public Sector Accessibility Regulations](../../../RESOURCES.md#uk-public-sector-accessibility-regulations), Equality Act 2010, UK GDPR/Data Protection Act 2018, EN 301 549 | Jurisdiction- and service-specific legal duties determined by Legal Compliance; not blanket UI certification. EN 301 549 v4.1.1 published Sep 2026; legal harmonisation/citation must be rechecked before reliance |
+| G2 | Preserve all eleven current public components, published props/defaults, events, slots, Nuxt registration and metadata compatibility; implement the required interaction patterns and safe-tree mode for the complete design. Every published surface is typed, documented and consistent with its metadata; no placeholder, competing theme, hidden provider or unsupported import. |
+| G2 | Implement instance lifecycle, safe errors/fallbacks, diagnostic contract, local interaction rules, message resources and optional assistance markers; no direct network, persistent caller data, IAM grants, domain service or reverse dependency. Non-page renderer applies when an authorised consumer requires it under ADR-0011. |
+| G3 | Independently install and consume from root CONTRACT.md alone in a minimal compatible themed Nuxt host. Demonstrate the actual required composition within the applicable 50-line ceiling, including source discovery, with no private imports or required host wrappers for reusable interaction logic. Verify existing and additive public names, metadata and package resources; no artificial provider. |
+| G3 | Exercise all §2 component families: input/choice and validation, repeated activation, pending and uncertain outcomes, focus return, menu/tab/dialogue dismissal, keyboard and touch navigation, data selection and paging intents, approved links/images, local state reset. All state changes reflect actual props or intent, never a fabricated domain result. |
+| G3 | Validate every Rich Text node kind/profile and server/browser output, malformed, cyclic, hostile, excessive and unsupported trees, unsafe destinations, missing/revoked references and text escaping. Reject executable HTML and demonstrate limits and equivalent safe SSR/hydration. Verify conditional non-page output with its actual consumer when enabled. |
+| G3 | Demonstrate isolation with concurrent SSR requests and multiple component instances, context replacement and delayed results; no previous account or tenant data, draft, selection or callback crosses the boundary. Tampering with UI cannot grant a source permission. No secrets, protected identifiers or raw input in generated markup, diagnostics or storage. |
+| G3 | Verify missing/incompatible theme and renderer prerequisites, safe rendering failures, absent optional Help and diagnostic adapters, all seven UI error codes, unknown exceptions, stale/partial/denied/uncertain outcomes and message fallback. No falsely successful result, silent retry or repeated diagnostic failure. |
+| G3 | Meet §2 workload and lifecycle bounds; record representative timings and environment. Check no unbounded growth after repeated mounts, no unexpected network or browser storage, and no unnecessary framework or provider dependency. |
+| G3/G4 | Verify light/dark and relevant forced-colour modes, 320/390/768/1024/1440/1920 CSS-pixel widths, narrow containers, tablet orientations, zoom, keyboard, touch, screen readers, visible focus, localisation and RTL; no serious or critical axe findings, and recorded manual visual/usability review. Component evidence is not whole-page WCAG conformance. |
+| G4 | In actual presenting consumers (Logging and Configuration reference patterns, and affected Rich Text/Help/Page Builder consumers when enabled), exercise real authorised journeys with source results, direct-access refusal, context change, source failure and recovery. Verify shared visual language, semantic theme compatibility and equivalent mobile functionality; no source-owned operation bypassed or duplicated. |
+| G4 | Verify compatible upgrades and optional replacement in affected hosts, existing consumer contract stability, assistance lifecycle and resource discovery. Host owns application-wide security, navigation, access and composed-screen acceptance. |
 
-Passing individual component checks does **not** establish a compliant composed page. Test automated and manual assistive-technology behaviour in both light and dark modes, and relevant high-contrast, mobile and locale combinations.
-
-## Open-source development options
-
-**Owner-approved selection direction, not approved package versions or implemented dependencies:** use complete publicly available, commercially permissive source with active maintained current releases; no paid flagship dependency or delayed free edition.
-
-| Preferred role | Candidate (upstream licence) |
-|---|---|
-| Accessible headless interaction foundation | [Reka UI](../../../RESOURCES.md#reka-ui) (MIT), **preferred** |
-| Semantic-token-compatible styling | [Tailwind CSS](../../../RESOURCES.md#tailwind-css) (MIT) |
-| Optional browser utilities | [VueUse](../../../RESOURCES.md#vueuse) (MIT) |
-| Optional popover positioning | [Floating UI](../../../RESOURCES.md#floating-ui) (MIT); avoid duplication with Reka |
-| Optional advanced tables | [TanStack Table](../../../RESOURCES.md#tanstack-table) (MIT) |
-| Optional icons and schema validation | [Lucide](../../../RESOURCES.md#lucide) (ISC); [Zod](../../../RESOURCES.md#zod) (MIT) |
-
-**Alternatives, not cumulative stacks:** [Ark UI](../../../RESOURCES.md#ark-ui)/[Zag.js](../../../RESOURCES.md#zagjs) (MIT), [Nuxt UI](../../../RESOURCES.md#nuxt-ui-v4) (MIT) or [shadcn-vue](../../../RESOURCES.md#shadcn-vue) (MIT). Select one primary primitives foundation. [PrimeVue](../../../RESOURCES.md#primevue) is excluded as the preferred long-term base owing to its commercial-licensing direction; [OpenVue](../../../RESOURCES.md#openvue) is currently too new for the stated maturity criterion. [axe-core](../../../RESOURCES.md#axe-core) (MPL-2.0) is free open source but **not MIT/ISC-style permissive**; separate licence approval is required if the strict rule applies.
-
-Before implementation, verify exact release and **all transitive/asset licences**, full current source/release parity, Nuxt/Vue/TypeScript/Tailwind compatibility, SSR/hydration, keyboard/assistive behaviour, RTL, contrast, bundle/performance cost, upstream security history and substitutability. Keep external APIs behind UI-owned public wrappers; pin reproducible releases. No proprietary runtime or online-licensing service is required by design. The user/CI, not this review, runs tests.
-
-## GUI and representative host
-
-**Owner-approved:** UI needs **no production user or administrator dashboard**; it has no records or operational controls. A **derived local-only test application** may expose a **component showcase at host-owned `/ui`**, reached via the existing **Capabilities** sidebar and a card on `/admin`. This is a demonstration/acceptance route, not a UI package route, mandatory screen or second Theme Manager.
-
-**Verified representative:** [`nuxt-layers-test/application-test-template`](../../../RESOURCES.md#application-test-template) `master` has a standalone homepage `/`, dashboard `/admin`, collapsible responsive Capabilities sidebar, Theme Manager at `/theme-manager`, top-bar Appearance control, branding and a **Not signed in** placeholder. The derived test host adds its own navigation and route without modifying the shared template. The template uses unauthenticated local Theme Manager test mode and is **not** a production IAM example.
-
-Prefer a single `/ui` route with six sections:
-
-| Section | What the showcase demonstrates |
-|---|---|
-| Overview | Public component catalogue, versions, variants, unsupported states |
-| Controls | Buttons, menus, dialogues, tabs, tooltip, keyboard/focus/close |
-| Forms | Labelled fields, errors, validation, select/checkbox, pending and confirmation |
-| Data display | Table/list/tree, filtering/pagination, status, chart and equivalent accessible data |
-| Content | Valid/host-authorised rich text, images and links; invalid/inaccessible fallbacks |
-| Accessibility/localisation | Light/dark/high contrast, keyboard and screen-reader scenarios, zoom/RTL, reduced motion, missing translations |
-
-Host fixtures provide sample values and local callbacks; they never call unapproved protected services. Existing Theme Manager Appearance and mobile navigation continue to operate. In production, domain-owned presentation parts use UI components in their **own** host-mounted dashboards; a host may replace UI with equivalent accessible components.
-
-## Conceptual acceptance scenarios
-
-| Input / circumstance | Expected UI result; external authority |
-|---|---|
-| Valid labelled form + user submit | Keyboard/focus works; emits intent and pending state, not success. Domain owner decides result |
-| Light/dark/high-contrast theme or Theme Manager absent | Uses semantic values/accessibility constraints; remains usable unstyled if absent. Theme Manager owns effective values |
-| Valid safe tree with authorised `doc:`/`asset:` | Accessible escaped output; source/host authorises references |
-| Hostile tree, unsafe URL, unsupported node, missing asset | Bounded inert or non-disclosing fallback; no executable HTML |
-| RTL, missing message, zoom, keyboard-only and assistive technology | Proper direction/reflow/focus/status and visible missing key in development |
-| Cross-tenant data, tampered disabled control or missing server authority | UI cannot grant access; server/source refuses protected operation |
-| Duplicate submit, stale revision, timeout or unknown outcome | No fake completion or silent retry; source handles idempotency/reconciliation |
-| Logging unavailable, Audit evidence pending, Reporting data incomplete | Distinct truthful states; no cross-service receipt substitution |
-| Host switches off/replaces UI or source capability screens | Source headless contract continues; alternative presentation meets owner screen checklist |
-| Derived test host sidebar/overview | Optional `/ui` and `/admin` card work with responsive shell and Theme Manager; test-only security never becomes production mode |
-
-Component and composed-screen acceptance must cover SSR/hydration, performance, keyboard/assistive technology, sanitisation, theme compatibility, translations, error/disclosure states and a minimal independent consumer.
-
-
-## Theme Manager approved reciprocal alignment — 23 November 2026
-
-[Theme Manager's canonical conceptual record](../theme-manager/presentation-record.md) (TM-01–TM-06, merged review #142) confirms that Theme Manager alone owns the effective theme, semantic role/channel/state/mode tokens, accessible token validation and application. UI consumes the published vocabulary; the host owns routing and colour-mode shell integration. Theme Manager without management screens still supplies a safe default theme; if Theme Manager is wholly absent, UI can remain usable but unstyled under ADR-0009. UI components must preserve keyboard, focus, non-text contrast, reflow, forced-colour and reduced-motion accessibility. Theme Manager's proposed **Inspect colours** specimen editor with keyboard-accessible advanced matrix belongs to Theme Manager's optional editing UI, not generic UI. No reverse package import or token-definition duplication.
-
-## Decisions, evidence and outstanding work
-
-**Owner-approved conceptual decisions (23 November 2026):**
-- **UI-01:** A generic presentation artefact without authoritative business state, business lifecycle, independent production dashboard or domain-specific services; include safe-tree rendering.
-- **UI-02:** Public component props, rendering and typed interaction intents; business commands, queries, errors, permissions and durable events remain source-owned.
-- **UI-03:** Theme Manager vocabulary only; accessible, localised host composition and optional **test** component showcase; no theme authority or persistence.
-- **UI-04:** Reciprocal public-contract boundaries and future alignment of implementation theme ownership and complete consumer `CONTRACT.md`.
-
-Also owner-approved in this conversation: standards/assurance guidance, **Reka UI-first permissive-library shortlist** (version selection conditional), Error Normalisation/Logging/Audit/Reporting separation, and the derived-host six-section GUI pattern. These are conceptual decisions, not permission to change implementations or merge.
-
-**Established authority:** governing ADRs and presentation requirements; the blueprint catalogue/register both name `ui` as a presentation artefact with fully styled generic components consuming Theme Manager's vocabulary.
-
-**Documented implementation, not independently accepted:** [`nuxt-layers/ui`](../../../RESOURCES.md#nuxt-layersui) `master` previously checked at `00953556de5335b0df85ef9e84518dfac8886dac`; README describes legacy `@nuxt4-layers/ui`, `@nuxt4-layers/ui/theme` and `UiSurface`, while `docs/contracts.md` claims UI-owned token/theme validation/application. **No root `CONTRACT.md` was found.** This conflicts with Theme Manager's accepted exclusive authority; actual component exports, safe renderer and host acceptance are **not established**. Do not present proposed interfaces as shipped.
-
-**Implementation alignment / technical investigation (deferred):** correct theme ownership, package scope and published root consumer contract; specify actual component exports, safe-tree renderer, version migration, style/unstyled mode and token compatibility; select and audit dependency versions; demonstrate ADR-0012 self-contained consumer/minimal host and 50-line budget where applicable; validate SSR, performance, security and accessibility in CI/manual review. Theme Manager PR #142 has merged and its approved reciprocal design is reconciled above. No independent unresolved **conceptual ownership** choice is identified; technical implementation evidence is outstanding.
-
-**Completion status:** Conceptual specification **complete for owner review**, including public input/output contracts, relationships, GUI, standards, library criteria and acceptance. This is **not** a runtime-ready, independently verified or legally certified UI capability. Keep PR #146 as the single draft review and obtain explicit approval before any squash merge, after a refreshed technical **and** architectural consistency check against current `master`.
+UI-01–04 and approved PB-01–37 reciprocal boundaries are retained. No additional unresolved conceptual ownership decision is required. Release-specific component additions, exact compatible dependency versions and later implementation/verification evidence remain governed by the normal development lifecycle, not an assertion of existing capability.

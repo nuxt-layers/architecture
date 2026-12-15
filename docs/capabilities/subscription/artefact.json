@@ -53,7 +53,7 @@
     {
       "id": "subscription-events",
       "type": "event",
-      "description": "Versioned committed agreement and entitlement events and durable relay."
+      "description": "Versioned committed agreement, entitlement, governance, control evidence and preservation/disposition events and durable relay."
     },
     {
       "id": "subscription-tasks",
@@ -63,7 +63,7 @@
     {
       "id": "subscription-evidence",
       "type": "port",
-      "description": "Declared consumer-side source-evidence bindings (including Policy resolution/evaluation under ADR-0018), qualified intake, verification and reconciliation; provider identifiers registered by their owners."
+      "description": "Versioned Subscription legal fact, control and organisational policy definition catalogues; scoped actual control evidence; legal/hold/privacy/policy/procedure source bindings, qualified intake, verification, read-back and reconciliation."
     },
     {
       "id": "subscription-migration",
@@ -556,6 +556,52 @@
       "scope": "Selected legal-content translation",
       "rationale": "Source-owned qualified translation workflow",
       "absenceMode": "Only approved existing locale revisions; refuse unsupported legal-language enrolment."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": false,
+      "scope": "Applicable record preservation and hold receipt",
+      "rationale": "Current narrow hold and independent enforcement receipt"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "privacy-custodian",
+      "optional": false,
+      "scope": "Lawful disposition of Subscription-owned records",
+      "rationale": "Qualified fenced disposition admission and actual outcome receipt"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "control-evidence",
+      "optional": true,
+      "scope": "Mapped applicable legal obligation",
+      "rationale": "Qualified source control receipt submission and reconciliation",
+      "absenceMode": "Where no mapped requirement is confirmed, retain native source evidence; required mapped receipt remains pending or affected prior evidence gate refuses."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-case",
+      "optional": true,
+      "scope": "Binding procedure execution",
+      "rationale": "Initiate and reconcile exact independently bound approval case",
+      "absenceMode": "No mandatory case without a compatible provider; affected procedure-required operation cannot commit."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": true,
+      "scope": "Binding procedure evidence",
+      "rationale": "Canonical operation/fact digest",
+      "absenceMode": "Required procedure binding unavailable; no case or affected commitment."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "cryptographic-profiles",
+      "optional": true,
+      "scope": "Binding procedure evidence",
+      "rationale": "Approved digest profile and compatibility",
+      "absenceMode": "Required procedure binding unavailable; no case or affected commitment."
     }
   ],
   "relationships": [
@@ -632,12 +678,12 @@
     {
       "target": "legal-compliance",
       "type": "information-exchange",
-      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+      "rationale": "Qualified legal constraints, narrow hold/disposition authority and mapped control receipts; Subscription contributes source definitions and actual evidence, not legal decisions or the Policy & Control Map."
     },
     {
       "target": "privacy",
       "type": "information-exchange",
-      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+      "rationale": "Qualified purpose/disclosure, rights and disposition coordination; Subscription enforces on owned records with current legal hold constraints."
     },
     {
       "target": "configuration",
@@ -687,7 +733,7 @@
     {
       "target": "workflow",
       "type": "information-exchange",
-      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+      "rationale": "Current bound requirement, independent case initiation/verification and qualified outcome; Subscription retains its business commitment."
     },
     {
       "target": "storage",
@@ -733,6 +779,11 @@
       "target": "reporting",
       "type": "information-exchange",
       "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "cryptographic",
+      "type": "information-exchange",
+      "rationale": "Qualified procedure binding digest and approved cryptographic profile."
     }
   ],
   "governingDecisions": [

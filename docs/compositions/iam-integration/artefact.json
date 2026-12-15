@@ -7,7 +7,7 @@
   "kind": "composition",
   "subtype": "suite",
   "classification": "foundation",
-  "ownership": "none",
+  "ownership": "technical",
   "designRecord": "docs/compositions/iam-integration/compositions-record.md",
   "provides": [
     {

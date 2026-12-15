@@ -13,30 +13,597 @@
     {
       "id": "plan-definition",
       "type": "service",
-      "description": "plan definition within the stated ownership boundary."
+      "description": "Scoped subscription plan family, tier, term variant, transition and supplement definitions, drafts, immutable publication and retirement."
     },
     {
       "id": "subscription-agreement",
       "type": "service",
-      "description": "subscription agreement within the stated ownership boundary."
+      "description": "Propose and accept primary or supplementary recurring agreements with exact family/plan revisions, dependency conditions, party, authority and terms evidence."
     },
     {
       "id": "subscription-lifecycle",
       "type": "service",
-      "description": "subscription lifecycle within the stated ownership boundary."
+      "description": "Activate, renew, amend tiers/variants and supplements, pause, resume, cancel, terminate and correct agreements; enforce exclusive primary slots and publish qualified results."
     },
     {
       "id": "entitlement-decision",
       "type": "service",
-      "description": "entitlement decision within the stated ownership boundary."
+      "description": "Qualified scoped commercial eligibility, benefit/allowance limits, revision and validity, independent of IAM."
     },
     {
       "id": "licensed-allocation",
       "type": "service",
-      "description": "licensed allocation within the stated ownership boundary."
+      "description": "Authorised seat pool capacity and atomic reserve, assign, convert and release, including bulk changes."
+    },
+    {
+      "id": "subscription-queries",
+      "type": "query",
+      "description": "Authorised family catalogue, plan comparison, variant and supplement availability, change options, agreement/history and operation queries."
+    },
+    {
+      "id": "subscription-preview",
+      "type": "query",
+      "description": "Qualified renewal forecasts and side-effect-free tier, variant, benefit and linked supplement change previews."
+    },
+    {
+      "id": "subscription-http",
+      "type": "http-api",
+      "description": "Optional guarded HTTP transport mapped to typed service operations."
+    },
+    {
+      "id": "subscription-events",
+      "type": "event",
+      "description": "Versioned committed agreement, entitlement, governance, control evidence and preservation/disposition events and durable relay."
+    },
+    {
+      "id": "subscription-tasks",
+      "type": "command",
+      "description": "Durable due actions, notice scheduling, reconciliation and disposition."
+    },
+    {
+      "id": "subscription-evidence",
+      "type": "port",
+      "description": "Versioned Subscription legal fact, control and organisational policy definition catalogues; scoped actual control evidence; legal/hold/privacy/policy/procedure source bindings, qualified intake, verification, read-back and reconciliation."
+    },
+    {
+      "id": "subscription-migration",
+      "type": "command",
+      "description": "Dry-run, exclusive authority cutover and recovery."
+    },
+    {
+      "id": "subscription-report-source",
+      "type": "data",
+      "description": "Authorised versioned native measures and source projections."
+    },
+    {
+      "id": "subscription-portability",
+      "type": "data",
+      "description": "Authorised CSV/JSON export and qualified external import."
+    },
+    {
+      "id": "subscription-settings",
+      "type": "configuration",
+      "description": "Scoped setting declarations and effective configuration interpretation."
+    },
+    {
+      "id": "subscription-errors",
+      "type": "errors",
+      "description": "Source-owned stable error definitions."
+    },
+    {
+      "id": "subscription-health",
+      "type": "query",
+      "description": "Qualified readiness, operational status and diagnostic signals."
+    },
+    {
+      "id": "subscription-presentation",
+      "type": "presentation",
+      "description": "Optional independently embeddable family selector, plan card/comparison, term variant selector, current subscription, change/supplement selectors, change summary, family editor and complete subscriber, commercial and operations workspaces."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Source-owned native help contribution."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Source-owned namespaced messages."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Qualified current decisions and deadlines",
+      "rationale": "Authoritative instant"
+    },
+    {
+      "id": "clock",
+      "interface": "calendar-periods",
+      "optional": false,
+      "scope": "Term calculation and renewal",
+      "rationale": "Civil contractual recurrence"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "scope": "Effective terms, notices, expiry",
+      "rationale": "Qualified calendar/time arithmetic"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "scope": "Temporal input and validity",
+      "rationale": "Reject invalid temporal values"
+    },
+    {
+      "id": "clock",
+      "interface": "time-zone-interpretation",
+      "optional": false,
+      "scope": "Contractual civil recurrence",
+      "rationale": "Explicit time-zone semantics"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "Owned record identities",
+      "rationale": "Stable opaque identity"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "validate-uuid",
+      "optional": false,
+      "scope": "Owned identifier validation",
+      "rationale": "Reject malformed owned IDs"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "All public outcomes",
+      "rationale": "Shared safe error projection"
+    },
+    {
+      "id": "identity",
+      "interface": "standing-query",
+      "optional": false,
+      "scope": "Protected operations and licensed principals",
+      "rationale": "Current verified standing"
+    },
+    {
+      "id": "identity",
+      "interface": "governance-facts",
+      "optional": false,
+      "scope": "Contracting and beneficiary scope",
+      "rationale": "Verified scope and governance"
+    },
+    {
+      "id": "authentication",
+      "interface": "authentication-assertion",
+      "optional": false,
+      "scope": "Protected user and service authority",
+      "rationale": "Verified caller proof"
+    },
+    {
+      "id": "authentication",
+      "interface": "reauthentication",
+      "optional": false,
+      "scope": "Risk-appropriate assurance",
+      "rationale": "Current required assurance"
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": false,
+      "scope": "Protected operations",
+      "rationale": "Independent scoped access decision"
+    },
+    {
+      "id": "party",
+      "interface": "party-reference",
+      "optional": false,
+      "scope": "Contracting, payer and beneficiary",
+      "rationale": "Qualified counterparties"
+    },
+    {
+      "id": "party",
+      "interface": "representation-evidence",
+      "optional": false,
+      "scope": "Acceptance and material changes",
+      "rationale": "Verified representation"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": false,
+      "scope": "Lawful agreement and rights lifecycle",
+      "rationale": "Qualified applicable obligations"
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": false,
+      "scope": "Protected reads, export and disclosure",
+      "rationale": "Qualified privacy constraint"
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": false,
+      "scope": "Preservation and disposition",
+      "rationale": "Applicable retention and rights"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "scope": "Operational setting definitions",
+      "rationale": "Owner-declared setting semantics"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "scope": "Operational modes and bounds",
+      "rationale": "Current qualified configuration"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "scope": "Accountable evidence",
+      "rationale": "Independent durable evidence custody"
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": false,
+      "scope": "Operational diagnostics",
+      "rationale": "Qualified separate diagnostic submission"
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": false,
+      "scope": "Durable committed event relay",
+      "rationale": "Provider-neutral delivery"
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": false,
+      "scope": "Recurring and due lifecycle actions",
+      "rationale": "Declared trigger registration"
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": false,
+      "scope": "Durable task activation",
+      "rationale": "Provider-neutral due work"
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": false,
+      "scope": "Required lifecycle and legal notices",
+      "rationale": "Scoped notice delivery"
+    },
+    {
+      "id": "notifications",
+      "interface": "delivery-status",
+      "optional": false,
+      "scope": "Notice evidence and reconciliation",
+      "rationale": "Qualified delivery result"
+    },
+    {
+      "id": "pricing",
+      "interface": "quote",
+      "optional": true,
+      "scope": "Paid native terms",
+      "rationale": "Qualified quote",
+      "absenceMode": "Free mode remains available; paid quoting disabled."
+    },
+    {
+      "id": "pricing",
+      "interface": "price-decision",
+      "optional": true,
+      "scope": "Paid native terms and changes",
+      "rationale": "Qualified price reference",
+      "absenceMode": "Free mode remains available; affected paid changes disabled."
+    },
+    {
+      "id": "billing",
+      "interface": "charge-assessment",
+      "optional": true,
+      "scope": "Paid native term and charge-affecting change",
+      "rationale": "Qualified charge assessment",
+      "absenceMode": "Free mode remains available; no unsupported charge or activation."
+    },
+    {
+      "id": "billing",
+      "interface": "charge-lifecycle",
+      "optional": true,
+      "scope": "Paid renewal and adjustments",
+      "rationale": "Qualified charge/adjustment status",
+      "absenceMode": "Free mode remains available; affected paid effects pending/refused."
+    },
+    {
+      "id": "payment-gateway",
+      "interface": "payment-initiation",
+      "optional": true,
+      "scope": "Selected payment collection",
+      "rationale": "Qualified payment request",
+      "absenceMode": "No payment-backed collection mode without provider."
+    },
+    {
+      "id": "payment-gateway",
+      "interface": "payment-reconciliation",
+      "optional": true,
+      "scope": "Selected payment-backed arrangements",
+      "rationale": "Verified payment result",
+      "absenceMode": "No payment-backed activation from unverified evidence."
+    },
+    {
+      "id": "payment-gateway",
+      "interface": "payment-refund",
+      "optional": true,
+      "scope": "Selected payment remedy",
+      "rationale": "Source-owned refund outcome",
+      "absenceMode": "No unsupported refund; preserve and qualify remedy obligation."
+    },
+    {
+      "id": "accounting",
+      "interface": "bank-reconciliation",
+      "optional": true,
+      "scope": "Selected offline arrangements",
+      "rationale": "Verified receipt evidence",
+      "absenceMode": "No unsupported offline confirmation."
+    },
+    {
+      "id": "accounting",
+      "interface": "authority-reconciliation",
+      "optional": true,
+      "scope": "Selected credit/offline financial evidence",
+      "rationale": "Qualified financial evidence",
+      "absenceMode": "No unsupported credit/offline arrangement."
+    },
+    {
+      "id": "invoice",
+      "interface": "document-settlement-status",
+      "optional": true,
+      "scope": "Selected document-linked workflow",
+      "rationale": "Qualified document reference",
+      "absenceMode": "No document-linked workflow or inferred payment."
+    },
+    {
+      "id": "checkout",
+      "interface": "purchase-confirmation",
+      "optional": true,
+      "scope": "Selected direct checkout",
+      "rationale": "Qualified purchase evidence",
+      "absenceMode": "Native enrolment without checkout only if its prerequisites are independently supported."
+    },
+    {
+      "id": "checkout",
+      "interface": "checkout-result",
+      "optional": true,
+      "scope": "Selected checkout reconciliation",
+      "rationale": "Qualified checkout result",
+      "absenceMode": "No inference from an interrupted checkout."
+    },
+    {
+      "id": "order",
+      "interface": "order-acceptance",
+      "optional": true,
+      "scope": "Selected order-driven enrolment",
+      "rationale": "Qualified accepted purchase",
+      "absenceMode": "No order-driven enrolment without acceptance."
+    },
+    {
+      "id": "product",
+      "interface": "product-query",
+      "optional": true,
+      "scope": "Selected product-backed offering",
+      "rationale": "Qualified product/tier reference",
+      "absenceMode": "Only independent free plan definitions when no product prerequisite exists."
+    },
+    {
+      "id": "membership",
+      "interface": "membership-standing",
+      "optional": true,
+      "scope": "Selected membership-conditioned plan",
+      "rationale": "Qualified scheme standing",
+      "absenceMode": "No membership-conditioned eligibility."
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "External agreement mode",
+      "rationale": "Qualified external source action",
+      "absenceMode": "External mode disabled."
+    },
+    {
+      "id": "integrations",
+      "interface": "callback-intake",
+      "optional": true,
+      "scope": "External agreement mode",
+      "rationale": "Verified callback intake",
+      "absenceMode": "External mode disabled."
+    },
+    {
+      "id": "integrations",
+      "interface": "synchronisation",
+      "optional": true,
+      "scope": "External agreement mode",
+      "rationale": "Source reconciliation",
+      "absenceMode": "External mode disabled."
+    },
+    {
+      "id": "workflow",
+      "interface": "procedure-requirement-evidence",
+      "optional": true,
+      "scope": "Binding procedural condition",
+      "rationale": "Current scoped procedure evidence",
+      "absenceMode": "Direct authorised execution only where binding procedure confirmed absent; affected procedure-required operation refused."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "Binding procedural condition",
+      "rationale": "Qualified procedural outcome",
+      "absenceMode": "No procedure-required operation without confirmed evidence."
+    },
+    {
+      "id": "storage",
+      "interface": "quota-admission",
+      "optional": true,
+      "scope": "Selected storage allowance enforcement",
+      "rationale": "Resource owner admission",
+      "absenceMode": "Do not advertise enforceable storage quota without compatible enforcement."
+    },
+    {
+      "id": "storage",
+      "interface": "storage-usage",
+      "optional": true,
+      "scope": "Selected storage usage comparison",
+      "rationale": "Qualified consumption source",
+      "absenceMode": "Allowance remains qualified; actual usage unavailable."
+    },
+    {
+      "id": "search",
+      "interface": "source-registration",
+      "optional": true,
+      "scope": "Optional discovery contribution",
+      "rationale": "Authorised discovery registration",
+      "absenceMode": "Native queries remain available."
+    },
+    {
+      "id": "search",
+      "interface": "index-projection",
+      "optional": true,
+      "scope": "Optional discovery contribution",
+      "rationale": "Qualified derived projection",
+      "absenceMode": "Native queries remain available."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "Optional aggregated monitoring",
+      "rationale": "Qualified operational signals",
+      "absenceMode": "Native operational status remains available."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-read",
+      "optional": true,
+      "scope": "Optional public plan caching",
+      "rationale": "Bounded public read acceleration",
+      "absenceMode": "Use authorised source query."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-write",
+      "optional": true,
+      "scope": "Optional public plan caching",
+      "rationale": "Bounded public cache fill",
+      "absenceMode": "Use authorised source query."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-invalidation",
+      "optional": true,
+      "scope": "Optional public plan caching",
+      "rationale": "Current publication invalidation",
+      "absenceMode": "Bypass cache."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Optional presentation mode",
+      "rationale": "Designated theme authority",
+      "absenceMode": "Presentation disabled; headless remains."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Optional presentation mode",
+      "rationale": "Shared presentation primitives",
+      "absenceMode": "Presentation disabled; headless remains."
+    },
+    {
+      "id": "help",
+      "interface": "contextual-help",
+      "optional": true,
+      "scope": "Optional contextual help presentation",
+      "rationale": "Designated help resolution",
+      "absenceMode": "Essential native instructions and public resource contributions remain."
+    },
+    {
+      "id": "localisation",
+      "interface": "translation-request",
+      "optional": true,
+      "scope": "Selected legal-content translation",
+      "rationale": "Source-owned qualified translation workflow",
+      "absenceMode": "Only approved existing locale revisions; refuse unsupported legal-language enrolment."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": false,
+      "scope": "Applicable record preservation and hold receipt",
+      "rationale": "Current narrow hold and independent enforcement receipt"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "privacy-custodian",
+      "optional": false,
+      "scope": "Lawful disposition of Subscription-owned records",
+      "rationale": "Qualified fenced disposition admission and actual outcome receipt"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "control-evidence",
+      "optional": true,
+      "scope": "Mapped applicable legal obligation",
+      "rationale": "Qualified source control receipt submission and reconciliation",
+      "absenceMode": "Where no mapped requirement is confirmed, retain native source evidence; required mapped receipt remains pending or affected prior evidence gate refuses."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-case",
+      "optional": true,
+      "scope": "Binding procedure execution",
+      "rationale": "Initiate and reconcile exact independently bound approval case",
+      "absenceMode": "No mandatory case without a compatible provider; affected procedure-required operation cannot commit."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": true,
+      "scope": "Binding procedure evidence",
+      "rationale": "Canonical operation/fact digest",
+      "absenceMode": "Required procedure binding unavailable; no case or affected commitment."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "cryptographic-profiles",
+      "optional": true,
+      "scope": "Binding procedure evidence",
+      "rationale": "Approved digest profile and compatibility",
+      "absenceMode": "Required procedure binding unavailable; no case or affected commitment."
+    }
+  ],
   "relationships": [
     {
       "target": "party",
@@ -82,18 +649,165 @@
       "target": "scheduler",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "clock",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "authentication",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "authorisation",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Qualified legal constraints, narrow hold/disposition authority and mapped control receipts; Subscription contributes source definitions and actual evidence, not legal decisions or the Policy & Control Map."
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Qualified purpose/disclosure, rights and disposition coordination; Subscription enforces on owned records with current legal hold constraints."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "checkout",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "order",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "product",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Current bound requirement, independent case initiation/verification and qualified outcome; Subscription retains its business commitment."
+    },
+    {
+      "target": "storage",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "caching",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "theme-manager",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "ui",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Scoped owner-defined public cooperation under the canonical Subscription design."
+    },
+    {
+      "target": "cryptographic",
+      "type": "information-exchange",
+      "rationale": "Qualified procedure binding digest and approved cryptographic profile."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
-    }
-  ]
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ],
+  "presentation": "optional"
 }

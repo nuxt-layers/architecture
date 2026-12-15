@@ -128,13 +128,13 @@ No private database queries, raw SCIM operations, federation integration, direct
 
 ### Errors and diagnostics
 
-Preserve owner errors and safe message references; Error Normalisation supplies the shared pure projection. User defines only the following presentation failures. Use a trusted source catalogue with stable code, category, message key and retry policy; no raw exception or untrusted provider text in the projection. Unknown failures receive a generic safe error, and uncertain writes remain uncertain.
+Preserve owner errors and safe message references; Error Normalisation supplies the shared pure projection. User defines only the following presentation failures. Use a trusted schema-1 source catalogue with stable code, category, message key and retry policy: invalid inputs are rejected with retry conditional on correction; context change is rejected or uncertain according to submission, with retry conditional on re-read; unavailable reads allow conditional retry; binding/projection failures require correction or recovery; uncertain mutation has retry no; internal failures have retry unknown. Use the source-qualified outcome, not a guessed commit state. Use only the approved public projection; no raw exception or untrusted provider text in the projection. Unknown failures receive a generic safe error, and uncertain writes remain uncertain.
 
 | Code | Meaning / category | Outcome and retry | Message reference / disclosure |
 |---|---|---|---|
-| user.context-invalid | Invalid/missing requested context; validation | No source mutation; select valid scope | user.error.contextInvalid |
+| user.context-invalid | Invalid/missing requested context; invalid | No source mutation; select valid scope | user.error.contextInvalid |
 | user.context-changed | Session/scope changed; conflict | Obsolete response discarded; reselect/re-read | user.error.contextChanged |
-| user.input-invalid | Presentation form invalid; validation | Not submitted; correct named safe field | user.error.inputInvalid |
+| user.input-invalid | Presentation form invalid; invalid | Not submitted; correct named safe field | user.error.inputInvalid |
 | user.binding-unavailable | Required view/contract binding absent or incompatible; unavailable | Feature unavailable; operator restores binding | user.error.bindingUnavailable |
 | user.projection-invalid | Malformed or inconsistent source projection; unavailable | Withhold affected information; safe refresh | user.error.projectionInvalid |
 | user.read-timeout | Read did not finish within view limit; unavailable | No write; retry read subject to backoff | user.error.readTimeout |
@@ -147,12 +147,12 @@ Optional Logging receives only bounded User UI diagnostics: user.view.binding-un
 
 ## 4. Roles, permissions and data protection
 
-No independent User permissions or roles. Screen and field visibility is the intersection of current owner read authority, allowed disclosure and enabled feature; action availability additionally requires current owner permission, standing, policy and applicable assurance. The following source vocabulary is the complete authority mapping for the core workspace; owner-only linked screens retain their own full permission catalogue.
+No independent User permissions or roles. CDC-14 artefact-owned grants are Not Applicable; the following source authority is mandatory. Screen and field visibility is the intersection of current owner read authority, allowed disclosure and enabled feature; action availability additionally requires current owner permission, standing, policy and applicable assurance. The following source vocabulary is the complete authority mapping for the core workspace; owner-only linked screens retain their own full permission catalogue.
 
 | Permission | Purpose / action | Resource and scope | Authority / constraints |
 |---|---|---|---|
 | identity.groups:view; identity.memberships:view | Group dashboard, membership listing/detail | Selected group and membership | Current scoped read decision; no inherited authority |
-| identity.invitations:manage | Issue, list, revoke and review invitation | Selected group / invitation | Identity eligibility and medium or higher applicable assurance |
+| identity.invitations:manage | Issue, list, revoke and review invitation | Selected group / invitation | Identity eligibility, medium risk floor and source-required assurance |
 | identity.join-requests:decide | Review and decide join request | Selected group / request | Independent qualifying actor where required |
 | identity.memberships:remove; identity.memberships:suspend; identity.memberships:schedule | Applicable administrative membership action | Target membership in selected group | Identity transition, reason, eligibility and governance requirements |
 | Verified reserved self-action | Pause/resume/leave own membership | Caller-owned membership | Identity self-action rules, not a grant to act for others |

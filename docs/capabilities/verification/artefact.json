@@ -34,9 +34,265 @@
       "id": "verification-status",
       "type": "service",
       "description": "verification status within the stated ownership boundary."
+    },
+    {
+      "id": "verification-http",
+      "type": "http-api",
+      "description": "verification http within the canonical design."
+    },
+    {
+      "id": "verification-review",
+      "type": "command",
+      "description": "verification review within the canonical design."
+    },
+    {
+      "id": "verification-disclosure",
+      "type": "command",
+      "description": "verification disclosure within the canonical design."
+    },
+    {
+      "id": "verification-events",
+      "type": "event",
+      "description": "verification events within the canonical design."
+    },
+    {
+      "id": "verification-report-source",
+      "type": "data",
+      "description": "verification report source within the canonical design."
+    },
+    {
+      "id": "verification-settings",
+      "type": "configuration",
+      "description": "verification settings within the canonical design."
+    },
+    {
+      "id": "verification-errors",
+      "type": "errors",
+      "description": "verification errors within the canonical design."
+    },
+    {
+      "id": "verification-jobs",
+      "type": "command",
+      "description": "verification jobs within the canonical design."
+    },
+    {
+      "id": "verification-presentation",
+      "type": "presentation",
+      "description": "verification presentation within the canonical design."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "help resources within the canonical design."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "internationalisation resources within the canonical design."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "identity",
+      "interface": "standing-query",
+      "optional": false,
+      "scope": "Current scoped standing",
+      "rationale": "Current scoped standing"
+    },
+    {
+      "id": "authentication",
+      "interface": "authentication-assertion",
+      "optional": false,
+      "scope": "Trusted caller and holder assurance",
+      "rationale": "Trusted caller and holder assurance"
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": false,
+      "scope": "Protected operations",
+      "rationale": "Protected operations"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Qualified time",
+      "rationale": "Qualified time"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "scope": "Validity",
+      "rationale": "Validity"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "scope": "Freshness and durations",
+      "rationale": "Freshness and durations"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "cryptographic-profiles",
+      "optional": false,
+      "scope": "Eligible profiles",
+      "rationale": "Eligible profiles"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "scope": "Evidence commitments",
+      "rationale": "Evidence commitments"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "digital-signatures",
+      "optional": false,
+      "scope": "Native proof",
+      "rationale": "Native proof"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "authenticated-encryption",
+      "optional": false,
+      "scope": "Protected state",
+      "rationale": "Protected state"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "Owned identifiers",
+      "rationale": "Owned identifiers"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "Safe source errors",
+      "rationale": "Safe source errors"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "scope": "Mandatory evidence",
+      "rationale": "Mandatory evidence"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "scope": "Managed settings",
+      "rationale": "Managed settings"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "scope": "Effective revisions",
+      "rationale": "Effective revisions"
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": false,
+      "scope": "Operational diagnostics",
+      "rationale": "Operational diagnostics"
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "Remote method",
+      "rationale": "Remote method",
+      "absenceMode": "Native checks; no remote method"
+    },
+    {
+      "id": "integrations",
+      "interface": "callback-intake",
+      "optional": true,
+      "scope": "Remote callbacks",
+      "rationale": "Remote callbacks",
+      "absenceMode": "No callback mode"
+    },
+    {
+      "id": "integrations",
+      "interface": "connection-management",
+      "optional": true,
+      "scope": "Remote connection",
+      "rationale": "Remote connection",
+      "absenceMode": "No remote mode"
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "scope": "Unattended mode",
+      "rationale": "Unattended mode",
+      "absenceMode": "Native authorised task invocation"
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": true,
+      "scope": "Unattended mode",
+      "rationale": "Unattended mode",
+      "absenceMode": "Native task invocation"
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "scope": "Distributed delivery",
+      "rationale": "Distributed delivery",
+      "absenceMode": "Native queries; pending outbox"
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "Telemetry",
+      "rationale": "Telemetry",
+      "absenceMode": "Native safe health"
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "scope": "Notice delivery",
+      "rationale": "Notice delivery",
+      "absenceMode": "Native progress"
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "GUI enabled",
+      "rationale": "GUI enabled",
+      "absenceMode": "Headless"
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "GUI enabled",
+      "rationale": "GUI enabled",
+      "absenceMode": "Headless"
+    },
+    {
+      "id": "localisation",
+      "interface": "translation-handoff",
+      "optional": true,
+      "scope": "Translation coordination",
+      "rationale": "Translation coordination",
+      "absenceMode": "Original evidence and native messages"
+    }
+  ],
   "relationships": [
     {
       "target": "identity",
@@ -87,18 +343,116 @@
       "target": "federation",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Public contract or scoped source contribution described in canonical record."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Public contract or scoped source contribution described in canonical record."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Public contract or scoped source contribution described in canonical record."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Public contract or scoped source contribution described in canonical record."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Public contract or scoped source contribution described in canonical record."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Public contract or scoped source contribution described in canonical record."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Public contract or scoped source contribution described in canonical record."
+    },
+    {
+      "target": "clock",
+      "type": "information-exchange",
+      "rationale": "Public contract or scoped source contribution described in canonical record."
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Public contract or scoped source contribution described in canonical record."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Public contract or scoped source contribution described in canonical record."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Public contract or scoped source contribution described in canonical record."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Public contract or scoped source contribution described in canonical record."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Public contract or scoped source contribution described in canonical record."
+    },
+    {
+      "target": "cryptographic",
+      "type": "information-exchange",
+      "rationale": "Public contract or scoped source contribution described in canonical record."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "information-exchange",
+      "rationale": "Public contract or scoped source contribution described in canonical record."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "information-exchange",
+      "rationale": "Public contract or scoped source contribution described in canonical record."
+    },
+    {
+      "target": "theme-manager",
+      "type": "information-exchange",
+      "rationale": "Public contract or scoped source contribution described in canonical record."
+    },
+    {
+      "target": "ui",
+      "type": "information-exchange",
+      "rationale": "Public contract or scoped source contribution described in canonical record."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0003",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0020",
+    "ADR-0021",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
-    }
-  ]
+  "unresolvedRelationships": [],
+  "presentation": "optional"
 }

@@ -42,27 +42,27 @@
     },
     {
       "id": "comment-http",
-      "type": "service",
+      "type": "http-api",
       "description": "Scoped HTTP mapping of canonical operations."
     },
     {
       "id": "comment-errors",
-      "type": "service",
+      "type": "errors",
       "description": "Source-owned error definitions and safe outcomes."
     },
     {
       "id": "comment-events",
-      "type": "service",
+      "type": "event",
       "description": "Versioned source lifecycle events and delivery receipts."
     },
     {
       "id": "comment-report-source",
-      "type": "service",
+      "type": "query",
       "description": "Authorised source measures and coverage."
     },
     {
       "id": "comment-discovery",
-      "type": "service",
+      "type": "query",
       "description": "Authorised published-content projection and invalidation."
     },
     {
@@ -82,12 +82,12 @@
     },
     {
       "id": "help-resources",
-      "type": "resource",
+      "type": "data",
       "description": "Native source-owned help."
     },
     {
       "id": "internationalisation-resources",
-      "type": "resource",
+      "type": "data",
       "description": "Native interface messages."
     }
   ],
@@ -510,5 +510,6 @@
     "ADR-0019",
     "ADR-0022"
   ],
-  "unresolvedRelationships": []
+  "unresolvedRelationships": [],
+  "presentation": "optional"
 }

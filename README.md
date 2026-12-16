@@ -32,10 +32,10 @@ Where documents conflict, authority descends in this order:
 4. the applicable specialist standards, including identity, security, privacy, presentation, engineering, composition and implementation-specific requirements;
 5. approved architectural models within their approved scope, subject to the governing decisions and standards;
 6. approved conceptual artefact designs, for intended responsibilities and boundaries;
-7. owner-maintained implemented contracts and technical specifications, for supported integration and implementation detail;
+7. owner-maintained public contracts and technical specifications, for intended integration where explicitly marked as target, and supported integration and implementation detail where implemented;
 8. implementation and verification evidence, for actual behaviour, not architectural authority.
 
-Reconcile conflicts between conceptual intent and implemented contracts; consumers use the actual public contract rather than assuming intended interfaces already exist.
+Reconcile conflicts between conceptual intent and implemented contracts; consumers use the published public contract, distinguishing target interfaces from implemented and accepted behaviour under ADR-0012.
 
 ## Where things live
 

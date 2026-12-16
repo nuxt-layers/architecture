@@ -31,7 +31,7 @@ The index checker uses the local governing ADR directory by default. Supply `--g
 
 ## Capability manifest and toolchain record
 
-Under [ADR-0023](../docs/decisions/ADR-0023-pre-implementation-contracts-and-repository-declarations.md), a Nuxt capability layer's root `capability.json` validates against the [capability manifest schema](capability.schema.json), and a root `toolchain.json` validates against the [toolchain record schema](toolchain.schema.json). The capability manifest is distinct from the conceptual descriptor in `artefact.schema.json`. Development Tools remains the toolchain version authority; the schema checks shape only. A repository adopts these schemas when it next changes the declaration; existing files are not migrated in bulk.
+Under the [Capability Standard](../docs/standards/capability-standard.md#4-manifest-and-discoverability), a Nuxt capability layer's root `capability.json` validates against the [capability manifest schema](capability.schema.json). Under [ADR-0013](../docs/decisions/ADR-0013-development-toolchain-baseline.md), a root `toolchain.json` validates against the [toolchain record schema](toolchain.schema.json). The capability manifest is distinct from the conceptual descriptor in `artefact.schema.json`. Development Tools remains the toolchain version authority; the schema checks shape only. A repository adopts these schemas when it next changes the declaration; existing files are not migrated in bulk.
 
 ## Infrastructure resource requirements
 

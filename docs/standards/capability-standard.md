@@ -118,7 +118,7 @@ Independently developed packages retain applicable root documents:
 | `PLAN.md` | Planned work while needed |
 | `STORAGE-REGISTER.md` | Storage created or caused, when applicable |
 | `AGENTS.md` | Machine-assisted development instructions: the shared Development Tools template, then only genuine repository-specific requirements (ADR-0021) |
-| `toolchain.json` | Development toolchain snapshot generated from the Development Tools catalogue by its synchronisation command, for repositories with a package toolchain (ADR-0013) |
+| `toolchain.json` | Development toolchain snapshot generated from the Development Tools catalogue for repositories with a package toolchain (ADR-0013) |
 
 Detailed implementation specifications and threat models belong under the owning implementation repository's `docs/`. Approved conceptual designs belong in the architecture repository and follow the [Artefact Definition](../artefact-definition.md#conceptual-design-specification), including its [mandatory completeness criteria](../artefact-definition.md#conceptual-design-completeness-criteria). Security-critical packages maintain the required threat model and control evidence. Documentation follows ADR-0004 and ADR-0010.
 
@@ -155,7 +155,9 @@ Every independently developed **Nuxt capability layer** retains `capability.json
 }
 ```
 
-`capability.json` validates against the [capability manifest schema](../../schemas/capability.schema.json) (ADR-0023); the example above is its required core. Optional `publicExports` and `ports` must restate `CONTRACT.md` exactly and add no other meaning. The `requires` entries are contract dependencies, not Nuxt inheritance. Direct `extends` edges are declared separately as ADR-0016 requires. Metadata agrees with `CONTRACT.md` and package metadata but cannot replace or override them.
+`capability.json` validates against the [capability manifest schema](../../schemas/capability.schema.json); the example above is its required core. Optional `publicExports` and `ports` must restate `CONTRACT.md` exactly and add no other meaning. The `requires` entries are contract dependencies, not Nuxt inheritance. Direct `extends` edges are declared separately as ADR-0016 requires. Metadata agrees with `CONTRACT.md` and package metadata but cannot replace or override them.
+
+For a target contract under ADR-0012, declare `status: "target-contract"` and keep the manifest consistent with the target contract. Use `provides[].interfaces` and `requires[].interfaces` for applicable conceptual interface identifiers. Where a required provider has no published contract, declare `contractVersion: null` and `contractStatus: "unpublished"`; this records an unresolved dependency, not compatibility or operational availability. Remove the target status when implementation is accepted and reconcile the declarations with the implemented contract. Existing manifest forms retain compatibility until the next change to their declarations; reconcile the presentation-specific UI manifest when its declarations next change.
 
 A framework-independent capability declares its provided contracts, dependencies and entry points in `CONTRACT.md` and package exports. Apply the public implementation declaration rules in [Artefact Definition](../artefact-definition.md#implementation-profiles) for automated composition; reuse existing metadata and preserve approved manifest compatibility. No new universal manifest or runtime registry is implied. Infrastructure integration libraries remain governed by ADR-0015 and do not need `capability.json`.
 
@@ -165,7 +167,7 @@ Manifest and contract versions describe interface compatibility and do not requi
 
 ## 5. Self-contained consumer contracts
 
-Every independently developed capability has a root `CONTRACT.md` sufficient for a human or agent to install, configure and use it without reading internal source or other documents (ADR-0012 §6).
+Every independently developed capability has a root `CONTRACT.md` sufficient for independent consumption without reading internal source or other documents. Apply ADR-0012 §6 for target and implemented contracts; only an implemented and accepted contract establishes supported operational consumption.
 
 It records installation, settings, host-supplied services, public client and server functions, inputs, outputs, failure codes, permissions, applicable screens, headless presentation duties and relevant operational constraints. Mark non-applicable presentation sections accordingly; never hide essential configuration.
 

@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "location",
   "name": "Location",
-  "description": "Owns scoped place references, versioned geometry, spatial relations, provenance and qualified spatial queries, not operational passage rights.",
+  "description": "Owns scoped place references, versioned geometry, qualified spatial queries, provenance, disclosure, geographic pins and GIS exchange; not operational passage rights, navigation or tracking.",
   "kind": "capability",
   "subtype": "service",
   "classification": "platform",
@@ -13,7 +13,7 @@
     {
       "id": "place-registry",
       "type": "service",
-      "description": "place registry within the stated ownership boundary."
+      "description": "Scoped creation, lookup, revision, relationships, copy, restriction, retirement and merge/correction of place references."
     },
     {
       "id": "geometry-revision",
@@ -34,9 +34,378 @@
       "id": "place-history",
       "type": "service",
       "description": "place history within the stated ownership boundary."
+    },
+    {
+      "id": "location-sharing",
+      "type": "service",
+      "description": "Explicit scoped disclosure and revocation."
+    },
+    {
+      "id": "location-pins",
+      "type": "service",
+      "description": "Source-authorised pins and annotation attachment lifecycle."
+    },
+    {
+      "id": "location-exchange",
+      "type": "service",
+      "description": "Staged GIS import/export and durable job receipts."
+    },
+    {
+      "id": "location-providers",
+      "type": "port",
+      "description": "Qualified optional geocoding, map and evidence adapters."
+    },
+    {
+      "id": "location-source",
+      "type": "port",
+      "description": "Current independent source eligibility and viewer-intent cooperation."
+    },
+    {
+      "id": "location-projection",
+      "type": "data",
+      "description": "Authorised source projections and reporting measures."
+    },
+    {
+      "id": "location-events",
+      "type": "event",
+      "description": "Committed lifecycle events and invalidation."
+    },
+    {
+      "id": "location-tasks",
+      "type": "port",
+      "description": "Bounded exchange and maintenance tasks."
+    },
+    {
+      "id": "location-disposition",
+      "type": "command",
+      "description": "Qualified retention, erasure and preservation."
+    },
+    {
+      "id": "location-status",
+      "type": "query",
+      "description": "Scoped operational status and receipts."
+    },
+    {
+      "id": "location-errors",
+      "type": "errors",
+      "description": "Stable domain errors."
+    },
+    {
+      "id": "location-http",
+      "type": "http-api",
+      "description": "Versioned HTTP and optional OGC mapping."
+    },
+    {
+      "id": "location-presentation",
+      "type": "presentation",
+      "description": "Optional responsive workspace, register, geometry and evidence editors, map and layer controls, sharing, exchange and administration screens, and reusable place/pin pickers."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native contextual help."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Native Location interface messages."
+    },
+    {
+      "id": "geography-calculation",
+      "type": "service",
+      "description": "Bounded geometry validation, CRS transformations, geodesic measurements and spatial predicates."
+    },
+    {
+      "id": "location-device",
+      "type": "service",
+      "description": "Transient client-side device-fix and heading qualification without tracking."
+    },
+    {
+      "id": "location-settings",
+      "type": "data",
+      "description": "Source-owned settings declarations, validation and effective configuration requirements."
+    },
+    {
+      "id": "location-policy-facts",
+      "type": "port",
+      "description": "Typed Location facts and independently verifiable qualified policy and procedure evidence, without owning policy evaluation."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "authentication",
+      "optional": false,
+      "interface": "authentication-assertion",
+      "scope": "Trusted caller assurance",
+      "rationale": "Trusted caller assurance under the Location specification."
+    },
+    {
+      "id": "identity",
+      "optional": false,
+      "interface": "standing-query",
+      "scope": "Current standing and scope",
+      "rationale": "Current standing and scope under the Location specification."
+    },
+    {
+      "id": "authorisation",
+      "optional": false,
+      "interface": "access-decision",
+      "scope": "Resource and action access",
+      "rationale": "Resource and action access under the Location specification."
+    },
+    {
+      "id": "clock",
+      "optional": false,
+      "interface": "current-time",
+      "scope": "Qualified time",
+      "rationale": "Qualified time under the Location specification."
+    },
+    {
+      "id": "uuid-generator",
+      "optional": false,
+      "interface": "generate-uuid",
+      "scope": "Owned identifiers",
+      "rationale": "Owned identifiers under the Location specification."
+    },
+    {
+      "id": "error-normalisation",
+      "optional": false,
+      "interface": "normalise-error",
+      "scope": "Safe error projection",
+      "rationale": "Safe error projection under the Location specification."
+    },
+    {
+      "id": "configuration",
+      "optional": false,
+      "interface": "effective-settings",
+      "scope": "Effective settings",
+      "rationale": "Effective settings under the Location specification."
+    },
+    {
+      "id": "audit",
+      "optional": false,
+      "interface": "evidence-intake",
+      "scope": "Accountable evidence",
+      "rationale": "Accountable evidence under the Location specification."
+    },
+    {
+      "id": "logging",
+      "optional": false,
+      "interface": "diagnostic-intake",
+      "scope": "Diagnostics",
+      "rationale": "Diagnostics under the Location specification."
+    },
+    {
+      "id": "message-queue",
+      "optional": false,
+      "interface": "message-handoff",
+      "scope": "Durable event transport",
+      "rationale": "Durable event transport under the Location specification."
+    },
+    {
+      "id": "scheduler",
+      "optional": false,
+      "interface": "schedule-registration",
+      "scope": "Durable jobs and maintenance",
+      "rationale": "Durable jobs and maintenance under the Location specification."
+    },
+    {
+      "id": "scheduler",
+      "optional": false,
+      "interface": "occurrence-dispatch",
+      "scope": "Trusted job dispatch",
+      "rationale": "Trusted job dispatch under the Location specification."
+    },
+    {
+      "id": "storage",
+      "optional": false,
+      "interface": "staged-transfer",
+      "scope": "GIS and attachment staging",
+      "rationale": "GIS and attachment staging under the Location specification."
+    },
+    {
+      "id": "storage",
+      "optional": false,
+      "interface": "file-delivery",
+      "scope": "Authorised file delivery",
+      "rationale": "Authorised file delivery under the Location specification."
+    },
+    {
+      "id": "storage",
+      "optional": false,
+      "interface": "file-deletion",
+      "scope": "Byte disposition",
+      "rationale": "Byte disposition under the Location specification."
+    },
+    {
+      "id": "storage",
+      "optional": false,
+      "interface": "operation-status",
+      "scope": "Transfer reconciliation",
+      "rationale": "Transfer reconciliation under the Location specification."
+    },
+    {
+      "id": "file-library",
+      "optional": false,
+      "interface": "attachment-validation",
+      "scope": "Shared attachment validation",
+      "rationale": "Shared attachment validation under the Location specification."
+    },
+    {
+      "id": "content-security",
+      "optional": false,
+      "interface": "assessment-request",
+      "scope": "Payload assessment",
+      "rationale": "Payload assessment under the Location specification."
+    },
+    {
+      "id": "content-security",
+      "optional": false,
+      "interface": "eligibility",
+      "scope": "Current content eligibility",
+      "rationale": "Current content eligibility under the Location specification."
+    },
+    {
+      "id": "privacy",
+      "optional": true,
+      "interface": "disclosure-constraint",
+      "scope": "Applicable disclosure constraints",
+      "rationale": "Applicable disclosure constraints under the Location specification.",
+      "absenceMode": "Refuse affected operation unless non-applicability established."
+    },
+    {
+      "id": "privacy",
+      "optional": true,
+      "interface": "retention-coordination",
+      "scope": "Applicable disposition",
+      "rationale": "Applicable disposition under the Location specification.",
+      "absenceMode": "Refuse affected disposition if unknown."
+    },
+    {
+      "id": "legal-compliance",
+      "optional": true,
+      "interface": "qualified-constraint",
+      "scope": "Applicable legal constraints",
+      "rationale": "Applicable legal constraints under the Location specification.",
+      "absenceMode": "Refuse affected operation unless non-applicability established."
+    },
+    {
+      "id": "workflow",
+      "optional": true,
+      "interface": "approval-outcome",
+      "scope": "Required procedure evidence",
+      "rationale": "Required procedure evidence under the Location specification.",
+      "absenceMode": "Refuse affected action unless no procedure is established."
+    },
+    {
+      "id": "integrations",
+      "optional": true,
+      "interface": "provider-operation",
+      "scope": "External geographical providers",
+      "rationale": "External geographical providers under the Location specification.",
+      "absenceMode": "Native register and spatial queries remain."
+    },
+    {
+      "id": "caching",
+      "optional": true,
+      "interface": "cache-read",
+      "scope": "Eligible query acceleration",
+      "rationale": "Eligible query acceleration under the Location specification.",
+      "absenceMode": "Native authoritative reads remain."
+    },
+    {
+      "id": "caching",
+      "optional": true,
+      "interface": "cache-write",
+      "scope": "Eligible query acceleration",
+      "rationale": "Eligible query acceleration under the Location specification.",
+      "absenceMode": "Native authoritative reads remain."
+    },
+    {
+      "id": "caching",
+      "optional": true,
+      "interface": "cache-invalidation",
+      "scope": "Eligible query acceleration",
+      "rationale": "Eligible query acceleration under the Location specification.",
+      "absenceMode": "Disable affected cache; native reads remain."
+    },
+    {
+      "id": "observability",
+      "optional": true,
+      "interface": "signal-intake",
+      "scope": "Selected telemetry",
+      "rationale": "Selected telemetry under the Location specification.",
+      "absenceMode": "Native status remains."
+    },
+    {
+      "id": "localisation",
+      "optional": true,
+      "interface": "translation-handoff",
+      "scope": "Selected content translation",
+      "rationale": "Selected content translation under the Location specification.",
+      "absenceMode": "Authored labels remain."
+    },
+    {
+      "id": "ui",
+      "optional": true,
+      "interface": "component-library",
+      "scope": "Enabled presentation",
+      "rationale": "Enabled presentation under the Location specification.",
+      "absenceMode": "Headless core remains."
+    },
+    {
+      "id": "theme-manager",
+      "optional": true,
+      "interface": "effective-theme",
+      "scope": "Enabled presentation",
+      "rationale": "Enabled presentation under the Location specification.",
+      "absenceMode": "Headless core remains."
+    },
+    {
+      "id": "help",
+      "optional": true,
+      "interface": "contextual-help",
+      "scope": "Enabled presentation",
+      "rationale": "Enabled presentation under the Location specification.",
+      "absenceMode": "Headless core and help contributions remain."
+    },
+    {
+      "id": "configuration",
+      "optional": false,
+      "interface": "setting-declaration",
+      "scope": "Location-owned settings declaration",
+      "rationale": "Location-owned settings declaration under the Location specification."
+    },
+    {
+      "id": "cryptographic",
+      "optional": false,
+      "interface": "content-digests",
+      "scope": "Canonical command, exchange and attachment content identity",
+      "rationale": "Canonical command, exchange and attachment content identity under the Location specification."
+    },
+    {
+      "id": "storage",
+      "optional": false,
+      "interface": "file-placement",
+      "scope": "Durable authorised export output placement",
+      "rationale": "Durable authorised export output placement under the Location specification."
+    },
+    {
+      "id": "storage",
+      "optional": false,
+      "interface": "byte-integrity",
+      "scope": "Staged input, attachment and output integrity",
+      "rationale": "Staged input, attachment and output integrity under the Location specification."
+    },
+    {
+      "id": "subscription",
+      "optional": true,
+      "interface": "entitlement-decision",
+      "scope": "Applicable commercial entitlement",
+      "rationale": "Applicable commercial entitlement under the Location specification.",
+      "absenceMode": "Refuse restricted operations when entitlement cannot be established; confirmed non-applicability permits independent operation."
+    }
+  ],
   "relationships": [
     {
       "target": "asset",
@@ -72,18 +441,297 @@
       "target": "search",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "authentication",
+      "type": "interface-consumption",
+      "interface": "authentication-assertion",
+      "rationale": "Trusted caller assurance under the Location specification."
+    },
+    {
+      "target": "identity",
+      "type": "interface-consumption",
+      "interface": "standing-query",
+      "rationale": "Current standing and scope under the Location specification."
+    },
+    {
+      "target": "authorisation",
+      "type": "interface-consumption",
+      "interface": "access-decision",
+      "rationale": "Resource and action access under the Location specification."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "current-time",
+      "rationale": "Qualified time under the Location specification."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "interface-consumption",
+      "interface": "generate-uuid",
+      "rationale": "Owned identifiers under the Location specification."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "interface": "normalise-error",
+      "rationale": "Safe error projection under the Location specification."
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "effective-settings",
+      "rationale": "Effective settings under the Location specification."
+    },
+    {
+      "target": "audit",
+      "type": "interface-consumption",
+      "interface": "evidence-intake",
+      "rationale": "Accountable evidence under the Location specification."
+    },
+    {
+      "target": "logging",
+      "type": "interface-consumption",
+      "interface": "diagnostic-intake",
+      "rationale": "Diagnostics under the Location specification."
+    },
+    {
+      "target": "message-queue",
+      "type": "interface-consumption",
+      "interface": "message-handoff",
+      "rationale": "Durable event transport under the Location specification."
+    },
+    {
+      "target": "scheduler",
+      "type": "interface-consumption",
+      "interface": "schedule-registration",
+      "rationale": "Durable jobs and maintenance under the Location specification."
+    },
+    {
+      "target": "scheduler",
+      "type": "interface-consumption",
+      "interface": "occurrence-dispatch",
+      "rationale": "Trusted job dispatch under the Location specification."
+    },
+    {
+      "target": "storage",
+      "type": "interface-consumption",
+      "interface": "staged-transfer",
+      "rationale": "GIS and attachment staging under the Location specification."
+    },
+    {
+      "target": "storage",
+      "type": "interface-consumption",
+      "interface": "file-delivery",
+      "rationale": "Authorised file delivery under the Location specification."
+    },
+    {
+      "target": "storage",
+      "type": "interface-consumption",
+      "interface": "file-deletion",
+      "rationale": "Byte disposition under the Location specification."
+    },
+    {
+      "target": "storage",
+      "type": "interface-consumption",
+      "interface": "operation-status",
+      "rationale": "Transfer reconciliation under the Location specification."
+    },
+    {
+      "target": "file-library",
+      "type": "interface-consumption",
+      "interface": "attachment-validation",
+      "rationale": "Shared attachment validation under the Location specification."
+    },
+    {
+      "target": "content-security",
+      "type": "interface-consumption",
+      "interface": "assessment-request",
+      "rationale": "Payload assessment under the Location specification."
+    },
+    {
+      "target": "content-security",
+      "type": "interface-consumption",
+      "interface": "eligibility",
+      "rationale": "Current content eligibility under the Location specification."
+    },
+    {
+      "target": "privacy",
+      "type": "interface-consumption",
+      "interface": "disclosure-constraint",
+      "rationale": "Applicable disclosure constraints under the Location specification."
+    },
+    {
+      "target": "privacy",
+      "type": "interface-consumption",
+      "interface": "retention-coordination",
+      "rationale": "Applicable disposition under the Location specification."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "interface-consumption",
+      "interface": "qualified-constraint",
+      "rationale": "Applicable legal constraints under the Location specification."
+    },
+    {
+      "target": "workflow",
+      "type": "interface-consumption",
+      "interface": "approval-outcome",
+      "rationale": "Required procedure evidence under the Location specification."
+    },
+    {
+      "target": "integrations",
+      "type": "interface-consumption",
+      "interface": "provider-operation",
+      "rationale": "External geographical providers under the Location specification."
+    },
+    {
+      "target": "caching",
+      "type": "interface-consumption",
+      "interface": "cache-read",
+      "rationale": "Eligible query acceleration under the Location specification."
+    },
+    {
+      "target": "caching",
+      "type": "interface-consumption",
+      "interface": "cache-write",
+      "rationale": "Eligible query acceleration under the Location specification."
+    },
+    {
+      "target": "caching",
+      "type": "interface-consumption",
+      "interface": "cache-invalidation",
+      "rationale": "Eligible query acceleration under the Location specification."
+    },
+    {
+      "target": "observability",
+      "type": "interface-consumption",
+      "interface": "signal-intake",
+      "rationale": "Selected telemetry under the Location specification."
+    },
+    {
+      "target": "localisation",
+      "type": "interface-consumption",
+      "interface": "translation-handoff",
+      "rationale": "Selected content translation under the Location specification."
+    },
+    {
+      "target": "ui",
+      "type": "interface-consumption",
+      "interface": "component-library",
+      "rationale": "Enabled presentation under the Location specification."
+    },
+    {
+      "target": "theme-manager",
+      "type": "interface-consumption",
+      "interface": "effective-theme",
+      "rationale": "Enabled presentation under the Location specification."
+    },
+    {
+      "target": "help",
+      "type": "interface-consumption",
+      "interface": "contextual-help",
+      "rationale": "Enabled presentation under the Location specification."
+    },
+    {
+      "target": "office",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation under the Location specification."
+    },
+    {
+      "target": "media",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation under the Location specification."
+    },
+    {
+      "target": "gallery",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation under the Location specification."
+    },
+    {
+      "target": "attendance",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation under the Location specification."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation under the Location specification."
+    },
+    {
+      "target": "warehouse",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation under the Location specification."
+    },
+    {
+      "target": "inventory",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation under the Location specification."
+    },
+    {
+      "target": "marketplace",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation under the Location specification."
+    },
+    {
+      "target": "federation",
+      "type": "information-exchange",
+      "rationale": "Source-owned cooperation under the Location specification."
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "setting-declaration",
+      "rationale": "Location-owned settings declaration under the Location specification."
+    },
+    {
+      "target": "cryptographic",
+      "type": "interface-consumption",
+      "interface": "content-digests",
+      "rationale": "Canonical command, exchange and attachment content identity under the Location specification."
+    },
+    {
+      "target": "storage",
+      "type": "interface-consumption",
+      "interface": "file-placement",
+      "rationale": "Durable authorised export output placement under the Location specification."
+    },
+    {
+      "target": "storage",
+      "type": "interface-consumption",
+      "interface": "byte-integrity",
+      "rationale": "Staged input, attachment and output integrity under the Location specification."
+    },
+    {
+      "target": "subscription",
+      "type": "interface-consumption",
+      "interface": "entitlement-decision",
+      "rationale": "Applicable commercial entitlement under the Location specification."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0006",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0020",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
-    }
-  ]
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ],
+  "presentation": "optional"
 }

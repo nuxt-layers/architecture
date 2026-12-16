@@ -1,6 +1,6 @@
 # Common artefact schema
 
-The conceptual descriptor follows the adopted common schema. Existing implementation and legacy profiles remain supported until a separately approved compatibility migration. The existing `capability.json` requirement is unchanged.
+The conceptual descriptor follows the adopted common schema. Existing implementation and legacy profiles remain supported until a separately approved compatibility migration. The existing `capability.json` requirement is unchanged; its shape is defined below.
 
 Only the six software artefact types have conceptual descriptors. Architecture and infrastructure specifications remain outside the descriptor inventory. See the [Artefact Definition](../docs/artefact-definition.md) for descriptor meaning, design requirements and the distinction between conceptual and actual dependencies. The generated [architecture index](../docs/architecture-index.json) is derived from descriptors; do not edit it manually.
 
@@ -28,6 +28,10 @@ python scripts/check_markdown.py
 ```
 
 The index checker uses the local governing ADR directory by default. Supply `--governing-root <path>` only when explicitly using another checkout of the governing repository. The [legacy example](artefact.example.json) and [conceptual descriptor example](../docs/libraries/rich-text/artefact.json) illustrate the supported profiles. Record the schema validator and its result separately; no new universal package toolchain is required for conceptual discovery. Implementation compatibility and actual dependency checks remain separate.
+
+## Capability manifest and toolchain record
+
+Under the [Capability Standard](../docs/standards/capability-standard.md#4-manifest-and-discoverability), a Nuxt capability layer's root `capability.json` validates against the [capability manifest schema](capability.schema.json). Under [ADR-0013](../docs/decisions/ADR-0013-development-toolchain-baseline.md), a root `toolchain.json` validates against the [toolchain record schema](toolchain.schema.json). The capability manifest is distinct from the conceptual descriptor in `artefact.schema.json`. Development Tools remains the toolchain version authority; the schema checks shape only. A repository adopts these schemas when it next changes the declaration; existing files are not migrated in bulk.
 
 ## Infrastructure resource requirements
 

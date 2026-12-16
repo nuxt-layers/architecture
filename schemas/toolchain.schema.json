@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Toolchain record",
+  "description": "Root toolchain.json maintained under ADR-0013 using the Development Tools catalogue. Development Tools' catalogue is the version authority; this schema governs shape only.",
+  "type": "object",
+  "required": ["schemaVersion", "node", "corepack", "pnpm", "dependencies", "devDependencies", "frameworkManaged", "profile", "source"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "node": { "$ref": "#/$defs/stableVersion" },
+    "corepack": { "$ref": "#/$defs/stableVersion" },
+    "pnpm": { "$ref": "#/$defs/stableVersion" },
+    "dependencies": { "$ref": "#/$defs/versions" },
+    "devDependencies": { "$ref": "#/$defs/versions" },
+    "frameworkManaged": { "$ref": "#/$defs/versions" },
+    "profile": { "enum": ["nuxt-host", "nuxt-layer-development", "typescript"] },
+    "source": {
+      "type": "object",
+      "required": ["repository", "revision", "path"],
+      "properties": {
+        "repository": { "type": "string", "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$" },
+        "revision": { "type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$" },
+        "path": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": { "properties": { "profile": { "const": "typescript" } } },
+      "then": {
+        "properties": {
+          "dependencies": { "maxProperties": 0 },
+          "frameworkManaged": { "maxProperties": 0 }
+        }
+      },
+      "else": {
+        "properties": {
+          "dependencies": { "required": ["nuxt", "vue", "vue-router"] },
+          "devDependencies": { "required": ["@types/node", "typescript", "vue-tsc"] },
+          "frameworkManaged": { "required": ["nitropack", "vite"] }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "stableVersion": { "type": "string", "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$" },
+    "versions": {
+      "type": "object",
+      "propertyNames": { "pattern": "^(?:@[a-z0-9-]+/)?[a-z0-9][a-z0-9._-]*$" },
+      "additionalProperties": { "$ref": "#/$defs/stableVersion" }
+    }
+  }
+}

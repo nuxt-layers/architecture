@@ -126,6 +126,8 @@ HTTP paths below are relative to /api/invoice/v1. HTTP and typed interfaces invo
 | decideApproval | POST /documents/:id/approval | invoice.document:approve | Bound revision, procedure receipt, approve/reject/reason → decision |
 | cancelDraft | POST /drafts/:id/cancel | invoice.document:edit | Revision/reason → cancelled/released |
 | issueDocument | POST /documents/:id/issue | invoice.document:issue | Approved revision, authority epoch → confirmed issued or operation pending/unknown/no effect |
+| issueBatch | POST /issue-batches | invoice.document:issue | Up to 100 approved revision-bound issue intents → work and per-item qualified results |
+| requestDeliveryBatch | POST /delivery-batches | invoice.delivery:send | Up to 100 snapshot/recipient/channel intents → work and per-item outcomes |
 | receiveSupplierDocument | POST /received | invoice.receipt:submit | Original staged artifact, supplier/receiver, source refs → receipt/quarantine |
 | verifySupplierDocument | POST /received/:id/verify | invoice.receipt:verify | Revision, extraction/matching and evidence → findings and verification state |
 | resolveDuplicate | POST /received/:id/duplicate-resolution | invoice.receipt:verify | Candidate refs, verified distinction/reason → linked duplicate or verified distinct |
@@ -165,6 +167,7 @@ HTTP paths below are relative to /api/invoice/v1. HTTP and typed interfaces invo
 | applyImport | POST /imports/:id/apply | invoice.import:approve | Revision, approved manifest, reconciliation → durable import result |
 | requestExport | POST /exports | invoice.export:create | Authorised query, snapshot/format, purpose → export job |
 | getExport | GET /exports/:id | invoice.export:create | ID → scoped expiring output or job status |
+| getWork | GET /work/:id | invoice.operation:read | Work ID → current state, bounded progress and per-item qualified results |
 | cancelWork | POST /work/:id/cancel | invoice.operation:manage | Work ID/revision/reason → stopped or already committed |
 | getReportSource | GET /report-source | invoice.report:read | Authorised filters/grouping/asOf/position → qualified facts/measures |
 | getPolicyFacts | GET /policy-facts/:id | invoice.evidence:read | Subject, purpose, revision → minimum qualified procedure facts |
@@ -177,35 +180,36 @@ The document list supports direction/type/state, legal entity, party reference, 
 
 ### Errors
 
-Use source-owned error codes with common normalised category, safe message, correlation and explicit effect certainty; catalogue entries below have message reference invoice.errors.<code-suffix>. Codes are stable source-scoped identifiers. Validation messages may include approved field names, not values, secrets, raw provider data, protected identifiers or document content. Normalise unknown or malformed errors without guessing success, failure or retryability. Pre-effect refusal is no-effect; post-dispatch uncertainty requires status/reconciliation, never blind new issue.
+Use source-owned error codes with the Error Normalisation catalogue's exact category, safe message, correlation and explicit effect certainty; catalogue entries below have message reference invoice.errors.<code-suffix>. Codes are stable source-scoped identifiers. Map source-known no-effect to not_committed (or rejected when only refusal is known), confirmed effect to committed, explicitly uncertain effect to uncertain and absence of knowledge to unknown. Keep pending and partial effects in the command result rather than inventing a normalisation outcome. Supply retry as no, conditional or unknown unless the source proves safe repetition and the governing outcome permits yes. Severity is info, warning, error or critical. Identity failure uses unauthenticated; denied access or insufficient authority uses forbidden. Validation messages may include approved field names, not values, secrets, raw provider data, protected identifiers or document content. Normalise unknown or malformed errors without guessing success, failure or retryability. Pre-effect refusal is no-effect; post-dispatch uncertainty requires status/reconciliation, never blind new issue.
 
 | Code | Meaning / category | Outcome and retry | Message reference / disclosure |
 |---|---|---|---|
-| invoice.invalid-input | malformed value / validation | no effect; correct fields | invalid-input; safe field |
-| invoice.scope-invalid | missing/ambiguous legal scope / validation | no effect; correct scope | scope-invalid |
-| invoice.access-denied | authentication, assurance or access missing / authorisation | no effect; re-authenticate or request authority | access-denied; no existence disclosure |
-| invoice.not-found | inaccessible/missing resource / not found | no effect | not-found |
+| invoice.invalid-input | malformed value / invalid | no effect; correct fields | invalid-input; safe field |
+| invoice.scope-invalid | missing/ambiguous legal scope / invalid | no effect; correct scope | scope-invalid |
+| invoice.unauthenticated | identity proof absent or invalid / unauthenticated | no effect; authenticate | unauthenticated |
+| invoice.access-denied | assurance or access missing / forbidden | no effect; re-authenticate or request authority | access-denied; no existence disclosure |
+| invoice.not-found | inaccessible/missing resource / not_found | no effect | not-found |
 | invoice.revision-conflict | stale revision / conflict | no effect; reload | revision-conflict |
 | invoice.idempotency-conflict | reused intent with different payload / conflict | no effect; reconcile original | idempotency-conflict |
 | invoice.transition-invalid | impermissible state/action / conflict | no effect; inspect current state | transition-invalid |
-| invoice.source-invalid | missing, stale, disputed source or Party / validation | held; obtain qualified evidence | source-invalid |
+| invoice.source-invalid | missing, stale, disputed source or Party / invalid | held; obtain qualified evidence | source-invalid |
 | invoice.coverage-conflict | source already consumed/reserved / conflict | held; reconcile | coverage-conflict |
-| invoice.profile-invalid | absent/unsupported/contradictory fiscal profile / validation | held; qualify rules | profile-invalid |
-| invoice.total-mismatch | arithmetic, currency, tax or rounding inconsistency / validation | no issue; correct source | total-mismatch |
-| invoice.procedure-required | approval or binding procedure unsatisfied / authorisation | held; complete procedure | procedure-required |
+| invoice.profile-invalid | absent/unsupported/contradictory fiscal profile / invalid | held; qualify rules | profile-invalid |
+| invoice.total-mismatch | arithmetic, currency, tax or rounding inconsistency / invalid | no issue; correct source | total-mismatch |
+| invoice.procedure-required | approval or binding procedure unsatisfied / forbidden | held; complete procedure | procedure-required |
 | invoice.series-conflict | numbering conflict/exhaustion / conflict | no new issue; reconcile | series-conflict |
 | invoice.duplicate-suspected | suspect incoming duplicate / conflict | quarantined; review | duplicate-suspected |
-| invoice.content-unsafe | unsafe/unverified attachment or format / validation | quarantined; do not release | content-unsafe |
-| invoice.correction-invalid | prohibited void/credit or cumulative limit / validation | no effect; correct request | correction-invalid |
+| invoice.content-unsafe | unsafe/unverified attachment or format / invalid | quarantined; do not release | content-unsafe |
+| invoice.correction-invalid | prohibited void/credit or cumulative limit / invalid | no effect; correct request | correction-invalid |
 | invoice.provider-unsupported | required provider operation not qualified / unavailable | held; select approved support | provider-unsupported |
-| invoice.provider-rejected | verified definitive remote rejection / dependency | no remote issue confirmed; correct/retry same intent as permitted | provider-rejected |
-| invoice.outcome-unknown | remote or commit effect uncertain / uncertain | unknown; query/reconcile only | outcome-unknown |
+| invoice.provider-rejected | verified definitive remote rejection / unavailable | no remote issue confirmed; correct/retry same intent as permitted | provider-rejected |
+| invoice.outcome-unknown | remote or commit effect uncertain / unavailable | unknown; query/reconcile only | outcome-unknown |
 | invoice.reconciliation-required | mismatched external or settlement evidence / conflict | hold affected claims; reconcile | reconciliation-required |
-| invoice.delivery-unavailable | transport/recipient eligibility absent / dependency | queued/held; safe retry | delivery-unavailable |
+| invoice.delivery-unavailable | transport/recipient eligibility absent / unavailable | queued/held; safe retry | delivery-unavailable |
 | invoice.retention-hold | disposition prohibited / conflict | preserve; authorised review | retention-hold |
-| invoice.limit-exceeded | quota, size, work bound / rate limit | no effect or qualified partial job; retry after bound | limit-exceeded |
+| invoice.limit-exceeded | quota, size, work bound / throttled | no effect or qualified partial job; retry after bound | limit-exceeded |
 | invoice.dependency-unavailable | required service/store/clock unavailable / unavailable | no effect unless uncertain; recover | dependency-unavailable |
-| invoice.integrity-failure | digest, recovery or evidence failure / integrity | hold, investigate; no unsafe retry | integrity-failure |
+| invoice.integrity-failure | digest, recovery or evidence failure / internal | hold, investigate; no unsafe retry | integrity-failure |
 | invoice.unexpected | unknown error / internal | qualify effect; reconcile if uncertain | unexpected |
 
 ### Committed events, evidence, reporting and discovery
@@ -279,7 +283,7 @@ The host binds provider-neutral public contracts; no private imports, reverse de
 | Policy authority | Trusted qualified policy decision and binding procedure evidence, not Invoice's own evaluation engine | Required where governing policy applies | Accept qualified evidence through common authority/procedure interfaces; no invented policy API or bypass |
 | Database resource | Owner-scoped durable transactional persistence | Required all operating modes | Separate migration/runtime/diagnostic grants, isolation and recovery; no in-memory substitute |
 
-For required mode-specific contracts, absence disables that mode, not the underlying business function when a legitimate independent mode is possible. Native issue requires safe mandatory evidence, legal scope and persistence; where legal issue requires rendering or transmission, that mode's dependencies must be ready before the relevant issue criterion is met. Connected issue requires approved provider authority, remote capability qualification and reconciliation. Inbound original-byte intake requires Storage and Content Security; structured validation must be supported for the selected profile. Direct source contribution is independently useful without downstream consumer; no forced Accounting or Billing dependency. Procedure and policy evidence must be qualified; do not invent an unapproved policy service. Optional human-facing presentation and unattended execution are independent selections. Apply FAC-10 and ADR-0016 to actual required/optional port, package and inheritance edges at implementation; do not disguise cycles. Publish one composition entry point, configuration, scoped service requirements, HTTP/routes, event definitions/relay, scheduled handlers, data/report/search contributions, errors, permissions, help and messages through trusted declarations. Host binds providers, resources and selections; no business adapters authored by consumers. Framework-independent core; optional Nuxt adapter. No universal broker or service locator.
+For required mode-specific contracts, absence disables that mode, not the underlying business function when a legitimate independent mode is possible. Native issue requires safe mandatory evidence, legal scope and persistence; where legal issue requires rendering or transmission, that mode's dependencies must be ready before the relevant issue criterion is met. Connected issue requires approved provider authority, remote capability qualification and reconciliation. Inbound original-byte intake requires Storage and Content Security; structured validation must be supported for the selected profile. Direct source contribution is independently useful without downstream consumer; no forced Accounting or Billing dependency. Procedure and policy evidence must be qualified; do not invent an unapproved policy service. Optional human-facing presentation and unattended execution are independent selections. Apply FAC-10 and ADR-0016 to actual required/optional port, package and inheritance edges. The required Invoice dependency graph is acyclic. Selected optional combinations must not introduce an authority cycle: in particular, an accountless Attendance authentication path with Subscription entitlement and Subscription document-linked Invoice query, a Content Security reporting path with Subscription entitlement and the same Invoice query, or a Privacy published-notice path through Publisher/Media entitlement and the same Invoice query must not be activated together where they create a dependency return path. Invoice does not require any of those adjacent optional features. A host may select independently usable modes and receive independently produced document facts through the public source contribution; it must not disable a binding entitlement, consent or procedure simply to make a graph acyclic. If a required combined mode cannot be composed without a return path, refuse that combination until the responsible owners resolve the dependency at its source. No new cross-owner contract or architectural exception is authorised. Publish one composition entry point, configuration, scoped service requirements, HTTP/routes, event definitions/relay, scheduled handlers, data/report/search contributions, errors, permissions, help and messages through trusted declarations. Host binds providers, resources and selections; no business adapters authored by consumers. Framework-independent core; optional Nuxt adapter. No universal broker or service locator.
 
 ### Configuration
 
@@ -381,4 +385,4 @@ Apply G2–G4 of the governing protocol. The independent consumer uses the root 
 | G4 | Cross-owner operation | Real selected Billing/Order/Subscription source → Invoice → Accounting and Payment evidence, with independent recognition/execution and corrected/reversed allocation; no private joins or bypass; required provider/approval/tenant isolation verified |
 | G4 | Shared services and deployment | Real selected Party, IAM, Clock, Configuration, Legal Compliance, Audit, Storage, Content Security, Export, Workflow, Integrations, Notifications, Scheduler, Message Queue and optional reporting/search/presentation modes demonstrate enabled/absent failure paths, current source authority and scoped disclosure; host only composes |
 
-No conceptual requirement depends on the present implementation of another artefact. Qualified legal profiles, actual provider conformance, infrastructure readiness and published runtime contracts are implementation and later acceptance prerequisites, not permission to fabricate providers or waive required controls. The owner accepts this design through G1 before implementation; no later gate or operational readiness is implied.
+No unresolved Invoice-owned domain decision remains within the specified standalone, connected, intake and optional presentation modes. Selected cross-owner modes remain subject to the acyclic composition and qualified policy conditions in §5. No conceptual requirement depends on the present implementation of another artefact. Qualified legal profiles, actual provider conformance, infrastructure readiness and published runtime contracts are implementation and later acceptance prerequisites, not permission to fabricate providers or waive required controls. The owner accepts this design through G1 before implementation; no later gate or operational readiness is implied.

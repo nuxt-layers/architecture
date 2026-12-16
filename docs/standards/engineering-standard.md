@@ -26,6 +26,38 @@ Use only necessary directories. No alternative or parallel `src/` source tree. G
 
 Declare public dependencies and prevent cycles. Use supported toolchains, protected branches, pull requests, reproducible CI and compatible accepted development baselines under ADR-0008 and ADR-0013. Test public behaviour, independent consumption, compatibility, security and operational failure modes proportionate to risk. Prefer permissively licensed maintained dependencies; avoid unnecessary repositories and frameworks. Apply existing Security, Privacy and Presentation standards where relevant. Document performance requirements and verify them at appropriate boundaries.
 
+## Test specification and verification
+
+Maintain a current, independently usable test specification in the owning implementation repository's `docs/` or as an identifiable section of its existing technical specification. Use one requirements-to-evidence mapping throughout development and acceptance; do not create a duplicate register. Derive required behaviour from the accepted governing architecture, conceptual design and public contract, not existing code or tests. Record the applicable source revisions and resolve material inconsistencies through the owner before relying on changed requirements. Existing implementation informs test design, not required functionality.
+
+### Assertions and coverage
+
+Specify what must be demonstrated before choosing how to test. For each test or parameterised group record a stable identifier, authoritative requirement reference, behaviour, preconditions, inputs or action, expected observable outcome, required and prohibited side effects, and objective pass/fail criteria. Identify the appropriate verification method and environment. Cover all applicable:
+
+- Public operations, exports, typed and runtime contracts, configuration, input validation, boundaries, error semantics and owned rules.
+- State, lifecycle, persistence, transactions, data integrity, concurrency, ordering, idempotency, cancellation, dependency failures, timeouts, recovery and resource cleanup.
+- Security, privacy, permissions, tenant isolation and prevention of required procedure bypass.
+- Performance, scalability and bounded execution and resource use against approved measurable requirements.
+- Owned presentation, accessibility, SSR and hydration, localisation and help; infrastructure integration, logging, auditing, observability, supported environments and independent consumption.
+
+Address every applicable mandatory requirement, declared public operation and behavioural guarantee with sufficient tests or suitable alternative acceptance evidence. Record and justify inapplicable areas, exclusions and evidence limitations; missing implementation or provider availability is not inapplicability. Identify gaps in measurable requirements for owner resolution rather than inventing thresholds. Use risk-based line, statement, branch and function coverage where applicable; use property-based, mutation and fuzz testing when justified. Code coverage does not establish functional completeness or acceptance.
+
+Verify only the artefact's owned responsibilities and correct use of external public contracts; do not reproduce other artefacts' logic, inspect their private implementation or transfer integrated application acceptance into the artefact. Use structural inspection, static analysis, manual assessment or other evidence where tests cannot adequately demonstrate compliance.
+
+### Classification and harness
+
+Select the minimum appropriate environment and approved toolchain for contract, type-level, unit, functional acceptance, property-based, component, Nuxt runtime, HTTP/server, real-provider, security, concurrency, recovery, performance, accessibility, compatibility, independent consumer and end-to-end checks as applicable. Separate compile-time and runtime guarantees, isolated and real-provider checks, and public behaviour and internal unit tests. Do not introduce Nuxt, browser or infrastructure dependencies where unnecessary.
+
+Specify suite organisation and naming, environment configuration, typed fixtures and factories, dependency doubles, independent consumer and real-provider fixtures, setup and teardown, state and resource isolation, time and randomness control, asynchronous coordination, failure simulation, cleanup, coverage reporting, execution commands and acceptance criteria. Use concise pseudo-code only where necessary to explain non-trivial arrangements.
+
+Use real public interfaces where practicable. Mock only for isolation, determinism, independent development or controlled failure; doubles conform to published contracts and must not mock the functionality under test. Fixtures cannot replace required real-provider evidence. Make tests deterministic, isolated, repeatable and maintainable; avoid arbitrary delays, uncontrolled randomness, order dependence, shared mutable state, retries masking instability, brittle internal assertions and unnecessary abstractions. Generated cases must be reproducible on failure.
+
+### Test-first engineering
+
+Specify externally observable contract and acceptance behaviour before implementing corresponding production functionality. Implement executable contract, functional, type, security, boundary and failure tests first wherever practicable; develop infrastructure, runtime, performance and internal unit tests before or alongside production code as appropriate. Use incremental test-driven development where beneficial and maintain regression checks alongside changes. Do not weaken valid assertions to accommodate incorrect implementation. The test specification is derived verification material, not a competing source of functional or architectural requirements.
+
+The specification must enable independent test implementation without undocumented knowledge or speculative behaviour. Maintain it with approved design and contract changes. Apply the [development protocol](../../CONTRIBUTING.md#3-define-the-implementation-specification) and existing acceptance gates; a prepared specification or suite is not executed evidence.
+
 ## Owner-local database tooling
 
 Use the accepted provider-neutral pool and public boundaries under ADR-0012 and the [Persistence architecture](../architecture/persistence.md). PostgreSQL 18 infrastructure provision belongs to Infrastructure. The following commercially permissive owner-local tools are approved candidates unless the governing decision specifies the default pool shape. No universal ORM, migration runner, shared database client SDK or schema registry is required. Verify exact selected versions and transitive licences and dependencies before acceptance.

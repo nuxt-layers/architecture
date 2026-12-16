@@ -422,8 +422,8 @@
   ],
   "unresolvedRelationships": [
     {
-      "description": "Policy contract discovery",
-      "reason": "ADR-0018 establishes the Policy capability but the accepted catalogue/index does not yet contain its descriptor; affected governed operations require its verified decisions. Reconcile the dependency when Policy is catalogued."
+      "description": "Policy catalogue synchronisation (ADR-0018)",
+      "reason": "The conceptual owner, required input/output contract and failure behaviour are established in section 5 of the Inventory record. The accepted catalogue has not yet registered the separately approved Policy capability; add its machine-readable dependency reference when catalogued. This is discovery housekeeping, not an unresolved Inventory design decision or a claim about provider implementation."
     }
   ],
   "implementation": [

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "profile": "conceptual",
   "id": "api-gateway",
-  "name": "Api Gateway",
-  "description": "Composes selected versioned public HTTP APIs at a secure host boundary without routing internal capability calls through a mandatory network service.",
+  "name": "API Gateway",
+  "description": "Composes selected versioned public HTTP APIs at a secure host boundary, preserving source authority and required procedural enforcement without a mandatory network gateway.",
   "kind": "composition",
   "subtype": "application",
   "classification": "technical",
@@ -13,32 +13,272 @@
     {
       "id": "api-exposure",
       "type": "service",
-      "description": "api exposure within the stated ownership boundary."
+      "description": "Bounded admission and dispatch to explicitly selected public source operations."
     },
     {
       "id": "route-composition",
       "type": "service",
-      "description": "route composition within the stated ownership boundary."
+      "description": "Validate, activate and drain approved versioned route selections."
+    },
+    {
+      "id": "exposure-description",
+      "type": "data",
+      "description": "Audience-qualified OpenAPI projection of selected public routes."
+    },
+    {
+      "id": "exposure-diagnostics",
+      "type": "query",
+      "description": "Current redacted readiness, exposure and coverage for authorised operators."
+    },
+    {
+      "id": "error-definitions",
+      "type": "errors",
+      "description": "Stable gateway admission and transport error definitions."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Source-scoped consumer and operator help contributions."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Gateway error and optional diagnostics messages."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "All selected exposure modes",
+      "rationale": "Safe error projection"
+    },
+    {
+      "id": "authentication",
+      "interface": "authentication-assertion",
+      "optional": true,
+      "scope": "Protected exposure",
+      "rationale": "Trusted caller assertion",
+      "absenceMode": "Only explicitly public routes without applicable authentication may operate"
+    },
+    {
+      "id": "identity",
+      "interface": "standing-query",
+      "optional": true,
+      "scope": "Protected exposure",
+      "rationale": "Current principal and scope",
+      "absenceMode": "Refuse affected protected requests"
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": true,
+      "scope": "Protected exposure and diagnostic/documentation permissions",
+      "rationale": "Current scoped access decision",
+      "absenceMode": "Refuse affected protected operations"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": true,
+      "scope": "Selected IAM suite binding",
+      "rationale": "Equivalent caller port",
+      "absenceMode": "Bind compatible IAM ports directly"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": true,
+      "scope": "Selected IAM suite binding",
+      "rationale": "Equivalent access decision port",
+      "absenceMode": "Bind compatible IAM ports directly"
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-case",
+      "optional": true,
+      "scope": "Direct procedure coordination via Workflow",
+      "rationale": "Source-bound durable admission",
+      "absenceMode": "No affected execution without source-qualified completion"
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "Direct procedure coordination via Workflow",
+      "rationale": "Current qualified completion",
+      "absenceMode": "Refuse affected execution requiring unavailable evidence"
+    },
+    {
+      "id": "workflow",
+      "interface": "procedure-requirement-evidence",
+      "optional": true,
+      "scope": "Direct procedure coordination via Workflow",
+      "rationale": "Qualified requirement contract",
+      "absenceMode": "Refuse affected coordination"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": true,
+      "scope": "Time-dependent authority, evidence or shared quotas",
+      "rationale": "Qualified time",
+      "absenceMode": "Refuse time-dependent conditions"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": true,
+      "scope": "Governed settings selected",
+      "rationale": "Approved technical settings",
+      "absenceMode": "Static approved settings only in static mode; refuse unavailable governed settings"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": true,
+      "scope": "Governed settings selected",
+      "rationale": "Declare settings schema",
+      "absenceMode": "Governed settings mode unavailable"
+    },
+    {
+      "id": "site-hosting",
+      "interface": "site-binding",
+      "optional": true,
+      "scope": "Multi-site exposure",
+      "rationale": "Verified site scope",
+      "absenceMode": "Refuse unresolved multi-site exposure"
+    },
+    {
+      "id": "site-hosting",
+      "interface": "hostname-resolution",
+      "optional": true,
+      "scope": "Multi-site exposure",
+      "rationale": "Verified hostname resolution",
+      "absenceMode": "Refuse unresolved multi-site exposure"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": true,
+      "scope": "Applicable mandatory evidence custody",
+      "rationale": "Independent accountable evidence",
+      "absenceMode": "Refuse affected mandatory changes/actions; preserve safe withdrawal"
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "scope": "Selected diagnostics sink",
+      "rationale": "Independent diagnostic custody",
+      "absenceMode": "Qualified degraded coverage"
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "Selected telemetry sink",
+      "rationale": "Independent telemetry",
+      "absenceMode": "Qualified degraded coverage"
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Selected diagnostic presentation",
+      "rationale": "Host effective semantic theme and accessible presentation preferences",
+      "absenceMode": "Do not enable the diagnostic workspace without compatible presentation bindings; headless routing and server-side inspection remain available"
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Selected diagnostic presentation",
+      "rationale": "Shared workspace, status and adaptive record primitives",
+      "absenceMode": "Do not enable the diagnostic workspace without compatible presentation bindings; headless routing and server-side inspection remain available"
+    },
+    {
+      "id": "ui",
+      "interface": "interaction-primitives",
+      "optional": true,
+      "scope": "Selected diagnostic presentation",
+      "rationale": "Shared accessible filtering, paging and disclosure interaction",
+      "absenceMode": "Do not enable the diagnostic workspace without compatible presentation bindings; headless routing and server-side inspection remain available"
+    }
+  ],
   "relationships": [
     {
       "target": "authentication",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Current caller and assurance."
     },
     {
       "target": "authorisation",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Resource access and scope."
+    },
+    {
+      "target": "identity",
+      "type": "information-exchange",
+      "rationale": "Trusted principal standing and scope."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Source-bound procedure admission and completion, not execution."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Approved technical setting revisions."
+    },
+    {
+      "target": "site-hosting",
+      "type": "information-exchange",
+      "rationale": "Verified host-to-site binding."
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "Source-owned external callback contract, not gateway provider lifecycle."
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Independent accountable host evidence."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Independent diagnostic delivery."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Independent operational signals."
+    },
+    {
+      "target": "theme-manager",
+      "type": "information-exchange",
+      "rationale": "Effective semantic theme for the optional host diagnostics presentation."
+    },
+    {
+      "target": "ui",
+      "type": "information-exchange",
+      "rationale": "Shared accessible visual and interaction primitives for the optional host diagnostics presentation."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0021",
+    "ADR-0022"
   ],
   "unresolvedRelationships": []
 }

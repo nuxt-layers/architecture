@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Toolchain record",
-  "description": "Root toolchain.json produced by Development Tools toolchain sync under ADR-0013 and ADR-0023. Development Tools' catalogue is the version authority; this schema governs shape only.",
+  "description": "Root toolchain.json maintained under ADR-0013 using the Development Tools catalogue. Development Tools' catalogue is the version authority; this schema governs shape only.",
   "type": "object",
   "required": ["schemaVersion", "node", "corepack", "pnpm", "dependencies", "devDependencies", "frameworkManaged", "profile", "source"],
   "properties": {

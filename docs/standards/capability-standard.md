@@ -155,7 +155,7 @@ Every independently developed **Nuxt capability layer** retains `capability.json
 }
 ```
 
-No machine-readable schema governs `capability.json` yet; the example above is its required core. Existing manifests may also carry `publicExports` and `ports`, which must restate `CONTRACT.md` exactly and add no other meaning. The `requires` entries are contract dependencies, not Nuxt inheritance. Direct `extends` edges are declared separately as ADR-0016 requires. Metadata agrees with `CONTRACT.md` and package metadata but cannot replace or override them.
+`capability.json` validates against the [capability manifest schema](../../schemas/capability.schema.json) (ADR-0023); the example above is its required core. Optional `publicExports` and `ports` must restate `CONTRACT.md` exactly and add no other meaning. The `requires` entries are contract dependencies, not Nuxt inheritance. Direct `extends` edges are declared separately as ADR-0016 requires. Metadata agrees with `CONTRACT.md` and package metadata but cannot replace or override them.
 
 A framework-independent capability declares its provided contracts, dependencies and entry points in `CONTRACT.md` and package exports. Apply the public implementation declaration rules in [Artefact Definition](../artefact-definition.md#implementation-profiles) for automated composition; reuse existing metadata and preserve approved manifest compatibility. No new universal manifest or runtime registry is implied. Infrastructure integration libraries remain governed by ADR-0015 and do not need `capability.json`.
 

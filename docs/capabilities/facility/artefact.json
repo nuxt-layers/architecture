@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "facility",
   "name": "Facility",
-  "description": "Owns operational premises, effective layouts, usable zones, circulation networks and qualified physical passage eligibility.",
+  "description": "Owns operational premises, measured layouts, usable spaces, circulation networks, protective restrictions and qualified space and passage eligibility.",
   "kind": "capability",
   "subtype": "service",
   "classification": "domain",
@@ -13,27 +13,27 @@
     {
       "id": "facility-layout",
       "type": "service",
-      "description": "facility layout within the stated ownership boundary."
+      "description": "Scoped premises hierarchy, calibrated geometry, declared capacity and revisioned space information."
     },
     {
       "id": "zone-governance",
       "type": "service",
-      "description": "zone governance within the stated ownership boundary."
+      "description": "Stewardship, disclosure, space-use constraints, protective restrictions and independent reopening."
     },
     {
       "id": "circulation-network",
       "type": "service",
-      "description": "circulation network within the stated ownership boundary."
+      "description": "Measured directional topology, movement classes, dimensions and effective constraints."
     },
     {
       "id": "passage-eligibility",
       "type": "service",
-      "description": "passage eligibility within the stated ownership boundary."
+      "description": "Qualified space and passage eligibility, candidate routes, evidence freshness and generation fencing; not a safety certification."
     },
     {
       "id": "layout-publication",
       "type": "service",
-      "description": "layout publication within the stated ownership boundary."
+      "description": "Draft validation, competent attestation, independent approval, scheduled or atomic activation and historical corrections."
     },
     {
       "id": "facility-interrogation",
@@ -48,7 +48,7 @@
     {
       "id": "facility-presentation",
       "type": "presentation",
-      "description": "Separable Facility workspace, scoped plan viewer and editor, eligibility and restriction components."
+      "description": "Separable, themed adaptive workspace, calibrated plan viewer/editor, space picker, qualification and restriction controls, approvals and accessible structured editing alternatives."
     },
     {
       "id": "help-resources",

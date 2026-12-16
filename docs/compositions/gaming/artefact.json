@@ -13,52 +13,469 @@
     {
       "id": "game-registration",
       "type": "service",
-      "description": "game registration within the stated ownership boundary."
+      "description": "Controlled catalogue and immutable release registration"
     },
     {
       "id": "game-launch",
       "type": "service",
-      "description": "game launch within the stated ownership boundary."
+      "description": "Authorised launch and isolated web bridge"
     },
     {
       "id": "leaderboard",
       "type": "service",
-      "description": "leaderboard within the stated ownership boundary."
-    }
-  ],
-  "requires": [],
-  "relationships": [
-    {
-      "target": "ui",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "description": "Qualified scoped rankings"
     },
     {
-      "target": "theme-manager",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "id": "gaming-player",
+      "type": "service",
+      "description": "Pseudonymous player handles and visibility"
+    },
+    {
+      "id": "gaming-result",
+      "type": "service",
+      "description": "Qualified result intake, history, correction and review"
+    },
+    {
+      "id": "gaming-settings",
+      "type": "configuration",
+      "description": "Scoped validated settings"
+    },
+    {
+      "id": "gaming-http",
+      "type": "http-api",
+      "description": "Portal and result operations"
+    },
+    {
+      "id": "gaming-errors",
+      "type": "errors",
+      "description": "Source-owned error catalogue"
+    },
+    {
+      "id": "gaming-events",
+      "type": "event",
+      "description": "Committed source changes"
+    },
+    {
+      "id": "gaming-tasks",
+      "type": "service",
+      "description": "Durable lifecycle and reconciliation"
+    },
+    {
+      "id": "gaming-source",
+      "type": "data",
+      "description": "Authorised source snapshots and changes"
+    },
+    {
+      "id": "gaming-portability",
+      "type": "service",
+      "description": "Scoped export and signed import"
+    },
+    {
+      "id": "gaming-health",
+      "type": "query",
+      "description": "Qualified mode readiness"
+    },
+    {
+      "id": "gaming-presentation",
+      "type": "presentation",
+      "description": "Reusable Games portal"
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native help contribution"
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Native interface messages"
+    }
+  ],
+  "requires": [
+    {
+      "id": "clock",
+      "optional": false,
+      "rationale": "Operational time",
+      "scope": "Operational time"
+    },
+    {
+      "id": "uuid-generator",
+      "optional": false,
+      "rationale": "Opaque identifiers",
+      "scope": "Opaque identifiers"
+    },
+    {
+      "id": "error-normalisation",
+      "optional": false,
+      "rationale": "Safe error projection",
+      "scope": "Safe error projection"
+    },
+    {
+      "id": "configuration",
+      "optional": false,
+      "rationale": "Effective settings",
+      "scope": "Effective settings"
+    },
+    {
+      "id": "identity",
+      "optional": true,
+      "rationale": "Protected modes",
+      "scope": "Protected modes",
+      "absenceMode": "No protected operation"
+    },
+    {
+      "id": "authentication",
+      "optional": true,
+      "rationale": "Protected modes and service intake",
+      "scope": "Protected modes and service intake",
+      "absenceMode": "No protected operation"
+    },
+    {
+      "id": "authorisation",
+      "optional": true,
+      "rationale": "Protected modes",
+      "scope": "Protected modes",
+      "absenceMode": "No protected operation"
+    },
+    {
+      "id": "privacy",
+      "optional": true,
+      "rationale": "Personal data and publication",
+      "scope": "Personal data and publication",
+      "absenceMode": "No affected personal data operation or publication"
+    },
+    {
+      "id": "legal-compliance",
+      "optional": true,
+      "rationale": "Applicable legal constraints",
+      "scope": "Applicable legal constraints",
+      "absenceMode": "Hold affected operations"
+    },
+    {
+      "id": "verification",
+      "optional": true,
+      "rationale": "Qualified external evidence",
+      "scope": "Qualified external evidence",
+      "absenceMode": "No affected score acceptance"
+    },
+    {
+      "id": "cryptographic",
+      "optional": true,
+      "rationale": "Web release and competitive mode",
+      "scope": "Web release and competitive mode",
+      "absenceMode": "No web launch or competitive intake"
+    },
+    {
+      "id": "audit",
+      "optional": false,
+      "rationale": "Accountable evidence",
+      "scope": "Accountable evidence"
+    },
+    {
+      "id": "logging",
+      "optional": false,
+      "rationale": "Operational diagnostics",
+      "scope": "Operational diagnostics"
+    },
+    {
+      "id": "message-queue",
+      "optional": false,
+      "rationale": "Durable delivery",
+      "scope": "Durable delivery"
+    },
+    {
+      "id": "scheduler",
+      "optional": false,
+      "rationale": "Lifecycle scheduling",
+      "scope": "Lifecycle scheduling"
+    },
+    {
+      "id": "content-security",
+      "optional": true,
+      "rationale": "Contributed public content and runtime registration",
+      "scope": "Contributed public content and runtime registration",
+      "absenceMode": "No affected public content or web registration"
+    },
+    {
+      "id": "moderation",
+      "optional": true,
+      "rationale": "Applicable moderation cases and safety",
+      "scope": "Applicable moderation cases and safety",
+      "absenceMode": "Hold affected publication and enforcement"
+    },
+    {
+      "id": "ui",
+      "optional": true,
+      "rationale": "GUI enabled",
+      "scope": "GUI enabled",
+      "absenceMode": "Headless only"
+    },
+    {
+      "id": "theme-manager",
+      "optional": true,
+      "rationale": "GUI enabled",
+      "scope": "GUI enabled",
+      "absenceMode": "Headless only"
+    },
+    {
+      "id": "help",
+      "optional": true,
+      "rationale": "GUI contextual help",
+      "scope": "GUI contextual help",
+      "absenceMode": "Headless resources only"
+    },
+    {
+      "id": "reporting",
+      "optional": true,
+      "rationale": "Selected reporting",
+      "scope": "Selected reporting",
+      "absenceMode": "Source queries remain"
+    },
+    {
+      "id": "search",
+      "optional": true,
+      "rationale": "Selected free-text discovery",
+      "scope": "Selected free-text discovery",
+      "absenceMode": "Structured browse only"
+    },
+    {
+      "id": "caching",
+      "optional": true,
+      "rationale": "Optional cache",
+      "scope": "Optional cache",
+      "absenceMode": "Authoritative reads"
+    },
+    {
+      "id": "observability",
+      "optional": true,
+      "rationale": "Selected monitoring",
+      "scope": "Selected monitoring",
+      "absenceMode": "Redacted health only"
+    },
+    {
+      "id": "media",
+      "optional": true,
+      "rationale": "Optional media reference",
+      "scope": "Optional media reference",
+      "absenceMode": "Omit media"
+    },
+    {
+      "id": "notifications",
+      "optional": true,
+      "rationale": "Selected notices",
+      "scope": "Selected notices",
+      "absenceMode": "No notices"
+    },
+    {
+      "id": "localisation",
+      "optional": true,
+      "rationale": "Translation coordination",
+      "scope": "Translation coordination",
+      "absenceMode": "Native en-GB fallback"
+    },
+    {
+      "id": "integrations",
+      "optional": true,
+      "rationale": "External connector mode",
+      "scope": "External connector mode",
+      "absenceMode": "No affected external intake"
+    },
+    {
+      "id": "subscription",
+      "optional": true,
+      "rationale": "Commercially restricted mode",
+      "scope": "Commercially restricted mode",
+      "absenceMode": "No restricted launch"
+    },
+    {
+      "id": "workflow",
+      "optional": true,
+      "rationale": "Binding procedure",
+      "scope": "Binding procedure",
+      "absenceMode": "Hold affected operation"
+    }
+  ],
+  "relationships": [
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "rationale": "Operational time"
+    },
+    {
+      "target": "uuid-generator",
+      "type": "interface-consumption",
+      "rationale": "Opaque identifiers"
+    },
+    {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "rationale": "Safe error projection"
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "rationale": "Effective settings"
+    },
+    {
+      "target": "identity",
+      "type": "interface-consumption",
+      "rationale": "Protected modes"
+    },
+    {
+      "target": "authentication",
+      "type": "interface-consumption",
+      "rationale": "Protected modes and service intake"
+    },
+    {
+      "target": "authorisation",
+      "type": "interface-consumption",
+      "rationale": "Protected modes"
+    },
+    {
+      "target": "privacy",
+      "type": "interface-consumption",
+      "rationale": "Personal data and publication"
+    },
+    {
+      "target": "legal-compliance",
+      "type": "interface-consumption",
+      "rationale": "Applicable legal constraints"
     },
     {
       "target": "verification",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "type": "interface-consumption",
+      "rationale": "Qualified external evidence"
+    },
+    {
+      "target": "cryptographic",
+      "type": "interface-consumption",
+      "rationale": "Web release and competitive mode"
+    },
+    {
+      "target": "audit",
+      "type": "interface-consumption",
+      "rationale": "Accountable evidence"
+    },
+    {
+      "target": "logging",
+      "type": "interface-consumption",
+      "rationale": "Operational diagnostics"
+    },
+    {
+      "target": "message-queue",
+      "type": "interface-consumption",
+      "rationale": "Durable delivery"
+    },
+    {
+      "target": "scheduler",
+      "type": "interface-consumption",
+      "rationale": "Lifecycle scheduling"
+    },
+    {
+      "target": "content-security",
+      "type": "interface-consumption",
+      "rationale": "Contributed public content and runtime registration"
     },
     {
       "target": "moderation",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "type": "interface-consumption",
+      "rationale": "Applicable moderation cases and safety"
+    },
+    {
+      "target": "ui",
+      "type": "interface-consumption",
+      "rationale": "GUI enabled"
+    },
+    {
+      "target": "theme-manager",
+      "type": "interface-consumption",
+      "rationale": "GUI enabled"
+    },
+    {
+      "target": "help",
+      "type": "interface-consumption",
+      "rationale": "GUI contextual help"
+    },
+    {
+      "target": "reporting",
+      "type": "interface-consumption",
+      "rationale": "Selected reporting"
+    },
+    {
+      "target": "search",
+      "type": "interface-consumption",
+      "rationale": "Selected free-text discovery"
+    },
+    {
+      "target": "caching",
+      "type": "interface-consumption",
+      "rationale": "Optional cache"
+    },
+    {
+      "target": "observability",
+      "type": "interface-consumption",
+      "rationale": "Selected monitoring"
+    },
+    {
+      "target": "media",
+      "type": "interface-consumption",
+      "rationale": "Optional media reference"
+    },
+    {
+      "target": "notifications",
+      "type": "interface-consumption",
+      "rationale": "Selected notices"
+    },
+    {
+      "target": "localisation",
+      "type": "interface-consumption",
+      "rationale": "Translation coordination"
+    },
+    {
+      "target": "integrations",
+      "type": "interface-consumption",
+      "rationale": "External connector mode"
+    },
+    {
+      "target": "subscription",
+      "type": "interface-consumption",
+      "rationale": "Commercially restricted mode"
+    },
+    {
+      "target": "workflow",
+      "type": "interface-consumption",
+      "rationale": "Binding procedure"
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0008",
+    "ADR-0010",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0020",
+    "ADR-0021",
+    "ADR-0022"
   ],
   "unresolvedRelationships": [
     {
-      "description": "Qualified leaderboard state boundary",
-      "reason": "Composition classification retained; game source authority remains separate."
+      "description": "Policy provider descriptor not yet present in the accepted inventory",
+      "reason": "ADR-0018 establishes authority and Gaming defines the required facts/outcomes and fail-closed boundary; provider descriptor is owned separately."
     }
-  ]
+  ],
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process"
+  ],
+  "presentation": "optional"
 }

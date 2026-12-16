@@ -13,22 +13,22 @@
     {
       "id": "peer-management",
       "type": "service",
-      "description": "peer management within the stated ownership boundary."
+      "description": "Scoped discovery, verification, approval and lifecycle of direct peer relationships."
     },
     {
       "id": "publication-exchange",
       "type": "service",
-      "description": "publication exchange within the stated ownership boundary."
+      "description": "Source-approved public collection declarations, previews, advertisements, subscriptions and qualified projection handoff."
     },
     {
       "id": "synchronisation",
       "type": "service",
-      "description": "synchronisation within the stated ownership boundary."
+      "description": "Signed notice/pull exchange, durable deliveries, checkpoints, receipts and bounded reconciliation."
     },
     {
       "id": "withdrawal",
       "type": "service",
-      "description": "withdrawal within the stated ownership boundary."
+      "description": "Source-authorised withdrawal, local suppression, downstream receipt tracking and reconciliation."
     },
     {
       "id": "federation-http",
@@ -73,17 +73,17 @@
     {
       "id": "federation-presentation",
       "type": "presentation",
-      "description": "Optional management workspace and embedding."
+      "description": "Optional, embeddable nine-screen management workspace with role-scoped guided onboarding, publication and subscription journeys, contextual recovery, adaptive accessible presentation and shared theme integration."
     },
     {
       "id": "help-resources",
       "type": "data",
-      "description": "Source-owned contextual help contributions."
+      "description": "Source-owned contextual help for all nine screens, guided journeys, errors, qualified outcomes and corrective actions."
     },
     {
       "id": "internationalisation-resources",
       "type": "data",
-      "description": "Source-owned interface message contributions."
+      "description": "Namespaced localisable interface, guided journey, state, validation, feedback, accessibility and error messages."
     }
   ],
   "requires": [
@@ -354,7 +354,7 @@
       "interface": "effective-theme",
       "optional": true,
       "scope": "Selected management workspace",
-      "rationale": "Selected management workspace",
+      "rationale": "Effective semantic theme for the selected management workspace.",
       "absenceMode": "Headless mode remains available; no unthemed workspace."
     },
     {
@@ -362,8 +362,8 @@
       "interface": "component-library",
       "optional": true,
       "scope": "Selected management workspace",
-      "rationale": "Selected management workspace",
-      "absenceMode": "Headless mode remains available."
+      "rationale": "Shared accessible visual and interaction primitives for the selected management workspace.",
+      "absenceMode": "Headless mode remains available; selected workspace requires the shared UI contract."
     },
     {
       "id": "caching",
@@ -564,6 +564,7 @@
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0009",
     "ADR-0011",
     "ADR-0012",
     "ADR-0016",

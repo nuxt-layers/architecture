@@ -117,6 +117,8 @@ Independently developed packages retain applicable root documents:
 | `CHANGELOG.md` | Major changes |
 | `PLAN.md` | Planned work while needed |
 | `STORAGE-REGISTER.md` | Storage created or caused, when applicable |
+| `AGENTS.md` | Machine-assisted development instructions: the shared Development Tools template, then only genuine repository-specific requirements (ADR-0021) |
+| `toolchain.json` | Development toolchain snapshot generated from the Development Tools catalogue by its synchronisation command, for repositories with a package toolchain (ADR-0013) |
 
 Detailed implementation specifications and threat models belong under the owning implementation repository's `docs/`. Approved conceptual designs belong in the architecture repository and follow the [Artefact Definition](../artefact-definition.md#conceptual-design-specification), including its [mandatory completeness criteria](../artefact-definition.md#conceptual-design-completeness-criteria). Security-critical packages maintain the required threat model and control evidence. Documentation follows ADR-0004 and ADR-0010.
 
@@ -153,7 +155,7 @@ Every independently developed **Nuxt capability layer** retains `capability.json
 }
 ```
 
-The `requires` entries are contract dependencies, not Nuxt inheritance. Direct `extends` edges are declared separately as ADR-0016 requires. Metadata agrees with `CONTRACT.md` and package metadata but cannot replace or override them.
+`capability.json` validates against the [capability manifest schema](../../schemas/capability.schema.json) (ADR-0023); the example above is its required core. Optional `publicExports` and `ports` must restate `CONTRACT.md` exactly and add no other meaning. The `requires` entries are contract dependencies, not Nuxt inheritance. Direct `extends` edges are declared separately as ADR-0016 requires. Metadata agrees with `CONTRACT.md` and package metadata but cannot replace or override them.
 
 A framework-independent capability declares its provided contracts, dependencies and entry points in `CONTRACT.md` and package exports. Apply the public implementation declaration rules in [Artefact Definition](../artefact-definition.md#implementation-profiles) for automated composition; reuse existing metadata and preserve approved manifest compatibility. No new universal manifest or runtime registry is implied. Infrastructure integration libraries remain governed by ADR-0015 and do not need `capability.json`.
 

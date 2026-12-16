@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "employment",
   "name": "Employment",
-  "description": "Owns legally contextual engagements, contractual terms, changes, absences, establishment capacity and actual occupancy.",
+  "description": "Owns scoped employment engagements, agreement and assent, contractual terms, eligibility and personnel cases, leave entitlements, establishment capacity and occupancy, including qualified lifecycle and external-authority reconciliation.",
   "kind": "capability",
   "subtype": "service",
   "classification": "domain",
@@ -13,102 +13,113 @@
     {
       "id": "engagement-lifecycle",
       "type": "service",
-      "description": "engagement lifecycle within the stated ownership boundary."
+      "description": "Scoped engagement creation, offer and assent, commencement, eligibility, probation, assignment, suspension, notice, departure, standing, restricted personnel cases and corrections."
     },
     {
       "id": "employment-terms",
       "type": "service",
-      "description": "employment terms within the stated ownership boundary."
+      "description": "Effective-dated terms, agreement revisions, contractual hours and remuneration basis, verified assent and qualified pay-basis projections."
     },
     {
       "id": "leave-entitlement",
       "type": "service",
-      "description": "leave entitlement within the stated ownership boundary."
+      "description": "Entitlement ledger, balances, requests, decisions, reservations, consumption and correction by scheme and unit."
     },
     {
       "id": "establishment",
       "type": "service",
-      "description": "establishment within the stated ownership boundary."
+      "description": "Effective-dated allocation, mandate, capacity, reservation, actual occupancy and qualified availability by unit."
     },
     {
       "id": "employment-history",
       "type": "service",
-      "description": "employment history within the stated ownership boundary."
+      "description": "Authorised effective/recorded history, evidence references, revision comparison and correction lineage."
     },
     {
       "id": "employment-http",
       "type": "http-api",
-      "description": "Protected versioned HTTP mapping"
+      "description": "Versioned protected HTTP mapping of typed queries and commands, preserving permissions, procedural enforcement and outcome certainty."
     },
     {
       "id": "employment-errors",
       "type": "errors",
-      "description": "Source-owned safe errors and certainty"
+      "description": "Stable source-owned error definitions, safe projections and outcome-aware recovery guidance."
     },
     {
       "id": "employment-events",
       "type": "event",
-      "description": "Committed employment facts and relay"
+      "description": "Committed employment facts, attributable evidence definitions and durable relay handoff."
     },
     {
       "id": "employment-report-source",
       "type": "query",
-      "description": "Authorised native measures and projections"
+      "description": "Authorised native report measures and discovery projections with scope, provenance, coverage and freshness."
     },
     {
       "id": "employment-work",
       "type": "service",
-      "description": "Due work, receipts and reconciliation"
+      "description": "Durable operation receipts, import/export, due tasks, external-authority binding and reconciliation, recipient handoffs, rights/disposition and health."
     },
     {
       "id": "employment-settings",
       "type": "configuration",
-      "description": "Validated setting declaration"
+      "description": "Typed setting declarations, effective scope and revision, authorised change requests and readiness impact."
     },
     {
       "id": "employment-presentation",
       "type": "presentation",
-      "description": "Optional protected employment workspace"
+      "description": "Optional protected Nuxt workspace with eleven adaptive screens and reusable domain-owned embedding surfaces for worker, manager, HR and operator journeys."
     },
     {
       "id": "help-resources",
       "type": "data",
-      "description": "Source-owned native contextual help"
+      "description": "Source-owned role- and screen-specific native contextual help."
     },
     {
       "id": "internationalisation-resources",
       "type": "data",
-      "description": "Source-owned interface messages"
+      "description": "Source-owned localised interface messages, typed parameters, accessible wording and error resources."
     }
   ],
   "requires": [
     {
-      "id": "party",
-      "interface": "party-reference",
-      "optional": false,
-      "scope": "Scoped legal party and worker reference",
-      "rationale": "Scoped legal party and worker reference"
+      "id": "accounting",
+      "interface": "budgets-and-allocations",
+      "optional": true,
+      "scope": "Establishment financial mandate",
+      "rationale": "Establishment financial mandate",
+      "absenceMode": "Refuse establishment approval without mandate."
     },
     {
-      "id": "party",
-      "interface": "representation-evidence",
+      "id": "audit",
+      "interface": "evidence-intake",
       "optional": false,
-      "scope": "Employer and representative authority",
-      "rationale": "Employer and representative authority"
+      "scope": "Required independent accountability",
+      "rationale": "Required independent accountability"
     },
     {
-      "id": "iam-integration",
-      "interface": "caller-resolution",
-      "optional": false,
-      "scope": "Trusted caller and assurance",
-      "rationale": "Trusted caller and assurance"
+      "id": "caching",
+      "interface": "cache-invalidation",
+      "optional": true,
+      "scope": "Invalidate stale metadata",
+      "rationale": "Optional bounded metadata acceleration; authoritative Employment retrieval remains.",
+      "absenceMode": "Bypass cache; no stale or unauthorised authority claim."
     },
     {
-      "id": "iam-integration",
-      "interface": "access-decision-port",
-      "optional": false,
-      "scope": "Current scoped access",
-      "rationale": "Current scoped access"
+      "id": "caching",
+      "interface": "cache-read",
+      "optional": true,
+      "scope": "Read revisioned non-sensitive metadata",
+      "rationale": "Optional bounded metadata acceleration; authoritative Employment retrieval remains.",
+      "absenceMode": "Bypass cache; no stale or unauthorised authority claim."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-write",
+      "optional": true,
+      "scope": "Write revisioned non-sensitive metadata",
+      "rationale": "Optional bounded metadata acceleration; authoritative Employment retrieval remains.",
+      "absenceMode": "Bypass cache; no stale or unauthorised authority claim."
     },
     {
       "id": "clock",
@@ -132,60 +143,18 @@
       "rationale": "Local legal time"
     },
     {
-      "id": "uuid-generator",
-      "interface": "generate-uuid",
-      "optional": false,
-      "scope": "Owned identifiers",
-      "rationale": "Owned identifiers"
-    },
-    {
-      "id": "error-normalisation",
-      "interface": "normalise-error",
-      "optional": false,
-      "scope": "Safe error projection",
-      "rationale": "Safe error projection"
-    },
-    {
-      "id": "legal-compliance",
-      "interface": "qualified-constraint",
-      "optional": false,
-      "scope": "Applicable qualified duties",
-      "rationale": "Applicable qualified duties"
-    },
-    {
-      "id": "legal-compliance",
-      "interface": "rule-qualification",
-      "optional": false,
-      "scope": "Jurisdictional rule qualification",
-      "rationale": "Jurisdictional rule qualification"
-    },
-    {
-      "id": "privacy",
-      "interface": "disclosure-constraint",
-      "optional": false,
-      "scope": "Purpose and disclosure",
-      "rationale": "Purpose and disclosure"
-    },
-    {
-      "id": "privacy",
-      "interface": "retention-coordination",
-      "optional": false,
-      "scope": "Rights and disposition",
-      "rationale": "Rights and disposition"
-    },
-    {
-      "id": "audit",
-      "interface": "evidence-intake",
-      "optional": false,
-      "scope": "Required independent accountability",
-      "rationale": "Required independent accountability"
-    },
-    {
       "id": "configuration",
       "interface": "effective-settings",
       "optional": false,
       "scope": "Effective technical settings",
       "rationale": "Effective technical settings"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-change",
+      "optional": false,
+      "scope": "Authorised technical settings changes",
+      "rationale": "Submit change intent and consume the Configuration-owned receipt and effective revision."
     },
     {
       "id": "configuration",
@@ -195,84 +164,55 @@
       "rationale": "Setting contributions"
     },
     {
-      "id": "workflow",
-      "interface": "approval-outcome",
+      "id": "content-security",
       "optional": true,
-      "scope": "Policy-mandated procedure",
-      "rationale": "Policy-mandated procedure",
-      "absenceMode": "Hold affected operation if required; no procedure where confirmed absent."
+      "scope": "Applicable content admission",
+      "rationale": "Applicable content admission",
+      "absenceMode": "Hold unsafe or unverified content."
     },
     {
-      "id": "workflow",
-      "interface": "procedure-requirement-evidence",
-      "optional": true,
-      "scope": "Bound procedural evidence",
-      "rationale": "Bound procedural evidence",
-      "absenceMode": "Hold where mandated."
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "scope": "Canonical intent and agreement evidence",
+      "rationale": "Use the shared cryptographic contract for stable binding of consequential intents and instrument digests."
     },
     {
-      "id": "job",
-      "interface": "position-query",
-      "optional": true,
-      "scope": "Position-specific assignment/establishment",
-      "rationale": "Position-specific assignment/establishment",
-      "absenceMode": "Unpositioned engagement permitted where qualified; position operations held."
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "Safe error projection",
+      "rationale": "Safe error projection"
     },
     {
-      "id": "accounting",
-      "interface": "budgets-and-allocations",
+      "id": "file-library",
+      "interface": "attachment-reference",
       "optional": true,
-      "scope": "Establishment financial mandate",
-      "rationale": "Establishment financial mandate",
-      "absenceMode": "Refuse establishment approval without mandate."
+      "scope": "Selected evidence attachments",
+      "rationale": "Selected evidence attachments",
+      "absenceMode": "Hold required evidence disclosure or commitment."
     },
     {
-      "id": "verification",
-      "interface": "qualified-finding",
+      "id": "help",
+      "interface": "help-context-resolution",
       "optional": true,
-      "scope": "Required eligibility evidence",
-      "rationale": "Required eligibility evidence",
-      "absenceMode": "Hold applicable eligibility."
+      "scope": "Selected help presentation",
+      "rationale": "Selected help presentation",
+      "absenceMode": "Native essential instructions and resources remain."
     },
     {
-      "id": "qualification",
-      "interface": "award-decision",
-      "optional": true,
-      "scope": "Applicable role qualification",
-      "rationale": "Applicable role qualification",
-      "absenceMode": "Hold applicable eligibility; no automatic termination."
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "scope": "Current scoped access",
+      "rationale": "Current scoped access"
     },
     {
-      "id": "payroll",
-      "interface": "pay-run",
-      "optional": true,
-      "scope": "Selected payroll handoff",
-      "rationale": "Selected payroll handoff",
-      "absenceMode": "No payroll result inferred."
-    },
-    {
-      "id": "time-attendance",
-      "interface": "approved-time-statement",
-      "optional": true,
-      "scope": "Actual-time evidence",
-      "rationale": "Actual-time evidence",
-      "absenceMode": "Hold calculations requiring missing actual facts."
-    },
-    {
-      "id": "workforce-scheduling",
-      "interface": "roster-revision",
-      "optional": true,
-      "scope": "Selected roster coordination",
-      "rationale": "Selected roster coordination",
-      "absenceMode": "No roster outcome inferred."
-    },
-    {
-      "id": "recruitment",
-      "interface": "employment-handover",
-      "optional": true,
-      "scope": "Selected recruitment input",
-      "rationale": "Selected recruitment input",
-      "absenceMode": "Native draft remains available."
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "scope": "Trusted caller and assurance",
+      "rationale": "Trusted caller and assurance"
     },
     {
       "id": "integrations",
@@ -291,12 +231,173 @@
       "absenceMode": "External data stale/unknown; no dual master."
     },
     {
-      "id": "file-library",
-      "interface": "attachment-reference",
+      "id": "job",
+      "interface": "position-query",
       "optional": true,
-      "scope": "Selected evidence attachments",
-      "rationale": "Selected evidence attachments",
-      "absenceMode": "Hold required evidence disclosure or commitment."
+      "scope": "Position-specific assignment/establishment",
+      "rationale": "Position-specific assignment/establishment",
+      "absenceMode": "Unpositioned engagement permitted where qualified; position operations held."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": true,
+      "scope": "Applicable preservation and release instructions",
+      "rationale": "Resolve competent authority for record holds and release.",
+      "absenceMode": "Hold affected disposition until a required qualified instruction is available."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": false,
+      "scope": "Applicable qualified duties",
+      "rationale": "Applicable qualified duties"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "rule-qualification",
+      "optional": false,
+      "scope": "Jurisdictional rule qualification",
+      "rationale": "Jurisdictional rule qualification"
+    },
+    {
+      "id": "localisation",
+      "interface": "translation-handoff",
+      "optional": true,
+      "scope": "Selected translation support",
+      "rationale": "Selected translation support",
+      "absenceMode": "Approved local resources remain."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "scope": "Selected diagnostics",
+      "rationale": "Selected diagnostics",
+      "absenceMode": "Bounded degraded diagnostics."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "scope": "Selected distributed event transport",
+      "rationale": "Selected distributed event transport",
+      "absenceMode": "Durable backlog; no delivery claim."
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "scope": "Selected delivery",
+      "rationale": "Selected delivery",
+      "absenceMode": "Show undelivered/unknown; required notice not waived."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "Selected telemetry",
+      "rationale": "Selected telemetry",
+      "absenceMode": "Redacted local health remains."
+    },
+    {
+      "id": "party",
+      "interface": "party-reference",
+      "optional": false,
+      "scope": "Scoped legal party and worker reference",
+      "rationale": "Scoped legal party and worker reference"
+    },
+    {
+      "id": "party",
+      "interface": "representation-evidence",
+      "optional": false,
+      "scope": "Employer and representative authority",
+      "rationale": "Employer and representative authority"
+    },
+    {
+      "id": "payroll",
+      "interface": "pay-run",
+      "optional": true,
+      "scope": "Selected payroll handoff",
+      "rationale": "Selected payroll handoff",
+      "absenceMode": "No payroll result inferred."
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": false,
+      "scope": "Purpose and disclosure",
+      "rationale": "Purpose and disclosure"
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": false,
+      "scope": "Rights and disposition",
+      "rationale": "Rights and disposition"
+    },
+    {
+      "id": "profile",
+      "interface": "personal-preferences",
+      "optional": true,
+      "scope": "Selected personal display preferences",
+      "rationale": "Resolve authorised personal presentation preferences without copying Profile ownership.",
+      "absenceMode": "Use approved employer/host presentation defaults; do not infer personal preferences."
+    },
+    {
+      "id": "publisher",
+      "interface": "document-revision",
+      "optional": true,
+      "scope": "Selected instrument reference",
+      "rationale": "Selected instrument reference",
+      "absenceMode": "Hold when required instrument evidence absent."
+    },
+    {
+      "id": "qualification",
+      "interface": "award-decision",
+      "optional": true,
+      "scope": "Applicable role qualification",
+      "rationale": "Applicable role qualification",
+      "absenceMode": "Hold applicable eligibility; no automatic termination."
+    },
+    {
+      "id": "recruitment",
+      "interface": "employment-handover",
+      "optional": true,
+      "scope": "Selected recruitment input",
+      "rationale": "Selected recruitment input",
+      "absenceMode": "Native draft remains available."
+    },
+    {
+      "id": "reporting",
+      "optional": true,
+      "scope": "Selected cross-domain reporting",
+      "rationale": "Selected cross-domain reporting",
+      "absenceMode": "Native queries and exports remain."
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": true,
+      "scope": "Selected unattended execution",
+      "rationale": "Selected unattended execution",
+      "absenceMode": "No fabricated execution; due work remains visible."
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "scope": "Selected unattended mode",
+      "rationale": "Selected unattended mode",
+      "absenceMode": "Attended due work only if selected; unattended mode not ready."
+    },
+    {
+      "id": "search",
+      "interface": "source-registration",
+      "optional": true,
+      "scope": "Selected discovery",
+      "rationale": "Selected discovery",
+      "absenceMode": "Native scoped search remains."
     },
     {
       "id": "storage",
@@ -315,97 +416,28 @@
       "absenceMode": "Hold affected upload."
     },
     {
-      "id": "content-security",
-      "optional": true,
-      "scope": "Applicable content admission",
-      "rationale": "Applicable content admission",
-      "absenceMode": "Hold unsafe or unverified content."
-    },
-    {
-      "id": "publisher",
-      "interface": "document-revision",
-      "optional": true,
-      "scope": "Selected instrument reference",
-      "rationale": "Selected instrument reference",
-      "absenceMode": "Hold when required instrument evidence absent."
-    },
-    {
-      "id": "message-queue",
-      "interface": "message-handoff",
-      "optional": true,
-      "scope": "Selected distributed event transport",
-      "rationale": "Selected distributed event transport",
-      "absenceMode": "Durable backlog; no delivery claim."
-    },
-    {
-      "id": "scheduler",
-      "interface": "schedule-registration",
-      "optional": true,
-      "scope": "Selected unattended mode",
-      "rationale": "Selected unattended mode",
-      "absenceMode": "Attended due work only if selected; unattended mode not ready."
-    },
-    {
-      "id": "scheduler",
-      "interface": "occurrence-dispatch",
-      "optional": true,
-      "scope": "Selected unattended execution",
-      "rationale": "Selected unattended execution",
-      "absenceMode": "No fabricated execution; due work remains visible."
-    },
-    {
-      "id": "notifications",
-      "interface": "notice-intake",
-      "optional": true,
-      "scope": "Selected delivery",
-      "rationale": "Selected delivery",
-      "absenceMode": "Show undelivered/unknown; required notice not waived."
-    },
-    {
-      "id": "logging",
-      "interface": "diagnostic-intake",
-      "optional": true,
-      "scope": "Selected diagnostics",
-      "rationale": "Selected diagnostics",
-      "absenceMode": "Bounded degraded diagnostics."
-    },
-    {
-      "id": "observability",
-      "interface": "signal-intake",
-      "optional": true,
-      "scope": "Selected telemetry",
-      "rationale": "Selected telemetry",
-      "absenceMode": "Redacted local health remains."
-    },
-    {
-      "id": "reporting",
-      "optional": true,
-      "scope": "Selected cross-domain reporting",
-      "rationale": "Selected cross-domain reporting",
-      "absenceMode": "Native queries and exports remain."
-    },
-    {
-      "id": "search",
-      "interface": "source-registration",
-      "optional": true,
-      "scope": "Selected discovery",
-      "rationale": "Selected discovery",
-      "absenceMode": "Native scoped search remains."
-    },
-    {
-      "id": "caching",
-      "optional": true,
-      "scope": "Selected metadata cache",
-      "rationale": "Selected metadata cache",
-      "absenceMode": "Bypass cache."
-    },
-    {
       "id": "theme-manager",
       "interface": "effective-theme",
       "optional": true,
       "scope": "Selected Nuxt workspace",
       "rationale": "Selected Nuxt workspace",
       "absenceMode": "Headless mode unaffected; selected GUI requires conforming theme."
+    },
+    {
+      "id": "time-attendance",
+      "interface": "approved-time-statement",
+      "optional": true,
+      "scope": "Actual-time evidence",
+      "rationale": "Actual-time evidence",
+      "absenceMode": "Hold calculations requiring missing actual facts."
+    },
+    {
+      "id": "training",
+      "interface": "competency-finding",
+      "optional": true,
+      "scope": "Applicable employment eligibility evidence",
+      "rationale": "Consume qualified competency evidence; Training owns its underlying finding.",
+      "absenceMode": "Hold the affected eligibility determination where required; never infer a finding or termination."
     },
     {
       "id": "ui",
@@ -416,20 +448,43 @@
       "absenceMode": "Headless mode unaffected; selected GUI requires conforming components."
     },
     {
-      "id": "help",
-      "interface": "help-context-resolution",
-      "optional": true,
-      "scope": "Selected help presentation",
-      "rationale": "Selected help presentation",
-      "absenceMode": "Native essential instructions and resources remain."
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "Owned identifiers",
+      "rationale": "Owned identifiers"
     },
     {
-      "id": "localisation",
-      "interface": "translation-handoff",
+      "id": "verification",
+      "interface": "qualified-finding",
       "optional": true,
-      "scope": "Selected translation support",
-      "rationale": "Selected translation support",
-      "absenceMode": "Approved local resources remain."
+      "scope": "Required eligibility evidence",
+      "rationale": "Required eligibility evidence",
+      "absenceMode": "Hold applicable eligibility."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "Policy-mandated procedure",
+      "rationale": "Policy-mandated procedure",
+      "absenceMode": "Hold affected operation if required; no procedure where confirmed absent."
+    },
+    {
+      "id": "workflow",
+      "interface": "procedure-requirement-evidence",
+      "optional": true,
+      "scope": "Bound procedural evidence",
+      "rationale": "Bound procedural evidence",
+      "absenceMode": "Hold where mandated."
+    },
+    {
+      "id": "workforce-scheduling",
+      "interface": "roster-revision",
+      "optional": true,
+      "scope": "Selected roster coordination",
+      "rationale": "Selected roster coordination",
+      "absenceMode": "No roster outcome inferred."
     }
   ],
   "relationships": [
@@ -611,11 +666,13 @@
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019",
     "ADR-0017",
     "ADR-0018",
+    "ADR-0019",
     "ADR-0022"
   ],
   "unresolvedRelationships": [

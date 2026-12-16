@@ -620,8 +620,8 @@
   ],
   "unresolvedRelationships": [
     {
-      "description": "Policy catalogue discovery relationship",
-      "reason": "ADR-0018 defines mandatory governed policy evidence and owner boundary; Policy proforma lacks indexed descriptor at baseline. Resolve catalogue in Policy scope; no fabricated interface or bypass."
+      "description": "Policy catalogue relationship — external discovery metadata",
+      "reason": "The required conceptual input, output, authority, applicability and failure semantics are specified in sections 2.1 and 5 under ADR-0018. The separate Policy descriptor is not indexed at the baseline; this metadata reconciliation does not prevent Employment conceptual acceptance and does not waive later provider or integration acceptance."
     }
   ],
   "presentation": "optional",

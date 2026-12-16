@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "enrolment",
   "name": "Enrolment",
-  "description": "Owns learner applications, admission decisions, placement, continuing enrolment, deferrals and withdrawals.",
+  "description": "Owns learner applications, admission, operational cohorts, place allocation, waiting lists, continuing standing, transfers and recovery.",
   "kind": "capability",
   "subtype": "service",
   "classification": "domain",
@@ -13,99 +13,751 @@
     {
       "id": "enrolment-application",
       "type": "service",
-      "description": "enrolment application within the stated ownership boundary."
+      "description": "Manage applications and evidence, submission and withdrawal."
     },
     {
       "id": "admission-decision",
       "type": "service",
-      "description": "admission decision within the stated ownership boundary."
+      "description": "Evaluate eligibility, review and decide admission and appeals."
     },
     {
       "id": "placement",
       "type": "service",
-      "description": "placement within the stated ownership boundary."
+      "description": "Manage offers, waiting lists and sole-authority place commitments."
     },
     {
       "id": "enrolment-lifecycle",
       "type": "service",
-      "description": "enrolment lifecycle within the stated ownership boundary."
+      "description": "Confirm, manage, change and correct learner standing."
     },
     {
       "id": "enrolment-status",
+      "type": "query",
+      "description": "Qualified scoped standing, history and admission associations."
+    },
+    {
+      "id": "cohort-management",
       "type": "service",
-      "description": "enrolment status within the stated ownership boundary."
+      "description": "Manage operational cohorts and published discovery."
+    },
+    {
+      "id": "transfer-recovery",
+      "type": "service",
+      "description": "Traceable transfer, compensation and reconciliation."
+    },
+    {
+      "id": "registrar-reconciliation",
+      "type": "service",
+      "description": "Partitioned provider authority and controlled cutover."
+    },
+    {
+      "id": "enrolment-exchange",
+      "type": "service",
+      "description": "Stage imports and export qualified scoped records."
+    },
+    {
+      "id": "enrolment-report-source",
+      "type": "data",
+      "description": "Authoritative measures and discovery projections."
+    },
+    {
+      "id": "enrolment-events",
+      "type": "event",
+      "description": "Committed revisioned business facts."
+    },
+    {
+      "id": "enrolment-tasks",
+      "type": "port",
+      "description": "Named due-work and source-change handlers."
+    },
+    {
+      "id": "enrolment-settings",
+      "type": "configuration",
+      "description": "Scoped effective settings and validation."
+    },
+    {
+      "id": "enrolment-errors",
+      "type": "errors",
+      "description": "Source-owned safe error definitions."
+    },
+    {
+      "id": "enrolment-http",
+      "type": "http-api",
+      "description": "Versioned HTTP mapping of public operations."
+    },
+    {
+      "id": "enrolment-presentation",
+      "type": "presentation",
+      "description": "Embeddable learner and administration workspaces."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Versioned contextual help contribution."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Versioned interface message contribution."
+    },
+    {
+      "id": "enrolment-privacy",
+      "type": "service",
+      "description": "Qualified rights and retention disposition."
+    },
+    {
+      "id": "enrolment-operations",
+      "type": "service",
+      "description": "Operation status, cancellation and recovery."
     }
   ],
   "requires": [
     {
       "id": "course",
+      "interface": "offering-query",
       "optional": false,
-      "rationale": "Authoritative offering, admission rules and revision; equivalent offering authority may be supplied by host.",
-      "scope": "Course enrolment"
+      "scope": "All admission modes",
+      "rationale": "Published offering and applicable constraints."
+    },
+    {
+      "id": "course",
+      "interface": "curriculum-revision",
+      "optional": false,
+      "scope": "All admission modes",
+      "rationale": "Exact immutable curriculum revision."
+    },
+    {
+      "id": "course",
+      "interface": "course-transfer",
+      "optional": true,
+      "scope": "Revision transfer",
+      "rationale": "Qualified correspondence.",
+      "absenceMode": "Hold affected transfer."
+    },
+    {
+      "id": "identity",
+      "interface": "standing-query",
+      "optional": false,
+      "scope": "Protected operations",
+      "rationale": "Qualified principal and scope."
+    },
+    {
+      "id": "identity",
+      "interface": "governance-facts",
+      "optional": false,
+      "scope": "Protected operations",
+      "rationale": "Delegation and owning group facts."
+    },
+    {
+      "id": "authentication",
+      "interface": "authentication-assertion",
+      "optional": false,
+      "scope": "Protected operations",
+      "rationale": "Trusted identity and assurance."
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": false,
+      "scope": "Protected operations",
+      "rationale": "Current scoped decision."
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Timed operations",
+      "rationale": "Qualified current time."
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "scope": "Temporal inputs",
+      "rationale": "Validate time and zone."
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "scope": "Deadlines",
+      "rationale": "Qualified window and duration calculations."
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "Owned records",
+      "rationale": "Opaque IDs."
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "All modes",
+      "rationale": "Canonical safe errors."
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "format-standard-error",
+      "optional": true,
+      "scope": "HTTP mode",
+      "rationale": "Problem Details projection.",
+      "absenceMode": "Typed operations remain."
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "scope": "All live modes",
+      "rationale": "Current effective configuration."
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-change",
+      "optional": false,
+      "scope": "Settings management",
+      "rationale": "Governed setting changes."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "scope": "Accountability",
+      "rationale": "Independent evidence custody."
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": false,
+      "scope": "Protected information",
+      "rationale": "Qualified purpose and disclosure constraints."
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": false,
+      "scope": "Owned personal records",
+      "rationale": "Qualified rights and disposition."
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": false,
+      "scope": "Live lifecycle",
+      "rationale": "Register required due work."
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": false,
+      "scope": "Live lifecycle",
+      "rationale": "Recoverable deadline and worker dispatch."
+    },
+    {
+      "id": "booking",
+      "interface": "reservation-hold",
+      "optional": true,
+      "scope": "Booking-owned finite pool",
+      "rationale": "Conditional seat hold.",
+      "absenceMode": "Uncapped or owned pool remains; external pool blocked."
+    },
+    {
+      "id": "booking",
+      "interface": "reservation-confirmation",
+      "optional": true,
+      "scope": "Booking-owned finite pool",
+      "rationale": "Qualified seat confirmation.",
+      "absenceMode": "No external allocation confirmation."
+    },
+    {
+      "id": "booking",
+      "interface": "reservation-change",
+      "optional": true,
+      "scope": "Booking-owned finite pool",
+      "rationale": "Release and change commitments.",
+      "absenceMode": "Hold affected changes and reconcile."
+    },
+    {
+      "id": "booking",
+      "interface": "availability",
+      "optional": true,
+      "scope": "Booking-owned finite pool",
+      "rationale": "Qualified availability.",
+      "absenceMode": "No vacancy or external confirmation claim."
+    },
+    {
+      "id": "verification",
+      "interface": "qualified-finding",
+      "optional": true,
+      "scope": "Required verified evidence",
+      "rationale": "Representation and prerequisite qualification.",
+      "absenceMode": "Hold affected decision."
+    },
+    {
+      "id": "profile",
+      "interface": "disclosure-view",
+      "optional": true,
+      "scope": "Display and evidence",
+      "rationale": "Purpose-limited facts.",
+      "absenceMode": "Use permitted reference; hold if required."
+    },
+    {
+      "id": "checkout",
+      "interface": "checkout-result",
+      "optional": true,
+      "scope": "Paid admission",
+      "rationale": "Qualified checkout outcome.",
+      "absenceMode": "Paid admission remains pending."
+    },
+    {
+      "id": "billing",
+      "interface": "commercial-evidence",
+      "optional": true,
+      "scope": "Commercial conditions",
+      "rationale": "Qualified charge evidence.",
+      "absenceMode": "Hold affected admission."
+    },
+    {
+      "id": "order",
+      "interface": "commercial-obligation",
+      "optional": true,
+      "scope": "Contractual conditions",
+      "rationale": "Qualified commercial obligations.",
+      "absenceMode": "Hold affected admission."
+    },
+    {
+      "id": "subscription",
+      "interface": "entitlement-decision",
+      "optional": true,
+      "scope": "Entitlement-gated programmes",
+      "rationale": "Qualified entitlement.",
+      "absenceMode": "Hold affected admission."
+    },
+    {
+      "id": "workflow",
+      "interface": "procedure-requirement-evidence",
+      "optional": true,
+      "scope": "Required procedure",
+      "rationale": "Qualified procedure completion.",
+      "absenceMode": "Refuse affected transition."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "Required approval",
+      "rationale": "Qualified decision receipt.",
+      "absenceMode": "Hold affected transition."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "scope": "Distributed delivery",
+      "rationale": "Transport committed outbox.",
+      "absenceMode": "Durable pending outbox; no delivery claim."
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "External registrar",
+      "rationale": "Qualified operations and read-back.",
+      "absenceMode": "External mode unavailable."
+    },
+    {
+      "id": "integrations",
+      "interface": "connection-management",
+      "optional": true,
+      "scope": "External registrar",
+      "rationale": "Scoped verified connector.",
+      "absenceMode": "External mode unavailable."
+    },
+    {
+      "id": "integrations",
+      "interface": "synchronisation",
+      "optional": true,
+      "scope": "External registrar",
+      "rationale": "Checkpoint and reconciliation.",
+      "absenceMode": "Hold affected changes."
+    },
+    {
+      "id": "training",
+      "interface": "completion-decision",
+      "optional": true,
+      "scope": "Closure policy",
+      "rationale": "Verified completion evidence.",
+      "absenceMode": "No completion-based closure."
+    },
+    {
+      "id": "assessment",
+      "interface": "assessment-results",
+      "optional": true,
+      "scope": "Recognition transfer",
+      "rationale": "Qualified results.",
+      "absenceMode": "Hold affected recognition."
+    },
+    {
+      "id": "attendance",
+      "interface": "attendance-findings",
+      "optional": true,
+      "scope": "Attendance-dependent rules",
+      "rationale": "Verified findings.",
+      "absenceMode": "No inference of absence; hold affected decision."
+    },
+    {
+      "id": "events",
+      "interface": "event-query",
+      "optional": true,
+      "scope": "Scheduled cohort",
+      "rationale": "Qualified occurrence and cancellation.",
+      "absenceMode": "Unscheduled mode unaffected."
+    },
+    {
+      "id": "qualification",
+      "interface": "award-eligibility",
+      "optional": true,
+      "scope": "Qualification-linked evidence",
+      "rationale": "Qualified source constraints.",
+      "absenceMode": "Hold affected decision, no inferred award."
+    },
+    {
+      "id": "credentials",
+      "interface": "credential-verification",
+      "optional": true,
+      "scope": "Credential prerequisites",
+      "rationale": "Qualified verification.",
+      "absenceMode": "Hold affected decision."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "scope": "Applicable legal rules",
+      "rationale": "Qualified legal requirements.",
+      "absenceMode": "Refuse affected action if necessary facts unknown."
+    },
+    {
+      "id": "file-library",
+      "interface": "attachment-reference",
+      "optional": true,
+      "scope": "Document evidence",
+      "rationale": "Scoped document references.",
+      "absenceMode": "No document-dependent confirmation."
+    },
+    {
+      "id": "storage",
+      "interface": "file-delivery",
+      "optional": true,
+      "scope": "Protected document access",
+      "rationale": "Qualified protected delivery.",
+      "absenceMode": "Do not disclose document."
+    },
+    {
+      "id": "content-security",
+      "interface": "eligibility",
+      "optional": true,
+      "scope": "Document evidence",
+      "rationale": "Required safety eligibility.",
+      "absenceMode": "Do not use unsafe evidence."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "scope": "Diagnostics delivery",
+      "rationale": "Safe diagnostic intake.",
+      "absenceMode": "Expose delivery failure separately."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "Shared observability",
+      "rationale": "Minimised health signals.",
+      "absenceMode": "Native redacted health remains."
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "scope": "Notice delivery",
+      "rationale": "Qualified dispatch.",
+      "absenceMode": "No delivery claim; hold if mandatory."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-read",
+      "optional": true,
+      "scope": "Public metadata acceleration",
+      "rationale": "Scoped reads.",
+      "absenceMode": "Read authoritative source."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-write",
+      "optional": true,
+      "scope": "Public metadata acceleration",
+      "rationale": "Revision-qualified cache writes.",
+      "absenceMode": "Read authoritative source."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Presentation enabled",
+      "rationale": "Shared theme.",
+      "absenceMode": "Headless mode remains."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Presentation enabled",
+      "rationale": "Shared accessible controls.",
+      "absenceMode": "Headless mode remains."
+    },
+    {
+      "id": "help",
+      "interface": "help-context-resolution",
+      "optional": true,
+      "scope": "Mounted contextual help",
+      "rationale": "Resolve help contributions.",
+      "absenceMode": "Headless documentation remains."
+    },
+    {
+      "id": "localisation",
+      "interface": "translation-request",
+      "optional": true,
+      "scope": "Content translation requested",
+      "rationale": "Source-owned qualified translation.",
+      "absenceMode": "Approved source locale remains; block mandatory translated terms."
     }
   ],
   "relationships": [
     {
       "target": "course",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
     },
     {
       "target": "identity",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
     },
     {
       "target": "authentication",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
     },
     {
       "target": "authorisation",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
     },
     {
       "target": "clock",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
     },
     {
       "target": "privacy",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
     },
     {
-      "target": "legal-compliance",
+      "target": "scheduler",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
     },
     {
       "target": "booking",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
     },
     {
       "target": "verification",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "profile",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "checkout",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "billing",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "order",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "subscription",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
     },
     {
       "target": "training",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "assessment",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "attendance",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "events",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "qualification",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "credentials",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "file-library",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "storage",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "content-security",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "caching",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "theme-manager",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "ui",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Qualified public-contract cooperation within the specified mode and ownership boundary."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped discovery and invalidation."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Source-owned qualified measures and reporting projections."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0022"
   ],
   "unresolvedRelationships": [
     {
-      "description": "Detailed interface and dependency mapping",
-      "reason": "Conceptual discovery summary; exact selected-host bindings and reciprocal approval require reconciliation."
+      "description": "Required Policy definition and evaluation dependency",
+      "reason": "Policy conceptual record exists, but the current architecture catalogue/index has no Policy descriptor. The design specifies the required boundary; a validated machine-readable edge requires the separate Policy catalogue correction."
     }
-  ]
+  ],
+  "presentation": "optional"
 }

@@ -29,44 +29,406 @@
       "id": "event-query",
       "type": "service",
       "description": "event query within the stated ownership boundary."
+    },
+    {
+      "id": "event-programme",
+      "type": "service",
+      "description": "Versioned programme and session management."
+    },
+    {
+      "id": "event-restrictions",
+      "type": "service",
+      "description": "Event-specific limits, conditions and closures."
+    },
+    {
+      "id": "event-coordination",
+      "type": "service",
+      "description": "Independent change impacts and reconciliation."
+    },
+    {
+      "id": "event-portability",
+      "type": "service",
+      "description": "Scoped import, export and provider authority mapping."
+    },
+    {
+      "id": "event-reporting",
+      "type": "service",
+      "description": "Authorised native measures and discovery contributions."
+    },
+    {
+      "id": "event-changes",
+      "type": "event",
+      "description": "Versioned committed source event changes."
+    },
+    {
+      "id": "events-presentation",
+      "type": "presentation",
+      "description": "Separable Events workspace and components."
+    },
+    {
+      "id": "events-help",
+      "type": "data",
+      "description": "Native contextual help resources."
+    },
+    {
+      "id": "events-messages",
+      "type": "data",
+      "description": "Native interface and error messages."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "clock",
+      "optional": false,
+      "rationale": "Trusted event time and zone interpretation",
+      "scope": "Native scheduling"
+    },
+    {
+      "id": "iam-integration",
+      "optional": false,
+      "rationale": "Trusted caller and scoped authorisation",
+      "scope": "All access decisions"
+    },
+    {
+      "id": "uuid-generator",
+      "optional": false,
+      "rationale": "Stable opaque identifiers",
+      "scope": "Owned identities"
+    },
+    {
+      "id": "configuration",
+      "optional": false,
+      "rationale": "Versioned effective settings",
+      "scope": "Native operation"
+    },
+    {
+      "id": "error-normalisation",
+      "optional": false,
+      "rationale": "Safe error projection",
+      "scope": "Public errors"
+    },
+    {
+      "id": "audit",
+      "optional": false,
+      "rationale": "Accountable evidence custody",
+      "scope": "Operational evidence"
+    },
+    {
+      "id": "logging",
+      "optional": false,
+      "rationale": "Structured diagnostics",
+      "scope": "Operational diagnostics"
+    },
+    {
+      "id": "message-queue",
+      "optional": false,
+      "rationale": "Durable source event handoff",
+      "scope": "Source event exchange"
+    },
+    {
+      "id": "location",
+      "optional": true,
+      "rationale": "Verified place facts",
+      "scope": "Location-backed events",
+      "absenceMode": "Affected place-dependent operation unavailable."
+    },
+    {
+      "id": "facility",
+      "optional": true,
+      "rationale": "Qualified facility constraints",
+      "scope": "Facility-backed events",
+      "absenceMode": "Affected firm scheduling unavailable."
+    },
+    {
+      "id": "asset",
+      "optional": true,
+      "rationale": "Verified resource restrictions",
+      "scope": "Asset-backed events",
+      "absenceMode": "Affected firm scheduling unavailable."
+    },
+    {
+      "id": "scheduler",
+      "optional": true,
+      "rationale": "Due triggers",
+      "scope": "Scheduled features",
+      "absenceMode": "Manual operation and bounded maintenance remain; scheduled features disabled."
+    },
+    {
+      "id": "workflow",
+      "optional": true,
+      "rationale": "Verified procedural completion",
+      "scope": "Governed procedures",
+      "absenceMode": "Affected procedure-dependent operation unavailable."
+    },
+    {
+      "id": "notifications",
+      "optional": true,
+      "rationale": "Notice intent and receipts",
+      "scope": "Configured notices",
+      "absenceMode": "Optional notices unavailable; mandatory notice flow disabled."
+    },
+    {
+      "id": "integrations",
+      "optional": true,
+      "rationale": "Verified external provider evidence",
+      "scope": "External authority",
+      "absenceMode": "Native mode remains; external mode unavailable."
+    },
+    {
+      "id": "privacy",
+      "optional": true,
+      "rationale": "Rights and retention decisions",
+      "scope": "Applicable privacy actions",
+      "absenceMode": "Refuse affected action where decision required."
+    },
+    {
+      "id": "legal-compliance",
+      "optional": true,
+      "rationale": "Applicable legal obligation decisions",
+      "scope": "Applicable regulated activity",
+      "absenceMode": "Refuse affected operation where obligation unknown."
+    },
+    {
+      "id": "caching",
+      "optional": true,
+      "rationale": "Scoped display cache",
+      "scope": "Advisory reads",
+      "absenceMode": "Read authoritative source."
+    },
+    {
+      "id": "content-security",
+      "optional": true,
+      "rationale": "Safe rich content and media verdicts",
+      "scope": "Enabled rich content/media",
+      "absenceMode": "Disable affected content or refuse unsafe input."
+    },
+    {
+      "id": "file-library",
+      "optional": true,
+      "rationale": "Permitted media/file references",
+      "scope": "Enabled attachments",
+      "absenceMode": "Attachments unavailable."
+    },
+    {
+      "id": "theme-manager",
+      "optional": true,
+      "rationale": "Effective theme",
+      "scope": "Enabled presentation",
+      "absenceMode": "Headless mode remains."
+    },
+    {
+      "id": "ui",
+      "optional": true,
+      "rationale": "Shared presentation primitives",
+      "scope": "Enabled presentation",
+      "absenceMode": "Headless mode remains."
+    }
+  ],
   "relationships": [
+    {
+      "target": "api-gateway",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "assessment",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "asset",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
     {
       "target": "attendance",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "authentication",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "authorisation",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
     },
     {
       "target": "booking",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
     },
     {
-      "target": "location",
+      "target": "caching",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
     },
     {
-      "target": "facility",
+      "target": "checkout",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
     },
     {
       "target": "clock",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
     },
     {
-      "target": "scheduler",
+      "target": "configuration",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "content-security",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "course",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "enrolment",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "facility",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "file-library",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "gaming",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "iam-integration",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "identity",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "location",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "membership",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
     },
     {
       "target": "notifications",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "storage",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "subscription",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "theme-manager",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "ui",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
     }
   ],
   "governingDecisions": [
@@ -75,10 +437,5 @@
     "ADR-0016",
     "ADR-0019"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Detailed interface and dependency mapping",
-      "reason": "Conceptual discovery summary; exact selected-host bindings and reciprocal approval require reconciliation."
-    }
-  ]
+  "unresolvedRelationships": []
 }

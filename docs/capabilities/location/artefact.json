@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "location",
   "name": "Location",
-  "description": "Owns scoped place references, versioned geometry, spatial relations, provenance and qualified spatial queries, not operational passage rights.",
+  "description": "Owns scoped place references, versioned geometry, qualified spatial queries, provenance, disclosure, geographic pins and GIS exchange; not operational passage rights, navigation or tracking.",
   "kind": "capability",
   "subtype": "service",
   "classification": "platform",
@@ -13,7 +13,7 @@
     {
       "id": "place-registry",
       "type": "service",
-      "description": "place registry within the stated ownership boundary."
+      "description": "Scoped creation, lookup, revision, relationships, copy, restriction, retirement and merge/correction of place references."
     },
     {
       "id": "geometry-revision",
@@ -98,7 +98,7 @@
     {
       "id": "location-presentation",
       "type": "presentation",
-      "description": "Optional workspace, map controls and pickers."
+      "description": "Optional responsive workspace, register, geometry and evidence editors, map and layer controls, sharing, exchange and administration screens, and reusable place/pin pickers."
     },
     {
       "id": "help-resources",
@@ -109,6 +109,26 @@
       "id": "internationalisation-resources",
       "type": "data",
       "description": "Native Location interface messages."
+    },
+    {
+      "id": "geography-calculation",
+      "type": "service",
+      "description": "Bounded geometry validation, CRS transformations, geodesic measurements and spatial predicates."
+    },
+    {
+      "id": "location-device",
+      "type": "service",
+      "description": "Transient client-side device-fix and heading qualification without tracking."
+    },
+    {
+      "id": "location-settings",
+      "type": "data",
+      "description": "Source-owned settings declarations, validation and effective configuration requirements."
+    },
+    {
+      "id": "location-policy-facts",
+      "type": "port",
+      "description": "Typed Location facts and independently verifiable qualified policy and procedure evidence, without owning policy evaluation."
     }
   ],
   "requires": [
@@ -348,6 +368,42 @@
       "scope": "Enabled presentation",
       "rationale": "Enabled presentation under the Location specification.",
       "absenceMode": "Headless core and help contributions remain."
+    },
+    {
+      "id": "configuration",
+      "optional": false,
+      "interface": "setting-declaration",
+      "scope": "Location-owned settings declaration",
+      "rationale": "Location-owned settings declaration under the Location specification."
+    },
+    {
+      "id": "cryptographic",
+      "optional": false,
+      "interface": "content-digests",
+      "scope": "Canonical command, exchange and attachment content identity",
+      "rationale": "Canonical command, exchange and attachment content identity under the Location specification."
+    },
+    {
+      "id": "storage",
+      "optional": false,
+      "interface": "file-placement",
+      "scope": "Durable authorised export output placement",
+      "rationale": "Durable authorised export output placement under the Location specification."
+    },
+    {
+      "id": "storage",
+      "optional": false,
+      "interface": "byte-integrity",
+      "scope": "Staged input, attachment and output integrity",
+      "rationale": "Staged input, attachment and output integrity under the Location specification."
+    },
+    {
+      "id": "subscription",
+      "optional": true,
+      "interface": "entitlement-decision",
+      "scope": "Applicable commercial entitlement",
+      "rationale": "Applicable commercial entitlement under the Location specification.",
+      "absenceMode": "Refuse restricted operations when entitlement cannot be established; confirmed non-applicability permits independent operation."
     }
   ],
   "relationships": [
@@ -622,6 +678,36 @@
       "target": "federation",
       "type": "information-exchange",
       "rationale": "Source-owned cooperation under the Location specification."
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "setting-declaration",
+      "rationale": "Location-owned settings declaration under the Location specification."
+    },
+    {
+      "target": "cryptographic",
+      "type": "interface-consumption",
+      "interface": "content-digests",
+      "rationale": "Canonical command, exchange and attachment content identity under the Location specification."
+    },
+    {
+      "target": "storage",
+      "type": "interface-consumption",
+      "interface": "file-placement",
+      "rationale": "Durable authorised export output placement under the Location specification."
+    },
+    {
+      "target": "storage",
+      "type": "interface-consumption",
+      "interface": "byte-integrity",
+      "rationale": "Staged input, attachment and output integrity under the Location specification."
+    },
+    {
+      "target": "subscription",
+      "type": "interface-consumption",
+      "interface": "entitlement-decision",
+      "rationale": "Applicable commercial entitlement under the Location specification."
     }
   ],
   "governingDecisions": [
@@ -635,6 +721,7 @@
     "ADR-0017",
     "ADR-0018",
     "ADR-0019",
+    "ADR-0020",
     "ADR-0022"
   ],
   "unresolvedRelationships": [],

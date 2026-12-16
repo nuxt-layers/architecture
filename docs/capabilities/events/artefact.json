@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "events",
   "name": "Events",
-  "description": "Owns organised activity definitions and occurrences; generic attendance is independently owned.",
+  "description": "Owns organised activity definitions, publication, programmes, recurring occurrences, restrictions and change coordination; attendance and reservations remain independently owned.",
   "kind": "capability",
   "subtype": "service",
   "classification": "domain",
@@ -13,22 +13,22 @@
     {
       "id": "event-definition",
       "type": "service",
-      "description": "event definition within the stated ownership boundary."
+      "description": "Authoritative scoped event creation, revision, lifecycle and domain associations."
     },
     {
       "id": "occurrence-lifecycle",
       "type": "service",
-      "description": "occurrence lifecycle within the stated ownership boundary."
+      "description": "Timed and all-day occurrences, finite recurrence, exceptions, rescheduling, postponement, cancellation and conclusion."
     },
     {
       "id": "event-publication",
       "type": "service",
-      "description": "event publication within the stated ownership boundary."
+      "description": "Visibility, publication, scheduled publication and withdrawal with verified prerequisites."
     },
     {
       "id": "event-query",
       "type": "service",
-      "description": "event query within the stated ownership boundary."
+      "description": "Authorised event, occurrence, programme, restriction and historical queries."
     },
     {
       "id": "event-programme",
@@ -63,7 +63,7 @@
     {
       "id": "events-presentation",
       "type": "presentation",
-      "description": "Separable Events workspace and components."
+      "description": "Optional themed and accessible discovery cards, calendar, agenda, detail, organiser, programme, timetable and operational workspaces; native headless mode remains."
     },
     {
       "id": "events-help",
@@ -433,9 +433,19 @@
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0006",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0019",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": []
+  "unresolvedRelationships": [
+    {
+      "description": "Catalogue registration of the separately owned Policy decision contract",
+      "reason": "The accepted catalogue has no Policy artefact entry; the conceptual decision and procedure boundary is defined in section 5 and remains enforceable. Reconcile the discovery dependency when the governing catalogue registers that owner; no Events-domain design decision is deferred."
+    }
+  ],
+  "presentation": "optional"
 }

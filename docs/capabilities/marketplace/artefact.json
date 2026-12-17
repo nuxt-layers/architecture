@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "marketplace",
   "name": "Marketplace",
-  "description": "Owns multi-seller venue participation, seller agreements, catalogue submissions, listing decisions, restrictions and marketplace disputes.",
+  "description": "Owns multi-seller venues, seller participation and agreements, catalogue submissions, offer eligibility and publication, market disputes, order-line attribution and native account activity.",
   "kind": "capability",
   "subtype": "service",
   "classification": "domain",
@@ -13,55 +13,421 @@
     {
       "id": "venue-policy",
       "type": "service",
-      "description": "venue policy within the stated ownership boundary."
+      "description": "Venue governance, rules and effective operating status"
     },
     {
       "id": "seller-participation",
       "type": "service",
-      "description": "seller participation within the stated ownership boundary."
+      "description": "Applications, admission, restrictions and current seller eligibility"
     },
     {
       "id": "listing-submission",
       "type": "service",
-      "description": "listing submission within the stated ownership boundary."
+      "description": "Seller product proposals and review lifecycle"
     },
     {
       "id": "listing-decision",
       "type": "service",
-      "description": "listing decision within the stated ownership boundary."
+      "description": "Listing revisions, visibility, publication and effective eligibility"
     },
     {
       "id": "marketplace-dispute",
       "type": "service",
-      "description": "marketplace dispute within the stated ownership boundary."
+      "description": "Market remedies, enforcement and independent appeals"
+    },
+    {
+      "id": "seller-agreement",
+      "type": "service",
+      "description": "Versioned venue terms, acceptance and fee entitlement basis"
+    },
+    {
+      "id": "commission-attribution",
+      "type": "data",
+      "description": "Qualified accepted order-line attribution and corrections"
+    },
+    {
+      "id": "marketplace-account",
+      "type": "query",
+      "description": "Scoped native seller activity and history"
+    },
+    {
+      "id": "marketplace-source",
+      "type": "data",
+      "description": "Authorised discovery and reporting projections"
+    },
+    {
+      "id": "marketplace-events",
+      "type": "event",
+      "description": "Committed marketplace events and replay"
+    },
+    {
+      "id": "marketplace-http",
+      "type": "http-api",
+      "description": "Equivalent versioned HTTP operations"
+    },
+    {
+      "id": "marketplace-errors",
+      "type": "errors",
+      "description": "Source-owned safe error definitions"
+    },
+    {
+      "id": "marketplace-settings",
+      "type": "configuration",
+      "description": "Governed setting declarations and effective status"
+    },
+    {
+      "id": "marketplace-tasks",
+      "type": "command",
+      "description": "Scheduled expiry, reconciliation and retention dispatch"
+    },
+    {
+      "id": "marketplace-portability",
+      "type": "service",
+      "description": "Scoped draft intake and exports"
+    },
+    {
+      "id": "marketplace-health",
+      "type": "query",
+      "description": "Mode readiness and recovery"
+    },
+    {
+      "id": "marketplace-presentation",
+      "type": "presentation",
+      "description": "Buyer, seller and operator workspaces"
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native contextual help contributions"
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Owned interface message resources"
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "rationale": "Protected context and current access",
+      "scope": "Protected context and current access"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "rationale": "Protected context and current access",
+      "scope": "Protected context and current access"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "rationale": "Effective intervals and qualified timestamps",
+      "scope": "Effective intervals and qualified timestamps"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "rationale": "Governed settings",
+      "scope": "Governed settings"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "rationale": "Governed settings",
+      "scope": "Governed settings"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "rationale": "Owned durable identities",
+      "scope": "Owned durable identities"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "rationale": "Safe shared errors",
+      "scope": "Safe shared errors"
+    },
+    {
+      "id": "party",
+      "interface": "party-reference",
+      "optional": false,
+      "rationale": "Qualified seller and operator party",
+      "scope": "Qualified seller and operator party"
+    },
+    {
+      "id": "party",
+      "interface": "representation-evidence",
+      "optional": false,
+      "rationale": "Qualified seller and operator party",
+      "scope": "Qualified seller and operator party"
+    },
+    {
+      "id": "product",
+      "interface": "product-query",
+      "optional": false,
+      "rationale": "Canonical product identity and seller proposal",
+      "scope": "Canonical product identity and seller proposal"
+    },
+    {
+      "id": "product",
+      "interface": "item-definition",
+      "optional": false,
+      "rationale": "Canonical product identity and seller proposal",
+      "scope": "Canonical product identity and seller proposal"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": false,
+      "rationale": "Applicable venue legal constraints",
+      "scope": "Applicable venue legal constraints"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "rule-qualification",
+      "optional": false,
+      "rationale": "Applicable venue legal constraints",
+      "scope": "Applicable venue legal constraints"
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": false,
+      "rationale": "Disclosure and rights lifecycle",
+      "scope": "Disclosure and rights lifecycle"
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": false,
+      "rationale": "Disclosure and rights lifecycle",
+      "scope": "Disclosure and rights lifecycle"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "rationale": "Mandatory accountable evidence",
+      "scope": "Mandatory accountable evidence"
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": false,
+      "rationale": "Unattended expiry, deadline and recovery",
+      "scope": "Unattended expiry, deadline and recovery"
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": false,
+      "rationale": "Unattended expiry, deadline and recovery",
+      "scope": "Unattended expiry, deadline and recovery"
+    },
+    {
+      "id": "pricing",
+      "interface": "price-decision",
+      "optional": true,
+      "rationale": "Priced offers",
+      "scope": "Priced offers",
+      "absenceMode": "Unpriced lawful catalogue/enquiry-only mode; no definitive price or trading"
+    },
+    {
+      "id": "verification",
+      "interface": "qualified-finding",
+      "optional": true,
+      "rationale": "Evidence-required admission/publication",
+      "scope": "Evidence-required admission/publication",
+      "absenceMode": "Hold affected admission or publication; only modes not requiring such evidence"
+    },
+    {
+      "id": "content-security",
+      "interface": "assessment-request",
+      "optional": true,
+      "rationale": "Untrusted content assessment",
+      "scope": "Untrusted content assessment",
+      "absenceMode": "Refuse unassessed untrusted content"
+    },
+    {
+      "id": "content-security",
+      "interface": "assessment-query",
+      "optional": true,
+      "rationale": "Untrusted content assessment",
+      "scope": "Untrusted content assessment",
+      "absenceMode": "Refuse unassessed untrusted content"
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-case",
+      "optional": true,
+      "rationale": "Required procedure",
+      "scope": "Required procedure",
+      "absenceMode": "Hold procedure-bound actions"
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "rationale": "Required procedure",
+      "scope": "Required procedure",
+      "absenceMode": "Hold procedure-bound actions"
+    },
+    {
+      "id": "workflow",
+      "interface": "procedure-requirement-evidence",
+      "optional": true,
+      "rationale": "Required procedure",
+      "scope": "Required procedure",
+      "absenceMode": "Hold procedure-bound actions"
+    },
+    {
+      "id": "inventory",
+      "interface": "stock-position",
+      "optional": true,
+      "rationale": "Physical goods availability",
+      "scope": "Physical goods availability",
+      "absenceMode": "Do not assert stock or enable dependent purchase"
+    },
+    {
+      "id": "booking",
+      "interface": "availability",
+      "optional": true,
+      "rationale": "Bookable service availability",
+      "scope": "Bookable service availability",
+      "absenceMode": "Do not assert availability or enable dependent reservation"
+    },
+    {
+      "id": "integrations",
+      "interface": "connection-management",
+      "optional": true,
+      "rationale": "External mirror",
+      "scope": "External mirror",
+      "absenceMode": "Native-only operation"
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "rationale": "External mirror",
+      "scope": "External mirror",
+      "absenceMode": "Native-only operation"
+    },
+    {
+      "id": "integrations",
+      "interface": "synchronisation",
+      "optional": true,
+      "rationale": "External mirror",
+      "scope": "External mirror",
+      "absenceMode": "Native-only operation"
+    },
+    {
+      "id": "media",
+      "interface": "media-reference-admission",
+      "optional": true,
+      "rationale": "Asset-bearing listings",
+      "scope": "Asset-bearing listings",
+      "absenceMode": "No unsafe asset or raw URL substitution"
+    },
+    {
+      "id": "media",
+      "interface": "media-delivery",
+      "optional": true,
+      "rationale": "Asset-bearing listings",
+      "scope": "Asset-bearing listings",
+      "absenceMode": "No unsafe asset or raw URL substitution"
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "rationale": "Required or selected notice delivery",
+      "scope": "Required or selected notice delivery",
+      "absenceMode": "Hold actions requiring confirmed notice; no invented delivery"
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "rationale": "Distributed event transport",
+      "scope": "Distributed event transport",
+      "absenceMode": "Retain local durable outbox"
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "rationale": "Selected diagnostic sink",
+      "scope": "Selected diagnostic sink",
+      "absenceMode": "Bounded degraded diagnostics"
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "rationale": "Selected monitoring",
+      "scope": "Selected monitoring",
+      "absenceMode": "Expose local qualified health"
+    },
+    {
+      "id": "caching",
+      "interface": "cache-read",
+      "optional": true,
+      "rationale": "Optional public query acceleration",
+      "scope": "Optional public query acceleration",
+      "absenceMode": "Bounded authoritative query"
+    },
+    {
+      "id": "caching",
+      "interface": "cache-write",
+      "optional": true,
+      "rationale": "Optional public query acceleration",
+      "scope": "Optional public query acceleration",
+      "absenceMode": "Bounded authoritative query"
+    },
+    {
+      "id": "caching",
+      "interface": "cache-invalidation",
+      "optional": true,
+      "rationale": "Optional public query acceleration",
+      "scope": "Optional public query acceleration",
+      "absenceMode": "Bounded authoritative query"
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "rationale": "Selected presentation",
+      "scope": "Selected presentation",
+      "absenceMode": "Headless mode"
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "rationale": "Selected presentation",
+      "scope": "Selected presentation",
+      "absenceMode": "Headless mode"
+    }
+  ],
   "relationships": [
     {
-      "target": "party",
+      "target": "accounting",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
     },
     {
-      "target": "identity",
+      "target": "audit",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
-    },
-    {
-      "target": "product",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
-    },
-    {
-      "target": "pricing",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
-    },
-    {
-      "target": "order",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
     },
     {
       "target": "billing",
@@ -69,26 +435,223 @@
       "rationale": "Source-owned public cooperation; see canonical record."
     },
     {
-      "target": "shop",
+      "target": "booking",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "caching",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "checkout",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "clock",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "content-security",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "federation",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "iam-integration",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "identity",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "inventory",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "invoice",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "media",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
     },
     {
       "target": "moderation",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "order",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "party",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "payment-gateway",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "pricing",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "product",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "shop",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "shopping-basket",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "theme-manager",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "ui",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "verification",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Public cooperation within the independently owned responsibilities and selected modes in the canonical design."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0022"
   ],
   "unresolvedRelationships": [
     {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
+      "description": "Policy authority registration and qualified public contract under ADR-0018",
+      "reason": "Policy is not registered in the accepted architecture index; procedure/policy-dependent actions refuse without qualified authority."
+    },
+    {
+      "description": "Selected-provider reverse dependency paths",
+      "reason": "Existing conditional shared-provider paths through Checkout require selected-mode DAG verification; any mandatory reverse path requires governance resolution under FAC-10."
+    },
+    {
+      "description": "Optional buyer-seller enquiry relay",
+      "reason": "No registered Communications artefact/public relay contract found; enquiry mode disabled until an approved provider contract is available."
     }
-  ]
+  ],
+  "presentation": "optional"
 }

@@ -146,13 +146,6 @@
       "absenceMode": "Native scope remains; external authority cannot activate."
     },
     {
-      "id": "manufacturing",
-      "optional": true,
-      "rationale": "Verified production execution evidence",
-      "scope": "Production flows",
-      "absenceMode": "Stock-only conversion remains; production transitions cannot infer execution."
-    },
-    {
       "id": "warehouse",
       "optional": true,
       "rationale": "Verified handling evidence",
@@ -276,7 +269,7 @@
     {
       "target": "manufacturing",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Consumes authenticated submitted production execution evidence; independently commits stock effects without calling Manufacturing."
     },
     {
       "target": "quality",

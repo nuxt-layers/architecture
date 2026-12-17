@@ -13,82 +13,633 @@
     {
       "id": "case-intake",
       "type": "service",
-      "description": "case intake within the stated ownership boundary."
+      "description": "Safe reports, referrals and scoped receipts."
     },
     {
       "id": "case-investigation",
       "type": "service",
-      "description": "case investigation within the stated ownership boundary."
+      "description": "Triage, assignments, evidence requests and investigation."
     },
     {
       "id": "moderation-decision",
       "type": "service",
-      "description": "moderation decision within the stated ownership boundary."
+      "description": "Qualified findings, decisions and reasoned notices."
     },
     {
       "id": "appeal",
       "type": "service",
-      "description": "appeal within the stated ownership boundary."
+      "description": "Independent review, correction and safe appeal status."
     },
     {
       "id": "enforcement-reconciliation",
       "type": "service",
-      "description": "enforcement reconciliation within the stated ownership boundary."
+      "description": "Source-scoped intents, receipts, cancellation and reconciliation."
+    },
+    {
+      "id": "moderation-http",
+      "type": "http-api",
+      "description": "Canonical typed operations mapped to protected HTTP."
+    },
+    {
+      "id": "moderation-errors",
+      "type": "errors",
+      "description": "Stable source-owned error definitions."
+    },
+    {
+      "id": "moderation-events",
+      "type": "event",
+      "description": "Committed scoped lifecycle events."
+    },
+    {
+      "id": "moderation-tasks",
+      "type": "service",
+      "description": "Durable due-work and reconciliation handlers."
+    },
+    {
+      "id": "moderation-settings",
+      "type": "configuration",
+      "description": "Settings declarations and effective source registration."
+    },
+    {
+      "id": "moderation-report-source",
+      "type": "data",
+      "description": "Qualified native measures and authorised discovery contributions."
+    },
+    {
+      "id": "moderation-presentation",
+      "type": "presentation",
+      "description": "Complete optional case, reporter and operator workspace."
+    },
+    {
+      "id": "moderation-portability",
+      "type": "service",
+      "description": "Scoped report intake and redacted export."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Owned native help contributions."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Owned localisable interface messages."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "identity",
+      "interface": "standing-query",
+      "optional": false,
+      "rationale": "Trusted principal and resource standing",
+      "scope": "Native mode"
+    },
+    {
+      "id": "authentication",
+      "interface": "authentication-assertion",
+      "optional": false,
+      "rationale": "Trusted caller and assurance",
+      "scope": "Native mode"
+    },
+    {
+      "id": "authentication",
+      "interface": "reauthentication",
+      "optional": false,
+      "rationale": "High-risk recency",
+      "scope": "Native mode"
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": false,
+      "rationale": "Resource-scoped access enforcement",
+      "scope": "Native mode"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "rationale": "Valid revisioned settings",
+      "scope": "Native mode"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-change",
+      "optional": false,
+      "rationale": "Authorised settings administration",
+      "scope": "Native mode"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "rationale": "Trusted time",
+      "scope": "Native mode"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "rationale": "Deadlines and expiry",
+      "scope": "Native mode"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "rationale": "Canonical opaque identifiers",
+      "scope": "Native mode"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "rationale": "Safe source errors",
+      "scope": "Native mode"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "rationale": "Required evidence and release gates",
+      "scope": "Native mode"
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": false,
+      "rationale": "Structured non-blocking diagnostics",
+      "scope": "Native mode"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "rationale": "Qualified constraint",
+      "scope": "Regulated, high-risk and qualified legal modes",
+      "absenceMode": "Suspend affected operation and escalate."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "applicability-assessment",
+      "optional": true,
+      "rationale": "Service and jurisdiction qualification",
+      "scope": "Regulated and safeguarding modes",
+      "absenceMode": "No unqualified legal conclusion."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": true,
+      "rationale": "Qualified preservation or hold",
+      "scope": "Applicable legal hold",
+      "absenceMode": "No affected disposal or release."
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": true,
+      "rationale": "Qualified purpose and disclosure scope",
+      "scope": "Sensitive or external disclosure",
+      "absenceMode": "Suspend affected disclosure."
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": true,
+      "rationale": "Qualified retention and rights handling",
+      "scope": "Sensitive case and rights modes",
+      "absenceMode": "Restrict affected processing; no unqualified disposal."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "rationale": "Verified mandated approval",
+      "scope": "Mandated procedure",
+      "absenceMode": "Pending/no effect."
+    },
+    {
+      "id": "workflow",
+      "interface": "procedure-requirement-evidence",
+      "optional": true,
+      "rationale": "Verified required procedural conditions",
+      "scope": "Mandated procedure",
+      "absenceMode": "Pending/no effect."
+    },
+    {
+      "id": "content-security",
+      "interface": "assessment-query",
+      "optional": true,
+      "rationale": "Versioned detector evidence",
+      "scope": "Selected detector query",
+      "absenceMode": "Qualified human review only where allowed."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "rationale": "Event custody and delivery",
+      "scope": "Selected event transport",
+      "absenceMode": "Durable outbox and authorised pull."
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "rationale": "Dispatch due work",
+      "scope": "Selected scheduler",
+      "absenceMode": "Host invokes bounded native due-work handler."
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "rationale": "Active notices",
+      "scope": "Selected external delivery",
+      "absenceMode": "Scoped in-app notice where qualified; escalate unmet duty."
+    },
+    {
+      "id": "notifications",
+      "interface": "delivery-status",
+      "optional": true,
+      "rationale": "Delivery receipt",
+      "scope": "Selected external delivery",
+      "absenceMode": "Explicit pending or unknown."
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "rationale": "Qualified external handoff channel",
+      "scope": "Selected filing channel",
+      "absenceMode": "Native authorised handoff package; no filing claim."
+    },
+    {
+      "id": "reporting",
+      "interface": "report-execution",
+      "optional": true,
+      "rationale": "Configured aggregate reporting",
+      "scope": "Selected reporting",
+      "absenceMode": "Native measures remain."
+    },
+    {
+      "id": "reporting",
+      "interface": "report-query",
+      "optional": true,
+      "rationale": "Authorised report retrieval",
+      "scope": "Selected reporting",
+      "absenceMode": "Native measures remain."
+    },
+    {
+      "id": "export",
+      "interface": "generate-file",
+      "optional": true,
+      "rationale": "Redacted document generation",
+      "scope": "Selected document format",
+      "absenceMode": "Native JSON and aggregate CSV."
+    },
+    {
+      "id": "search",
+      "interface": "source-registration",
+      "optional": true,
+      "rationale": "Shared authorised discovery",
+      "scope": "Selected discovery",
+      "absenceMode": "Native scoped query."
+    },
+    {
+      "id": "localisation",
+      "interface": "translation-request",
+      "optional": true,
+      "rationale": "Permitted translation",
+      "scope": "Selected translation",
+      "absenceMode": "Original language only."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "rationale": "Effective semantic theme",
+      "scope": "Selected GUI",
+      "absenceMode": "Headless only."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "rationale": "Shared presentation primitives",
+      "scope": "Selected GUI",
+      "absenceMode": "Headless only."
+    },
+    {
+      "id": "help",
+      "interface": "contextual-help",
+      "optional": true,
+      "rationale": "Contextual help resolution",
+      "scope": "Selected GUI help",
+      "absenceMode": "Owned native help contributions; no claim of active Help resolution."
+    }
+  ],
   "relationships": [
     {
       "target": "content-security",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Independent source-owned fact, intent, receipt or resource exchange defined in canonical design."
     },
     {
       "target": "legal-compliance",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Independent source-owned fact, intent, receipt or resource exchange defined in canonical design."
     },
     {
       "target": "privacy",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Independent source-owned fact, intent, receipt or resource exchange defined in canonical design."
     },
     {
       "target": "audit",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Independent source-owned fact, intent, receipt or resource exchange defined in canonical design."
     },
     {
       "target": "comments-engine",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Independent source-owned fact, intent, receipt or resource exchange defined in canonical design."
     },
     {
       "target": "publisher",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Independent source-owned fact, intent, receipt or resource exchange defined in canonical design."
     },
     {
       "target": "media",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Independent source-owned fact, intent, receipt or resource exchange defined in canonical design."
     },
     {
       "target": "marketplace",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Independent source-owned fact, intent, receipt or resource exchange defined in canonical design."
+    },
+    {
+      "target": "reviews",
+      "type": "information-exchange",
+      "rationale": "Independent source-owned fact, intent, receipt or resource exchange defined in canonical design."
+    },
+    {
+      "target": "course",
+      "type": "information-exchange",
+      "rationale": "Independent source-owned fact, intent, receipt or resource exchange defined in canonical design."
+    },
+    {
+      "target": "gaming",
+      "type": "information-exchange",
+      "rationale": "Independent source-owned fact, intent, receipt or resource exchange defined in canonical design."
+    },
+    {
+      "target": "federation",
+      "type": "information-exchange",
+      "rationale": "Independent source-owned fact, intent, receipt or resource exchange defined in canonical design."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Independent source-owned fact, intent, receipt or resource exchange defined in canonical design."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Independent source-owned fact, intent, receipt or resource exchange defined in canonical design."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Independent source-owned fact, intent, receipt or resource exchange defined in canonical design."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Independent source-owned fact, intent, receipt or resource exchange defined in canonical design."
+    },
+    {
+      "target": "identity",
+      "type": "interface-consumption",
+      "interface": "standing-query",
+      "rationale": "Trusted principal and resource standing"
+    },
+    {
+      "target": "authentication",
+      "type": "interface-consumption",
+      "interface": "authentication-assertion",
+      "rationale": "Trusted caller and assurance"
+    },
+    {
+      "target": "authentication",
+      "type": "interface-consumption",
+      "interface": "reauthentication",
+      "rationale": "High-risk recency"
+    },
+    {
+      "target": "authorisation",
+      "type": "interface-consumption",
+      "interface": "access-decision",
+      "rationale": "Resource-scoped access enforcement"
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "effective-settings",
+      "rationale": "Valid revisioned settings"
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "setting-change",
+      "rationale": "Authorised settings administration"
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "current-time",
+      "rationale": "Trusted time"
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "temporal-arithmetic",
+      "rationale": "Deadlines and expiry"
+    },
+    {
+      "target": "uuid-generator",
+      "type": "interface-consumption",
+      "interface": "generate-uuid",
+      "rationale": "Canonical opaque identifiers"
+    },
+    {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "interface": "normalise-error",
+      "rationale": "Safe source errors"
+    },
+    {
+      "target": "audit",
+      "type": "interface-consumption",
+      "interface": "evidence-intake",
+      "rationale": "Required evidence and release gates"
+    },
+    {
+      "target": "logging",
+      "type": "interface-consumption",
+      "interface": "diagnostic-intake",
+      "rationale": "Structured non-blocking diagnostics"
+    },
+    {
+      "target": "legal-compliance",
+      "type": "interface-consumption",
+      "interface": "qualified-constraint",
+      "rationale": "Qualified constraint"
+    },
+    {
+      "target": "legal-compliance",
+      "type": "interface-consumption",
+      "interface": "applicability-assessment",
+      "rationale": "Service and jurisdiction qualification"
+    },
+    {
+      "target": "legal-compliance",
+      "type": "interface-consumption",
+      "interface": "hold-instruction",
+      "rationale": "Qualified preservation or hold"
+    },
+    {
+      "target": "privacy",
+      "type": "interface-consumption",
+      "interface": "disclosure-constraint",
+      "rationale": "Qualified purpose and disclosure scope"
+    },
+    {
+      "target": "privacy",
+      "type": "interface-consumption",
+      "interface": "retention-coordination",
+      "rationale": "Qualified retention and rights handling"
+    },
+    {
+      "target": "workflow",
+      "type": "interface-consumption",
+      "interface": "approval-outcome",
+      "rationale": "Verified mandated approval"
+    },
+    {
+      "target": "workflow",
+      "type": "interface-consumption",
+      "interface": "procedure-requirement-evidence",
+      "rationale": "Verified required procedural conditions"
+    },
+    {
+      "target": "content-security",
+      "type": "interface-consumption",
+      "interface": "assessment-query",
+      "rationale": "Versioned detector evidence"
+    },
+    {
+      "target": "message-queue",
+      "type": "interface-consumption",
+      "interface": "message-handoff",
+      "rationale": "Event custody and delivery"
+    },
+    {
+      "target": "scheduler",
+      "type": "interface-consumption",
+      "interface": "schedule-registration",
+      "rationale": "Dispatch due work"
+    },
+    {
+      "target": "notifications",
+      "type": "interface-consumption",
+      "interface": "notice-intake",
+      "rationale": "Active notices"
+    },
+    {
+      "target": "notifications",
+      "type": "interface-consumption",
+      "interface": "delivery-status",
+      "rationale": "Delivery receipt"
+    },
+    {
+      "target": "integrations",
+      "type": "interface-consumption",
+      "interface": "provider-operation",
+      "rationale": "Qualified external handoff channel"
+    },
+    {
+      "target": "reporting",
+      "type": "interface-consumption",
+      "interface": "report-execution",
+      "rationale": "Configured aggregate reporting"
+    },
+    {
+      "target": "reporting",
+      "type": "interface-consumption",
+      "interface": "report-query",
+      "rationale": "Authorised report retrieval"
+    },
+    {
+      "target": "export",
+      "type": "interface-consumption",
+      "interface": "generate-file",
+      "rationale": "Redacted document generation"
+    },
+    {
+      "target": "search",
+      "type": "interface-consumption",
+      "interface": "source-registration",
+      "rationale": "Shared authorised discovery"
+    },
+    {
+      "target": "localisation",
+      "type": "interface-consumption",
+      "interface": "translation-request",
+      "rationale": "Permitted translation"
+    },
+    {
+      "target": "theme-manager",
+      "type": "interface-consumption",
+      "interface": "effective-theme",
+      "rationale": "Effective semantic theme"
+    },
+    {
+      "target": "ui",
+      "type": "interface-consumption",
+      "interface": "component-library",
+      "rationale": "Shared presentation primitives"
+    },
+    {
+      "target": "help",
+      "type": "interface-consumption",
+      "interface": "contextual-help",
+      "rationale": "Contextual help resolution"
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0006",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0010",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0021",
+    "ADR-0022"
   ],
   "unresolvedRelationships": [
     {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
+      "description": "Platform Policy authority catalogue registration",
+      "reason": "ADR-0018 authority is not registered in accepted inventory. Moderation requires qualified case policy references and verified procedure evidence; registration and provider delivery are separately governed, not Moderation-owned policy evaluation."
     }
   ]
 }

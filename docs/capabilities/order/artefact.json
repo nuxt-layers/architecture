@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "order",
   "name": "Order",
-  "description": "Owns accepted buyer-seller commercial commitments, line snapshots, amendments, cancellation, commercial closure and purchase/sale framework terms.",
+  "description": "Owns accepted buyer-seller commercial commitments, line snapshots, purchase requests, amendments, cancellation, remedies, commercial closure, collection authority and purchase/sale framework terms.",
   "kind": "capability",
   "subtype": "service",
   "classification": "domain",
@@ -13,97 +13,770 @@
     {
       "id": "order-acceptance",
       "type": "service",
-      "description": "order acceptance within the stated ownership boundary."
+      "description": "Prepare, confirm, submit, approve and independently accept or reject a seller-scoped commercial commitment."
     },
     {
       "id": "order-amendment",
       "type": "service",
-      "description": "order amendment within the stated ownership boundary."
+      "description": "Revisioned proposal, assent and accepted amendment of commercial commitments."
     },
     {
       "id": "order-cancellation",
       "type": "service",
-      "description": "order cancellation within the stated ownership boundary."
+      "description": "Qualified cancellation requests, decisions, quantities and compensation intent."
     },
     {
       "id": "commercial-obligation",
       "type": "service",
-      "description": "commercial obligation within the stated ownership boundary."
+      "description": "Accepted terms, line balance, performance acknowledgement and commercial closure."
     },
     {
       "id": "framework-agreement",
       "type": "service",
-      "description": "framework agreement within the stated ownership boundary."
+      "description": "Purchase/sale framework revisions and atomic call-off capacity."
     },
     {
       "id": "order-history",
+      "type": "query",
+      "description": "Authorised accepted-time snapshots, versions, source evidence and operation history."
+    },
+    {
+      "id": "order-queries",
+      "type": "query",
+      "description": "Scoped order, case, framework and exception retrieval."
+    },
+    {
+      "id": "order-cases",
       "type": "service",
-      "description": "order history within the stated ownership boundary."
+      "description": "Return remedies, disputes, source corrections and reconciliation."
+    },
+    {
+      "id": "order-collection-authority",
+      "type": "service",
+      "description": "Independent revision-bound payer/merchant/action-specific collection grants and reconciliation."
+    },
+    {
+      "id": "order-review-eligibility",
+      "type": "service",
+      "description": "Qualified limited-scope purchase review invitation and revocation."
+    },
+    {
+      "id": "order-events",
+      "type": "event",
+      "description": "Committed source events and replay-safe relay."
+    },
+    {
+      "id": "order-report-source",
+      "type": "data",
+      "description": "Scoped, versioned order facts and reporting/discovery projections."
+    },
+    {
+      "id": "order-settings",
+      "type": "configuration",
+      "description": "Order setting declarations and effective settings management."
+    },
+    {
+      "id": "order-work",
+      "type": "service",
+      "description": "Durable due work, operation lookup and authorised recovery."
+    },
+    {
+      "id": "order-health",
+      "type": "query",
+      "description": "Scoped operational health and readiness."
+    },
+    {
+      "id": "order-portability",
+      "type": "service",
+      "description": "Authorised import/export, source authority transfer and rights dispositions."
+    },
+    {
+      "id": "order-http",
+      "type": "http-api",
+      "description": "Transport mapping of the canonical public operations."
+    },
+    {
+      "id": "order-presentation",
+      "type": "presentation",
+      "description": "Optional scoped management, direct buyer and narrow guest journeys."
+    },
+    {
+      "id": "order-errors",
+      "type": "errors",
+      "description": "Stable error definitions and qualified outcomes."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Order-owned native help topics and contextual identifiers."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Order-owned interface messages and locality rules."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "party",
+      "interface": "party-reference",
+      "optional": false,
+      "scope": "all order modes",
+      "rationale": "Qualified scoped counterparty snapshots and representation evidence."
+    },
+    {
+      "id": "pricing",
+      "interface": "quote",
+      "optional": false,
+      "scope": "all acceptance modes",
+      "rationale": "Qualified exact priced terms, including bespoke or explicit zero offers."
+    },
+    {
+      "id": "product",
+      "interface": "item-definition",
+      "optional": true,
+      "scope": "catalogue-backed orders",
+      "rationale": "Qualified item/variant and permissible unit revision.",
+      "absenceMode": "Catalogue mode unavailable; qualified bespoke offers only."
+    },
+    {
+      "id": "authentication",
+      "interface": "authentication-assertion",
+      "optional": false,
+      "scope": "all protected operations",
+      "rationale": "Trusted caller/service/guest assertion and assurance."
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": false,
+      "scope": "all protected operations",
+      "rationale": "Current scoped resource/action authorisation."
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "scope": "all enabled modes",
+      "rationale": "Validated effective settings and version."
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "all durable modes",
+      "rationale": "Authoritative time for effective terms, expiry and recorded instants."
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "all durable modes",
+      "rationale": "Stable opaque identifiers."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "scope": "all durable modes",
+      "rationale": "Qualified digests and cryptographic protection."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "scope": "all durable modes",
+      "rationale": "Accountable evidence custody; critical action gates require independent receipt."
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "all public interfaces",
+      "rationale": "Source-defined safe normalisation; generic safe fallback on failure."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": false,
+      "scope": "applicable legal obligations",
+      "rationale": "Qualified legal and retention constraints, including transaction/jurisdiction-specific conditions."
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": false,
+      "scope": "applicable personal data and rights operations",
+      "rationale": "Qualified disclosure/rights/retention restrictions."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "scope": "event-enabled composition",
+      "rationale": "Durable event dispatch and acknowledgements.",
+      "absenceMode": "Retain bounded source outbox and provide authorised reads; no delivery claim."
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "external-primary/EDI",
+      "rationale": "Verified replaceable provider operations and reconciliation.",
+      "absenceMode": "Native mode remains available; external mode unavailable."
+    },
+    {
+      "id": "workflow",
+      "interface": "procedure-requirement-evidence",
+      "optional": true,
+      "scope": "policy-required external procedure",
+      "rationale": "Qualified independent approval procedure evidence.",
+      "absenceMode": "Native approvals for simple flows; refuse procedures requiring unavailable provider."
+    },
+    {
+      "id": "publisher",
+      "interface": "document-revision",
+      "optional": true,
+      "scope": "published term documents",
+      "rationale": "Immutable revisioned documents and terms.",
+      "absenceMode": "Require independently qualified terms; modes needing published documents unavailable."
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "scope": "unattended due work",
+      "rationale": "Dispatch durable due identity via selected scheduler.",
+      "absenceMode": "Authorised native executor or no unattended guarantee."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "scope": "diagnostic relay",
+      "rationale": "Safe operational diagnostics.",
+      "absenceMode": "Report degraded/lost diagnostics, no commercial rollback."
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "scope": "notification delivery",
+      "rationale": "Qualified notice delivery request/status.",
+      "absenceMode": "Authorised host durable confirmation; required notices cannot be skipped."
+    },
+    {
+      "id": "export",
+      "interface": "generate-file",
+      "optional": true,
+      "scope": "formatted exports",
+      "rationale": "File generation from authorised source facts.",
+      "absenceMode": "Protected native JSON/CSV remains available."
+    },
+    {
+      "id": "ui",
+      "interface": "interaction-primitives",
+      "optional": true,
+      "scope": "enabled first-party presentation",
+      "rationale": "Shared accessible visual primitives.",
+      "absenceMode": "Headless; affected presentation not mounted."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "enabled first-party presentation",
+      "rationale": "Shared semantic theme.",
+      "absenceMode": "Headless; affected presentation not mounted."
+    },
+    {
+      "id": "help",
+      "interface": "help-resource-contribution",
+      "optional": true,
+      "scope": "enabled native help resolution",
+      "rationale": "Discover and present source-owned help.",
+      "absenceMode": "Essential inline assistance and contributed docs remain; integrated Help unavailable."
+    },
+    {
+      "id": "localisation",
+      "interface": "translation-request",
+      "optional": true,
+      "scope": "selected content translations",
+      "rationale": "Qualified translated content separate from source terms.",
+      "absenceMode": "Use approved available language; block legally required absent translation."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "shared operational monitoring",
+      "rationale": "Scoped safe metrics and traces.",
+      "absenceMode": "Native health remains available; shared monitoring unavailable."
+    },
+    {
+      "id": "search",
+      "interface": "source-registration",
+      "optional": true,
+      "scope": "search discovery",
+      "rationale": "Shared derived index.",
+      "absenceMode": "Native scoped queries remain."
+    },
+    {
+      "id": "reporting",
+      "interface": "report-source",
+      "optional": true,
+      "scope": "shared analytics",
+      "rationale": "Scoped facts for reporting.",
+      "absenceMode": "Native basic reports and source query remain."
+    },
+    {
+      "id": "party",
+      "interface": "representation-evidence",
+      "optional": false,
+      "scope": "all acceptance modes",
+      "rationale": "Qualified legal/commercial representation evidence."
+    },
+    {
+      "id": "pricing",
+      "interface": "price-decision",
+      "optional": false,
+      "scope": "all acceptance modes",
+      "rationale": "Qualified price, currency/rounding and allocation evidence."
+    },
+    {
+      "id": "product",
+      "interface": "product-revision",
+      "optional": true,
+      "scope": "catalogue-backed orders",
+      "rationale": "Revision-pinned item/bundle/variant.",
+      "absenceMode": "Qualified bespoke mode remains available."
+    },
+    {
+      "id": "authentication",
+      "interface": "guest-authentication",
+      "optional": true,
+      "scope": "guest mode",
+      "rationale": "Narrow scoped guest identity and recovery.",
+      "absenceMode": "Guest mode disabled; other authorised callers remain."
+    },
+    {
+      "id": "authentication",
+      "interface": "reauthentication",
+      "optional": false,
+      "scope": "privileged and policy-required step-up",
+      "rationale": "Fresh required assurance for protected operations."
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "scope": "owned settings",
+      "rationale": "Declare and validate Order settings."
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-change",
+      "optional": false,
+      "scope": "settings administration",
+      "rationale": "Apply revisioned authoritative settings change."
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "scope": "temporal validation",
+      "rationale": "Qualified time-zone and deadline interpretation."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "authenticated-encryption",
+      "optional": false,
+      "scope": "protected evidence where required",
+      "rationale": "Approved encryption and integrity controls."
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": false,
+      "scope": "retention/rights",
+      "rationale": "Qualified custody/retention coordination."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-replay",
+      "optional": true,
+      "scope": "event-enabled composition",
+      "rationale": "Controlled event replay.",
+      "absenceMode": "Source retrieval/outbox remains; no delivery claim."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-read",
+      "optional": true,
+      "scope": "derived acceleration",
+      "rationale": "Permitted advisory summary cache and scoped invalidation.",
+      "absenceMode": "Read authoritative source; no cached authority."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-write",
+      "optional": true,
+      "scope": "derived acceleration",
+      "rationale": "Permitted advisory summary cache and scoped invalidation.",
+      "absenceMode": "Read authoritative source; no cached authority."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-invalidation",
+      "optional": true,
+      "scope": "derived acceleration",
+      "rationale": "Permitted advisory summary cache and scoped invalidation.",
+      "absenceMode": "Read authoritative source; no cached authority."
+    }
+  ],
   "relationships": [
     {
       "target": "party",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Qualified scoped snapshots and representation, not transaction roles or access grants."
     },
     {
       "target": "product",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Pin selected item/variant/bundle and unit revision."
     },
     {
       "target": "pricing",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Use qualified price/quote and tax/discount/rounding provenance."
     },
     {
       "target": "checkout",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Receive confirmed proposal with seller-specific attempt identity; supply acceptance, grant and readback."
+    },
+    {
+      "target": "shopping-basket",
+      "type": "information-exchange",
+      "rationale": "Receive prepared line correlation; conversion remains Basket/Checkout owned."
+    },
+    {
+      "target": "marketplace",
+      "type": "information-exchange",
+      "rationale": "Qualified listing, seller eligibility and fee attribution; separate seller acceptance."
     },
     {
       "target": "inventory",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Exchange commercial source demand, reservation and qualified quantity evidence."
+    },
+    {
+      "target": "warehouse",
+      "type": "information-exchange",
+      "rationale": "Exchange fulfillment demand and physical receiving/handover evidence."
     },
     {
       "target": "logistics",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Exchange delivery obligations and independently confirmed delivery/return evidence."
+    },
+    {
+      "target": "booking",
+      "type": "information-exchange",
+      "rationale": "Exchange capacity and service obligation/performance evidence."
+    },
+    {
+      "target": "manufacturing",
+      "type": "information-exchange",
+      "rationale": "Exchange item demand and qualified manufacturing/performance evidence."
     },
     {
       "target": "billing",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Accepted commitment and adjustment intent; receive charge references."
     },
     {
       "target": "invoice",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Accepted terms/line revisions, issued invoice and credit reference evidence."
     },
     {
       "target": "accounting",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Commercial facts and financial allocation/posted evidence; no second ledger."
     },
     {
       "target": "payment-gateway",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Revision-bound collection grant and independent financial effects/uncertainty."
+    },
+    {
+      "target": "membership",
+      "type": "information-exchange",
+      "rationale": "Qualified purchase evidence; membership authority remains independent."
+    },
+    {
+      "target": "subscription",
+      "type": "information-exchange",
+      "rationale": "Qualified commitment and cancellation evidence; rights remain independently owned."
+    },
+    {
+      "target": "enrolment",
+      "type": "information-exchange",
+      "rationale": "Purchase/service evidence; enrolment owner decides admission."
+    },
+    {
+      "target": "asset",
+      "type": "information-exchange",
+      "rationale": "Qualified commercial obligations; independent asset title/custody."
+    },
+    {
+      "target": "reviews",
+      "type": "information-exchange",
+      "rationale": "Limited review invitation, eligibility and revocation evidence."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Qualified legal, remedy and preservation rules and receipts."
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Qualified rights, disclosure and disposition instructions."
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Source assertions and independent custody receipt."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Scoped revisioned discovery projection and withdrawal."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Scoped fact contributions and derived analysis."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Committed events and transport receipt, no recipient outcome inference."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Notice intent and independent delivery result."
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "Optional external source and receipt exchange."
+    },
+    {
+      "target": "publisher",
+      "type": "information-exchange",
+      "rationale": "Qualified immutable term document revisions."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Procedure completion evidence, never assent."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Effective settings and revisioned change."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Safe bounded diagnostic signal and receipt."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Scoped metrics/health and trace signals."
+    },
+    {
+      "target": "api-gateway",
+      "type": "information-exchange",
+      "rationale": "Host transport composition invokes guarded public operations."
+    },
+    {
+      "target": "caching",
+      "type": "interface-consumption",
+      "rationale": "Optional scoped eligible derived queries and commit/rights invalidation."
+    },
+    {
+      "target": "party",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "pricing",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "product",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "authentication",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "authorisation",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "cryptographic",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "audit",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "privacy",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "message-queue",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "integrations",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "workflow",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "publisher",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "scheduler",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "logging",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "notifications",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "export",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "ui",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "theme-manager",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "help",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "localisation",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "observability",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "search",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "reporting",
+      "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0003",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0020",
+    "ADR-0021",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
-    }
+  "unresolvedRelationships": [],
+  "presentation": "optional",
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
   ]
 }

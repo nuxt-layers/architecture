@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "manufacturing",
   "name": "Manufacturing",
-  "description": "Owns production planning, executable manufacturing BOMs and routings, work orders, operation progress, rework and production-specific cost evidence.",
+  "description": "Owns executable production definitions, finite production planning, work orders, shop-floor execution, material-flow intent, rework, item journeys and source-qualified cost and yield evidence.",
   "kind": "capability",
   "subtype": "service",
   "classification": "domain",
@@ -13,82 +13,599 @@
     {
       "id": "production-plan",
       "type": "service",
-      "description": "production plan within the stated ownership boundary."
+      "description": "Demand, feasibility, finite capacity and revisioned production planning."
     },
     {
       "id": "manufacturing-bom",
       "type": "service",
-      "description": "manufacturing bom within the stated ownership boundary."
+      "description": "Versioned executable mBOM, routing, recipe and operational gates."
     },
     {
       "id": "work-order",
       "type": "service",
-      "description": "work order within the stated ownership boundary."
+      "description": "Governed manufacture, repair, refurbishment and rework lifecycle."
     },
     {
       "id": "operation-execution",
       "type": "service",
-      "description": "operation execution within the stated ownership boundary."
+      "description": "Qualified assignments, material requests, progress, checks and dispositions."
     },
     {
       "id": "production-history",
+      "type": "query",
+      "description": "Scoped execution history, trace and correction evidence."
+    },
+    {
+      "id": "manufacturing-movement",
       "type": "service",
-      "description": "production history within the stated ownership boundary."
+      "description": "Production movement intent, route planning and confirmation reconciliation."
+    },
+    {
+      "id": "manufacturing-http",
+      "type": "http-api",
+      "description": "Typed operation transport mappings."
+    },
+    {
+      "id": "manufacturing-events",
+      "type": "event",
+      "description": "Committed source-owned events and scoped reconciliation."
+    },
+    {
+      "id": "manufacturing-errors",
+      "type": "errors",
+      "description": "Stable source error definitions."
+    },
+    {
+      "id": "manufacturing-settings",
+      "type": "configuration",
+      "description": "Manufacturing effective settings and declarations."
+    },
+    {
+      "id": "manufacturing-tasks",
+      "type": "service",
+      "description": "Durable source-owned scheduled work and operation receipts."
+    },
+    {
+      "id": "manufacturing-report-source",
+      "type": "data",
+      "description": "Qualified operational measures and reporting facts."
+    },
+    {
+      "id": "manufacturing-discovery",
+      "type": "data",
+      "description": "Authorised search source projections and resolution."
+    },
+    {
+      "id": "manufacturing-portability",
+      "type": "service",
+      "description": "Scoped draft import and factual export."
+    },
+    {
+      "id": "manufacturing-presentation",
+      "type": "presentation",
+      "description": "Embeddable complete role-oriented workspace."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Owned native operational help."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Owned interface message resources."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "identity",
+      "interface": "standing-query",
+      "optional": false,
+      "rationale": "Trusted current resource and principal context"
+    },
+    {
+      "id": "authentication",
+      "interface": "authentication-assertion",
+      "optional": false,
+      "rationale": "Trusted session/service assertion and assurance"
+    },
+    {
+      "id": "authentication",
+      "interface": "reauthentication",
+      "optional": false,
+      "rationale": "High-risk current assurance"
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": false,
+      "rationale": "Resource-scoped access decision"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "rationale": "Effective validated configuration"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "rationale": "Trusted time"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "rationale": "Canonical duration and interval calculations"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "rationale": "Safe source error representation"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "rationale": "Canonical identifier generation"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "rationale": "Required accountable evidence"
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": false,
+      "rationale": "Structured non-blocking diagnostics"
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": false,
+      "rationale": "Durable event transport"
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": false,
+      "rationale": "Scheduled reconciliation and source tasks"
+    },
+    {
+      "id": "product",
+      "interface": "product-revision",
+      "optional": true,
+      "scope": "product manufacture",
+      "rationale": "Required for product manufacture.",
+      "absenceMode": "Non-stock repair may use an independently qualified subject; manufacture unavailable."
+    },
+    {
+      "id": "product",
+      "interface": "engineering-bom",
+      "optional": true,
+      "scope": "product manufacture",
+      "rationale": "Required for product manufacture.",
+      "absenceMode": "No manufacturing from unsupported engineering facts."
+    },
+    {
+      "id": "inventory",
+      "interface": "stock-reservation",
+      "optional": true,
+      "scope": "stock-bearing work",
+      "rationale": "Required for stock-bearing work.",
+      "absenceMode": "Only non-stock work without stock commitments."
+    },
+    {
+      "id": "inventory",
+      "interface": "stock-movement",
+      "optional": true,
+      "scope": "stock-bearing work",
+      "rationale": "Required for stock-bearing work.",
+      "absenceMode": "Hold physical material/receipt operations."
+    },
+    {
+      "id": "inventory",
+      "interface": "stock-position",
+      "optional": true,
+      "scope": "stock-bearing work",
+      "rationale": "Required for stock-bearing work.",
+      "absenceMode": "No stock availability or position claim."
+    },
+    {
+      "id": "inventory",
+      "interface": "material-genealogy",
+      "optional": true,
+      "scope": "physical trace",
+      "rationale": "Required for physical trace.",
+      "absenceMode": "Only manufacturing lineage with explicit missing physical facts."
+    },
+    {
+      "id": "warehouse",
+      "interface": "warehouse-work",
+      "optional": true,
+      "scope": "Warehouse handling",
+      "rationale": "Required for Warehouse handling.",
+      "absenceMode": "Qualified handling procedure or affected work unavailable."
+    },
+    {
+      "id": "warehouse",
+      "interface": "physical-handover",
+      "optional": true,
+      "scope": "Warehouse handling",
+      "rationale": "Required for Warehouse handling.",
+      "absenceMode": "No handling confirmation without qualified evidence."
+    },
+    {
+      "id": "facility",
+      "interface": "circulation-network",
+      "optional": true,
+      "scope": "Facility-backed routing",
+      "rationale": "Required for Facility-backed routing.",
+      "absenceMode": "Qualified equivalent site network or no digital route."
+    },
+    {
+      "id": "facility",
+      "interface": "passage-eligibility",
+      "optional": true,
+      "scope": "Facility-backed routing",
+      "rationale": "Required for Facility-backed routing.",
+      "absenceMode": "No unsafe route; qualified equivalent or hold."
+    },
+    {
+      "id": "location",
+      "interface": "spatial-query",
+      "optional": true,
+      "scope": "spatial display",
+      "rationale": "Required for spatial display.",
+      "absenceMode": "Use approved centre references without spatial view."
+    },
+    {
+      "id": "asset",
+      "interface": "asset-registry",
+      "optional": true,
+      "scope": "managed equipment",
+      "rationale": "Required for managed equipment.",
+      "absenceMode": "Qualified independent resource references or no managed equipment assignment."
+    },
+    {
+      "id": "asset",
+      "interface": "asset-lifecycle",
+      "optional": true,
+      "scope": "managed equipment",
+      "rationale": "Required for managed equipment.",
+      "absenceMode": "Hold assignment when condition not qualified."
+    },
+    {
+      "id": "workforce-scheduling",
+      "interface": "shift-assignment",
+      "optional": true,
+      "scope": "roster-backed work",
+      "rationale": "Required for roster-backed work.",
+      "absenceMode": "Qualified independently evidenced availability and competence only."
+    },
+    {
+      "id": "quality",
+      "interface": "inspection",
+      "optional": true,
+      "scope": "delegated quality gate",
+      "rationale": "Required for delegated quality gate.",
+      "absenceMode": "Native operational checks only where independent result not required."
+    },
+    {
+      "id": "quality",
+      "interface": "quality-disposition",
+      "optional": true,
+      "scope": "delegated quality gate",
+      "rationale": "Required for delegated quality gate.",
+      "absenceMode": "Hold delegated gate without qualified outcome."
+    },
+    {
+      "id": "order",
+      "interface": "commercial-obligation",
+      "optional": true,
+      "scope": "commercial work",
+      "rationale": "Required for commercial work.",
+      "absenceMode": "Manual demand; no commercial commitment inferred."
+    },
+    {
+      "id": "logistics",
+      "interface": "transport-tracking",
+      "optional": true,
+      "scope": "external carriage",
+      "rationale": "Required for external carriage.",
+      "absenceMode": "No transport claim without qualified source evidence."
+    },
+    {
+      "id": "accounting",
+      "interface": "financial-valuation",
+      "optional": true,
+      "scope": "financial reporting",
+      "rationale": "Required for financial reporting.",
+      "absenceMode": "Cost-driver evidence only; no recognised value."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "scope": "delegated legal constraints",
+      "rationale": "Required for delegated legal constraints.",
+      "absenceMode": "Hold affected regulated action when required constraint unknown."
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": true,
+      "scope": "delegated privacy constraints",
+      "rationale": "Required for delegated privacy constraints.",
+      "absenceMode": "No affected disclosure without required qualified constraint."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "governed procedures",
+      "rationale": "Required for governed procedures.",
+      "absenceMode": "No action requiring unavailable procedure outcome."
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "external provider mode",
+      "rationale": "Required for external provider mode.",
+      "absenceMode": "Native operation without external telemetry/supplier automation."
+    },
+    {
+      "id": "reporting",
+      "interface": "report-source",
+      "optional": true,
+      "scope": "cross-owner reporting",
+      "rationale": "Required for cross-owner reporting.",
+      "absenceMode": "Native scoped factual summaries only."
+    },
+    {
+      "id": "search",
+      "interface": "search-query",
+      "optional": true,
+      "scope": "free-text discovery",
+      "rationale": "Required for free-text discovery.",
+      "absenceMode": "Exact/filter retrieval only."
+    },
+    {
+      "id": "search",
+      "interface": "source-registration",
+      "optional": true,
+      "scope": "free-text discovery",
+      "rationale": "Required for free-text discovery.",
+      "absenceMode": "No shared search projection activation."
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "scope": "notices",
+      "rationale": "Required for notices.",
+      "absenceMode": "Native action queue; hold if verified notice mandatory."
+    },
+    {
+      "id": "export",
+      "interface": "generate-file",
+      "optional": true,
+      "scope": "formatted exports",
+      "rationale": "Required for formatted exports.",
+      "absenceMode": "Native authorised JSON and CSV."
+    },
+    {
+      "id": "help",
+      "interface": "contextual-help",
+      "optional": true,
+      "scope": "graphical workspace",
+      "rationale": "Required for graphical workspace.",
+      "absenceMode": "Headless mode and native resources only."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "graphical workspace",
+      "rationale": "Required for graphical workspace.",
+      "absenceMode": "Headless only."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "graphical workspace",
+      "rationale": "Required for graphical workspace.",
+      "absenceMode": "Headless only."
+    }
+  ],
   "relationships": [
+    {
+      "target": "identity",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "authentication",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "authorisation",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "clock",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
     {
       "target": "product",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
     },
     {
       "target": "inventory",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
     },
     {
       "target": "warehouse",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
     },
     {
       "target": "facility",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
     },
     {
-      "target": "quality",
+      "target": "location",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
     },
     {
-      "target": "accounting",
+      "target": "asset",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
     },
     {
       "target": "workforce-scheduling",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "quality",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "order",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
     },
     {
       "target": "logistics",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "accounting",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "export",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "theme-manager",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "ui",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0006",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0021",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
-    }
-  ]
+  "unresolvedRelationships": [],
+  "presentation": "optional"
 }

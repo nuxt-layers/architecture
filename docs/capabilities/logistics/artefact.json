@@ -33,7 +33,7 @@
     {
       "id": "delivery-evidence",
       "type": "service",
-      "description": "Custody observations, delivery and return proof, verification and corrections."
+      "description": "Custody observations, delivery and return proof, scoped attachment staging, evidence queries, verification and corrections."
     },
     {
       "id": "transport-reconciliation",
@@ -78,7 +78,7 @@
     {
       "id": "logistics-exchange",
       "type": "service",
-      "description": "Qualified document, attachment, import, export and provider evidence interfaces."
+      "description": "Qualified document listing/delivery, attachment, import, export and provider evidence interfaces."
     },
     {
       "id": "logistics-disposition",
@@ -98,7 +98,7 @@
     {
       "id": "logistics-presentation",
       "type": "presentation",
-      "description": "Reusable operational, despatch, mobile driver and optional recipient workspaces."
+      "description": "Reusable operational, despatch, interactive fleet-planning, mobile driver and optional recipient workspaces with adaptive accessible presentation."
     },
     {
       "id": "help-resources",
@@ -556,6 +556,22 @@
       "scope": "Applicable commercial entitlement",
       "rationale": "Applicable commercial entitlement",
       "absenceMode": "Hold admission if required decision unknown; protect existing custody."
+    },
+    {
+      "id": "storage",
+      "interface": "staged-transfer",
+      "optional": true,
+      "scope": "Scoped proof attachment transfer",
+      "rationale": "Scoped proof attachment transfer",
+      "absenceMode": "Manual evidence where qualified policy permits; required attachments remain pending."
+    },
+    {
+      "id": "storage",
+      "interface": "byte-integrity",
+      "optional": true,
+      "scope": "Retained proof and document integrity",
+      "rationale": "Retained proof and document integrity",
+      "absenceMode": "No unverified byte evidence accepted or exposed."
     }
   ],
   "relationships": [
@@ -807,5 +823,10 @@
     "ADR-0021",
     "ADR-0022"
   ],
-  "unresolvedRelationships": []
+  "unresolvedRelationships": [
+    {
+      "description": "Policy (ADR-0018) governed policy resolution and evaluation interface registration",
+      "reason": "Policy is approved as an authority but is not registered in the current architecture catalogue/index. Logistics defines the qualified evidence inputs, outputs, validity and fail-closed behaviour in §5.1; no fabricated provider interface identifier or implementation readiness claim."
+    }
+  ]
 }

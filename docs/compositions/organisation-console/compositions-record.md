@@ -58,6 +58,8 @@ OM-D01–06: resolve an exact definition id/version from trusted selected releas
 
 Preview choices and compare existing/proposed fields, warnings and required owner actions. Distinguish requested, installed, selected, provisioned, entitled, enabled, ready and authorised; each value comes from its own source, with unknown explicit. A pure preview has no live entitlement or access facts. Applied selection reads Configuration's current revision; validate scope, compatibility, overridable fields and effective settings, show exact before/after diff; user confirms. Forward one source-owned Configuration update with expected revision and owner idempotency semantics; Configuration enforces permissions, policy and required procedure. Return owner result. On conflict reload and re-preview; never overwrite or auto-merge. Migration previews old/new versions and incompatible values, required remediation and impact; require explicit new version and confirmation after resolution. No automatic cross-owner writes or rollback. Source-owned configuration changes and events retain their own lifecycle.
 
+<a id="workspace-lifecycle"></a>
+
 ### Workspace and journeys
 
 1. Resolve trusted session and candidate context. Obtain separately permitted organisational contexts using paginated IAM queries. No default selection based solely on last login; restore a prior selection only after current checks. Select one context, increment scope generation, cancel reads where possible, discard previous facts, forms, cursors, errors, dialogs and in-flight results. Ignore late results; return focus to new heading. A pending owner operation remains at its source and can be recovered later under fresh authority.
@@ -127,21 +129,21 @@ All mounted routes require host session and current authorisation, including def
 
 ### Error catalogue
 
-Use [error-normalisation](../../libraries/error-normalisation/stateless-library-record.md#conceptual-public-contract-inputs-and-outputs) schema v1, source organisation-console, revision 1, stable code and messageKey `organisation-console.<suffix>`. Source inputCode is the suffix; categories and retry hints use the common contract. Outcome rejected except uncertain submission/timeout after dispatch (unknown); normalisation never determines commitment. Safe parameters: declared field key, section id or allowed limit only; no private identifiers or raw exception text.
+Use [error-normalisation](../../libraries/error-normalisation/stateless-library-record.md#conceptual-public-contract-inputs-and-outputs) schema v1, source organisation-console, revision 1, stable code and messageKey `organisation-console.<suffix>`. Source inputCode is the suffix; categories and retry hints use the common contract. Outcome rejected before dispatch; uncertain submission maps to uncertain, timeout after dispatch to timed_out with effect unknown; normalisation never determines commitment. Safe parameters: declared field key, section id or allowed limit only; no private identifiers or raw exception text.
 
 | Suffix | Category / retry | Meaning and recovery |
 |---|---|---|
-| invalid-input, invalid-definition, invalid-override | invalid / never | Correct field or definition; no effect |
-| limit-exceeded | invalid / never | Reduce size/complexity or page |
-| definition-unavailable, section-unavailable, resource-not-found | not-found / conditional | Resolve permitted release/source or refresh; conceal protected existence |
+| invalid-input, invalid-definition, invalid-override | invalid / no | Correct field or definition; no effect |
+| limit-exceeded | invalid / no | Reduce size/complexity or page |
+| definition-unavailable, section-unavailable, resource-not-found | not_found / conditional | Resolve permitted release/source or refresh; conceal protected existence |
 | incompatible-definition, declaration-conflict, stale-selection, stale-context, idempotency-conflict | conflict / conditional | Correct release/binding or refresh/re-preview; never overwrite |
 | authentication-required, assurance-required | unauthenticated / conditional | Sign in or owner-required step-up |
-| access-denied, scope-denied | forbidden / never | Choose permitted context or seek authorised delegation |
+| access-denied, scope-denied | forbidden / no | Choose permitted context or seek authorised delegation |
 | procedure-required | forbidden / conditional | Complete owner procedure; no bypass |
 | provider-unavailable, configuration-unavailable, theme-unavailable | unavailable / conditional | Isolate feature or restore required provider |
 | throttled | throttled / conditional | Back off within owner limits |
 | source-timeout, outcome-unknown | unavailable / conditional | Read may be retried safely; mutation must reconcile before resubmission |
-| unexpected | internal / never | Generic safe failure, operator correlation |
+| unexpected | internal / no | Generic safe failure, operator correlation |
 
 Use common catalogue categories as defined by the governing library, including its generic unknown fallback for malformed/unrecognised errors. Source errors keep their original semantic owner and mapping; browser receives only approved safe public projection, trusted diagnostics separately. No recursive normalisation/logging on their own failures.
 
@@ -150,6 +152,8 @@ Use common catalogue categories as defined by the governing library, including i
 Apply [Identity and Access](../../standards/identity-and-access-standard.md), [Security](../../standards/security-standard.md), [Privacy](../../standards/privacy-standard.md), ADR-0003/0005/0007/0017/0018. Declare Console permissions for its own surfaces; register through Authorisation. The complete vocabulary is `organisation-console.view` (context workspace, sections, overview, navigation), `organisation-console.archetype.view` (protected definition/effective selection preview, export), `organisation-console.archetype.manage` (apply/migrate selection, implies no grant of source permission), `organisation-console.diagnostics.view` (permitted composition status only). Use the fully qualified names where shorthand console.* is used above. Context enumeration/selection uses verified session and IAM context authority before Console view. Source action, report, evidence, settings, directory, owner transfer and billing permissions are the owner's vocabulary, never duplicated as blanket Console management. Host composition is trusted installation assembly, not user permission. Public definition validation has no IAM dependency.
 
 Per action check installation, active tenant and group, verified actor, target resource, purpose and source permission using current Authorisation. Delegation is scoped, revocable and time-limited where required. Tenant hierarchy grants neither access nor payer liability. IAM decides actor standing and membership; no permission inherited from parentage, legal role or payment. Require source-defined authentication recency and phishing-resistant assurance for privileged governance, transfers, sensitive access and other risk-controlled actions; use Authentication step-up; no self-approved transfer, break-glass or operator override. At each direct request, restore, refresh, context change or source action revalidate; fail closed on invalid authority. Do not expose existence, counts, timing distinctions, identifiers or navigation for unauthorised resources; no sensitive SSR flash, client persistence, shared cache, URL data or analytics. No secrets held by Console. Treat source text, release content, IDs and browser input as untrusted; encode outputs, prevent script injection, unsafe redirects, CSRF, IDOR, confused-deputy and resource exhaustion. Protect transport and server boundaries using governing crypto/security controls. Apply owner disclosure, purpose limitation, correction, erasure, holds and retention; do not duplicate personal data. Source and host handle data subject requests and retention, Console discards local state. No independent legal conclusions. UK GDPR/Data Protection Act 2018 and applicable equality/accessibility duties apply according to installation and audience; Privacy/Legal Compliance determine applicability, not archetype labels. Governing floors: ASVS 5.0 L2 and applicable L3, WCAG 2.2 AA, ADR-0011 and BCP 47/CLDR/ECMA-402.
+
+<a id="error-normalisation-diagnostics-accountability-and-reporting--approved-cooperation"></a>
 
 ### Audit and diagnostics
 

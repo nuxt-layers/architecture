@@ -360,14 +360,6 @@
       "absenceMode": "Native operation without external telemetry/supplier automation."
     },
     {
-      "id": "reporting",
-      "interface": "report-source",
-      "optional": true,
-      "scope": "cross-owner reporting",
-      "rationale": "Required for cross-owner reporting.",
-      "absenceMode": "Native scoped factual summaries only."
-    },
-    {
       "id": "search",
       "interface": "search-query",
       "optional": true,
@@ -403,9 +395,9 @@
       "id": "help",
       "interface": "contextual-help",
       "optional": true,
-      "scope": "graphical workspace",
-      "rationale": "Required for graphical workspace.",
-      "absenceMode": "Headless mode and native resources only."
+      "scope": "contextual assistance",
+      "rationale": "Required for contextual assistance when selected.",
+      "absenceMode": "Graphical workspace retains essential instructions and native help contributions; contextual Help surface unavailable."
     },
     {
       "id": "theme-manager",
@@ -422,6 +414,70 @@
       "scope": "graphical workspace",
       "rationale": "Required for graphical workspace.",
       "absenceMode": "Headless only."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-read",
+      "optional": true,
+      "scope": "derived-cache mode",
+      "rationale": "Required for derived-cache mode when selected.",
+      "absenceMode": "Direct bounded owner query; no stale authority."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-write",
+      "optional": true,
+      "scope": "derived-cache mode",
+      "rationale": "Required for derived-cache mode when selected.",
+      "absenceMode": "Direct owner query; no cache fill required."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-invalidation",
+      "optional": true,
+      "scope": "derived-cache mode",
+      "rationale": "Required for derived-cache mode when selected.",
+      "absenceMode": "Disable affected cached reads; query owner."
+    },
+    {
+      "id": "content-security",
+      "interface": "assessment-request",
+      "optional": true,
+      "scope": "untrusted file admission",
+      "rationale": "Required for untrusted file admission when selected.",
+      "absenceMode": "No affected file admission/preview/distribution without required assessment."
+    },
+    {
+      "id": "content-security",
+      "interface": "eligibility",
+      "optional": true,
+      "scope": "untrusted file admission",
+      "rationale": "Required for untrusted file admission when selected.",
+      "absenceMode": "Restrict affected files until exact-revision eligibility confirmed."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "external monitoring",
+      "rationale": "Required for external monitoring when selected.",
+      "absenceMode": "Native bounded readiness and metrics remain; no external monitoring claim."
+    },
+    {
+      "id": "localisation",
+      "interface": "translation-request",
+      "optional": true,
+      "scope": "managed translation",
+      "rationale": "Required for managed translation when selected.",
+      "absenceMode": "Use existing approved language versions only."
+    },
+    {
+      "id": "localisation",
+      "interface": "translation-review",
+      "optional": true,
+      "scope": "managed translation",
+      "rationale": "Required for managed translation when selected.",
+      "absenceMode": "No unapproved translated safety-critical instructions."
     }
   ],
   "relationships": [
@@ -558,7 +614,7 @@
     {
       "target": "reporting",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+      "rationale": "Publishes scoped source projection and facts; no reverse Reporting dependency."
     },
     {
       "target": "search",
@@ -589,6 +645,26 @@
       "target": "ui",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation and scoped outcomes defined in the canonical design."
+    },
+    {
+      "target": "caching",
+      "type": "information-exchange",
+      "rationale": "Scope-qualified public cooperation defined in canonical design."
+    },
+    {
+      "target": "content-security",
+      "type": "information-exchange",
+      "rationale": "Scope-qualified public cooperation defined in canonical design."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Scope-qualified public cooperation defined in canonical design."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Scope-qualified public cooperation defined in canonical design."
     }
   ],
   "governingDecisions": [
@@ -606,6 +682,11 @@
     "ADR-0021",
     "ADR-0022"
   ],
-  "unresolvedRelationships": [],
+  "unresolvedRelationships": [
+    {
+      "description": "Policy service catalogue and canonical interface registration",
+      "reason": "ADR-0018 defines the Policy authority; no registered Policy artefact is present in this architecture baseline. Manufacturing specifies its required qualified decision port; platform registration and provider delivery are separate from Manufacturing conceptual scope."
+    }
+  ],
   "presentation": "optional"
 }

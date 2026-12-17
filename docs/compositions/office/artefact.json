@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "office",
   "name": "Office",
-  "description": "Composes organisational work and optional physical-space views for an office archetype; source owners retain all authoritative facts.",
+  "description": "Composes authorised organisational work, people and optional physical-space views through Organisation Console and source-owned interfaces, without owning domain records.",
   "kind": "composition",
   "subtype": "archetype",
   "classification": "presentation",
@@ -13,54 +13,225 @@
     {
       "id": "office-composition",
       "type": "service",
-      "description": "office composition within the stated ownership boundary."
+      "description": "Release definition, validation, composition, module binding, context and readiness."
     },
     {
       "id": "office-dashboard",
-      "type": "service",
-      "description": "office dashboard within the stated ownership boundary."
+      "type": "presentation",
+      "description": "Scoped Office dashboard, settings, source views and navigation intentions; no domain mutations."
+    },
+    {
+      "id": "office-errors",
+      "type": "errors",
+      "description": "Office-owned safe error definitions and message references."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Versioned Office native help contributions."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Versioned Office interface message contributions."
     }
   ],
   "requires": [
     {
+      "id": "organisation-console",
+      "interface": "archetype-definition",
+      "optional": false,
+      "rationale": "Compatible public archetype validation.",
+      "scope": "All Office modes"
+    },
+    {
+      "id": "organisation-console",
+      "interface": "archetype-composition",
+      "optional": false,
+      "rationale": "Common organisational workspace and source-directed selection.",
+      "scope": "Protected composition"
+    },
+    {
       "id": "configuration",
       "optional": false,
-      "rationale": "Approved archetype and effective preset.",
+      "rationale": "Effective scoped selection, revisions, setting changes and history.",
       "scope": "Active Office preset"
     },
     {
       "id": "identity",
       "optional": false,
-      "rationale": "Authoritative group standing.",
-      "scope": "Group-backed Office"
+      "rationale": "Trusted group/tenant standing and directory context.",
+      "scope": "Protected composition"
     },
     {
       "id": "authentication",
-      "optional": true,
-      "rationale": "Trusted caller and assurance.",
-      "scope": "Protected functions",
-      "absenceMode": "Deny protected actions."
+      "interface": "authentication-assertion",
+      "optional": false,
+      "rationale": "Verified caller and assurance.",
+      "scope": "Protected composition"
     },
     {
       "id": "authorisation",
-      "optional": true,
-      "rationale": "Fresh source-specific access decisions.",
-      "scope": "Protected functions",
-      "absenceMode": "Deny protected actions."
+      "interface": "access-decision",
+      "optional": false,
+      "rationale": "Current scoped access decisions.",
+      "scope": "Protected composition"
     },
     {
-      "id": "organisation-console",
+      "id": "error-normalisation",
+      "interface": "normalise-error",
       "optional": false,
-      "rationale": "Common organisational validation and workspace composition through its public contract.",
-      "scope": "Composed Office workspace"
+      "rationale": "Safe source-owned error projection.",
+      "scope": "All modes"
+    },
+    {
+      "id": "clock",
+      "optional": false,
+      "rationale": "Qualified time and freshness; pure validation requires no current time.",
+      "scope": "Protected composition"
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "rationale": "Effective semantic theme mandatory when GUI enabled.",
+      "scope": "Selected presentation",
+      "absenceMode": "No GUI activation; headless remains available."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "rationale": "Shared reusable accessible controls.",
+      "scope": "Selected shared presentation controls",
+      "absenceMode": "Use equivalent accessible host primitives within designated theme."
+    },
+    {
+      "id": "profile",
+      "optional": true,
+      "rationale": "Permitted names and contact details.",
+      "scope": "Selected disclosed people details",
+      "absenceMode": "No Profile-derived personal details."
+    },
+    {
+      "id": "employment",
+      "optional": true,
+      "rationale": "Qualified engagement facts and navigation.",
+      "scope": "Selected engagement detail",
+      "absenceMode": "No employment detail/action."
+    },
+    {
+      "id": "job",
+      "optional": true,
+      "rationale": "Source position definitions.",
+      "scope": "Selected position detail",
+      "absenceMode": "No position detail."
+    },
+    {
+      "id": "task",
+      "optional": true,
+      "rationale": "Authorised work projection and source-directed action.",
+      "scope": "Selected task view",
+      "absenceMode": "Task view/action unavailable; other modules independent."
+    },
+    {
+      "id": "project",
+      "optional": true,
+      "rationale": "Qualified project projection and source-directed action.",
+      "scope": "Selected project view",
+      "absenceMode": "Project view/action unavailable; no inferred progress."
+    },
+    {
+      "id": "location",
+      "optional": true,
+      "rationale": "Qualified place resolution and authorised geographical facts.",
+      "scope": "Selected place references",
+      "absenceMode": "Remote/logical mode without places remains; refuse unresolved selected place."
+    },
+    {
+      "id": "facility",
+      "optional": true,
+      "rationale": "Facility status, restriction and layout facts.",
+      "scope": "Selected operational spaces",
+      "absenceMode": "No facility availability or safety assertion."
+    },
+    {
+      "id": "booking",
+      "optional": true,
+      "rationale": "Availability and source-directed reservation.",
+      "scope": "Selected reservations",
+      "absenceMode": "No availability/reservation action."
+    },
+    {
+      "id": "asset",
+      "optional": true,
+      "rationale": "Source-owned equipment and custody view/action.",
+      "scope": "Selected assets",
+      "absenceMode": "No equipment/custody view."
+    },
+    {
+      "id": "publisher",
+      "optional": true,
+      "rationale": "Permitted notice/document projections and source actions.",
+      "scope": "Selected documents",
+      "absenceMode": "No document view/action."
+    },
+    {
+      "id": "notifications",
+      "optional": true,
+      "rationale": "Permitted notification inbox and owner destination.",
+      "scope": "Selected alerts",
+      "absenceMode": "No alert projection."
+    },
+    {
+      "id": "reporting",
+      "optional": true,
+      "rationale": "Permitted report query, execution and export.",
+      "scope": "Selected reports",
+      "absenceMode": "No report results or export."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-query",
+      "optional": true,
+      "rationale": "Permitted independent evidence query.",
+      "scope": "Selected activity view",
+      "absenceMode": "No activity view."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": true,
+      "rationale": "Required accountable evidence intake via host.",
+      "scope": "Mandatory host evidence mode",
+      "absenceMode": "Refuse affected protected disclosure or action absent required capture."
+    },
+    {
+      "id": "search",
+      "interface": "search-query",
+      "optional": true,
+      "rationale": "Authorised free-text discovery.",
+      "scope": "Selected cross-domain discovery",
+      "absenceMode": "Exact owner queries and navigation remain."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "rationale": "Technical diagnostics intake.",
+      "scope": "Selected host diagnostics",
+      "absenceMode": "Safe host health only; no reversal of source result."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "rationale": "Metrics and tracing intake.",
+      "scope": "Selected host telemetry",
+      "absenceMode": "Safe host health only; no sensitive telemetry."
     }
   ],
   "relationships": [
-    {
-      "target": "organisation-console",
-      "type": "interface-consumption",
-      "rationale": "Reuse the public organisational composition contract."
-    },
     {
       "target": "identity",
       "type": "information-exchange",
@@ -97,26 +268,186 @@
       "rationale": "Source-owned public cooperation; see canonical record."
     },
     {
+      "target": "organisation-console",
+      "type": "interface-consumption",
+      "rationale": "Compatible public archetype validation. Common organisational workspace and source-directed selection."
+    },
+    {
       "target": "configuration",
       "type": "interface-consumption",
-      "rationale": "Approved archetype and effective preset."
+      "rationale": "Effective scoped selection, revisions, setting changes and history."
+    },
+    {
+      "target": "identity",
+      "type": "interface-consumption",
+      "rationale": "Trusted group/tenant standing and directory context."
     },
     {
       "target": "authentication",
       "type": "interface-consumption",
-      "rationale": "Trusted caller and assurance."
+      "rationale": "Verified caller and assurance."
     },
     {
       "target": "authorisation",
       "type": "interface-consumption",
-      "rationale": "Fresh source-specific access decisions."
+      "rationale": "Current scoped access decisions."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "rationale": "Safe source-owned error projection."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "rationale": "Qualified time and freshness; pure validation requires no current time."
+    },
+    {
+      "target": "theme-manager",
+      "type": "interface-consumption",
+      "rationale": "Effective semantic theme mandatory when GUI enabled."
+    },
+    {
+      "target": "ui",
+      "type": "interface-consumption",
+      "rationale": "Shared reusable accessible controls."
+    },
+    {
+      "target": "profile",
+      "type": "interface-consumption",
+      "rationale": "Permitted names and contact details."
+    },
+    {
+      "target": "employment",
+      "type": "interface-consumption",
+      "rationale": "Qualified engagement facts and navigation."
+    },
+    {
+      "target": "job",
+      "type": "interface-consumption",
+      "rationale": "Source position definitions."
+    },
+    {
+      "target": "task",
+      "type": "interface-consumption",
+      "rationale": "Authorised work projection and source-directed action."
+    },
+    {
+      "target": "project",
+      "type": "interface-consumption",
+      "rationale": "Qualified project projection and source-directed action."
+    },
+    {
+      "target": "location",
+      "type": "interface-consumption",
+      "rationale": "Qualified place resolution and authorised geographical facts."
+    },
+    {
+      "target": "facility",
+      "type": "interface-consumption",
+      "rationale": "Facility status, restriction and layout facts."
+    },
+    {
+      "target": "booking",
+      "type": "interface-consumption",
+      "rationale": "Availability and source-directed reservation."
+    },
+    {
+      "target": "asset",
+      "type": "interface-consumption",
+      "rationale": "Source-owned equipment and custody view/action."
+    },
+    {
+      "target": "publisher",
+      "type": "interface-consumption",
+      "rationale": "Permitted notice/document projections and source actions."
+    },
+    {
+      "target": "notifications",
+      "type": "interface-consumption",
+      "rationale": "Permitted notification inbox and owner destination."
+    },
+    {
+      "target": "reporting",
+      "type": "interface-consumption",
+      "rationale": "Permitted report query, execution and export."
+    },
+    {
+      "target": "audit",
+      "type": "interface-consumption",
+      "rationale": "Permitted independent evidence query. Required accountable evidence intake via host."
+    },
+    {
+      "target": "search",
+      "type": "interface-consumption",
+      "rationale": "Authorised free-text discovery."
+    },
+    {
+      "target": "logging",
+      "type": "interface-consumption",
+      "rationale": "Technical diagnostics intake."
+    },
+    {
+      "target": "observability",
+      "type": "interface-consumption",
+      "rationale": "Metrics and tracing intake."
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Applicable source-owned disclosure and retention constraints."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Applicable source-owned legal constraints and holds."
+    },
+    {
+      "target": "subscription",
+      "type": "information-exchange",
+      "rationale": "Entitlement remains distinct from access."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Source-owned procedural outcome and approval destination."
+    },
+    {
+      "target": "content-editor",
+      "type": "information-exchange",
+      "rationale": "Source-owned editing destination."
+    },
+    {
+      "target": "inventory",
+      "type": "information-exchange",
+      "rationale": "Source-owned stock destination."
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "External connections and synchronisation remain source-owned."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Native resource contribution through host composition."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Native message contribution and host locale selection."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": []
+  "unresolvedRelationships": [],
+  "presentation": "optional"
 }

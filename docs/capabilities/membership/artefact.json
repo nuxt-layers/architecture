@@ -18,7 +18,7 @@
     {
       "id": "membership-enrolment",
       "type": "service",
-      "description": "Applications, participant associations, terms acceptance, admissions, checkout evidence and appeal."
+      "description": "Applications, participant associations, terms acceptance, waitlist offers and responses, admissions, checkout evidence and appeals including withdrawal."
     },
     {
       "id": "membership-lifecycle",
@@ -83,7 +83,7 @@
     {
       "id": "membership-presentation",
       "type": "presentation",
-      "description": "Optional reusable scheme administration, participant and guest workspaces."
+      "description": "Optional reusable public offer discovery, guest and participant application tracking and self-service, scheme administration, review, benefits and operational workspaces."
     },
     {
       "id": "help-resources",
@@ -757,5 +757,6 @@
       "description": "Policy (ADR-0018) governed policy resolution and evaluation interface registration",
       "reason": "Policy is not registered in the current architecture index. The specification defines qualified decision evidence, operation binding and fail-closed behaviour; no fabricated provider identifier or operational availability."
     }
-  ]
+  ],
+  "presentation": "optional"
 }

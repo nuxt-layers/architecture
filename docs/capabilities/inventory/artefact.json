@@ -160,13 +160,6 @@
       "absenceMode": "Native stock commands remain; no warehouse work completion inferred."
     },
     {
-      "id": "logistics",
-      "optional": true,
-      "rationale": "Verified custody and transport evidence",
-      "scope": "Transport workflows",
-      "absenceMode": "Independent stock work remains; affected transport receipt unavailable."
-    },
-    {
       "id": "quality",
       "optional": true,
       "rationale": "Verified inspection and disposition",

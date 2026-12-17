@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "membership",
   "name": "Membership",
-  "description": "Owns scheme participation, eligibility, membership agreements and lifecycle independently of Identity group membership.",
+  "description": "Owns scheme participation, agreements, admission, beneficiary arrangements, standing, renewal, cessation, benefit qualification and quotas, independently of IAM membership and commercial entitlements.",
   "kind": "capability",
   "subtype": "service",
   "classification": "domain",
@@ -13,72 +13,749 @@
     {
       "id": "scheme-definition",
       "type": "service",
-      "description": "scheme definition within the stated ownership boundary."
+      "description": "Versioned scheme definitions, offers, levels, rules and publication."
     },
     {
       "id": "membership-enrolment",
       "type": "service",
-      "description": "membership enrolment within the stated ownership boundary."
+      "description": "Applications, participant associations, terms acceptance, admissions, checkout evidence and appeal."
     },
     {
       "id": "membership-lifecycle",
       "type": "service",
-      "description": "membership lifecycle within the stated ownership boundary."
+      "description": "Agreements, beneficiaries, terms, changes, renewals, cessation and correction."
     },
     {
       "id": "membership-standing",
+      "type": "query",
+      "description": "Qualified current and historical scheme standing, distinct from IAM or subscription entitlement."
+    },
+    {
+      "id": "membership-benefits",
       "type": "service",
-      "description": "membership standing within the stated ownership boundary."
+      "description": "Scoped benefit qualification, reservations, redemption and usage reconciliation."
+    },
+    {
+      "id": "membership-exchange",
+      "type": "service",
+      "description": "Qualified source evidence, external bindings, import, export and reconciliation."
+    },
+    {
+      "id": "membership-operations",
+      "type": "service",
+      "description": "Durable receipts, jobs, exceptions, scheduled handlers and readiness."
+    },
+    {
+      "id": "membership-disposition",
+      "type": "service",
+      "description": "Rights, restriction, retention, archival and hold outcomes."
+    },
+    {
+      "id": "membership-http",
+      "type": "http-api",
+      "description": "Authorised transport mappings of typed operations."
+    },
+    {
+      "id": "membership-events",
+      "type": "event",
+      "description": "Versioned committed scheme facts and durable relay."
+    },
+    {
+      "id": "membership-report-source",
+      "type": "data",
+      "description": "Authorised native summaries and reporting projections."
+    },
+    {
+      "id": "membership-discovery",
+      "type": "data",
+      "description": "Scoped discovery projection and withdrawal."
+    },
+    {
+      "id": "membership-settings",
+      "type": "configuration",
+      "description": "Owned setting definitions and effective setting management."
+    },
+    {
+      "id": "membership-errors",
+      "type": "errors",
+      "description": "Stable source error catalogue."
+    },
+    {
+      "id": "membership-presentation",
+      "type": "presentation",
+      "description": "Optional reusable scheme administration, participant and guest workspaces."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Versioned contextual source guidance."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Versioned source-owned interface messages."
     }
   ],
-  "requires": [],
-  "relationships": [
+  "requires": [
     {
-      "target": "party",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "id": "identity",
+      "interface": "standing-query",
+      "optional": false,
+      "scope": "Trusted principal and scope",
+      "rationale": "Trusted principal and scope"
     },
+    {
+      "id": "authentication",
+      "interface": "authentication-assertion",
+      "optional": false,
+      "scope": "Trusted caller and assurance",
+      "rationale": "Trusted caller and assurance"
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": false,
+      "scope": "Resource authority",
+      "rationale": "Resource authority"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Qualified current time",
+      "rationale": "Qualified current time"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "scope": "Term and interval arithmetic",
+      "rationale": "Term and interval arithmetic"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "scope": "Temporal validation",
+      "rationale": "Temporal validation"
+    },
+    {
+      "id": "clock",
+      "interface": "time-zone-interpretation",
+      "optional": false,
+      "scope": "Civil term dates",
+      "rationale": "Civil term dates"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "Owned identifiers",
+      "rationale": "Owned identifiers"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "validate-uuid",
+      "optional": false,
+      "scope": "Owned identifier validation",
+      "rationale": "Owned identifier validation"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "scope": "Intent and evidence commitments",
+      "rationale": "Intent and evidence commitments"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "authenticated-encryption",
+      "optional": false,
+      "scope": "Restricted material protection",
+      "rationale": "Restricted material protection"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "Safe source error projection",
+      "rationale": "Safe source error projection"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "scope": "Owned settings",
+      "rationale": "Owned settings"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "scope": "Effective settings",
+      "rationale": "Effective settings"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-change",
+      "optional": false,
+      "scope": "Governed setting proposals",
+      "rationale": "Governed setting proposals"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "scope": "Independent accountability",
+      "rationale": "Independent accountability"
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": false,
+      "scope": "Diagnostics",
+      "rationale": "Diagnostics"
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": false,
+      "scope": "Committed event relay",
+      "rationale": "Committed event relay"
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": false,
+      "scope": "Due work registration",
+      "rationale": "Due work registration"
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": false,
+      "scope": "Unattended lifecycle",
+      "rationale": "Unattended lifecycle"
+    },
+    {
+      "id": "authentication",
+      "interface": "guest-authentication",
+      "optional": true,
+      "scope": "Guest self-service",
+      "rationale": "Guest self-service",
+      "absenceMode": "No guest self-service; other authorised participation remains."
+    },
+    {
+      "id": "party",
+      "interface": "party-reference",
+      "optional": true,
+      "scope": "Party-backed participation",
+      "rationale": "Party-backed participation",
+      "absenceMode": "Only verified scheme guest associations where no Party authority applies."
+    },
+    {
+      "id": "party",
+      "interface": "representation-evidence",
+      "optional": true,
+      "scope": "Representation and Party-backed participation",
+      "rationale": "Representation and Party-backed participation",
+      "absenceMode": "Hold affected represented action without qualified evidence."
+    },
+    {
+      "id": "verification",
+      "interface": "qualified-finding",
+      "optional": true,
+      "scope": "Evidence-qualified scheme",
+      "rationale": "Evidence-qualified scheme",
+      "absenceMode": "Hold affected decision if required proof absent."
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": true,
+      "scope": "Applicable protected disclosure",
+      "rationale": "Applicable protected disclosure",
+      "absenceMode": "No unsafe disclosure; qualified constraints required."
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": true,
+      "scope": "Applicable rights and retention",
+      "rationale": "Applicable rights and retention",
+      "absenceMode": "Hold affected disposition until qualified."
+    },
+    {
+      "id": "privacy",
+      "interface": "consent-choice",
+      "optional": true,
+      "scope": "Applicable consent",
+      "rationale": "Applicable consent",
+      "absenceMode": "No inferred consent."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "scope": "Applicable legal qualification",
+      "rationale": "Applicable legal qualification",
+      "absenceMode": "Hold affected act if mandatory rules unknown."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": true,
+      "scope": "Applicable preservation",
+      "rationale": "Applicable preservation",
+      "absenceMode": "No unsafe disposition."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "Binding procedural condition",
+      "rationale": "Binding procedural condition",
+      "absenceMode": "Confirmed absence permits direct action; otherwise hold."
+    },
+    {
+      "id": "workflow",
+      "interface": "procedure-requirement-evidence",
+      "optional": true,
+      "scope": "Binding procedural condition",
+      "rationale": "Binding procedural condition",
+      "absenceMode": "Required procedure cannot be bypassed."
+    },
+    {
+      "id": "pricing",
+      "interface": "quote",
+      "optional": true,
+      "scope": "Paid scheme pricing",
+      "rationale": "Paid scheme pricing",
+      "absenceMode": "No quote or paid commitment inferred."
+    },
+    {
+      "id": "pricing",
+      "interface": "price-decision",
+      "optional": true,
+      "scope": "Paid scheme pricing",
+      "rationale": "Paid scheme pricing",
+      "absenceMode": "Hold affected paid commitment."
+    },
+    {
+      "id": "billing",
+      "interface": "charge-assessment",
+      "optional": true,
+      "scope": "Selected dues assessment",
+      "rationale": "Selected dues assessment",
+      "absenceMode": "No assessment inferred; free/manual eligible schemes remain."
+    },
+    {
+      "id": "billing",
+      "interface": "commercial-evidence",
+      "optional": true,
+      "scope": "Selected financial evidence",
+      "rationale": "Selected financial evidence",
+      "absenceMode": "No financial gate satisfied without qualified evidence."
+    },
+    {
+      "id": "payment-gateway",
+      "interface": "payment-reconciliation",
+      "optional": true,
+      "scope": "Selected settlement-conditioned mode",
+      "rationale": "Selected settlement-conditioned mode",
+      "absenceMode": "Uncertain payment remains pending."
+    },
+    {
+      "id": "invoice",
+      "interface": "document-settlement-status",
+      "optional": true,
+      "scope": "Selected invoice evidence",
+      "rationale": "Selected invoice evidence",
+      "absenceMode": "No issued document or settlement inferred."
+    },
+    {
+      "id": "integrations",
+      "interface": "connection-management",
+      "optional": true,
+      "scope": "External authority mode",
+      "rationale": "External authority mode",
+      "absenceMode": "External mode unavailable; native independent."
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "External authority mode",
+      "rationale": "External authority mode",
+      "absenceMode": "No external decision inferred."
+    },
+    {
+      "id": "integrations",
+      "interface": "synchronisation",
+      "optional": true,
+      "scope": "External authority mode",
+      "rationale": "External authority mode",
+      "absenceMode": "External observations may become stale."
+    },
+    {
+      "id": "integrations",
+      "interface": "callback-intake",
+      "optional": true,
+      "scope": "External authority mode",
+      "rationale": "External authority mode",
+      "absenceMode": "No unverified callback accepted."
+    },
+    {
+      "id": "publisher",
+      "interface": "publication-query",
+      "optional": true,
+      "scope": "Published external terms",
+      "rationale": "Published external terms",
+      "absenceMode": "Require qualified immutable terms evidence where selected."
+    },
+    {
+      "id": "profile",
+      "interface": "disclosure-view",
+      "optional": true,
+      "scope": "Selected profile display",
+      "rationale": "Selected profile display",
+      "absenceMode": "No personal data inferred."
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "scope": "Automated notice",
+      "rationale": "Automated notice",
+      "absenceMode": "Manual evidenced notice only where allowed; required notice gates remain."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-read",
+      "optional": true,
+      "scope": "Optional safe derived cache",
+      "rationale": "Optional safe derived cache",
+      "absenceMode": "Authoritative owner query."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-write",
+      "optional": true,
+      "scope": "Optional safe derived cache",
+      "rationale": "Optional safe derived cache",
+      "absenceMode": "Authoritative owner query."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-invalidation",
+      "optional": true,
+      "scope": "Optional safe derived cache",
+      "rationale": "Optional safe derived cache",
+      "absenceMode": "Do not use stale cache."
+    },
+    {
+      "id": "search",
+      "interface": "source-registration",
+      "optional": true,
+      "scope": "Optional search contribution",
+      "rationale": "Optional search contribution",
+      "absenceMode": "Native scoped queries remain."
+    },
+    {
+      "id": "search",
+      "interface": "index-projection",
+      "optional": true,
+      "scope": "Optional search contribution",
+      "rationale": "Optional search contribution",
+      "absenceMode": "Native scoped queries remain."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Enabled GUI",
+      "rationale": "Enabled GUI",
+      "absenceMode": "Headless mode only; no unsupported GUI."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Enabled GUI",
+      "rationale": "Enabled GUI",
+      "absenceMode": "Headless mode only; no unstyled GUI."
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-formatting",
+      "optional": true,
+      "scope": "Enabled GUI",
+      "rationale": "Enabled GUI",
+      "absenceMode": "Headless remains; no unsafe date presentation."
+    },
+    {
+      "id": "help",
+      "interface": "contextual-help",
+      "optional": true,
+      "scope": "Optional host help integration",
+      "rationale": "Optional host help integration",
+      "absenceMode": "Native essential help remains."
+    },
+    {
+      "id": "help",
+      "interface": "help-resource-contribution",
+      "optional": true,
+      "scope": "Optional host help integration",
+      "rationale": "Optional host help integration",
+      "absenceMode": "Source resources remain available."
+    },
+    {
+      "id": "localisation",
+      "interface": "translation-handoff",
+      "optional": true,
+      "scope": "Optional content translation",
+      "rationale": "Optional content translation",
+      "absenceMode": "No invented translation; legal-language gates remain."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "Optional aggregated telemetry",
+      "rationale": "Optional aggregated telemetry",
+      "absenceMode": "Local health and diagnostics remain."
+    }
+  ],
+  "relationships": [
     {
       "target": "identity",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
     },
     {
-      "target": "pricing",
+      "target": "authentication",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
     },
     {
-      "target": "billing",
+      "target": "authorisation",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
     },
     {
-      "target": "subscription",
+      "target": "clock",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
     },
     {
-      "target": "order",
+      "target": "uuid-generator",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "cryptographic",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "party",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
     },
     {
       "target": "verification",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "pricing",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "billing",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "payment-gateway",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "invoice",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "publisher",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "profile",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "caching",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "ui",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "theme-manager",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "checkout",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "subscription",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "order",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "booking",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "events",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "attendance",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "accounting",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "credentials",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Scoped source-owned public cooperation as defined in the Membership specification."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0003",
+    "ADR-0004",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0010",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0021",
+    "ADR-0022"
   ],
   "unresolvedRelationships": [
     {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
+      "description": "Policy (ADR-0018) governed policy resolution and evaluation interface registration",
+      "reason": "Policy is not registered in the current architecture index. The specification defines qualified decision evidence, operation binding and fail-closed behaviour; no fabricated provider identifier or operational availability."
     }
   ]
 }

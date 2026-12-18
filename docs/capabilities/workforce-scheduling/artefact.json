@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "workforce-scheduling",
   "name": "Workforce Scheduling",
-  "description": "Owns planned shifts, rosters, availability, assignment offers, coverage, conflicts and published revisions, not actual work or pay.",
+  "description": "Owns workforce demand, shift templates, planned rosters, worker availability, assignment offers and consent, coverage, constraint findings, publication, revision, change requests and planned-work exchange; not employment terms, actual attendance or pay.",
   "kind": "capability",
   "subtype": "service",
   "classification": "domain",
@@ -13,82 +13,975 @@
     {
       "id": "roster-definition",
       "type": "service",
-      "description": "roster definition within the stated ownership boundary."
+      "description": "Scoped definitions, planning periods, demand, shift templates, draft revisions and materialisation."
     },
     {
       "id": "shift-assignment",
       "type": "service",
-      "description": "shift assignment within the stated ownership boundary."
+      "description": "Qualified candidates, proposals, offers, consent, assignment and authorised planned-work queries."
     },
     {
       "id": "coverage-validation",
       "type": "service",
-      "description": "coverage validation within the stated ownership boundary."
+      "description": "Demand coverage, hard/advisory/conditional findings, permissible exceptions, risk reconciliation and bounded optional suggestions."
     },
     {
       "id": "roster-publication",
-      "type": "service",
-      "description": "roster publication within the stated ownership boundary."
+      "type": "command",
+      "description": "Revision-pinned submission, qualified procedure verification, publication, due activation, withdrawal and history correction."
     },
     {
       "id": "roster-revision",
+      "type": "query",
+      "description": "Authorised exact/current/historical planned revisions, changes and worker commitments, with qualified source provenance and freshness."
+    },
+    {
+      "id": "availability",
       "type": "service",
-      "description": "roster revision within the stated ownership boundary."
+      "description": "Personal and delegated rostering availability and preferences, not leave entitlement."
+    },
+    {
+      "id": "roster-change",
+      "type": "service",
+      "description": "Worker acknowledgement, swaps, release/amendment requests, approval and atomic revision."
+    },
+    {
+      "id": "roster-report-source",
+      "type": "query",
+      "description": "Scoped revision-pinned planned work, demand coverage, findings, offers and operational source measures."
+    },
+    {
+      "id": "roster-events",
+      "type": "event",
+      "description": "Versioned committed source events and authorised change contributions."
+    },
+    {
+      "id": "roster-work",
+      "type": "service",
+      "description": "Authorised operational receipts, scheduled occurrences, outbox and source reconciliation."
+    },
+    {
+      "id": "roster-exchange",
+      "type": "service",
+      "description": "Bounded staged import, authorised export, selected external-provider mapping and authority transition."
+    },
+    {
+      "id": "roster-settings",
+      "type": "configuration",
+      "description": "Source-owned declarations and authorised effective settings."
+    },
+    {
+      "id": "roster-status",
+      "type": "query",
+      "description": "Scoped readiness, work status, freshness and reconciliation signals."
+    },
+    {
+      "id": "roster-errors",
+      "type": "errors",
+      "description": "Stable scheduling error definitions, certainty and safe normalisation."
+    },
+    {
+      "id": "roster-http",
+      "type": "http-api",
+      "description": "Protected versioned HTTP mappings for public typed queries and commands."
+    },
+    {
+      "id": "roster-presentation",
+      "type": "presentation",
+      "description": "Optional adaptive, permissions-aware planner and worker workspace with synchronised timeline, table and agenda views, coverage remediation, publication review, accessible changes and operational journeys."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native contextual workflow guidance with stable audience and locale declarations."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Namespaced localised interface, accessibility, notice, status and error resources."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "scope": "All protected operations",
+      "rationale": "Trusted actor, standing, scoped authority and assurance; enforce current permission."
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "scope": "All protected operations",
+      "rationale": "Trusted actor, standing, scoped authority and assurance; enforce current permission."
+    },
+    {
+      "id": "employment",
+      "interface": "employment-scheduling-facts",
+      "optional": false,
+      "scope": "Native and external assignment validation",
+      "rationale": "Qualified authority for engagement, terms, approved absence and establishment; unknown blocks affected effect."
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "All planning and committed effects",
+      "rationale": "Qualified time, civil/UTC resolution, interval arithmetic and rule provenance."
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "scope": "All planning and committed effects",
+      "rationale": "Qualified time, civil/UTC resolution, interval arithmetic and rule provenance."
+    },
+    {
+      "id": "clock",
+      "interface": "time-zone-interpretation",
+      "optional": false,
+      "scope": "All planning and committed effects",
+      "rationale": "Qualified time, civil/UTC resolution, interval arithmetic and rule provenance."
+    },
+    {
+      "id": "clock",
+      "interface": "durations-and-intervals",
+      "optional": false,
+      "scope": "All planning and committed effects",
+      "rationale": "Qualified time, civil/UTC resolution, interval arithmetic and rule provenance."
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "scope": "All planning and committed effects",
+      "rationale": "Qualified time, civil/UTC resolution, interval arithmetic and rule provenance."
+    },
+    {
+      "id": "clock",
+      "interface": "calendar-periods",
+      "optional": false,
+      "scope": "All planning and committed effects",
+      "rationale": "Qualified time, civil/UTC resolution, interval arithmetic and rule provenance."
+    },
+    {
+      "id": "clock",
+      "interface": "rule-provenance",
+      "optional": false,
+      "scope": "All planning and committed effects",
+      "rationale": "Qualified time, civil/UTC resolution, interval arithmetic and rule provenance."
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "Owned identities",
+      "rationale": "Stable owner-generated identifiers."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "scope": "Canonical commitments",
+      "rationale": "Bind request, revision and exchange manifest digests through designated owner."
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "All modes",
+      "rationale": "Safe source definitions and normalised errors, preserving outcome certainty."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": false,
+      "scope": "Qualified applicability and retention",
+      "rationale": "Resolve competent jurisdiction-specific rules, valid exceptions and holds; unknown blocks affected operation."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "rule-qualification",
+      "optional": false,
+      "scope": "Qualified applicability and retention",
+      "rationale": "Resolve competent jurisdiction-specific rules, valid exceptions and holds; unknown blocks affected operation."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": false,
+      "scope": "Qualified applicability and retention",
+      "rationale": "Resolve competent jurisdiction-specific rules, valid exceptions and holds; unknown blocks affected operation."
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": false,
+      "scope": "Protected disclosure and lifecycle",
+      "rationale": "Qualified disclosure, rights and retention; missing evidence restricts actions."
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": false,
+      "scope": "Protected disclosure and lifecycle",
+      "rationale": "Qualified disclosure, rights and retention; missing evidence restricts actions."
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "scope": "Governed technical settings",
+      "rationale": "Declare and resolve validated settings and qualified revisions; manage changes via owner."
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "scope": "Governed technical settings",
+      "rationale": "Declare and resolve validated settings and qualified revisions; manage changes via owner."
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-change",
+      "optional": false,
+      "scope": "Governed technical settings",
+      "rationale": "Declare and resolve validated settings and qualified revisions; manage changes via owner."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "scope": "Independent mandatory accountable evidence",
+      "rationale": "Register definitions, admit exact assertions, preserve custody and outcome distinction."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-definition",
+      "optional": false,
+      "scope": "Independent mandatory accountable evidence",
+      "rationale": "Register definitions, admit exact assertions, preserve custody and outcome distinction."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": false,
+      "scope": "Operational diagnostics",
+      "rationale": "Minimised diagnostic events and delivery state, distinct from evidence."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": false,
+      "scope": "Operational metrics and traces",
+      "rationale": "Scoped minimised operational measurements."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": false,
+      "scope": "Durable committed propagation",
+      "rationale": "Transport scoped events and receipts; retain source outbox and reconcile."
+    },
+    {
+      "id": "message-queue",
+      "interface": "consumer-acknowledgement",
+      "optional": false,
+      "scope": "Durable committed propagation",
+      "rationale": "Transport scoped events and receipts; retain source outbox and reconcile."
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": false,
+      "scope": "Due activation, expiry, revalidation and retention",
+      "rationale": "Technical occurrences; source owns effect."
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": false,
+      "scope": "Due activation, expiry, revalidation and retention",
+      "rationale": "Technical occurrences; source owns effect."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-case",
+      "optional": true,
+      "scope": "Qualified procedure mode",
+      "rationale": "Independent procedure and exact bound outcome.",
+      "absenceMode": "When qualified evidence establishes no procedure, ordinary operation continues; otherwise hold affected action."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "Qualified procedure mode",
+      "rationale": "Independent procedure and exact bound outcome.",
+      "absenceMode": "When qualified evidence establishes no procedure, ordinary operation continues; otherwise hold affected action."
+    },
+    {
+      "id": "workflow",
+      "interface": "procedure-requirement-evidence",
+      "optional": true,
+      "scope": "Qualified procedure mode",
+      "rationale": "Independent procedure and exact bound outcome.",
+      "absenceMode": "When qualified evidence establishes no procedure, ordinary operation continues; otherwise hold affected action."
+    },
+    {
+      "id": "qualification",
+      "interface": "award-decision",
+      "optional": true,
+      "scope": "Applicable competence requirements",
+      "rationale": "Qualified award and validity.",
+      "absenceMode": "No role rule requiring award: continue; otherwise hold affected assignment."
+    },
+    {
+      "id": "verification",
+      "interface": "qualified-finding",
+      "optional": true,
+      "scope": "Applicable verification requirements",
+      "rationale": "Qualified finding and evidence validity.",
+      "absenceMode": "No applicable verification rule: continue; otherwise hold."
+    },
+    {
+      "id": "verification",
+      "interface": "verification-status",
+      "optional": true,
+      "scope": "Applicable verification requirements",
+      "rationale": "Qualified finding and evidence validity.",
+      "absenceMode": "No applicable verification rule: continue; otherwise hold."
+    },
+    {
+      "id": "facility",
+      "interface": "facility-interrogation",
+      "optional": true,
+      "scope": "Applicable facility-backed rules",
+      "rationale": "Qualified facility and capacity facts.",
+      "absenceMode": "Unbound shifts need no facility provider; required capacity unknown blocks affected assignment."
+    },
+    {
+      "id": "booking",
+      "interface": "availability",
+      "optional": true,
+      "scope": "Applicable reservation-backed rules",
+      "rationale": "Qualified resource availability and independently confirmed reservation.",
+      "absenceMode": "No resource-backed prerequisite: continue; required receipt missing holds affected effect."
+    },
+    {
+      "id": "booking",
+      "interface": "reservation-confirmation",
+      "optional": true,
+      "scope": "Applicable reservation-backed rules",
+      "rationale": "Qualified resource availability and independently confirmed reservation.",
+      "absenceMode": "No resource-backed prerequisite: continue; required receipt missing holds affected effect."
+    },
+    {
+      "id": "location",
+      "interface": "place-registry",
+      "optional": true,
+      "scope": "Applicable registered place",
+      "rationale": "Qualified place/zone references.",
+      "absenceMode": "No registered place needed for location-independent shifts; otherwise hold affected."
+    },
+    {
+      "id": "time-attendance",
+      "interface": "approved-time-statement",
+      "optional": true,
+      "scope": "Applicable actual-time rule",
+      "rationale": "Qualified actual-time evidence, not inferred schedule.",
+      "absenceMode": "No actual-time rule: plan independently; where required, unknown blocks affected commitment."
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "scope": "Selected roster notices or mandatory notification",
+      "rationale": "Deliver permitted notice, report status distinct from consent.",
+      "absenceMode": "Personal plan remains available; hold any mandatory timely notice effect if no provider."
+    },
+    {
+      "id": "notifications",
+      "interface": "delivery-status",
+      "optional": true,
+      "scope": "Selected roster notices or mandatory notification",
+      "rationale": "Deliver permitted notice, report status distinct from consent.",
+      "absenceMode": "Personal plan remains available; hold any mandatory timely notice effect if no provider."
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "Selected external authority and exchange",
+      "rationale": "Provider-neutral authenticated source operation, mapping and sync.",
+      "absenceMode": "Native mode remains available; external scope held and labelled stale, never substitute native source."
+    },
+    {
+      "id": "integrations",
+      "interface": "synchronisation",
+      "optional": true,
+      "scope": "Selected external authority and exchange",
+      "rationale": "Provider-neutral authenticated source operation, mapping and sync.",
+      "absenceMode": "Native mode remains available; external scope held and labelled stale, never substitute native source."
+    },
+    {
+      "id": "integrations",
+      "interface": "connection-management",
+      "optional": true,
+      "scope": "Selected external authority and exchange",
+      "rationale": "Provider-neutral authenticated source operation, mapping and sync.",
+      "absenceMode": "Native mode remains available; external scope held and labelled stale, never substitute native source."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Enabled presentation",
+      "rationale": "Reuse shared accessible interaction components.",
+      "absenceMode": "Headless mode remains; presentation unavailable."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Enabled presentation",
+      "rationale": "Use designated effective theme and semantic tokens.",
+      "absenceMode": "Headless mode remains; no unstyled UI."
+    },
+    {
+      "id": "search",
+      "interface": "source-registration",
+      "optional": true,
+      "scope": "Selected cross-domain discovery",
+      "rationale": "Authorised minimal projection and discovery query.",
+      "absenceMode": "Native structured scoped filters remain; no free-text engine duplicated."
+    },
+    {
+      "id": "search",
+      "interface": "search-query",
+      "optional": true,
+      "scope": "Selected cross-domain discovery",
+      "rationale": "Authorised minimal projection and discovery query.",
+      "absenceMode": "Native structured scoped filters remain; no free-text engine duplicated."
+    },
+    {
+      "id": "export",
+      "interface": "generate-file",
+      "optional": true,
+      "scope": "Selected additional rendered export formats",
+      "rationale": "Generate authorised additional representations.",
+      "absenceMode": "Canonical CSV/JSON/iCalendar remain available."
+    },
+    {
+      "id": "storage",
+      "interface": "file-placement",
+      "optional": true,
+      "scope": "Retained asynchronous export downloads",
+      "rationale": "Scoped private expiring file lifecycle.",
+      "absenceMode": "Bounded direct export streaming remains; retained download unavailable."
+    },
+    {
+      "id": "storage",
+      "interface": "file-delivery",
+      "optional": true,
+      "scope": "Retained asynchronous export downloads",
+      "rationale": "Scoped private expiring file lifecycle.",
+      "absenceMode": "Bounded direct export streaming remains; retained download unavailable."
+    },
+    {
+      "id": "storage",
+      "interface": "file-deletion",
+      "optional": true,
+      "scope": "Retained asynchronous export downloads",
+      "rationale": "Scoped private expiring file lifecycle.",
+      "absenceMode": "Bounded direct export streaming remains; retained download unavailable."
+    },
+    {
+      "id": "localisation",
+      "interface": "translation-handoff",
+      "optional": true,
+      "scope": "Selected content translation",
+      "rationale": "Explicit authorised content and approved translation review.",
+      "absenceMode": "Native interface locale contribution and authored content remain; no translation workflow."
+    }
+  ],
   "relationships": [
+    {
+      "target": "iam-integration",
+      "type": "interface-consumption",
+      "interface": "caller-resolution",
+      "rationale": "Trusted actor, standing, scoped authority and assurance; enforce current permission."
+    },
+    {
+      "target": "iam-integration",
+      "type": "interface-consumption",
+      "interface": "access-decision-port",
+      "rationale": "Trusted actor, standing, scoped authority and assurance; enforce current permission."
+    },
+    {
+      "target": "employment",
+      "type": "interface-consumption",
+      "interface": "employment-scheduling-facts",
+      "rationale": "Qualified authority for engagement, terms, approved absence and establishment; unknown blocks affected effect."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "current-time",
+      "rationale": "Qualified time, civil/UTC resolution, interval arithmetic and rule provenance."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "temporal-validation",
+      "rationale": "Qualified time, civil/UTC resolution, interval arithmetic and rule provenance."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "time-zone-interpretation",
+      "rationale": "Qualified time, civil/UTC resolution, interval arithmetic and rule provenance."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "durations-and-intervals",
+      "rationale": "Qualified time, civil/UTC resolution, interval arithmetic and rule provenance."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "temporal-arithmetic",
+      "rationale": "Qualified time, civil/UTC resolution, interval arithmetic and rule provenance."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "calendar-periods",
+      "rationale": "Qualified time, civil/UTC resolution, interval arithmetic and rule provenance."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "rule-provenance",
+      "rationale": "Qualified time, civil/UTC resolution, interval arithmetic and rule provenance."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "interface-consumption",
+      "interface": "generate-uuid",
+      "rationale": "Stable owner-generated identifiers."
+    },
+    {
+      "target": "cryptographic",
+      "type": "interface-consumption",
+      "interface": "content-digests",
+      "rationale": "Bind request, revision and exchange manifest digests through designated owner."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "interface": "normalise-error",
+      "rationale": "Safe source definitions and normalised errors, preserving outcome certainty."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "interface-consumption",
+      "interface": "qualified-constraint",
+      "rationale": "Resolve competent jurisdiction-specific rules, valid exceptions and holds; unknown blocks affected operation."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "interface-consumption",
+      "interface": "rule-qualification",
+      "rationale": "Resolve competent jurisdiction-specific rules, valid exceptions and holds; unknown blocks affected operation."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "interface-consumption",
+      "interface": "hold-instruction",
+      "rationale": "Resolve competent jurisdiction-specific rules, valid exceptions and holds; unknown blocks affected operation."
+    },
+    {
+      "target": "privacy",
+      "type": "interface-consumption",
+      "interface": "disclosure-constraint",
+      "rationale": "Qualified disclosure, rights and retention; missing evidence restricts actions."
+    },
+    {
+      "target": "privacy",
+      "type": "interface-consumption",
+      "interface": "retention-coordination",
+      "rationale": "Qualified disclosure, rights and retention; missing evidence restricts actions."
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "setting-declaration",
+      "rationale": "Declare and resolve validated settings and qualified revisions; manage changes via owner."
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "effective-settings",
+      "rationale": "Declare and resolve validated settings and qualified revisions; manage changes via owner."
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "setting-change",
+      "rationale": "Declare and resolve validated settings and qualified revisions; manage changes via owner."
+    },
+    {
+      "target": "audit",
+      "type": "interface-consumption",
+      "interface": "evidence-intake",
+      "rationale": "Register definitions, admit exact assertions, preserve custody and outcome distinction."
+    },
+    {
+      "target": "audit",
+      "type": "interface-consumption",
+      "interface": "evidence-definition",
+      "rationale": "Register definitions, admit exact assertions, preserve custody and outcome distinction."
+    },
+    {
+      "target": "logging",
+      "type": "interface-consumption",
+      "interface": "diagnostic-intake",
+      "rationale": "Minimised diagnostic events and delivery state, distinct from evidence."
+    },
+    {
+      "target": "observability",
+      "type": "interface-consumption",
+      "interface": "signal-intake",
+      "rationale": "Scoped minimised operational measurements."
+    },
+    {
+      "target": "message-queue",
+      "type": "interface-consumption",
+      "interface": "message-handoff",
+      "rationale": "Transport scoped events and receipts; retain source outbox and reconcile."
+    },
+    {
+      "target": "message-queue",
+      "type": "interface-consumption",
+      "interface": "consumer-acknowledgement",
+      "rationale": "Transport scoped events and receipts; retain source outbox and reconcile."
+    },
+    {
+      "target": "scheduler",
+      "type": "interface-consumption",
+      "interface": "schedule-registration",
+      "rationale": "Technical occurrences; source owns effect."
+    },
+    {
+      "target": "scheduler",
+      "type": "interface-consumption",
+      "interface": "occurrence-dispatch",
+      "rationale": "Technical occurrences; source owns effect."
+    },
+    {
+      "target": "workflow",
+      "type": "interface-consumption",
+      "interface": "approval-case",
+      "rationale": "Independent procedure and exact bound outcome."
+    },
+    {
+      "target": "workflow",
+      "type": "interface-consumption",
+      "interface": "approval-outcome",
+      "rationale": "Independent procedure and exact bound outcome."
+    },
+    {
+      "target": "workflow",
+      "type": "interface-consumption",
+      "interface": "procedure-requirement-evidence",
+      "rationale": "Independent procedure and exact bound outcome."
+    },
+    {
+      "target": "qualification",
+      "type": "interface-consumption",
+      "interface": "award-decision",
+      "rationale": "Qualified award and validity."
+    },
+    {
+      "target": "verification",
+      "type": "interface-consumption",
+      "interface": "qualified-finding",
+      "rationale": "Qualified finding and evidence validity."
+    },
+    {
+      "target": "verification",
+      "type": "interface-consumption",
+      "interface": "verification-status",
+      "rationale": "Qualified finding and evidence validity."
+    },
+    {
+      "target": "facility",
+      "type": "interface-consumption",
+      "interface": "facility-interrogation",
+      "rationale": "Qualified facility and capacity facts."
+    },
+    {
+      "target": "booking",
+      "type": "interface-consumption",
+      "interface": "availability",
+      "rationale": "Qualified resource availability and independently confirmed reservation."
+    },
+    {
+      "target": "booking",
+      "type": "interface-consumption",
+      "interface": "reservation-confirmation",
+      "rationale": "Qualified resource availability and independently confirmed reservation."
+    },
+    {
+      "target": "location",
+      "type": "interface-consumption",
+      "interface": "place-registry",
+      "rationale": "Qualified place/zone references."
+    },
+    {
+      "target": "time-attendance",
+      "type": "interface-consumption",
+      "interface": "approved-time-statement",
+      "rationale": "Qualified actual-time evidence, not inferred schedule."
+    },
+    {
+      "target": "notifications",
+      "type": "interface-consumption",
+      "interface": "notice-intake",
+      "rationale": "Deliver permitted notice, report status distinct from consent."
+    },
+    {
+      "target": "notifications",
+      "type": "interface-consumption",
+      "interface": "delivery-status",
+      "rationale": "Deliver permitted notice, report status distinct from consent."
+    },
+    {
+      "target": "integrations",
+      "type": "interface-consumption",
+      "interface": "provider-operation",
+      "rationale": "Provider-neutral authenticated source operation, mapping and sync."
+    },
+    {
+      "target": "integrations",
+      "type": "interface-consumption",
+      "interface": "synchronisation",
+      "rationale": "Provider-neutral authenticated source operation, mapping and sync."
+    },
+    {
+      "target": "integrations",
+      "type": "interface-consumption",
+      "interface": "connection-management",
+      "rationale": "Provider-neutral authenticated source operation, mapping and sync."
+    },
+    {
+      "target": "ui",
+      "type": "interface-consumption",
+      "interface": "component-library",
+      "rationale": "Reuse shared accessible interaction components."
+    },
+    {
+      "target": "theme-manager",
+      "type": "interface-consumption",
+      "interface": "effective-theme",
+      "rationale": "Use designated effective theme and semantic tokens."
+    },
+    {
+      "target": "search",
+      "type": "interface-consumption",
+      "interface": "source-registration",
+      "rationale": "Authorised minimal projection and discovery query."
+    },
+    {
+      "target": "search",
+      "type": "interface-consumption",
+      "interface": "search-query",
+      "rationale": "Authorised minimal projection and discovery query."
+    },
+    {
+      "target": "export",
+      "type": "interface-consumption",
+      "interface": "generate-file",
+      "rationale": "Generate authorised additional representations."
+    },
+    {
+      "target": "storage",
+      "type": "interface-consumption",
+      "interface": "file-placement",
+      "rationale": "Scoped private expiring file lifecycle."
+    },
+    {
+      "target": "storage",
+      "type": "interface-consumption",
+      "interface": "file-delivery",
+      "rationale": "Scoped private expiring file lifecycle."
+    },
+    {
+      "target": "storage",
+      "type": "interface-consumption",
+      "interface": "file-deletion",
+      "rationale": "Scoped private expiring file lifecycle."
+    },
+    {
+      "target": "localisation",
+      "type": "interface-consumption",
+      "interface": "translation-handoff",
+      "rationale": "Explicit authorised content and approved translation review."
+    },
     {
       "target": "employment",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Source-owned, scoped public cooperation with Employment; see canonical specification."
     },
     {
       "target": "time-attendance",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Source-owned, scoped public cooperation with Time Attendance; see canonical specification."
     },
     {
       "target": "qualification",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Source-owned, scoped public cooperation with Qualification; see canonical specification."
     },
     {
       "target": "verification",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Source-owned, scoped public cooperation with Verification; see canonical specification."
     },
     {
       "target": "facility",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Source-owned, scoped public cooperation with Facility; see canonical specification."
     },
     {
       "target": "booking",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Source-owned, scoped public cooperation with Booking; see canonical specification."
     },
     {
       "target": "scheduler",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Source-owned, scoped public cooperation with Scheduler; see canonical specification."
     },
     {
       "target": "clock",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Source-owned, scoped public cooperation with Clock; see canonical specification."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Source-owned, scoped public cooperation with Legal Compliance; see canonical specification."
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Source-owned, scoped public cooperation with Privacy; see canonical specification."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Source-owned, scoped public cooperation with Notifications; see canonical specification."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Source-owned, scoped public cooperation with Reporting; see canonical specification."
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "Source-owned, scoped public cooperation with Integrations; see canonical specification."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Source-owned, scoped public cooperation with Help; see canonical specification."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Source-owned, scoped public cooperation with Localisation; see canonical specification."
+    },
+    {
+      "target": "project",
+      "type": "information-exchange",
+      "rationale": "Source-owned, scoped public cooperation with Project; see canonical specification."
+    },
+    {
+      "target": "payroll",
+      "type": "information-exchange",
+      "rationale": "Source-owned, scoped public cooperation with Payroll; see canonical specification."
+    },
+    {
+      "target": "logistics",
+      "type": "information-exchange",
+      "rationale": "Source-owned, scoped public cooperation with Logistics; see canonical specification."
+    },
+    {
+      "target": "manufacturing",
+      "type": "information-exchange",
+      "rationale": "Source-owned, scoped public cooperation with Manufacturing; see canonical specification."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Source-owned, scoped public cooperation with Search; see canonical specification."
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Source-owned, scoped public cooperation with Audit; see canonical specification."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Source-owned, scoped public cooperation with Configuration; see canonical specification."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Source-owned, scoped public cooperation with Observability; see canonical specification."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Source-owned, scoped public cooperation with Message Queue; see canonical specification."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0010",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0021",
+    "ADR-0022"
   ],
   "unresolvedRelationships": [
     {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
+      "description": "Registered Policy capability interface identifier",
+      "reason": "ADR-0018 approves Policy authority but the canonical catalogue lists it awaiting accepted design and registration. Section 5 specifies the required qualified decision port and fail-closed semantics; reconcile the registered interface at provider delivery. No new Policy capability design or local substitute is authorised here."
     }
-  ]
+  ],
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ],
+  "presentation": "optional"
 }

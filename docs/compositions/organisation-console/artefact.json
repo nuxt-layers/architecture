@@ -33,17 +33,17 @@
     {
       "id": "archetype-composition",
       "type": "service",
-      "description": "Compatible archetype preview, migration preview and Configuration-directed selection."
+      "description": "Compatible archetype preview, migration preview, Configuration-directed selection submission and source-owned selection status."
     },
     {
       "id": "workspace-composition",
       "type": "service",
-      "description": "One public composition operation and protected context, overview, section and owner-intent operations."
+      "description": "One public composition operation, protected context/overview/section/navigation/constraint reads and scoped composition diagnostics; no domain command relay."
     },
     {
       "id": "workspace-http",
       "type": "http-api",
-      "description": "Host-mounted transport mapped to protected typed workspace operations."
+      "description": "Host-mounted transport with exact operation/permission mappings for protected workspace, definitions, selection and composition status."
     },
     {
       "id": "workspace-errors",
@@ -64,35 +64,92 @@
       "id": "internationalisation-resources",
       "type": "data",
       "description": "Release-versioned Console message contributions."
+    },
+    {
+      "id": "workspace-permissions",
+      "type": "data",
+      "description": "Versioned exact scoped Console permission declarations; register through Authorisation."
+    },
+    {
+      "id": "workspace-status",
+      "type": "query",
+      "description": "Scope-qualified composition availability and recovery links under organisation-console.diagnostics:view."
     }
   ],
   "requires": [
     {
       "id": "authentication",
+      "interface": "authentication-assertion",
+      "optional": false,
+      "rationale": "Verified session and assurance.",
+      "scope": "Protected composition and workspace"
+    },
+    {
+      "id": "authentication",
+      "interface": "session-management",
+      "optional": false,
+      "rationale": "Verified session and assurance.",
+      "scope": "Protected composition and workspace"
+    },
+    {
+      "id": "authentication",
+      "interface": "reauthentication",
       "optional": false,
       "rationale": "Verified session and assurance.",
       "scope": "Protected composition and workspace"
     },
     {
       "id": "identity",
+      "interface": "directory-query",
+      "optional": false,
+      "rationale": "Trusted permitted organisational and tenant context.",
+      "scope": "Protected composition and workspace"
+    },
+    {
+      "id": "identity",
+      "interface": "standing-query",
+      "optional": false,
+      "rationale": "Trusted permitted organisational and tenant context.",
+      "scope": "Protected composition and workspace"
+    },
+    {
+      "id": "identity",
+      "interface": "governance-facts",
       "optional": false,
       "rationale": "Trusted permitted organisational and tenant context.",
       "scope": "Protected composition and workspace"
     },
     {
       "id": "authorisation",
+      "interface": "access-decision",
+      "optional": false,
+      "rationale": "Current independent resource and Console access decisions.",
+      "scope": "Protected composition and workspace"
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-scope-query",
+      "optional": false,
+      "rationale": "Current independent resource and Console access decisions.",
+      "scope": "Protected composition and workspace"
+    },
+    {
+      "id": "authorisation",
+      "interface": "permission-policy",
       "optional": false,
       "rationale": "Current independent resource and Console access decisions.",
       "scope": "Protected composition and workspace"
     },
     {
       "id": "error-normalisation",
+      "interface": "normalise-error",
       "optional": false,
       "rationale": "Safe source-owned error catalogue projections.",
       "scope": "Protected composition and workspace"
     },
     {
       "id": "theme-manager",
+      "interface": "effective-theme",
       "optional": true,
       "rationale": "Designated effective theme; mandatory in GUI mode.",
       "scope": "Workspace presentation",
@@ -100,6 +157,15 @@
     },
     {
       "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "rationale": "Shared accessible presentation primitives; mandatory in GUI mode.",
+      "scope": "Workspace presentation",
+      "absenceMode": "Headless and pure modes remain; workspace unavailable."
+    },
+    {
+      "id": "ui",
+      "interface": "interaction-primitives",
       "optional": true,
       "rationale": "Shared accessible presentation primitives; mandatory in GUI mode.",
       "scope": "Workspace presentation",
@@ -107,6 +173,31 @@
     },
     {
       "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": true,
+      "rationale": "Effective values, revision and owner-directed changes.",
+      "scope": "Applied archetype selection and settings",
+      "absenceMode": "Pure preview and unrelated sections available; no applied selection."
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": true,
+      "rationale": "Effective values, revision and owner-directed changes.",
+      "scope": "Applied archetype selection and settings",
+      "absenceMode": "Pure preview and unrelated sections available; no applied selection."
+    },
+    {
+      "id": "configuration",
+      "interface": "configuration-revision",
+      "optional": true,
+      "rationale": "Effective values, revision and owner-directed changes.",
+      "scope": "Applied archetype selection and settings",
+      "absenceMode": "Pure preview and unrelated sections available; no applied selection."
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-change",
       "optional": true,
       "rationale": "Effective values, revision and owner-directed changes.",
       "scope": "Applied archetype selection and settings",
@@ -114,13 +205,31 @@
     },
     {
       "id": "audit",
+      "interface": "evidence-intake",
       "optional": true,
-      "rationale": "Independent accountable evidence and permitted query.",
-      "scope": "Evidence-bearing protected access/actions and evidence views",
-      "absenceMode": "Refuse affected required evidence actions/access; evidence view unavailable."
+      "rationale": "Independent accountable evidence intake.",
+      "scope": "Required for evidence-bearing protected access/actions",
+      "absenceMode": "Refuse affected evidence-required operations."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-query",
+      "optional": true,
+      "rationale": "Permitted source-owned audit query.",
+      "scope": "Selected authorised evidence browsing",
+      "absenceMode": "Evidence view unavailable; independent permitted functions remain."
     },
     {
       "id": "profile",
+      "interface": "group-member-name-query",
+      "optional": true,
+      "rationale": "Permitted personal details.",
+      "scope": "People",
+      "absenceMode": "Affected feature unavailable or qualified; unrelated authorised functions remain."
+    },
+    {
+      "id": "profile",
+      "interface": "disclosure-view",
       "optional": true,
       "rationale": "Permitted personal details.",
       "scope": "People",
@@ -128,6 +237,15 @@
     },
     {
       "id": "party",
+      "interface": "party-reference",
+      "optional": true,
+      "rationale": "Representation and real-world entity evidence.",
+      "scope": "Governance",
+      "absenceMode": "Affected feature unavailable or qualified; unrelated authorised functions remain."
+    },
+    {
+      "id": "party",
+      "interface": "representation-evidence",
       "optional": true,
       "rationale": "Representation and real-world entity evidence.",
       "scope": "Governance",
@@ -135,6 +253,15 @@
     },
     {
       "id": "membership",
+      "interface": "membership-discovery",
+      "optional": true,
+      "rationale": "Domain participation distinct from IAM.",
+      "scope": "People",
+      "absenceMode": "Affected feature unavailable or qualified; unrelated authorised functions remain."
+    },
+    {
+      "id": "membership",
+      "interface": "membership-standing",
       "optional": true,
       "rationale": "Domain participation distinct from IAM.",
       "scope": "People",
@@ -142,6 +269,7 @@
     },
     {
       "id": "job",
+      "interface": "position-query",
       "optional": true,
       "rationale": "Source-owned positions.",
       "scope": "People",
@@ -149,6 +277,15 @@
     },
     {
       "id": "employment",
+      "interface": "employment-history",
+      "optional": true,
+      "rationale": "Employment appointments.",
+      "scope": "People",
+      "absenceMode": "Affected feature unavailable or qualified; unrelated authorised functions remain."
+    },
+    {
+      "id": "employment",
+      "interface": "establishment",
       "optional": true,
       "rationale": "Employment appointments.",
       "scope": "People",
@@ -156,6 +293,23 @@
     },
     {
       "id": "subscription",
+      "interface": "subscription-queries",
+      "optional": true,
+      "rationale": "Entitlement and subscription.",
+      "scope": "Commercial",
+      "absenceMode": "Affected feature unavailable or qualified; unrelated authorised functions remain."
+    },
+    {
+      "id": "subscription",
+      "interface": "licensed-allocation",
+      "optional": true,
+      "rationale": "Entitlement and subscription.",
+      "scope": "Commercial",
+      "absenceMode": "Affected feature unavailable or qualified; unrelated authorised functions remain."
+    },
+    {
+      "id": "subscription",
+      "interface": "entitlement-decision",
       "optional": true,
       "rationale": "Entitlement and subscription.",
       "scope": "Commercial",
@@ -163,6 +317,7 @@
     },
     {
       "id": "pricing",
+      "interface": "price-decision",
       "optional": true,
       "rationale": "Permitted prices and plan comparison.",
       "scope": "Commercial",
@@ -170,6 +325,15 @@
     },
     {
       "id": "billing",
+      "interface": "billing-queries",
+      "optional": true,
+      "rationale": "Payer and billing facts.",
+      "scope": "Commercial",
+      "absenceMode": "Affected feature unavailable or qualified; unrelated authorised functions remain."
+    },
+    {
+      "id": "billing",
+      "interface": "billing-arrangements",
       "optional": true,
       "rationale": "Payer and billing facts.",
       "scope": "Commercial",
@@ -177,20 +341,23 @@
     },
     {
       "id": "invoice",
+      "interface": "invoice-queries",
       "optional": true,
       "rationale": "Invoice status and actions.",
       "scope": "Commercial",
       "absenceMode": "Affected feature unavailable or qualified; unrelated authorised functions remain."
     },
     {
-      "id": "payment-gateway",
+      "id": "invoice",
+      "interface": "document-settlement-status",
       "optional": true,
-      "rationale": "Settlement and payment status.",
+      "rationale": "Invoice status and actions.",
       "scope": "Commercial",
       "absenceMode": "Affected feature unavailable or qualified; unrelated authorised functions remain."
     },
     {
       "id": "storage",
+      "interface": "storage-usage",
       "optional": true,
       "rationale": "Quota, measured use and enforcement.",
       "scope": "Resources",
@@ -198,6 +365,7 @@
     },
     {
       "id": "publisher",
+      "interface": "publication-query",
       "optional": true,
       "rationale": "Approved publications.",
       "scope": "Settings and documents",
@@ -205,6 +373,7 @@
     },
     {
       "id": "privacy",
+      "interface": "disclosure-constraint",
       "optional": true,
       "rationale": "Qualified privacy constraints.",
       "scope": "Settings and documents",
@@ -212,6 +381,7 @@
     },
     {
       "id": "legal-compliance",
+      "interface": "qualified-constraint",
       "optional": true,
       "rationale": "Qualified legal applicability.",
       "scope": "Settings and documents",
@@ -219,6 +389,15 @@
     },
     {
       "id": "workflow",
+      "interface": "workflow-discovery",
+      "optional": true,
+      "rationale": "Source procedural outcomes.",
+      "scope": "Work and approvals",
+      "absenceMode": "Affected feature unavailable or qualified; unrelated authorised functions remain."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
       "optional": true,
       "rationale": "Source procedural outcomes.",
       "scope": "Work and approvals",
@@ -226,6 +405,7 @@
     },
     {
       "id": "task",
+      "interface": "task-progress",
       "optional": true,
       "rationale": "Assigned work.",
       "scope": "Work and approvals",
@@ -233,6 +413,7 @@
     },
     {
       "id": "notifications",
+      "interface": "inbox",
       "optional": true,
       "rationale": "Permitted notices.",
       "scope": "Work and approvals",
@@ -240,6 +421,7 @@
     },
     {
       "id": "logging",
+      "interface": "diagnostic-intake",
       "optional": true,
       "rationale": "Technical diagnostic intake.",
       "scope": "Diagnostics",
@@ -247,6 +429,7 @@
     },
     {
       "id": "observability",
+      "interface": "signal-intake",
       "optional": true,
       "rationale": "Aggregate operational metrics.",
       "scope": "Diagnostics",
@@ -254,6 +437,15 @@
     },
     {
       "id": "reporting",
+      "interface": "report-query",
+      "optional": true,
+      "rationale": "Source-provenanced derived reports.",
+      "scope": "Evidence and reports",
+      "absenceMode": "Affected feature unavailable or qualified; unrelated authorised functions remain."
+    },
+    {
+      "id": "reporting",
+      "interface": "report-status",
       "optional": true,
       "rationale": "Source-provenanced derived reports.",
       "scope": "Evidence and reports",
@@ -261,211 +453,365 @@
     },
     {
       "id": "search",
+      "interface": "search-query",
       "optional": true,
       "rationale": "Authorised discovery.",
       "scope": "Discovery",
       "absenceMode": "Affected feature unavailable or qualified; unrelated authorised functions remain."
     },
     {
-      "id": "export",
-      "optional": true,
-      "rationale": "Owner-directed export where selected.",
-      "scope": "Source exports",
-      "absenceMode": "Affected feature unavailable or qualified; unrelated authorised functions remain."
-    },
-    {
-      "id": "help",
-      "optional": true,
-      "rationale": "Contextual help resolution.",
-      "scope": "Workspace help",
-      "absenceMode": "Affected feature unavailable or qualified; unrelated authorised functions remain."
-    },
-    {
-      "id": "localisation",
-      "optional": true,
-      "rationale": "Applicable localisation support.",
-      "scope": "Workspace locale",
-      "absenceMode": "Affected feature unavailable or qualified; unrelated authorised functions remain."
-    },
-    {
       "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "rationale": "Authoritative observation, freshness and evidence time.",
+      "scope": "Protected composition and workspace; pure definition mode independent"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "coordinated-operations",
       "optional": true,
-      "rationale": "Host-supplied authoritative time semantics.",
-      "scope": "Temporal presentation",
-      "absenceMode": "Affected feature unavailable or qualified; unrelated authorised functions remain."
+      "rationale": "Named recoverable multi-owner IAM administration and source-owned status; native single-owner operations remain separate.",
+      "scope": "Selected coordinated governance journeys",
+      "absenceMode": "Affected composite governance journey unavailable; no reconstructed coordination."
+    },
+    {
+      "id": "iam-integration",
+      "interface": "operation-status",
+      "optional": true,
+      "rationale": "Named recoverable multi-owner IAM administration and source-owned status; native single-owner operations remain separate.",
+      "scope": "Selected coordinated governance journeys",
+      "absenceMode": "Affected composite governance journey unavailable; no reconstructed coordination."
     }
   ],
   "relationships": [
     {
       "target": "authentication",
       "type": "interface-consumption",
+      "interface": "authentication-assertion",
+      "rationale": "Verified session and assurance."
+    },
+    {
+      "target": "authentication",
+      "type": "interface-consumption",
+      "interface": "session-management",
+      "rationale": "Verified session and assurance."
+    },
+    {
+      "target": "authentication",
+      "type": "interface-consumption",
+      "interface": "reauthentication",
       "rationale": "Verified session and assurance."
     },
     {
       "target": "identity",
       "type": "interface-consumption",
+      "interface": "directory-query",
+      "rationale": "Trusted permitted organisational and tenant context."
+    },
+    {
+      "target": "identity",
+      "type": "interface-consumption",
+      "interface": "standing-query",
+      "rationale": "Trusted permitted organisational and tenant context."
+    },
+    {
+      "target": "identity",
+      "type": "interface-consumption",
+      "interface": "governance-facts",
       "rationale": "Trusted permitted organisational and tenant context."
     },
     {
       "target": "authorisation",
       "type": "interface-consumption",
+      "interface": "access-decision",
+      "rationale": "Current independent resource and Console access decisions."
+    },
+    {
+      "target": "authorisation",
+      "type": "interface-consumption",
+      "interface": "access-scope-query",
+      "rationale": "Current independent resource and Console access decisions."
+    },
+    {
+      "target": "authorisation",
+      "type": "interface-consumption",
+      "interface": "permission-policy",
       "rationale": "Current independent resource and Console access decisions."
     },
     {
       "target": "error-normalisation",
       "type": "interface-consumption",
+      "interface": "normalise-error",
       "rationale": "Safe source-owned error catalogue projections."
     },
     {
       "target": "theme-manager",
       "type": "interface-consumption",
+      "interface": "effective-theme",
       "rationale": "Designated effective theme; mandatory in GUI mode."
     },
     {
       "target": "ui",
       "type": "interface-consumption",
+      "interface": "component-library",
+      "rationale": "Shared accessible presentation primitives; mandatory in GUI mode."
+    },
+    {
+      "target": "ui",
+      "type": "interface-consumption",
+      "interface": "interaction-primitives",
       "rationale": "Shared accessible presentation primitives; mandatory in GUI mode."
     },
     {
       "target": "configuration",
       "type": "interface-consumption",
+      "interface": "setting-declaration",
+      "rationale": "Effective values, revision and owner-directed changes."
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "effective-settings",
+      "rationale": "Effective values, revision and owner-directed changes."
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "configuration-revision",
+      "rationale": "Effective values, revision and owner-directed changes."
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "setting-change",
       "rationale": "Effective values, revision and owner-directed changes."
     },
     {
       "target": "audit",
       "type": "interface-consumption",
-      "rationale": "Independent accountable evidence and permitted query."
+      "interface": "evidence-intake",
+      "rationale": "Independent accountable evidence intake."
+    },
+    {
+      "target": "audit",
+      "type": "interface-consumption",
+      "interface": "evidence-query",
+      "rationale": "Permitted source-owned audit query."
     },
     {
       "target": "profile",
       "type": "interface-consumption",
+      "interface": "group-member-name-query",
+      "rationale": "Permitted personal details."
+    },
+    {
+      "target": "profile",
+      "type": "interface-consumption",
+      "interface": "disclosure-view",
       "rationale": "Permitted personal details."
     },
     {
       "target": "party",
       "type": "interface-consumption",
+      "interface": "party-reference",
+      "rationale": "Representation and real-world entity evidence."
+    },
+    {
+      "target": "party",
+      "type": "interface-consumption",
+      "interface": "representation-evidence",
       "rationale": "Representation and real-world entity evidence."
     },
     {
       "target": "membership",
       "type": "interface-consumption",
+      "interface": "membership-discovery",
+      "rationale": "Domain participation distinct from IAM."
+    },
+    {
+      "target": "membership",
+      "type": "interface-consumption",
+      "interface": "membership-standing",
       "rationale": "Domain participation distinct from IAM."
     },
     {
       "target": "job",
       "type": "interface-consumption",
+      "interface": "position-query",
       "rationale": "Source-owned positions."
     },
     {
       "target": "employment",
       "type": "interface-consumption",
+      "interface": "employment-history",
+      "rationale": "Employment appointments."
+    },
+    {
+      "target": "employment",
+      "type": "interface-consumption",
+      "interface": "establishment",
       "rationale": "Employment appointments."
     },
     {
       "target": "subscription",
       "type": "interface-consumption",
+      "interface": "subscription-queries",
+      "rationale": "Entitlement and subscription."
+    },
+    {
+      "target": "subscription",
+      "type": "interface-consumption",
+      "interface": "licensed-allocation",
+      "rationale": "Entitlement and subscription."
+    },
+    {
+      "target": "subscription",
+      "type": "interface-consumption",
+      "interface": "entitlement-decision",
       "rationale": "Entitlement and subscription."
     },
     {
       "target": "pricing",
       "type": "interface-consumption",
+      "interface": "price-decision",
       "rationale": "Permitted prices and plan comparison."
     },
     {
       "target": "billing",
       "type": "interface-consumption",
+      "interface": "billing-queries",
+      "rationale": "Payer and billing facts."
+    },
+    {
+      "target": "billing",
+      "type": "interface-consumption",
+      "interface": "billing-arrangements",
       "rationale": "Payer and billing facts."
     },
     {
       "target": "invoice",
       "type": "interface-consumption",
+      "interface": "invoice-queries",
       "rationale": "Invoice status and actions."
     },
     {
-      "target": "payment-gateway",
+      "target": "invoice",
       "type": "interface-consumption",
-      "rationale": "Settlement and payment status."
+      "interface": "document-settlement-status",
+      "rationale": "Invoice status and actions."
     },
     {
       "target": "storage",
       "type": "interface-consumption",
+      "interface": "storage-usage",
       "rationale": "Quota, measured use and enforcement."
     },
     {
       "target": "publisher",
       "type": "interface-consumption",
+      "interface": "publication-query",
       "rationale": "Approved publications."
     },
     {
       "target": "privacy",
       "type": "interface-consumption",
+      "interface": "disclosure-constraint",
       "rationale": "Qualified privacy constraints."
     },
     {
       "target": "legal-compliance",
       "type": "interface-consumption",
+      "interface": "qualified-constraint",
       "rationale": "Qualified legal applicability."
     },
     {
       "target": "workflow",
       "type": "interface-consumption",
+      "interface": "workflow-discovery",
+      "rationale": "Source procedural outcomes."
+    },
+    {
+      "target": "workflow",
+      "type": "interface-consumption",
+      "interface": "approval-outcome",
       "rationale": "Source procedural outcomes."
     },
     {
       "target": "task",
       "type": "interface-consumption",
+      "interface": "task-progress",
       "rationale": "Assigned work."
     },
     {
       "target": "notifications",
       "type": "interface-consumption",
+      "interface": "inbox",
       "rationale": "Permitted notices."
     },
     {
       "target": "logging",
       "type": "interface-consumption",
+      "interface": "diagnostic-intake",
       "rationale": "Technical diagnostic intake."
     },
     {
       "target": "observability",
       "type": "interface-consumption",
+      "interface": "signal-intake",
       "rationale": "Aggregate operational metrics."
     },
     {
       "target": "reporting",
       "type": "interface-consumption",
+      "interface": "report-query",
+      "rationale": "Source-provenanced derived reports."
+    },
+    {
+      "target": "reporting",
+      "type": "interface-consumption",
+      "interface": "report-status",
       "rationale": "Source-provenanced derived reports."
     },
     {
       "target": "search",
       "type": "interface-consumption",
+      "interface": "search-query",
       "rationale": "Authorised discovery."
-    },
-    {
-      "target": "export",
-      "type": "interface-consumption",
-      "rationale": "Owner-directed export where selected."
-    },
-    {
-      "target": "help",
-      "type": "interface-consumption",
-      "rationale": "Contextual help resolution."
-    },
-    {
-      "target": "localisation",
-      "type": "interface-consumption",
-      "rationale": "Applicable localisation support."
     },
     {
       "target": "clock",
       "type": "interface-consumption",
-      "rationale": "Host-supplied authoritative time semantics."
+      "interface": "current-time",
+      "rationale": "Authoritative observation, freshness and evidence time."
+    },
+    {
+      "target": "iam-integration",
+      "type": "interface-consumption",
+      "interface": "coordinated-operations",
+      "rationale": "Named recoverable multi-owner IAM administration and source-owned status; native single-owner operations remain separate."
+    },
+    {
+      "target": "iam-integration",
+      "type": "interface-consumption",
+      "interface": "operation-status",
+      "rationale": "Named recoverable multi-owner IAM administration and source-owned status; native single-owner operations remain separate."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Native Help resource contribution through host assembly; no Console runtime call."
+    },
+    {
+      "target": "payment-gateway",
+      "type": "information-exchange",
+      "rationale": "Owner-directed settlement journey; no direct Console reconciliation or payment command."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
     "ADR-0003",
     "ADR-0005",
+    "ADR-0007",
     "ADR-0009",
     "ADR-0011",
     "ADR-0012",

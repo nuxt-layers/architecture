@@ -79,6 +79,11 @@
       "id": "internationalisation-resources",
       "type": "data",
       "description": "Source-owned localised interface messages, typed parameters, accessible wording and error resources."
+    },
+    {
+      "id": "employment-scheduling-facts",
+      "type": "query",
+      "description": "Purpose-limited batched effective standing, qualified worker equivalence, role, contractual working pattern, approved absence intervals and establishment capacity facts for scheduling without personnel, pay or reason disclosure."
     }
   ],
   "requires": [
@@ -477,14 +482,6 @@
       "scope": "Bound procedural evidence",
       "rationale": "Bound procedural evidence",
       "absenceMode": "Hold where mandated."
-    },
-    {
-      "id": "workforce-scheduling",
-      "interface": "roster-revision",
-      "optional": true,
-      "scope": "Selected roster coordination",
-      "rationale": "Selected roster coordination",
-      "absenceMode": "No roster outcome inferred."
     }
   ],
   "relationships": [
@@ -531,7 +528,7 @@
     {
       "target": "workforce-scheduling",
       "type": "information-exchange",
-      "rationale": "Cooperate through source-owned public boundaries; see canonical record."
+      "rationale": "Publishes committed employment facts, provides scoped scheduling-facts query and receives independently delivered roster reconciliation receipts. Employment never requires a roster service to commit its own facts."
     },
     {
       "target": "time-attendance",

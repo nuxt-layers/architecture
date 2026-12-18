@@ -88,7 +88,7 @@
     {
       "id": "roster-presentation",
       "type": "presentation",
-      "description": "Optional complete adaptive planner, publisher, worker, administrator and operational workspace."
+      "description": "Optional adaptive, permissions-aware planner and worker workspace with synchronised timeline, table and agenda views, coverage remediation, publication review, accessible changes and operational journeys."
     },
     {
       "id": "help-resources",

@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "page-builder",
   "name": "Page Builder",
-  "description": "Owns page composition schema, component registration, editing and rendering integration; Publisher owns saved pages, templates and lifecycle.",
+  "description": "Owns structured responsive page, template, reusable section and navigation composition; supplies visual editing, validation, safe bindings, preview, rendering and portable exchange while Publisher owns saved definitions and lifecycle.",
   "kind": "presentation",
   "subtype": "presentation-kit",
   "classification": "presentation",
@@ -13,103 +13,444 @@
     {
       "id": "component-registration",
       "type": "presentation",
-      "description": "component registration within the stated ownership boundary."
+      "description": "Trusted versioned component, layout, projection and renderer registry and Publisher type contributions."
     },
     {
       "id": "page-validation",
-      "type": "presentation",
-      "description": "page validation within the stated ownership boundary."
+      "type": "query",
+      "description": "Bounded definition, compatibility, eligibility and quality diagnostics for page, template, section and menu schemas."
     },
     {
       "id": "page-editor",
       "type": "presentation",
-      "description": "page editor within the stated ownership boundary."
+      "description": "Accessible responsive visual authoring, revision-aware save, preview, reuse and source lifecycle controls."
     },
     {
       "id": "page-renderer",
       "type": "presentation",
-      "description": "page renderer within the stated ownership boundary."
+      "description": "Visitor-qualified SSR/render contribution for static, parameterised, dynamic and personalised pages."
+    },
+    {
+      "id": "composition-schema",
+      "type": "data",
+      "description": "Versioned closed page, template, section, registry, binding and menu composition models."
+    },
+    {
+      "id": "navigation-editor",
+      "type": "presentation",
+      "description": "Manual, automatic and hybrid nested menu authoring and source-owned lifecycle integration."
+    },
+    {
+      "id": "navigation-renderer",
+      "type": "presentation",
+      "description": "Bounded source-qualified navigation and breadcrumb resolution and rendering."
+    },
+    {
+      "id": "page-preview",
+      "type": "presentation",
+      "description": "Isolated revision-pinned or unsaved candidate preview with safe sample or authorised actual data."
+    },
+    {
+      "id": "binding-validation",
+      "type": "query",
+      "description": "Typed projection, selector and restricted Template Engine expression validation."
+    },
+    {
+      "id": "portable-definition",
+      "type": "data",
+      "description": "Versioned JSON import inspection, authorised draft creation and export with explicit mappings and receipts."
+    },
+    {
+      "id": "page-builder-http",
+      "type": "http-api",
+      "description": "Optional protected authoring validation, preview, navigation inspection, transfer and quality endpoints."
+    },
+    {
+      "id": "quality-projection",
+      "type": "query",
+      "description": "Authorised bounded diagnostic, usage and discovery contributions with freshness and coverage."
+    },
+    {
+      "id": "settings-declaration",
+      "type": "configuration",
+      "description": "Declared scoped operational settings, limits and activation requirements."
+    },
+    {
+      "id": "operational-signals",
+      "type": "data",
+      "description": "Source-owned safe diagnostics, accountable evidence definitions and operational signal contributions."
+    },
+    {
+      "id": "error-definitions",
+      "type": "errors",
+      "description": "Stable source error catalogue and qualified failure outcomes."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native contextual help contributions and independent consumer documentation requirements."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Complete source-owned interface message namespaces and approved locale resources."
     }
   ],
   "requires": [
     {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "rationale": "Safe source-owned error mapping and projection.",
+      "scope": "All modes"
+    },
+    {
+      "id": "uuid-generator",
+      "optional": true,
+      "rationale": "Stable new local identifiers and validation.",
+      "scope": "Authoring, copy, import and node identity validation",
+      "absenceMode": "Refuse new identity allocation or affected validation."
+    },
+    {
       "id": "publisher",
       "optional": true,
-      "rationale": "Source-owned document lifecycle is essential for full authoring.",
-      "scope": "Full authoring and publication",
-      "absenceMode": "Disable authoring/publication; no simulated saved documents."
+      "rationale": "Registered document types, revisions, eligibility, publication and exchange.",
+      "scope": "Managed authoring and Publisher-backed delivery",
+      "absenceMode": "Disable managed authoring and Publisher delivery; only explicit trusted static supplied-value mode remains."
     },
     {
       "id": "theme-manager",
       "optional": true,
-      "rationale": "Effective semantic presentation tokens for full authoring.",
-      "scope": "Full authoring",
-      "absenceMode": "Disable unsupported authoring."
+      "rationale": "Effective token authority and validation.",
+      "scope": "All presentation modes",
+      "absenceMode": "Disable affected presentation; no unstyled operational mode."
     },
     {
       "id": "ui",
       "optional": true,
-      "rationale": "Documented accessible UI contributions for full authoring.",
-      "scope": "Full authoring",
-      "absenceMode": "Disable unsupported controls."
+      "rationale": "Accessible reusable primitives, safe tree presentation.",
+      "scope": "All presentation modes",
+      "absenceMode": "Disable affected presentation."
+    },
+    {
+      "id": "rich-text",
+      "optional": true,
+      "rationale": "Declared profiles and canonical safe content tree.",
+      "scope": "Formatted blocks and field validation",
+      "absenceMode": "Refuse formatted content operations."
+    },
+    {
+      "id": "content-editor",
+      "optional": true,
+      "rationale": "Public formatted-field controls.",
+      "scope": "Formatted field authoring",
+      "absenceMode": "Disable formatted field authoring."
     },
     {
       "id": "authorisation",
+      "interface": "access-decision",
       "optional": true,
-      "rationale": "Server-side access decisions for authoring.",
-      "scope": "Full authoring and publication",
-      "absenceMode": "Deny protected actions."
+      "rationale": "Resource, scope, purpose and permission decisions.",
+      "scope": "Managed and protected modes",
+      "absenceMode": "Deny protected operations; no alternative local IAM."
     },
     {
       "id": "template-engine",
       "optional": true,
-      "rationale": "Safe template contract for expression-enabled pages.",
+      "rationale": "Versioned safe Liquid profile and evaluation.",
       "scope": "Expression-enabled pages",
-      "absenceMode": "Reject unsupported expression-enabled rendering."
+      "absenceMode": "Refuse expression-enabled operation."
+    },
+    {
+      "id": "configuration",
+      "optional": true,
+      "rationale": "Setting declaration, scoped effective settings and validated changes.",
+      "scope": "Managed operational settings",
+      "absenceMode": "Disable managed settings/mode when required revision is unavailable; explicitly fixed core/static mode only."
+    },
+    {
+      "id": "clock",
+      "optional": true,
+      "rationale": "Authoritative time and formatting.",
+      "scope": "Time-sensitive evaluation, expiry and freshness",
+      "absenceMode": "Refuse affected time-dependent decisions; may omit nonessential freshness."
+    },
+    {
+      "id": "media",
+      "optional": true,
+      "rationale": "Eligible authorised assets, variants, rights and references.",
+      "scope": "Selected media blocks",
+      "absenceMode": "Disable media selection and render affected asset safely."
+    },
+    {
+      "id": "metadata",
+      "optional": true,
+      "rationale": "Scoped qualified relationships and terms.",
+      "scope": "Selected taxonomy or semantic discovery",
+      "absenceMode": "Manual and non-Metadata source navigation remain available."
+    },
+    {
+      "id": "search",
+      "optional": true,
+      "rationale": "Authorised reusable search and source requalification.",
+      "scope": "Selected indexed discovery",
+      "absenceMode": "Use source list and explicit manual navigation; report unavailable search."
+    },
+    {
+      "id": "privacy",
+      "optional": true,
+      "rationale": "Current disclosure and consent constraints.",
+      "scope": "Applicable restricted or consent-dependent operations",
+      "absenceMode": "Refuse affected disclosure where required."
+    },
+    {
+      "id": "legal-compliance",
+      "optional": true,
+      "rationale": "Qualified legal constraint and hold information.",
+      "scope": "Applicable legally restricted operations",
+      "absenceMode": "Refuse affected operation where qualification required."
+    },
+    {
+      "id": "localisation",
+      "optional": true,
+      "rationale": "Revision-bound translation handoff/review.",
+      "scope": "Selected editorial translation",
+      "absenceMode": "Maintain Publisher locale variants without translation service."
+    },
+    {
+      "id": "caching",
+      "optional": true,
+      "rationale": "Scoped revision-keyed cache and invalidation.",
+      "scope": "Optional public derived cache",
+      "absenceMode": "Render uncached with current authority."
+    },
+    {
+      "id": "logging",
+      "optional": true,
+      "rationale": "Source-owned diagnostics, separate receipts.",
+      "scope": "Operational diagnostic intake",
+      "absenceMode": "Qualify gap; no reversal or recursive logging."
+    },
+    {
+      "id": "audit",
+      "optional": true,
+      "rationale": "Accountable evidence custody.",
+      "scope": "Risk-selected mandatory evidence",
+      "absenceMode": "Refuse action/disclosure where required evidence unavailable."
+    },
+    {
+      "id": "observability",
+      "optional": true,
+      "rationale": "Safe aggregate signals.",
+      "scope": "Selected operational monitoring",
+      "absenceMode": "Qualify coverage gaps."
+    },
+    {
+      "id": "reporting",
+      "optional": true,
+      "rationale": "Authorised derived projections and report navigation.",
+      "scope": "Selected quality aggregation and reports",
+      "absenceMode": "Individual source quality views remain; report unavailable."
+    },
+    {
+      "id": "help",
+      "optional": true,
+      "rationale": "Contextual resource resolution and presentation.",
+      "scope": "Selected contextual help interface",
+      "absenceMode": "Essential inline instructions and public native resource contribution remain independent."
     }
   ],
   "relationships": [
     {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "rationale": "Safe source-owned error mapping and projection."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "interface-consumption",
+      "rationale": "Stable new local identifiers and validation."
+    },
+    {
       "target": "publisher",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "type": "interface-consumption",
+      "rationale": "Registered document types, revisions, eligibility, publication and exchange."
     },
     {
       "target": "theme-manager",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "type": "interface-consumption",
+      "rationale": "Effective token authority and validation."
     },
     {
       "target": "ui",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "type": "interface-consumption",
+      "rationale": "Accessible reusable primitives, safe tree presentation."
+    },
+    {
+      "target": "rich-text",
+      "type": "interface-consumption",
+      "rationale": "Declared profiles and canonical safe content tree."
     },
     {
       "target": "content-editor",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
-    },
-    {
-      "target": "template-engine",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
-    },
-    {
-      "target": "metadata",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "type": "interface-consumption",
+      "rationale": "Public formatted-field controls."
     },
     {
       "target": "authorisation",
       "type": "interface-consumption",
-      "rationale": "Server-side access decisions for authoring."
+      "rationale": "Resource, scope, purpose and permission decisions."
+    },
+    {
+      "target": "template-engine",
+      "type": "interface-consumption",
+      "rationale": "Versioned safe Liquid profile and evaluation."
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "rationale": "Setting declaration, scoped effective settings and validated changes."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "rationale": "Authoritative time and formatting."
+    },
+    {
+      "target": "media",
+      "type": "interface-consumption",
+      "rationale": "Eligible authorised assets, variants, rights and references."
+    },
+    {
+      "target": "metadata",
+      "type": "interface-consumption",
+      "rationale": "Scoped qualified relationships and terms."
+    },
+    {
+      "target": "search",
+      "type": "interface-consumption",
+      "rationale": "Authorised reusable search and source requalification."
+    },
+    {
+      "target": "privacy",
+      "type": "interface-consumption",
+      "rationale": "Current disclosure and consent constraints."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "interface-consumption",
+      "rationale": "Qualified legal constraint and hold information."
+    },
+    {
+      "target": "localisation",
+      "type": "interface-consumption",
+      "rationale": "Revision-bound translation handoff/review."
+    },
+    {
+      "target": "caching",
+      "type": "interface-consumption",
+      "rationale": "Scoped revision-keyed cache and invalidation."
+    },
+    {
+      "target": "logging",
+      "type": "interface-consumption",
+      "rationale": "Source-owned diagnostics, separate receipts."
+    },
+    {
+      "target": "audit",
+      "type": "interface-consumption",
+      "rationale": "Accountable evidence custody."
+    },
+    {
+      "target": "observability",
+      "type": "interface-consumption",
+      "rationale": "Safe aggregate signals."
+    },
+    {
+      "target": "reporting",
+      "type": "interface-consumption",
+      "rationale": "Authorised derived projections and report navigation."
+    },
+    {
+      "target": "help",
+      "type": "interface-consumption",
+      "rationale": "Contextual resource resolution and presentation."
+    },
+    {
+      "target": "publisher",
+      "type": "information-exchange",
+      "rationale": "Publisher owns durable page, template, section and menu documents, revisions, eligibility, lifecycle and addresses."
+    },
+    {
+      "target": "identity",
+      "type": "information-exchange",
+      "rationale": "Trusted scope and identity from host; no identity store."
+    },
+    {
+      "target": "authentication",
+      "type": "information-exchange",
+      "rationale": "Trusted current principal and assurance through host; no credential handling."
+    },
+    {
+      "target": "content-security",
+      "type": "information-exchange",
+      "rationale": "Qualified asset/content safety through owning providers; no duplicate scanner."
+    },
+    {
+      "target": "seo",
+      "type": "information-exchange",
+      "rationale": "Eligible semantic content and head/route facts to SEO through host/source."
+    },
+    {
+      "target": "site-hosting",
+      "type": "information-exchange",
+      "rationale": "Trusted site/domain resolution via host; no route/domain management."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Source-owned approval and procedure outcomes through Publisher."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Source-owned scheduled publication through Publisher."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Qualified source change/invalidation hints; no Page Builder outbox."
+    },
+    {
+      "target": "storage",
+      "type": "information-exchange",
+      "rationale": "Media/Publisher retain byte custody; no direct Page Builder infrastructure connection."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0004",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0010",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0021",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": []
+  "unresolvedRelationships": [],
+  "implementation": [
+    "nuxt-layer",
+    "typescript"
+  ],
+  "deployment": [
+    "in-process",
+    "build-time"
+  ],
+  "presentation": "primary"
 }

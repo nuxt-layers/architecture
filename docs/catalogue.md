@@ -4,14 +4,6 @@
 
 The [generated architecture index](architecture-index.json) lets development tools find artefacts, their identifiers and relationships. The [Artefact Definition](artefact-definition.md) defines the descriptor and classification rules. The [document hierarchy](../README.md#which-document-wins) determines which requirements take precedence. Inclusion in the catalogue or index does not prove implementation readiness.
 
-## Approved capability awaiting conceptual design
-
-| Artefact | Type | Proposed classification | Conceptual design proforma |
-|---|---|---|---|
-| `policy` | capability | foundation | [Policy](capabilities/policy/capability-record.md) |
-
-The [Policy capability decision](decisions/ADR-0018-policy-governance-and-commercial-entitlements.md#policy-capability-boundary) approves this reusable responsibility. Registration in the canonical inventory and generated index requires its complete human-accepted conceptual specification and descriptor; the proforma is not a design acceptance or implementation claim.
-
 ## Canonical inventory
 
 | Artefact | Type | Classification | Design | Descriptor |
@@ -75,6 +67,7 @@ The [Policy capability decision](decisions/ADR-0018-policy-governance-and-commer
 | `party` | capability | domain | [Design](capabilities/party/capability-record.md) | [Descriptor](capabilities/party/artefact.json) |
 | `payment-gateway` | service | domain | [Design](services/payment-gateway/services-record.md) | [Descriptor](services/payment-gateway/artefact.json) |
 | `payroll` | capability | domain | [Design](capabilities/payroll/capability-record.md) | [Descriptor](capabilities/payroll/artefact.json) |
+| `policy` | capability | foundation | [Design](capabilities/policy/capability-record.md) | [Descriptor](capabilities/policy/artefact.json) |
 | `pricing` | capability | domain | [Design](capabilities/pricing/capability-record.md) | [Descriptor](capabilities/pricing/artefact.json) |
 | `privacy` | capability | foundation | [Design](capabilities/privacy/capability-record.md) | [Descriptor](capabilities/privacy/artefact.json) |
 | `process` | capability | platform | [Design](capabilities/process/capability-record.md) | [Descriptor](capabilities/process/artefact.json) |

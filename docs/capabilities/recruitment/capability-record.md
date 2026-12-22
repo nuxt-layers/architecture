@@ -254,6 +254,10 @@ Permission names omit the `recruitment.` prefix. **Public** needs no sign-in. **
 | enterApplication | POST /applications | application.manage | candidate, campaign, source, answers, notice evidence → Receipt |
 | submitAgencyApplication | POST /agency/applications | agency.submit | candidate, permission evidence, answers → Receipt |
 | listAgencyApplications | GET /agency/applications | agency.submit | own submissions → permitted status only |
+| getWorkQueue | GET /work-items | any staff permission | scope → due items, each filtered by its own record permission |
+| listInterviews | GET /interviews | application.manage, or assigned application.evaluate | dates, campaign → Page |
+| listAgencyCampaigns | GET /agency/campaigns | agency.submit | → invited campaigns and expiry |
+| listProviders | GET /providers | integration.manage | → bindings, authority and status |
 | listApplications / getApplication | GET /applications[/{id}] | application.read, or assigned application.evaluate | → Page or stage-permitted detail |
 | getRestrictedDetail | GET /applications/{id}/restricted | application.restricted | stated purpose → adjustments, restricted evidence |
 | changeStage | POST /applications/stage-changes | application.manage | 1–200 items, stage, reason, Write → per-item Receipt |
@@ -399,6 +403,7 @@ Recruitment never requires Employment: Employment consumes `employment-handover`
 | Job | position-query, position-revision | Linked positions | Manual role description; hold actions needing the source |
 | Party; Accounting | party-reference; budgets-and-allocations | Linked employer; funded approval | Owner group named; hold approval needing mandate |
 | Qualification; Verification; Assessment | award-history; qualified-finding, verification-status; assessment-results | Selected evidence | Not evidenced or pending; manual assessment where permitted |
+| Identity | directory-query | Choosing team members in the standard presentation | Host supplies principal references |
 | Profile | profile-query | Prefill for account holders | Candidate types details |
 | Publisher | publication-query | Offer documents | Terms shown natively |
 | Integrations | provider-operation, synchronisation, callback-intake | External channels, ATS or suggestions | Native operation; external state unknown |
@@ -435,33 +440,120 @@ Precedence is installation floor, tenant, then owner; narrower levels may only t
 
 ## 6. Presentation, help and internationalisation
 
-The standard presentation is optional and uses only §3 operations. Apply the Presentation Standard and effective theme. The host owns the shell, sidebar, branding and placement; default staff root `/recruitment`, candidate root `/recruitment/my`, public root `/careers`. Every screen and main panel is embeddable.
+The standard presentation is optional, uses only §3 operations and remains subject to the same server checks. Apply the [Presentation Standard](../../standards/presentation-standard.md), including its shared visual language and screen checklist, and the effective theme. The host owns the application shell, sidebar, global Help, branding and placement. Default roots are `/careers` (public), `/recruitment/my` (candidate) and `/recruitment` (staff). Screens and main panels are embeddable.
 
-| Screen | Content and actions | Help context |
+### 6.1 Experience principles
+
+- **One obvious next step.** Each screen has at most one primary action, labelled with a verb and its object, such as “Submit application” or “Approve offer”.
+- **Say what happens next.** After every action, show what was done, who acts now and by when.
+- **Explain in place.** A short sentence under the page title states the purpose. Unfamiliar fields and consequences are explained beside them; Help adds depth but is never needed to finish a task.
+- **Show only what is needed.** Lead with work and decisions; put history, provenance and technical detail in labelled disclosures.
+- **Never ask twice or lose work.** Save drafts on the server, prefill known values for confirmation, keep input after errors and return lists to the same filters and position.
+- **Preview before commitment.** Adverts, forms, offers, notices, handovers and bulk actions show exactly what others will receive.
+- **Plain words.** Use “Vacancy” for a public campaign, “Check your answers” rather than “Validate”, and never show internal codes, identifiers or state names to candidates.
+
+### 6.2 Visual design
+
+The presentation looks calm, spacious and dependable. Colour, type, radius, spacing, elevation and density come only from theme tokens; Recruitment defines no palette or font. The accepted Configuration interface is the adaptive reference and Logging the reference for dense staff lists.
+
+| Surface | Character | Composition |
 |---|---|---|
-| Vacancies `/careers[/{id}]` | Search, location and category filters, advert, pay, closing time and zone, notice, accessible alternative, Apply | vacancies |
-| Apply `/careers/{id}/apply` | Verify contact, short labelled steps, saved progress, uploads with status, review, declarations, Submit and receipt | apply |
-| My applications `/recruitment/my[/{id}]` | Status, next action, messages, interview slots, adjustments, offer, withdrawal, pool consent, requests and export | my-applications |
-| Overview `/recruitment` | Work due first: approvals, new applications, evaluations, interviews, expiring offers, handovers, appeals, unconfirmed publications | overview |
-| Requisitions | List; editor with position and evidence; openings; approve or return with consequences | requisitions |
-| Campaigns | Advert, form, plan and team editors, preview as candidate, validation, per-channel status, close or extend | campaigns |
-| Pipeline | Stage columns and equivalent sortable table, filters, flags, keyboard stage moves, reviewed bulk actions | pipeline |
-| Application | Stage-permitted answers and documents, evidence against criteria, interviews, messages, decisions and history | application |
-| Evaluation | One criterion at a time or full list, evidence notes, autosave, conflict declaration, Submit | evaluation |
-| Selection and offer | Coverage and scores side by side, reasons, opening, offer terms, approval, conditions | offers |
-| Handover | Exact payload preview, status, rejection reason, reconcile | handover |
-| Requests and retention | Appeals, rights requests, holds, disposal preview with custodians and result | rights |
-| Talent pool, Reports, Administration | Consented search and invite; defined measures with coverage and export; templates, settings, providers | pool, reports, admin |
-| Agency | Invited campaigns, submission, own candidates' permitted status | agency |
-| Operations `/recruitment/operations` | Readiness, backlog, quarantine, provider and assessment status; no candidate content | operations |
+| Public | Welcoming, editorial, suited to the employer's brand | Organisation name and supplied logo; large page title; generous spacing; advert text no wider than 75 characters; key facts panel |
+| Candidate | Quiet and reassuring | Single column up to 45rem; large controls; progress and next step first |
+| Staff | Efficient and scannable | Rounded workspace, icon and text section navigation with neutral selected fill and bottom indicator, toolbar, then lists or a main column with a context panel |
+| Operations | Diagnostic | Status summary, then compact detail lists |
 
-Staff navigation shows only permitted destinations and the selected organisation; changing context clears previous data, selections and filters. Lists distinguish nothing yet, no matches, restricted and unavailable. Every action shows loading, success, refusal, conflict, partial and uncertain states. Conflicts keep the user's permitted input for comparison. Rejection, offer presentation, withdrawal, export and disposal name the target and consequence before confirmation. Never show pending publication, delivery or handover as complete. The candidate view uses plain status wording and always says what happens next without exposing internal stages the campaign marks private.
+**Hierarchy.** Page title, one-line purpose, primary action, filters, then content. Section headings divide content; avoid cards inside cards. Numbers appear only when they lead to a filtered list. Decorative illustration, gradients, candidate photographs and charts without a decision to support are excluded. A candidate is shown by name, or a neutral reference in anonymised stages.
 
-Journeys: a manager requests and an approver authorises openings; a recruiter prepares, previews and publishes; a candidate finds, applies, is interviewed and answers an offer; a panel evaluates independently; a decision-maker selects; a recruiter completes conditions and handover; an officer resolves a challenge and disposes of expired files.
+**Buttons.** Primary is filled, secondary outlined or quiet, destructive uses the danger role and is separated from routine actions. Disabled actions that a permitted user might expect state why, such as “Two more evaluations needed”.
 
-Meet WCAG 2.2 AA, including keyboard operation, visible focus, labelled controls, error summaries linked to fields, status announcements, non-drag alternatives, table alternatives to columns and charts, 44 px targets, reflow from 320 px, text resizing and reduced motion. Do not impose unnecessary timeouts; warn before guest session expiry and preserve the draft. No candidate data in titles, URLs, referrers or browser storage.
+**Status.** Every status is a passive badge with text and icon, using these meaning roles consistently:
 
-**Help.** Recruitment owns versioned `help/` resources for every context above and `recovery`, `permissions` and `errors`. Each explains purpose, fields, actions, states and what to do next, filtered by audience: public, candidate, staff by permission, agency and operator. Guidance covers fair criteria, structured evaluation, adjustments, offers, uncertainty and retention. Essential instructions stay on screen when Help is absent. Developer documentation covers composition, operations, models, errors, events, handover, ports and recovery, with worked native and headless journeys.
+| Role | Examples |
+|---|---|
+| Neutral | Draft, closed, withdrawn, cancelled |
+| Information | Submitted, scheduled, presented, in progress |
+| Success | Approved, open, confirmed, accepted, satisfied |
+| Warning | Due soon, awaiting approval, pending, unknown, stale, review required |
+| Danger | Overdue, failed, rejected publication or file, quarantined |
+
+A candidate's unsuccessful outcome is neutral, never danger. Colour never carries meaning alone.
+
+**Recurring patterns.** A *progress path* shows the candidate's steps (applied, review, interview, decision, offer) and only those the campaign discloses. A *next-action panel* states the action, deadline with time zone and primary button. A *criteria grid* pairs each criterion with evidence and rating, with “Not yet evidenced” distinct from zero. A *context panel* holds status, owner, dates and related records. A *receipt* shows outcome, reference and what follows.
+
+**Adaptation.** Layout follows container width. From 64rem, detail screens use a main column and context panel. From 48rem, the panel collapses below a summary. Narrower, lists become labelled stacked rows, comparison shows one candidate at a time with a selector, filters open in a panel showing the active count, and the primary action stays in a bottom bar that never covers content or focus. Motion is brief, explains change only and respects reduced motion.
+
+### 6.3 Navigation
+
+| Audience | Destinations |
+|---|---|
+| Public | Vacancies; My applications |
+| Candidate | Applications; Invitations; Privacy and preferences |
+| Staff | Overview; Requisitions; Campaigns; Candidates; Interviews; Offers; Requests; Talent pool; Reports; Administration |
+| Agency | Vacancies; My submissions |
+| Operator | Operations |
+
+Show only permitted destinations; a panel member with no other duties sees Overview and their assignments. The selected organisation is always named. Changing it clears previous data, selections and filters. Detail screens have breadcrumbs or a back link to the originating list. Deep links open the exact record after sign-in and permission checks.
+
+### 6.4 Screens
+
+**Public and candidate**
+
+| Screen | Layout and content | Actions and states | Operations |
+|---|---|---|---|
+| Vacancies `/careers` | Search, location and category filters; result rows with title, organisation, location and work mode, pay, closing date | “No open vacancies” and “No matches” with Clear filters | listPublicVacancies, listInternalVacancies |
+| Vacancy `/careers/{id}` | Title, key facts (pay, location, type, closing time), About, What you will do, What we need split into essential and desirable, How we decide, privacy notice, adjustments and other ways to apply | “Apply”; closed adverts say so and remove Apply | getPublicVacancy, getInternalVacancy |
+| Apply `/careers/{id}/apply` | Steps: Verify contact, About you, Questions, Documents, Check answers. “Step 2 of 5”, estimated time, saved indicator, required fields marked, optional ones labelled | Back, Save and finish later, Continue, Submit application; upload progress and checking state per file; receipt with reference and next steps | startApplication, saveApplication, addDocument, removeDocument, submitApplication, submitMonitoring |
+| My applications `/recruitment/my` | Next-action panels first, then rows with role, organisation, plain status and last update | Empty state links to vacancies | listMyApplications, claimApplication |
+| My application `/recruitment/my/{id}` | Progress path, next action, messages, interview, documents, what you sent | Send message, Choose time, Ask for adjustment, Withdraw (with effect explained), Request feedback or review | getMyApplication, sendMessage, chooseInterviewSlot, requestOtherSlot, requestAdjustment, withdrawApplication, submitRequest |
+| Offer | Key terms as a readable summary, full document, conditions, respond-by time | Accept offer and Decline offer with equal clarity; confirmation restates terms; no pre-selected answer or countdown pressure | respondToOffer |
+| Privacy and preferences | Contacts, language, channel, pool choices, what is held and why | Save, Download my data, Make a privacy request | updateMyDetails, setPoolConsent, requestMyExport, getMyExport, submitRequest |
+
+**Staff, agency and operator**
+
+| Screen | Layout and content | Actions and states | Operations |
+|---|---|---|---|
+| Overview | “Needs your attention” list grouped Overdue, Due today, Coming up; each row says what, for whom and by when; then open campaigns with stage counts | One action opens the exact task; “You're up to date” when empty | getWorkQueue, listCampaigns |
+| Requisitions | List with title, hiring manager, openings filled of total, state | New requisition | listRequisitions |
+| Requisition | Form in sections: Role, Openings and pay, Why, Evidence. Context panel: approval progress and openings | Submit for approval; approver sees a summary, changes since last approval and Approve or Return with reason | getRequisition, saveRequisition, transitionRequisition, recordAuthorityEvidence, releaseOpening |
+| Campaigns | List with title, visibility, closing date, applications, channel status; start blank, from template or copy | New campaign | listCampaigns, copyRecord, listTemplates |
+| Campaign editor | Tabs: Advert, Application form, Assessment plan, Team, Publishing. Readiness checklist links each missing item to its field | Preview as candidate, Request approval, Approve, Publish, Extend, Close; per-channel status with last evidence time | getCampaign, saveCampaign, validateCampaign, transitionCampaign, setCampaignTeam, setAgencyAccess, publishAdvert, withdrawAdvert, saveTemplate |
+| Candidates `/recruitment/candidates` | Campaign selector; stage summary; stage board or sortable table (user's choice); card shows name or reference, stage age, flags, evaluation coverage | Search, filter, Add application; select rows for stage move or reviewed rejection; board drag has a “Move to” equivalent | listApplications, enterApplication, changeStage, rejectApplications, releaseNotices |
+| Application | Header with name or reference, stage and next step. Tabs: Application, Evidence, Interviews, Messages, History. Document preview beside answers on wide screens | Move stage, Schedule interview, Message; restricted detail opens only after stating purpose; previous and next within the list | getApplication, getDocument, getRestrictedDetail, getHistory, sendMessage, saveInterview, answerAdjustment, reopenApplication |
+| Evaluation | Evidence beside the criteria grid; each criterion shows its description and rating scale in words; notes field; progress “4 of 6 rated” | Autosaved draft, Declare conflict, Submit with notice that changes create a new version; others' ratings stay hidden until then | saveEvaluation, submitEvaluation, declareConflict |
+| Interviews | Agenda by day with time zone, participants, mode, adjustment marker where permitted | Offer times, Reschedule, Record outcome; clashes and unanswered invitations highlighted | listInterviews, saveInterview |
+| Selection | Candidates side by side by criterion, coverage, flags and score, ordered by name unless the user sorts; openings remaining always visible | Select, Add to reserve, Not select, each with reasons; blockers listed with links | getEvaluations, resolveConflict, recordSelection |
+| Offers and handover | List by state and date. Offer editor with approved limits shown beside terms; conditions checklist; handover payload preview and status timeline | Request approval, Approve, Send, Withdraw; Retry appears only after reconciliation | saveOffer, transitionOffer, decideCondition, listHandovers, getHandover, recordHandoverOutcome |
+| Requests and retention | Queue with type and due date; decision view shows original decision and evidence; disposal preview lists records, holds and custodians | Decide with reasons; Place hold; Delete records requires typed confirmation and shows each custodian's result | listRequests, decideRequest, placeHold, releaseHold, listDisposals, executeDisposal, executePrivacyAction |
+| Talent pool | Stated purpose, consented candidates, consent expiry | Search, Invite to apply | searchPool, inviteFromPool |
+| Reports | Period and owner filters; few headline measures with definitions, then tables with optional charts | Export; missing data shown as unavailable, never zero | getReport, requestExport, getExport |
+| Administration | Settings with effective value and source; templates; providers and authority; imports | Preview changes before applying; import shows row-by-row results | listTemplates, saveTemplate, listProviders, configureProvider, previewSync, applySync, importApplications; Configuration for settings |
+| Agency | Invited vacancies with expiry; submission form with permission evidence; own submissions | Submit candidate | listAgencyCampaigns, submitAgencyApplication, listAgencyApplications |
+| Operations `/recruitment/operations` | Readiness, oldest pending work, quarantine, file assessment and provider status; no candidate content | Inspect and replay with confirmation | getHealth, reconcileWork |
+
+People, positions, employers and settings are chosen through their owners' public lookup or management contracts, never retyped identifiers. Any screen reads an uncertain outcome with getOperation. getSearchSource, getReportSource and receiveProviderUpdate are headless.
+
+### 6.5 Core journeys
+
+| Journey | Experience |
+|---|---|
+| Candidate applies | Read the advert without signing in → Apply → verify → four short steps → receipt. A phone user can complete it, resume later and attach a file from the device |
+| Candidate follows up | Notice link → verify → the one thing to do is at the top → done, with a receipt |
+| Manager opens a role | New requisition, optionally from a Job position → submit → approval progress visible without chasing |
+| Recruiter launches | Start from a copy or template → work through the readiness checklist → preview → approve and publish |
+| Panel member evaluates | Overview task → evidence and criteria together → submit → next assigned candidate |
+| Decision and offer | Compare by criterion → record reasons → prepare offer → approval → send → conditions → handover |
+| Officer handles a challenge | Due queue → original decision and evidence → outcome and reasons → candidate notice preview |
+
+### 6.6 Feedback, forms and accessibility
+
+Loading keeps the layout stable. Lists distinguish nothing yet, no matches, not permitted and unavailable, each with a useful next step where one exists. Validate a field on leaving it and the whole step on Continue, with an error summary linked to fields and messages saying how to fix them. Disable repeat submission while pending. Use inline confirmation for routine success and a dialog, with safe Cancel default, only for consequential or irreversible actions; name the target and effect. A conflict keeps the user's input and shows what changed. Uncertain outcomes say “We're checking whether this went through” and offer status, not resubmission. Never show pending publication, delivery or handover as complete.
+
+Meet WCAG 2.2 AA: keyboard operation, visible focus, one main landmark, labelled controls, status announcements, non-drag alternatives, table alternatives to boards and charts, 44 px targets, reflow from 320 px, text resizing, high contrast and reduced motion. Allow paste and password-manager use in verification, require no puzzle or memory test, and warn before session expiry while preserving the draft. No names, contacts or candidate data in titles, URLs, referrers or browser storage.
+
+### 6.7 Help and internationalisation
+
+**Help.** Recruitment owns versioned `help/` resources with contexts vacancies, apply, my-applications, offer-response, privacy, overview, requisitions, campaigns, candidates, application, evaluation, interviews, selection, offers, handover, rights, pool, reports, admin, agency and operations, plus `recovery`, `permissions` and `errors`. Each explains purpose, fields, actions, states and what to do next, filtered by audience: public, candidate, staff by permission, agency and operator. Guidance covers fair criteria, structured evaluation, adjustments, offers, uncertainty and retention. Essential instructions stay on screen when Help is absent. Developer documentation covers composition, operations, models, errors, events, handover, ports and recovery, with worked native and headless journeys.
 
 **Internationalisation.** Recruitment owns `i18n/` keys under `recruitment.screen.<context>.*`, `recruitment.state.*`, `recruitment.notice.*`, `recruitment.report.*`, `recruitment.permission.*` and `recruitment.error.*`, with complete `en-GB` covering every label, field, action, state, validation message, confirmation, notice and announcement in each context. Use typed parameters, plural rules, right-to-left support and BCP 47 negotiation: chosen locale, its language, campaign default, then `en-GB`. Format dates, numbers and money through platform locale contracts; show deadlines with time zone and never convert currency. Adverts, forms and offer text are content: translations are reviewed and approved with the revision, fallback language is labelled and machine translation is never published unreviewed. Candidate answers stay in their original language.
 
@@ -483,7 +575,10 @@ Meet WCAG 2.2 AA, including keyboard operation, visible focus, labelled controls
 | G2 | Contract completeness | Every operation, route, permission, screen action, error, event and setting reconciles in both directions |
 | G2 | Performance and recovery | §2.11 load, latency, limits, throttling, delivery and recovery targets met on a representative conforming deployment |
 | G3 | Independent consumption | A consumer using only `CONTRACT.md` and real required providers completes the headless journey, rejection, appeal, disposal and restart |
-| G3 | Presentation | Every screen and journey passes keyboard, screen-reader, responsive, theme, locale and state review; a first-time candidate applies and a first-time manager evaluates without outside instruction; owner visual approval; disabled presentation leaves headless complete |
+| G3 | Screens and states (§6.3–6.4, §6.6) | Every listed screen, action, empty, error, conflict, pending and uncertain state works with its stated operations and permissions; no permitted task lacks a route from navigation |
+| G3 | Visual quality (§6.2) | Representative screens reviewed at 320, 390, 768, 1024, 1440 and 1920 px, narrow containers, light, dark and high contrast; hierarchy, status roles and spacing consistent; no overflow or clipping; owner visual approval recorded |
+| G3 | Usability (§6.1, §6.5) | In moderated sessions with at least five first-time users per candidate, manager and recruiter role, and keyboard and screen-reader users included, at least four in five complete each core journey without help, no one commits an unintended irreversible action, and serious problems found are fixed and retested; a candidate with details ready applies on a phone in under 10 minutes |
+| G3 | Accessibility and independence | Keyboard, screen-reader, locale and right-to-left checks and the Presentation Standard checklist pass; disabled presentation leaves headless complete |
 | G4 | Composition | Real IAM, policy, files, delivery, Audit and events across two tenants prove isolation and recovery within the composition budget; optional Job, Employment, Accounting, Integrations, Reporting and Search journeys use public contracts only |
 
 Representative scenarios:

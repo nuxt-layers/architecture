@@ -134,6 +134,14 @@
       "rationale": "Current principal standing"
     },
     {
+      "id": "identity",
+      "interface": "directory-query",
+      "optional": true,
+      "scope": "Selecting hiring team members",
+      "rationale": "Selecting hiring team members",
+      "absenceMode": "Team members cannot be searched in the standard presentation; host supplies references."
+    },
+    {
       "id": "authentication",
       "interface": "authentication-assertion",
       "optional": false,

@@ -11,7 +11,7 @@ The [Installation Architecture](installation-architecture.md) defines the generi
 | Authority | Retained responsibility |
 |---|---|
 | Infrastructure | Exclusive environment provision, Domain 1 administration, scoped resources, deployment and qualified recovery |
-| Site Hosting | Verified hostname/site binding and ingress readiness with limitations, not infrastructure deployment or digital ownership |
+| Site Hosting | Minimal hosted-site routing records, verified hostname/site bindings, trusted host resolution and ingress readiness with limitations; not site content or settings, infrastructure deployment or digital ownership |
 | IAM Integration | Reusable IAM composition and administrative activation, delegation and recovery coordination; host owns overall installation orchestration |
 | Identity, Authentication, Authorisation and Profile | Digital standing and membership; credentials, sessions and assurance; resource access decisions; descriptive personal information respectively |
 | Configuration and Policy | Effective technical settings; governed policy management and evaluation respectively. Neither owns another authority's lifecycle state |

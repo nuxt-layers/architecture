@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "reviews",
   "name": "Reviews",
-  "description": "Owns attributable customer reviews, ratings, revision and publication lifecycle for identified subjects, with independent eligibility and moderation boundaries.",
+  "description": "Owns attributable customer reviews, rating and verification assessments, claim redemption, fair publication and revision, merchant replies, dispute receipts, source-qualified aggregates and controlled exchange.",
   "kind": "capability",
   "subtype": "service",
   "classification": "platform",
@@ -12,83 +12,550 @@
   "provides": [
     {
       "id": "review-submission",
-      "type": "service",
-      "description": "review submission within the stated ownership boundary."
+      "type": "command",
+      "description": "Eligibility, claim redemption and attributable submission."
     },
     {
       "id": "review-revision",
-      "type": "service",
-      "description": "review revision within the stated ownership boundary."
+      "type": "command",
+      "description": "Author edit, resubmission and withdrawal."
     },
     {
       "id": "rating-aggregate",
-      "type": "service",
-      "description": "rating aggregate within the stated ownership boundary."
+      "type": "query",
+      "description": "Explainable source-qualified rating summaries."
     },
     {
       "id": "review-publication",
-      "type": "service",
-      "description": "review publication within the stated ownership boundary."
+      "type": "command",
+      "description": "Screening and review/reply visibility decisions."
     },
     {
       "id": "review-query",
+      "type": "query",
+      "description": "Audience-specific native review, queue, history and receipt queries."
+    },
+    {
+      "id": "review-verification",
       "type": "service",
-      "description": "review query within the stated ownership boundary."
+      "description": "Qualified assessment and provenance."
+    },
+    {
+      "id": "review-reply",
+      "type": "service",
+      "description": "Revisioned independently screened merchant reply."
+    },
+    {
+      "id": "review-disputes",
+      "type": "service",
+      "description": "Flags, referral and qualified enforcement."
+    },
+    {
+      "id": "review-provider-sync",
+      "type": "service",
+      "description": "Source-attributed provider reconciliation and status."
+    },
+    {
+      "id": "review-portability",
+      "type": "service",
+      "description": "Bounded native CSV and JSON exports."
+    },
+    {
+      "id": "review-report-source",
+      "type": "data",
+      "description": "Authorised rating, review and status facts."
+    },
+    {
+      "id": "review-discovery-source",
+      "type": "data",
+      "description": "Authorised source projection and retraction checkpoints."
+    },
+    {
+      "id": "review-rights",
+      "type": "command",
+      "description": "Qualified rights and preservation dispositions."
+    },
+    {
+      "id": "review-settings",
+      "type": "configuration",
+      "description": "Review setting and policy fact declarations/current settings."
+    },
+    {
+      "id": "review-events",
+      "type": "event",
+      "description": "Committed owner events and checkpoint."
+    },
+    {
+      "id": "review-tasks",
+      "type": "service",
+      "description": "Durable due-work admission, status, control and execution."
+    },
+    {
+      "id": "review-health",
+      "type": "query",
+      "description": "Qualified redacted health and readiness."
+    },
+    {
+      "id": "review-errors",
+      "type": "errors",
+      "description": "Source-owned stable errors and safe results."
+    },
+    {
+      "id": "review-http",
+      "type": "http-api",
+      "description": "Versioned typed-operation transport mappings."
+    },
+    {
+      "id": "review-presentation",
+      "type": "presentation",
+      "description": "Optional review workspace and customer embedding."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native help and contextual identifiers."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Native interface/error messages."
+    },
+    {
+      "id": "review-subject-port",
+      "type": "port",
+      "description": "Selected accountable subject owner and experience binding."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "rationale": "Caller identity according to section 5.",
+      "scope": "Caller identity"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "rationale": "Access decisions according to section 5.",
+      "scope": "Access decisions"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "rationale": "Setting registration according to section 5.",
+      "scope": "Setting registration"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "rationale": "Effective settings according to section 5.",
+      "scope": "Effective settings"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "rationale": "Authoritative time according to section 5.",
+      "scope": "Authoritative time"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "rationale": "Source error projection according to section 5.",
+      "scope": "Source error projection"
+    },
+    {
+      "id": "content-security",
+      "interface": "assessment-request",
+      "optional": false,
+      "rationale": "Screening before publication according to section 5.",
+      "scope": "Screening before publication"
+    },
+    {
+      "id": "content-security",
+      "interface": "assessment-query",
+      "optional": false,
+      "rationale": "Qualified screening result according to section 5.",
+      "scope": "Qualified screening result"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "rationale": "Accountable evidence according to section 5.",
+      "scope": "Accountable evidence"
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": false,
+      "rationale": "Diagnostics according to section 5.",
+      "scope": "Diagnostics"
+    },
+    {
+      "id": "product",
+      "interface": "product-query",
+      "optional": true,
+      "rationale": "Selected product subject according to section 5.",
+      "scope": "Selected product subject",
+      "absenceMode": "Product subject mode unavailable"
+    },
+    {
+      "id": "marketplace",
+      "interface": "marketplace-account",
+      "optional": true,
+      "rationale": "Selected marketplace subject according to section 5.",
+      "scope": "Selected marketplace subject",
+      "absenceMode": "Marketplace mode unavailable"
+    },
+    {
+      "id": "marketplace",
+      "interface": "listing-decision",
+      "optional": true,
+      "rationale": "Selected listing subject according to section 5.",
+      "scope": "Selected listing subject",
+      "absenceMode": "Marketplace mode unavailable"
+    },
+    {
+      "id": "publisher",
+      "interface": "publication-query",
+      "optional": true,
+      "rationale": "Selected publisher subject according to section 5.",
+      "scope": "Selected publisher subject",
+      "absenceMode": "Publisher mode unavailable"
+    },
+    {
+      "id": "order",
+      "interface": "order-review-eligibility",
+      "optional": true,
+      "rationale": "Purchase/receipt-code mode according to section 5.",
+      "scope": "Purchase/receipt-code mode",
+      "absenceMode": "No order-backed claims or proof"
+    },
+    {
+      "id": "booking",
+      "interface": "booking-entitlement",
+      "optional": true,
+      "rationale": "Booking/receipt-code mode according to section 5.",
+      "scope": "Booking/receipt-code mode",
+      "absenceMode": "No booking-backed claims or proof"
+    },
+    {
+      "id": "verification",
+      "interface": "qualified-finding",
+      "optional": true,
+      "rationale": "Independent evidence according to section 5.",
+      "scope": "Independent evidence",
+      "absenceMode": "No supplementary independent finding"
+    },
+    {
+      "id": "privacy",
+      "interface": "rights-request",
+      "optional": false,
+      "rationale": "Qualified rights coordination according to section 5.",
+      "scope": "Qualified rights coordination"
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": false,
+      "rationale": "Disclosure constraints according to section 5.",
+      "scope": "Disclosure constraints"
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": false,
+      "rationale": "Retention coordination according to section 5.",
+      "scope": "Retention coordination"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": false,
+      "rationale": "Legal constraints according to section 5.",
+      "scope": "Legal constraints"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": false,
+      "rationale": "Qualified hold according to section 5.",
+      "scope": "Qualified hold"
+    },
+    {
+      "id": "policy",
+      "interface": "policy-evaluation",
+      "optional": false,
+      "rationale": "Governed policy evaluation according to section 5.",
+      "scope": "Governed policy evaluation"
+    },
+    {
+      "id": "workflow",
+      "interface": "procedure-requirement-evidence",
+      "optional": true,
+      "rationale": "Required procedure mode according to section 5.",
+      "scope": "Required procedure mode",
+      "absenceMode": "No action requiring unavailable procedure proof"
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "rationale": "Qualified required procedure outcome according to section 5.",
+      "scope": "Qualified required procedure outcome",
+      "absenceMode": "No action requiring unavailable procedure proof"
+    },
+    {
+      "id": "moderation",
+      "interface": "case-intake",
+      "optional": true,
+      "rationale": "Contested case referral according to section 5.",
+      "scope": "Contested case referral",
+      "absenceMode": "Ordinary review enforcement only; contested referrals pending"
+    },
+    {
+      "id": "moderation",
+      "interface": "moderation-decision",
+      "optional": true,
+      "rationale": "Qualified case decision according to section 5.",
+      "scope": "Qualified case decision",
+      "absenceMode": "No contested decision applied"
+    },
+    {
+      "id": "moderation",
+      "interface": "appeal",
+      "optional": true,
+      "rationale": "Independent appeal according to section 5.",
+      "scope": "Independent appeal",
+      "absenceMode": "No independent appeal execution; pending referral"
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "rationale": "External provider operation according to section 5.",
+      "scope": "External provider operation",
+      "absenceMode": "Native mode only"
+    },
+    {
+      "id": "integrations",
+      "interface": "synchronisation",
+      "optional": true,
+      "rationale": "External reconciliation according to section 5.",
+      "scope": "External reconciliation",
+      "absenceMode": "Native mode only"
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "rationale": "Event delivery according to section 5.",
+      "scope": "Event delivery",
+      "absenceMode": "Durable outbox; no delivery claim"
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "rationale": "Work scheduling according to section 5.",
+      "scope": "Work scheduling",
+      "absenceMode": "Host invokes documented bounded due work"
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": true,
+      "rationale": "Due work dispatch according to section 5.",
+      "scope": "Due work dispatch",
+      "absenceMode": "Host invokes documented bounded due work"
+    },
+    {
+      "id": "caching",
+      "interface": "cache-read",
+      "optional": true,
+      "rationale": "Public aggregate acceleration according to section 5.",
+      "scope": "Public aggregate acceleration",
+      "absenceMode": "Direct authoritative query"
+    },
+    {
+      "id": "caching",
+      "interface": "cache-write",
+      "optional": true,
+      "rationale": "Public aggregate acceleration according to section 5.",
+      "scope": "Public aggregate acceleration",
+      "absenceMode": "Direct authoritative query"
+    },
+    {
+      "id": "caching",
+      "interface": "cache-invalidation",
+      "optional": true,
+      "rationale": "Public aggregate acceleration according to section 5.",
+      "scope": "Public aggregate acceleration",
+      "absenceMode": "Bypass cache"
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "rationale": "Selected GUI according to section 5.",
+      "scope": "Selected GUI",
+      "absenceMode": "Headless only"
+    },
+    {
+      "id": "ui",
+      "interface": "interaction-primitives",
+      "optional": true,
+      "rationale": "Selected GUI according to section 5.",
+      "scope": "Selected GUI",
+      "absenceMode": "Headless only"
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "rationale": "Selected GUI according to section 5.",
+      "scope": "Selected GUI",
+      "absenceMode": "Headless only"
+    }
+  ],
   "relationships": [
     {
       "target": "product",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Source-owned subject reference and eligibility; Reviews owns rating and publication."
     },
     {
       "target": "marketplace",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Source-owned listing and seller authority; Reviews owns rating and publication."
     },
     {
       "target": "order",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Issuer entitlement and qualified fulfilment/reversal evidence."
     },
     {
       "target": "verification",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Qualified independent evidence only; not substitute fulfilment."
     },
     {
       "target": "moderation",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Independent contested case and qualified enforcement receipt."
     },
     {
       "target": "content-security",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Qualified screening of exact candidate revision."
     },
     {
       "target": "identity",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Trusted actor and context supplied through IAM Integration."
     },
     {
       "target": "privacy",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Qualified rights and disclosure constraints."
+    },
+    {
+      "target": "booking",
+      "type": "information-exchange",
+      "rationale": "Source-owned reservation experience and entitlement."
+    },
+    {
+      "target": "invoice",
+      "type": "information-exchange",
+      "rationale": "May display source-issued code; does not prove fulfilment."
+    },
+    {
+      "target": "publisher",
+      "type": "information-exchange",
+      "rationale": "Source-owned subject page composition and public projection."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Consumes authorised Reviews facts; owns saved analysis."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Consumes permitted source discovery projections and retractions."
+    },
+    {
+      "target": "seo",
+      "type": "information-exchange",
+      "rationale": "Consumes truthful public aggregate and display metadata."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Consumes committed notice triggers; owns delivery."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Native contextual help contribution, not a runtime dependency."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Native message contribution; source-owned translation separate."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Qualified legal constraints and holds."
+    },
+    {
+      "target": "policy",
+      "type": "information-exchange",
+      "rationale": "Governed evaluation; Reviews commits own action."
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "External provider source claims and qualified receipts."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Qualified procedure completion evidence."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0003",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0007",
+    "ADR-0009",
+    "ADR-0010",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
-    }
-  ]
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ],
+  "presentation": "optional"
 }

@@ -18,7 +18,7 @@
     {
       "id": "award-eligibility",
       "type": "service",
-      "description": "Evidence admissibility, credit allocation and explainable eligibility."
+      "description": "Evidence admissibility, credit allocation, explainable eligibility and disclosure-scoped source-qualified case progress projection."
     },
     {
       "id": "award-decision",
@@ -83,7 +83,7 @@
     {
       "id": "qualification-presentation",
       "type": "presentation",
-      "description": "Separable learner, issuer and administrative workspaces."
+      "description": "Optional independently mountable public qualification catalogue and descriptive comparison, personal learner progress/evidence/award workspace, and issuer/administrative workspaces with visual pathway design, mandate and evidence review, decision confirmation, reconciliation, appeals, reporting and operations using shared accessible presentation."
     },
     {
       "id": "qualification-discovery",
@@ -93,12 +93,12 @@
     {
       "id": "help-resources",
       "type": "data",
-      "description": "Contextual qualification guidance."
+      "description": "Contextual guidance for qualification discovery, pathway design, evidence, progress, independent adjudication, appeals, reconciliation and integration."
     },
     {
       "id": "internationalisation-resources",
       "type": "data",
-      "description": "Namespaced interface and error message catalogues."
+      "description": "Namespaced interface, validation, progress, comparison, outcome and error message catalogues."
     }
   ],
   "requires": [
@@ -344,7 +344,7 @@
       "interface": "effective-theme",
       "optional": true,
       "scope": "Optional presentation",
-      "rationale": "Approved semantic theme",
+      "rationale": "Effective semantic tokens and accessible light/dark/high-contrast workspace presentation; no parallel theme or unstyled mode.",
       "absenceMode": "Do not activate unstyled presentation"
     },
     {
@@ -352,8 +352,8 @@
       "interface": "interaction-primitives",
       "optional": true,
       "scope": "Optional presentation",
-      "rationale": "Accessible shared interaction patterns",
-      "absenceMode": "Headless remains available"
+      "rationale": "Shared accessible components and interaction patterns for catalogue, personal progress, pathway editing, evidence review and issuer workspaces.",
+      "absenceMode": "Headless remains available; do not activate presentation without the shared UI contract."
     },
     {
       "id": "observability",
@@ -483,12 +483,12 @@
     {
       "target": "theme-manager",
       "type": "information-exchange",
-      "rationale": "Approved semantic theme"
+      "rationale": "Effective semantic theme for optional, independently mountable workspaces."
     },
     {
       "target": "ui",
       "type": "information-exchange",
-      "rationale": "Accessible shared interaction patterns"
+      "rationale": "Shared accessible interaction primitives for optional catalogue, learner and issuer workspaces."
     },
     {
       "target": "observability",

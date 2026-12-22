@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "payroll",
   "name": "Payroll",
-  "description": "Owns pay calculations, approved pay runs, earnings, deductions, liabilities, statements and qualified filing/disbursement evidence under selected authority.",
+  "description": "Owns employer payroll setup, payee pay profiles, qualified pay rules, pay calculation and approval, statements, liabilities, payment instructions, filings and their evidenced outcomes under one declared authority per period.",
   "kind": "capability",
   "subtype": "service",
   "classification": "domain",
@@ -11,32 +11,335 @@
   "designRecord": "docs/capabilities/payroll/capability-record.md",
   "provides": [
     {
+      "id": "payroll-setup",
+      "type": "service",
+      "description": "Employer payrolls, authority modes, calendars, periods and pay elements."
+    },
+    {
+      "id": "payee-pay-profile",
+      "type": "service",
+      "description": "Payee records, parameters, pay destinations, deduction orders and balances."
+    },
+    {
+      "id": "rule-pack",
+      "type": "service",
+      "description": "Declarative pay rules, validation, qualification and publication."
+    },
+    {
+      "id": "pay-input",
+      "type": "service",
+      "description": "Source-identified pay facts, receipts and adjustment items."
+    },
+    {
       "id": "pay-calculation",
       "type": "service",
-      "description": "pay calculation within the stated ownership boundary."
+      "description": "Deterministic, explainable calculation and preview."
     },
     {
       "id": "pay-run",
       "type": "service",
-      "description": "pay run within the stated ownership boundary."
+      "description": "Run preparation, review, approval, revocation and correction."
     },
     {
       "id": "pay-statement",
       "type": "service",
-      "description": "pay statement within the stated ownership boundary."
+      "description": "Immutable statements, self-service and pay queries."
     },
     {
       "id": "payroll-liability",
       "type": "service",
-      "description": "payroll liability within the stated ownership boundary."
+      "description": "Liabilities arising from approved pay."
     },
     {
       "id": "filing-disbursement-evidence",
       "type": "service",
-      "description": "filing disbursement evidence within the stated ownership boundary."
+      "description": "Payment batches, filings and their qualified outcomes."
+    },
+    {
+      "id": "payroll-exchange",
+      "type": "service",
+      "description": "Import, export, migration and external provider reconciliation."
+    },
+    {
+      "id": "payroll-disposition",
+      "type": "service",
+      "description": "Subject export, restriction, hold and disposal outcomes."
+    },
+    {
+      "id": "payroll-operations",
+      "type": "service",
+      "description": "Receipts, durable jobs, due work and readiness."
+    },
+    {
+      "id": "payroll-http",
+      "type": "http-api",
+      "description": "Authorised transport mappings of typed operations."
+    },
+    {
+      "id": "payroll-events",
+      "type": "event",
+      "description": "Minimal versioned committed payroll changes."
+    },
+    {
+      "id": "payroll-report-source",
+      "type": "data",
+      "description": "Scoped aggregate pay measures."
+    },
+    {
+      "id": "payroll-settings",
+      "type": "configuration",
+      "description": "Payroll setting declarations."
+    },
+    {
+      "id": "payroll-errors",
+      "type": "errors",
+      "description": "Payroll error catalogue."
+    },
+    {
+      "id": "payroll-presentation",
+      "type": "presentation",
+      "description": "Optional payroll and my-pay screens and components."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native help contribution."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Interface message contribution."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "identity",
+      "interface": "standing-query",
+      "optional": false,
+      "rationale": "Principal, group and tenant facts."
+    },
+    {
+      "id": "authentication",
+      "interface": "authentication-assertion",
+      "optional": false,
+      "rationale": "Trusted caller and assurance."
+    },
+    {
+      "id": "authentication",
+      "interface": "service-authentication",
+      "optional": true,
+      "rationale": "Remote sources and unattended work.",
+      "absenceMode": "Remote source submission and unattended work are unavailable."
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": false,
+      "rationale": "Protected operation decisions."
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-scope-query",
+      "optional": false,
+      "rationale": "Permitted scope before queries."
+    },
+    {
+      "id": "party",
+      "interface": "party-reference",
+      "optional": false,
+      "rationale": "Employer, payee and recipient references and snapshots."
+    },
+    {
+      "id": "party",
+      "interface": "party-linking",
+      "optional": true,
+      "rationale": "Linked-subject self-service.",
+      "absenceMode": "No self-service; statements are available to authorised operators only.",
+      "scope": "Self-service"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "rationale": "Trusted instants."
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "rationale": "Civil date and time-zone interpretation."
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "rationale": "Record identifiers."
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "validate-uuid",
+      "optional": false,
+      "rationale": "Identifier validation."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "authenticated-encryption",
+      "optional": false,
+      "rationale": "Protection of restricted fields."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "rationale": "Integrity of runs, rules and files."
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "rationale": "Setting registration."
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "rationale": "Effective settings."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "rationale": "Accountable evidence."
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "rationale": "Safe error projection."
+    },
+    {
+      "id": "employment",
+      "interface": "employment-terms",
+      "optional": true,
+      "rationale": "Pay basis.",
+      "absenceMode": "Declared pay inputs are entered under Payroll authority; bound payees are held when unavailable.",
+      "scope": "Employment-sourced pay"
+    },
+    {
+      "id": "employment",
+      "interface": "leave-entitlement",
+      "optional": true,
+      "rationale": "Leave pay facts.",
+      "absenceMode": "Leave pay is entered as declared input; bound payees are held when unavailable.",
+      "scope": "Employment-sourced pay"
+    },
+    {
+      "id": "time-attendance",
+      "interface": "approved-time-statement",
+      "optional": true,
+      "rationale": "Approved worked units.",
+      "absenceMode": "Units are entered as declared input; bound payees are held when unavailable.",
+      "scope": "Time-based pay"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "rationale": "Rule qualification and legal constraints.",
+      "absenceMode": "Authorised qualifiers record evidence; a required unknown constraint holds the action."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": true,
+      "rationale": "Preservation holds.",
+      "absenceMode": "Holds are applied by an authorised rights officer."
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": true,
+      "rationale": "Disclosure constraints.",
+      "absenceMode": "A required unknown constraint holds disclosure."
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": true,
+      "rationale": "Retention and disposal coordination.",
+      "absenceMode": "Authorised rights operations only; a required unknown constraint holds disposal."
+    },
+    {
+      "id": "integrations",
+      "interface": "connection-management",
+      "optional": true,
+      "rationale": "Provider connections.",
+      "absenceMode": "No external mode or electronic submission; export and manual recording remain."
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "rationale": "Provider, payment and filing calls.",
+      "absenceMode": "No external mode or electronic submission; export and manual recording remain."
+    },
+    {
+      "id": "accounting",
+      "interface": "accounting-source",
+      "optional": true,
+      "rationale": "Summary posting facts.",
+      "absenceMode": "Posting facts are pending or not produced."
+    },
+    {
+      "id": "export",
+      "interface": "render-document",
+      "optional": true,
+      "rationale": "Downloadable statements.",
+      "absenceMode": "Statements remain available in the browser."
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "rationale": "Payee and operator notices.",
+      "absenceMode": "No notices; queues and statements remain."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "rationale": "Governed procedures.",
+      "absenceMode": "Actions subject to a procedure are held."
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "rationale": "Due-work triggers.",
+      "absenceMode": "An operator runs due work."
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": true,
+      "rationale": "Due-work dispatch.",
+      "absenceMode": "An operator runs due work."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "rationale": "Event delivery.",
+      "absenceMode": "Events remain in the outbox and change feed."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "rationale": "Diagnostics.",
+      "absenceMode": "The host diagnostic sink is used."
+    }
+  ],
   "relationships": [
     {
       "target": "employment",
@@ -71,14 +374,25 @@
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0003",
+    "ADR-0004",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0010",
+    "ADR-0011",
     "ADR-0012",
+    "ADR-0013",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0020",
+    "ADR-0021",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
-    }
-  ]
+  "unresolvedRelationships": [],
+  "presentation": "optional"
 }

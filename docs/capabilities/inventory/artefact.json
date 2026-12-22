@@ -146,13 +146,6 @@
       "absenceMode": "Native scope remains; external authority cannot activate."
     },
     {
-      "id": "warehouse",
-      "optional": true,
-      "rationale": "Verified handling evidence",
-      "scope": "Warehouse workflows",
-      "absenceMode": "Native stock commands remain; no warehouse work completion inferred."
-    },
-    {
       "id": "quality",
       "optional": true,
       "rationale": "Verified inspection and disposition",

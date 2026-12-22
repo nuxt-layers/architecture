@@ -19,7 +19,7 @@
     {
       "id": "policy-management",
       "type": "service",
-      "description": "Scoped policy creation, revision, validation, activation, withdrawal, discovery and history."
+      "description": "Scoped creation, revision, definition discovery, validation, activation, scheduling, withdrawal, cancellation, draft disposition, command receipts and history."
     },
     {
       "id": "policy-evaluation",
@@ -75,6 +75,16 @@
       "id": "policy-readiness",
       "type": "query",
       "description": "Redacted readiness and dependency status."
+    },
+    {
+      "id": "policy-maintenance",
+      "type": "service",
+      "description": "Bounded owner maintenance, receipt reconciliation and retention/disposition handlers."
+    },
+    {
+      "id": "policy-representation",
+      "type": "service",
+      "description": "Authorised immutable representation and current qualification, with side-effect-free deterministic evaluation for independently composed consumers."
     }
   ],
   "requires": [
@@ -123,9 +133,10 @@
     {
       "id": "cryptographic",
       "interface": "digital-signatures",
-      "optional": false,
-      "rationale": "Independent verification of signed, operation-bound procedure receipts.",
-      "scope": "Procedure-gated amendments"
+      "optional": true,
+      "rationale": "Verify independently authenticated signed evidence only where the selected profile requires it.",
+      "scope": "Selected signed evidence profiles",
+      "absenceMode": "Evidence profiles requiring signatures are unavailable; ordinary qualified outcome verification and digest-based rule evaluation remain available."
     },
     {
       "id": "audit",
@@ -180,6 +191,14 @@
       "absenceMode": "Do not expose the reusable workspace without the shared UI contract; headless operations remain available.",
       "rationale": "Required only when the optional Policy workspace is composed.",
       "scope": "Optional presentation"
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "absenceMode": "Refuse procedure-gated amendments; independent queries and ungated operations continue.",
+      "rationale": "Current operation-bound qualified completion for Policy's own governed changes via host-bound read-only port.",
+      "scope": "Procedure-gated policy amendments"
     }
   ],
   "relationships": [
@@ -223,7 +242,7 @@
       "target": "cryptographic",
       "type": "interface-consumption",
       "interface": "digital-signatures",
-      "rationale": "Verify Workflow procedure evidence without callbacks."
+      "rationale": "Verify signed evidence only where a qualified profile requires it."
     },
     {
       "target": "audit",
@@ -277,23 +296,31 @@
       "target": "workflow",
       "type": "information-exchange",
       "interface": "procedure-requirement-evidence",
-      "rationale": "Accept Workflow-issued completion evidence as a signed value; Policy does not call Workflow."
+      "rationale": "Contribute current Policy qualification and transition evidence to Workflow's independently available verification port."
     },
     {
       "target": "reporting",
       "type": "information-exchange",
       "interface": "report-source",
       "rationale": "Offer Policy-owned scoped report data through a public contribution."
+    },
+    {
+      "target": "workflow",
+      "type": "interface-consumption",
+      "interface": "approval-outcome",
+      "rationale": "Host-bound read-only outcome qualification, not a package or reciprocal management dependency."
     }
   ],
   "governingDecisions": [
     "ADR-0002",
+    "ADR-0003",
     "ADR-0005",
     "ADR-0006",
     "ADR-0009",
     "ADR-0011",
     "ADR-0012",
     "ADR-0016",
+    "ADR-0017",
     "ADR-0018",
     "ADR-0019",
     "ADR-0022"

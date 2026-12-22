@@ -83,6 +83,7 @@ The [generated architecture index](architecture-index.json) lets development too
 | `rich-text` | library | technical | [Design](libraries/rich-text/stateless-library-record.md) | [Descriptor](libraries/rich-text/artefact.json) |
 | `scheduler` | service | platform | [Design](services/scheduler/services-record.md) | [Descriptor](services/scheduler/artefact.json) |
 | `search` | service | platform | [Design](services/search/services-record.md) | [Descriptor](services/search/artefact.json) |
+| `secret-string` | library | technical | [Design](libraries/secret-string/stateless-library-record.md) | [Descriptor](libraries/secret-string/artefact.json) |
 | `seo` | service | platform | [Design](services/seo/services-record.md) | [Descriptor](services/seo/artefact.json) |
 | `shop` | composition | presentation | [Design](compositions/shop/compositions-record.md) | [Descriptor](compositions/shop/artefact.json) |
 | `shopping-basket` | capability | domain | [Design](capabilities/shopping-basket/capability-record.md) | [Descriptor](capabilities/shopping-basket/artefact.json) |

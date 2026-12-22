@@ -1,197 +1,662 @@
-# Task — conceptual capability specification
+# Task
 
-**Identity:** `task` · **Class:** Platform capability · **Design status:** owner-approved conceptual specification, 23 November 2026 (TASK-01–14 and agreed refinements). **Implementation:** no verified `nuxt-layers/task` repository or published root `CONTRACT.md`; the names below are *idealised public operations*, not shipped APIs. **Authority:** [architecture-rules](../../../RESOURCES.md#architecture-rules-2), accepted ADRs including [ADR-0012](../../decisions/ADR-0012-trivial-composition.md), and the [Capability Standard](../../standards/capability-standard.md).
+Task records accountable work: what must be done, for whom, by whom, by when, how far it has got and what shows that it was done. People use it for personal and team work; other artefacts use it to have human work carried out and to learn the qualified result. It works with no Project, Process, Workflow, file storage, external provider or graphical interface.
 
-## Purpose and boundaries
+**Identity:** `task` · platform capability. **Decisions:** TASK-01–19, including TASK-02A, TASK-03A, TASK-03B and TASK-04A. All names, interfaces and routes below describe the intended design, not an implemented contract.
 
-Task owns **durable, accountable work**: what must be done, who is accountable, progress and deadlines, required resources, supporting evidence and an attributable history. It supports personal tasks, team assignments and work requested by Project, Process, Workflow or another domain. It remains usable alone, with no Project, Process, Workflow, Scheduler, external provider or GUI.
+## 1. Purpose and ownership
 
-**Task does not own:** background jobs or cron handlers (Scheduler), business-process stages/outcomes (Process), routed approvals (Workflow), project milestones/acceptance/budget baselines (Project), membership and permissions (Identity/Authorisation), resource inventory/reservations/costs (their respective owners), file bytes (Storage), published documents (Publisher), independent evidence custody (Audit), technical logs (Logging), or derived analytics (Reporting). ADR-0012's background `tasks: { name, every, run }` are **not** Task's assigned work records.
+### Problem and outcomes
 
-Completing work is **not** the same as verifying it or accepting a Project milestone, Workflow approval, Process stage or financial transaction. Interfaces convey *qualified evidence*, never transfer decision authority.
+Work requested in conversations, messages and separate business screens is easily lost, has unclear ownership and leaves no reliable evidence. Task gives every piece of work one accountable owner, one current state and an attributable history.
 
-## Authoritative model and operating rules
-
-Task owns tenant- and resource-scoped IDs, revisions and durable persistence; requester/source references; title, instructions, acceptance checklist, priority; one accountable person or accountable team/queue with optional contributors; assignment offers and acceptance; planned/actual times; recursive task structure; typed dependencies; resource requirements; attachments **by reference**; progress, blockers, completion assertions, verification state, source-withdrawal disposition and full work history.
-
-| Concern | Current approved rule |
+| User | Useful outcome |
 |---|---|
-| **Work lifecycle** | Draft, open, in progress, blocked, completed, cancelled, archived; authorised reopening creates a new attributable revision, not a rewritten past. The state model distinguishes worker assertion, awaiting verification and verified work. |
-| **Accountability** | Exactly one accountable assignee or designated accountable queue/team at a time; optional contributors. Assigning a team may require an identified accepted individual by policy. Assignment accepted/offered/declined/released is independent from work status. Delegation does not grant access. |
-| **Completion** | Low-risk standalone work may be finalised by an authorised worker assertion; source-sensitive work requires current policy, evidence and independent verification where mandated. Verification belongs to Task's work evidence; the originating domain decides its own acceptance. |
-| **Withdrawal/correction** | Cancel unfinished work when authorised; source withdrawal **after completion** records a separate disposition without deleting evidence. False completion is reopened/corrected by a new revision. Retention and legal holds prevail. |
-| **Source outage** | Standalone work continues. Source-linked requests/progress may be recorded as pending or unverified, but no source authority, final verification or downstream acceptance may be asserted without current source proof. Reconcile idempotently; surface conflicts. Missing mandatory Authorisation or persistence fails closed. |
-| **Provider independence** | Task's native record is authoritative. Optional external task systems import, export or synchronise via Integrations with explicit source, cursor, field direction, versions, conflict and recovery. External-primary authority requires a separate design approval. |
-| **Retry and history** | Optimistic concurrency, expected revisions, idempotency keys, stable committed event IDs and a Task-owned durable outbox. Late/duplicate events are reconciled; an uncertain timeout is not proof of failure or success. |
+| Individual | Keep private to-dos, plan them, repeat routine ones and complete them |
+| Requester | Ask for work, follow it and receive a result whose basis is clear |
+| Worker | See one prioritised list of offered, assigned and claimable work |
+| Coordinator | Allocate team queues, spot overdue and blocked work and reassign it |
+| Verifier | Check evidence and accept or return reported completion |
+| Source artefact or host | Create work idempotently and read a qualified outcome without owning task logic |
+| Administrator and operator | Set tenant rules, meet retention duties and recover delayed or uncertain work |
 
-**Approved extensions (TASK-09–14):**
+### Owned responsibilities
 
-- **TASK-09 — Attachments:** multiple authorised documents, links and evidence handles per task/subtask; Task owns associations, evidence metadata and attribution, not bytes or malware verdicts. Source revision/digest, scan status, disclosure and retention govern use. Evidence-critical completion requires safe verified attachments.
-- **TASK-10 — Recursive subtasks:** one current parent per child, arbitrary *practical* depth with configured query/edit limits; no self-parenting, cycles, cross-tenant links or implicit permission inheritance. Each child has independent assignee/status/evidence; parent progress is a qualified projection, not automatic completion. Reparenting/cancellation is explicitly authorised and revisioned.
-- **TASK-11 — Time:** planned start/finish, deadline, estimated effort/duration, actual start/completion and optional qualified work intervals; date-only versus exact instant, elapsed versus working-calendar effort and time zones remain distinct. Clock governs interpretation/DST; actual timestamps do not certify attendance/payroll.
-- **TASK-12 — Dependencies:** finish-to-start default; optionally start-to-start, finish-to-finish and start-to-finish; lead/lag, blocking versus advisory, and version-qualified external prerequisites. Reject blocking cycles and impossible hierarchy/dependency combinations; unknown external status cannot satisfy a block. A policy-authorised override is attributable. Derived Gantt/critical-path is not Project authority.
-- **TASK-13 — Resource declarations:** typed people/skills/capacity, equipment/assets, materials/stock, services and facilities with units, quantities, period, role and estimated effort/cost. Task owns *requirements* and reported usage evidence; Employment, Asset, Inventory, Booking, Procurement and Accounting own actual availability, allocation, stock, purchases, timesheets and financial amounts. Declaration never reserves or pays.
-- **TASK-14 — Task history:** source-owned durable, immutable-in-meaning revisions of material actions, actor and assurance, effective/recorded times, source/policy version, correlation, change summary and evidence references. Corrections are new events. Human timeline, authoritative history and independent Audit custody are distinct. Retention, legal holds, redaction and subject rights apply.
+Task owns tasks and their revisions, assignments and offers, participants, checklists, parent and dependency relationships, planned and actual task time, reported effort, resource requirements, evidence associations, completion and verification statements, templates and recurring series, task history, operation receipts and its event outbox. It alone applies the rules that change them.
 
-**Project documents:** Task publishes authorised, versioned progress/history/attachment evidence **references** to Project. Project owns its own planning, milestones, association history and acceptance. A proposed Project-owned **Documents & Evidence** view/index may gather Task, Storage and Publisher references with source access checks; it must not copy Task's full history or file bytes. **The Project view is a separate proposed Project-side presentation refinement, not independently approved as a Project decision or a new `projects` library.** Standalone Task requires none of it.
+| Responsibility outside Task | Owner |
+|---|---|
+| Identities, groups, tenants, memberships and lineage | Identity |
+| Sign-in, sessions and assurance; access decisions, roles and grants | Authentication; Authorisation |
+| Business stages; routed approvals; milestones, budgets and project acceptance | Process; Workflow; Project |
+| Simple native checklist items and personal collections | Todo |
+| Calendar events, planned shifts, bookings and worked-time records | Events, Workforce Scheduling, Booking, Time & Attendance |
+| Resource availability, reservation, stock, purchase and money | Asset, Inventory, Booking, Employment, Order, Accounting |
+| File bytes; malware and content safety decisions | Storage; Content Security |
+| Threaded discussion | Comments Engine |
+| Notice delivery and recipient preferences | Notifications |
+| Independent evidence custody; diagnostics; cross-domain analytics; shared search | Audit; Logging; Reporting; Search |
+| Technical scheduling and background execution | Host scheduler or Scheduler |
+| Navigation, branding, provider selection and installation initialisation | Host |
 
-## Idealised public input contract
+Completing a task is not verifying it. Neither completion nor verification is a Workflow vote, Process stage completion, Project acceptance, attendance proof, resource reservation or financial transaction. Other artefacts receive qualified evidence and keep their own decisions. Task runs no user-supplied code and fetches no user-supplied address. Background `tasks` handlers under ADR-0012 are not task records.
 
-Public calls include authenticated caller, trusted tenant/resource/action and permitted field scope, expected Task/source revision, idempotency/correlation, relevant effective time, policy and provenance. Every protected read/write is independently authorised server-side; a caller-provided reference grants no permissions.
+The headless core is framework-independent. The Nuxt workspace and HTTP adapter are optional and use the same operations (TASK-07).
 
-| Producer / essentiality | Input to Task | Checks and degraded behaviour |
+### Decision identifiers
+
+| Decision | Subject | Section | Decision | Subject | Section |
+|---|---|---|---|---|---|
+| TASK-01 | Independent durable work | 1, 2.2 | TASK-11 | Planned and actual time | 2.9 |
+| TASK-02, 02A | Qualified completion, independent verification | 2.3, 2.5 | TASK-12 | Typed, acyclic dependencies | 2.8 |
+| TASK-03, 03A, 03B | Versioned lifecycle, one accountable owner, preservation | 2.3, 2.4 | TASK-13 | Resource declarations | 2.10 |
+| TASK-04, 04A | Essential access and persistence; native authority | 4.2, 5, 3.4 | TASK-14 | History and evidence references | 3.2, 4.4 |
+| TASK-05 | Public ports and outbox | 2.15, 3.6 | TASK-15 | Contexts and isolation | 2.1 |
+| TASK-06 | Accountable evidence and diagnostics | 4.4 | TASK-16 | Templates and recurrence | 2.13 |
+| TASK-07 | Optional interface | 6 | TASK-17 | Bulk change and exchange | 3.4 |
+| TASK-08 | Source-outage safeguards | 2.12 | TASK-18 | Notices and following | 2.14 |
+| TASK-09 | Attachments | 2.11 | TASK-19 | Capacity, retention and operation | 2.16, 2.17, 5.3 |
+| TASK-10 | Recursive subtasks | 2.7 | | | |
+
+### Supported modes
+
+| Mode | Scope |
+|---|---|
+| Core | All work, assignment, planning, verification, template, history, query and export functions; references and links as evidence |
+| File evidence | Adds uploads where Storage and Content Security are both bound |
+| Connected | Adds notices, event delivery, shared search, reporting contribution, governed policy and external synchronisation, each independently |
+| Workspace | Adds the optional screens and embeddable components |
+
+Selecting fewer modes never weakens access, integrity or history. There are no anonymous, guest or publicly visible tasks. A public request reaches Task only when the artefact that accepts it creates the task under its own service identity.
+
+## 2. Functional design and lifecycle
+
+### 2.1 Contexts and ownership (TASK-15)
+
+Every task, template and series has exactly one owning context.
+
+| Context | Ownership and visibility |
+|---|---|
+| Personal | Tenant and the person's personal group. Only that person has access unless they grant it through Authorisation |
+| Group or organisation | Tenant and owning group, such as a team, organisation or committee. Access follows current Authorisation decisions |
+| Installation | Operational work of the installation itself, available only to explicitly appointed Domain 2 actors |
+
+A tenant-wide task is owned by whichever group the organisation designates; Task infers no tenant-wide visibility. Group and tenant hierarchy confer no access. Creating, requesting, being assigned or following a task never grants a permission. The creator's departure does not move ownership.
+
+A task may be `standard` or `restricted`. A restricted task is visible only to its creator, requester, accountable person, offeree, contributors and verifier, and to holders of `task.restricted:view`, each of whom must also hold the ordinary permission. For a restricted task held by a queue, a member who has not claimed it sees only its title, due time, priority and owning group.
+
+`transferTask` moves a task, not its subtree, to another group in the same tenant. It requires authority in both groups, removes the assignment, verifier and followers that are no longer eligible and keeps history. Tasks never move between tenants or installations.
+
+### 2.2 Functions
+
+| Function | What it does and why |
+|---|---|
+| Define and publish (TASK-01) | Draft a title, instructions, priority, labels, checklist, completion criteria and required evidence, then publish it as work |
+| Assign (TASK-03A) | Place accountability with one person or group queue, directly or by offer; add contributors, a verifier and followers |
+| Perform | Start, record progress and effort, block and unblock, tick checklist items and report completion |
+| Verify (TASK-02A) | Independently accept or return reported completion where required |
+| Correct (TASK-03B) | Cancel, reopen, archive and restore without rewriting what happened |
+| Plan (TASK-10–13) | Break work into subtasks, order it with dependencies, set dates and estimates and declare resources |
+| Evidence (TASK-09) | Attach files, document references and links and show which requirement each satisfies |
+| Repeat (TASK-16) | Create tasks from templates, once or on a calendar rule |
+| Follow up (TASK-18) | Show due, overdue, blocked and waiting work set personal reminders and request notices |
+| Exchange (TASK-17) | Query, change in bounded batches, export, import and synchronise |
+
+Parts of a task that Task does not interpret, such as instructions and notes, are bounded plain text. Labels are task-owned strings; where Metadata is selected by the host, a label may instead carry a Metadata term reference that the host supplies and Task stores unchanged.
+
+### 2.3 Work lifecycle
+
+States are `draft`, `open`, `in-progress`, `blocked`, `awaiting-verification`, `completed`, `cancelled` and `archived`.
+
+| From → to | Operation and preconditions | Effect |
 |---|---|---|
-| **User/host — required** | Create/edit, assign/accept/decline/reassign, start/progress/block, assert/verify completion, reopen/withdraw/cancel/archive; parent/dependency, timing, checklist, resource and evidence changes | Caller and field rights, permitted transition, source/version and idempotency; denied/conflict/unknown safely reported |
-| **Identity, Authentication, Authorisation — required for protected use** | Caller, assurance, group/membership references, resource/action decision | No implicit tenant, assignee or source privilege; deny unknown/revoked permissions |
-| **Persistence — required** | Host-provided connection/transaction and Task-owned durable store/outbox | Never silently fall back to browser/local memory as authoritative storage |
-| **Clock, Configuration — conditional semantics** | Trusted instant, timezone/calendar; effective assignment, due, template, notification, retention and risk policy | Reject ambiguous/invalid time or unavailable mandatory policy; preferences do not rewrite source instants |
-| **Project, Process, Workflow, business domain — optional/conditional** | Versioned work request, source task/instance/milestone/approval link, constraints, acceptance/evidence policy, source revision or withdrawal | Unavailable/stale source leaves pending/unverified; Task never confirms an external decision |
-| **Scheduler, Notifications — optional** | Trigger identity, scheduled/actual time, task revision and notice delivery status | Revalidate current Task before a reminder; delivery does not mean worker received or accepted it |
-| **Storage, Publisher, Content Security — conditional for evidence** | File/document handle and version, permitted type, scanning result and source disposition | Reject unsafe/inaccessible evidence, especially policy-required proof; Task does not own bytes |
-| **Resource owners — conditional for confirmed allocation** | Qualified asset/stock/skill/facility reference, capacity/reservation/actual-use facts and period | Requirements may be declared locally; unverified resources are *not* reserved or costed |
-| **Integrations — optional** | External task mapping, consent, remote revision/cursor, webhook and qualified provider outcome | Replay-safe conflicts/reconciliation; no fabricated remote success |
-| **Privacy / Legal Compliance — applicable conditions** | Disclosure, subject rights, holds, retention and lawful handling constraints | Block destructive/protected acts if mandatory decision is unavailable |
+| (new) → draft | `createTask` with valid context | Unassigned work visible to its creator and authorised editors |
+| draft → open | `publishTask`; title and accountable person or queue | Work becomes actionable |
+| draft → removed | `deleteDraft`; never published | Draft and its staged attachments are disposed |
+| open → in-progress | `startTask`; blocking start conditions met | Records the first actual start |
+| open or in-progress → blocked → previous | `blockTask` with reason; `unblockTask` | Keeps why work stopped |
+| open or in-progress → awaiting-verification | `reportCompletion` when verification is required; completion gate met | Freezes the completion statement and evidence set |
+| open or in-progress → completed | `reportCompletion` when none is required; completion gate met | Completed, qualified as self-reported |
+| awaiting-verification → completed | `verifyCompletion` accepting | Completed, qualified as verified |
+| awaiting-verification → in-progress | `verifyCompletion` returning, or `recallCompletion` by the reporter; reason | Keeps the rejected or recalled statement |
+| open, in-progress, blocked or awaiting-verification → cancelled | `cancelTask` with reason | Stops work; kept |
+| completed or cancelled → open | `reopenTask` with reason | New work cycle; earlier completion stays in history |
+| completed or cancelled → archived → same | `archiveTask`; `restoreTask` | Leaves or returns to working lists; outcome unchanged |
 
-### Public operations
+Any other transition returns `task.invalid-state`. Reported completion may skip `in-progress`; the actual start then stays unknown rather than invented. While awaiting verification, definition, checklist and evidence cannot change. Archived tasks are read-only apart from restoration, holds and disposal.
 
-These are logical groups, not concrete export signatures:
+**Completion gate.** A task archived after completion counts as `completed` here and for dependencies. At commitment: every mandatory checklist item is ticked; every mandatory evidence requirement is satisfied by eligible evidence; every required subtask is `completed`, or explicitly waived by a permitted override; and every blocking finish dependency is met or overridden. The gate is checked again on verification.
 
-- **Commands:** create/revise; offer/accept/decline/reassign; start/progress/block/unblock; assert/verify/complete; cancel/withdraw/reopen/archive; create/reparent subtask; change planned/actual time; add/remove typed dependencies; declare/update resource needs and qualified usage; attach/detach evidence; reconcile source/provider; correct by new revision.
-- **Queries:** get/list assigned and assignable tasks, by owner/source/status; detail, bounded recursive tree, dependency graph, timeline/schedule, resource plan, evidence/attachment index, authorised historical revisions, aggregates and Project evidence projection.
-- **Returns:** committed receipt and current revision, accepted/pending/denied/invalid/conflict/uncertain with stable safe codes, `messageKey`, qualified verification and source status. A submitted request, remote attempt, notice or event is never proof that another owner's outcome occurred.
+### 2.4 Accountability and assignment
 
-## Idealised public output contract
+A published, unfinished task always has exactly one accountable principal or group queue. Contributors help but are not accountable.
 
-| Surface / recipient | Task supplies | Important limitation |
-|---|---|---|
-| **Task status / worker, requester, source owner** | Task ID, assignment, work state, assertion and verification, blocker, revision, source/correlation, safe command result | Task verification is not Project/Process/Workflow or business-domain acceptance |
-| **Inbox, task tree, schedule / authorised UI and headless users** | Scoped lists, recursive children, parent summary, typed graph, planned/actual instants, due/overdue, resource requirements and current source qualifications | Bounded, paginated, freshness/field-filtered; no implied resource reservation |
-| **Evidence and history / user, Project, Process, Workflow** | Attributable work timeline, corrections, scans/status, file references, completion evidence, effective source and policy versions | No raw files, cross-tenant data, forged independent verification or duplicated Project history |
-| **Committed events / MQ, Audit, authorised subscribers** | TaskCreated/Assigned/Progressed/Blocked/ReportedComplete/Verified/Reopened/Cancelled/Withdrawn and justified attachment/hierarchy/dependency/resource changes, stable IDs/revision/time | Sent via Task-owned durable outbox after commit; at-least-once/out-of-order possible; recipients deduplicate |
-| **Due/reminder intents / Scheduler and Notifications** | Current deadlines, relevant task revision, eligible recipient and delivery intent | Scheduler owns trigger attempt, Notifications owns delivery; neither changes Task status |
-| **Analysis/search/export / Reporting, Search, Export** | Authorised, source-qualified task facts, counts, lead times, overdue/blocked/verification classes, redacted evidence refs and corrections | Recipients own derived output/index/format, not work authority |
-| **Integration status / provider adapter** | Scoped local task mapping, confirmed/pending/conflicting remote reconciliation and sync revision | Unknown remains unknown; export does not transfer authoritative ownership |
+- **Direct assignment** takes effect at once. **Offer** leaves current accountability in place until the offeree accepts; decline, withdrawal or expiry (seven days by default) changes nothing else. A task has at most one open offer, which may be given up to 30 days. Where `task.assignment.acceptanceRequired` applies, assigning another person is always an offer. A draft offered before publication is held by the owning group until accepted.
+- **Queues.** An eligible member may `claimTask`; concurrent claims commit once. `releaseTask` returns a claimed or assigned task, with a reason, to its last queue or the owning group. Where `task.assignment.individualRequiredToStart` applies, work held by a queue must be claimed before it starts; `startTask` claims and starts in one step when the caller may do both.
+- **Eligibility.** A person named as accountable, offeree, contributor or verifier must have current standing in the task's tenant (or installation) and already qualify for the matching permission on that task. Otherwise the change is refused with `task.participant-ineligible`; the organisation may grant access separately through Authorisation. A queue must be a current group in the same tenant.
+- **Loss of standing or access.** Every operation uses current access, so revocation takes effect immediately. On a confirmed Identity or Authorisation change, and at least daily, Task removes ineligible participants, returns their unfinished accountability to the queue or owning group, marks it `needs-reassignment` and tells coordinators. History keeps the original attribution. Paused membership suppresses assignments and notices without reassigning; suspension or ending reassigns.
 
-Every output enforces purpose/tenant/resource disclosure, revision, provenance, completeness and recipient permissions. Do not publish private task notes, raw attachments, secrets or unrestricted identity in events or diagnostics.
+### 2.5 Verification (TASK-02A)
 
-## Directed cooperation and availability
+`verificationMode` is `none`, `review` or `independent`. The effective mode is the strictest of the task, its source, the context setting and any governing policy. An editor may raise it but never lower it below those floors, and it cannot be lowered while verification is awaited.
 
-| Neighbour | Information to Task → information from Task | Authority / requiredness |
-|---|---|---|
-| Identity / Authentication / Authorisation | Trusted actor, group/assurance/access decision → scoped work assignment and evidence | **Essential** on protected operations; Task assigns work, never Identity roles |
-| Configuration / Clock | Effective policy and temporal semantics → task time/status projections | **Conditional**; Clock and Configuration retain their roles |
-| Project | Project/source/milestone/resource constraints → qualified progress, resource needs, attachment/evidence links | **Optional**; Project alone accepts milestones and owns project document index |
-| Process / Workflow | Stage/request or approval-linked obligation → Task work receipt, qualified evidence | **Optional/conditional**; Process stages and Workflow approval remain theirs |
-| Scheduler / Notifications | Trigger/delivery status → due/reminder/escalation intents | **Optional**; absence does not remove overdue queries or stop work |
-| Storage / Publisher / Content Security | File/doc handle/version, scan/trust result → Task evidence association | **Conditional for files**; never own bytes, publication or malware decision |
-| Asset / Inventory / Booking / Employment / Procurement / Accounting | Source availability, allocation, movements, actual costs → Task declared needs and usage evidence | **Optional/conditional**; Task cannot book, transfer stock, employ or pay |
-| Integrations | Versioned external observation/reconciliation → scoped native Task mapping/status | **Optional**; native Task is the authority |
-| Privacy / Legal Compliance | Retention, rights, hold/disclosure duties → Task compliance-action evidence | **Conditional legal obligation**; source scope protected |
-| Message Queue / Search / Export / UI / Theme Manager | Transport/index/output/presentation services → Task events and authorised read models | **Optional adapters**; no private state or second theme system |
+- `review`: the verifier must not be the person who reported completion.
+- `independent`: the verifier must not have been accountable, a contributor or the reporter during the current work cycle.
 
-### Error Normalisation, Logging, Audit and Reporting
+A named verifier, if set, is the only person who may verify unless replaced by someone with `task.work:assign`. A decision is bound to the exact completion statement, evidence versions and source revision. Returning work requires a reason. Verification of recorded work does not survive reopening.
 
-Each receives different, purpose-limited information through its **own** approved conceptual public interface.
+### 2.6 Progress, blockers and conditions
 
-| Counterpart | Task sends or invokes | Counterpart returns | Rules |
+Progress is a self-reported whole percentage and note; it never completes work. Checklist counts and subtask state counts are shown separately, not blended into it. Derived conditions, each with its reason, are:
+
+- **overdue:** unfinished and past due;
+- **due soon:** within the configured window;
+- **waiting:** a blocking dependency is unmet or unknown;
+- **at risk:** a predecessor's due time makes the planned start or due time unachievable;
+- **prerequisite changed:** a satisfied predecessor was reopened or withdrawn after work began;
+- **needs reassignment**, **pending source confirmation** and **evidence unavailable**.
+
+Conditions never change state by themselves.
+
+### 2.7 Subtasks (TASK-10)
+
+A task has at most one parent. Parent and child share a tenant or installation but may have different owning groups. Self-parenting and cycles are refused. Each child has its own assignment, state, evidence and access; neither inherits permissions from the other. A child is `requiredForParent` by default.
+
+`setParent` needs `task.structure:change` on the child and on both old and new parents. Cancelling a parent does not cancel children unless `cancelTask` asks for it; the command then previews the affected tasks and applies only if the caller may cancel every unfinished one, atomically, within 200 tasks. Larger trees are cancelled in parts.
+
+Parent summaries count only children the caller may see and say whether others exist. A completion refused because of a hidden child reveals no more than that.
+
+### 2.8 Dependencies (TASK-12)
+
+A dependency links a successor to a predecessor task in the same tenant, or to an external prerequisite identified by its owner, reference and revision.
+
+| Type | Successor may not … until the predecessor has … |
+|---|---|
+| finish-to-start (default) | start; completed |
+| start-to-start | start; started |
+| finish-to-finish | report completion; completed |
+| start-to-finish | report completion; started |
+
+Lag is signed elapsed minutes (up to 366 days either way); negative lag is lead and may make a condition true before the predecessor event only when a planned time establishes it. An unknown time never satisfies a lead. Each dependency is `blocking` or `advisory`. A cancelled predecessor satisfies nothing. An external prerequisite is `satisfied`, `unsatisfied` or `unknown`, supplied only by its bound owner; unknown does not satisfy a block.
+
+Blocking dependencies, together with parent reliance on required children, must stay acyclic. A dependency between an ancestor and its descendant is refused. `overrideDependency`, also used to waive a required child, needs `task.work:override`, a reason and applies to one relationship in one work cycle.
+
+### 2.9 Time and effort (TASK-11)
+
+`plannedStart`, `plannedFinish` and `due` are each either a calendar date with an IANA zone or an instant with its zone. A date-only due time passes at the end of that day in that zone. Finish must not precede start. A source may set a latest due time that editors cannot exceed. Changing a displayed time zone never moves a stored value.
+
+Estimated effort (minutes of work) and planned duration (elapsed minutes) are distinct; Task calculates no working calendar. Actual start and completion are Clock instants recorded on transition. A person may report a different effective time with a reason; both are kept, and a reported time cannot be in the future.
+
+Work entries record who worked, for how long, optionally when, and a note. A person records their own; recording for another needs `task.work:assign` and names both. Corrections append. Overlaps are flagged, not rejected. Work entries are not attendance, payroll or billing evidence. Where Time & Attendance is used, the host may exchange task and interval references so that discrepancies can be reported; neither ledger is copied.
+
+### 2.10 Resources (TASK-13)
+
+A requirement names a type (person, skill, equipment, material, service or facility), description, decimal quantity and unit, optional period, role, estimated cost with currency and target owner reference. It reserves, purchases and pays for nothing. The bound resource owner may report allocation or use as `pending`, `confirmed`, `refused`, `released` or `unknown`, with its revision; only that report establishes it. A user's own report of use is labelled self-reported. Cancelling or changing a confirmed requirement flags the owner reference for the user to resolve with that owner.
+
+### 2.11 Evidence (TASK-09)
+
+An attachment is a `file`, a `document` or `evidence` reference to another owner, or a `link`. It records title, contributor, time, source revision or digest, and the requirement it supports.
+
+- **Files** move `uploading → assessing → eligible | rejected | failed`, then possibly `withdrawn` or `removed`. Task authorises the upload, Storage holds the bytes and Content Security assesses the exact claimed version. Only eligible files can be downloaded or satisfy a requirement. Loss of eligibility withdraws it at once.
+- **References** are `verified` only when the bound owner confirms the exact revision; otherwise `unverified`. An unverified or withdrawn reference cannot satisfy mandatory evidence.
+- **Links** allow only `http` and `https`, are never fetched and satisfy a requirement only where the requirement accepts unverified links.
+
+Removing an attachment used by a completion statement hides it from current use but keeps its identity, digest and attribution; bytes follow retention and hold rules. Where evidence that supported completed work becomes unavailable, the task stays completed, is marked `evidence unavailable` and the source and coordinators are told.
+
+### 2.12 Source-requested work (TASK-08)
+
+A trusted source workload creates a task with its artefact name, reference, revision and a request key. The same key and content returns the same task; different content conflicts. A source may set floors for verification, evidence and latest due time, restrict who may cancel, and require a current source confirmation before verification.
+
+- The source reads an outcome projection: state, completion qualification, completion and verification times, actor references it may see, evidence references, revision and limitations. It gets no notes, work entries or other content without ordinary permission.
+- `reviseSourceTask` applies a newer source revision in order. A material change while awaiting verification returns the work to `in-progress`. Completed work is flagged, not silently reopened.
+- `confirmSourceTask` states that a source revision is current until an expiry of at most 24 hours. Where required, verification without an unexpired confirmation is refused and the task shows `pending source confirmation`.
+- `withdrawSourceTask` either cancels unfinished work or releases it to continue independently. After completion it records only the disposition; evidence and history remain.
+
+Task never calls back into a source to answer the source's own request, so no dependency cycle arises. When a source is unavailable, work continues; nothing claims its confirmation or acceptance.
+
+A client cannot claim to be a source. A user may record an informational origin reference. Todo promotes an item by calling `createTask` with the user's authority and its own stable request key; Task owns the result from then on.
+
+### 2.13 Templates and recurring work (TASK-16)
+
+A template owns a task definition, checklist, evidence requirements, verification mode, default queue, relative dates and up to 50 subtasks with their dependencies. Saving creates an immutable revision; a created task records it and later template changes do not alter it. Creation is atomic and rechecks every participant. An installation may publish templates for selected tenants to copy; tenants cannot change the original.
+
+A template may have one recurring series: daily, weekly, monthly or yearly, with interval, weekdays or month day, local time, zone, start and optional end or count. A month day beyond the month's end means its last day. Clock resolves skipped and repeated local times, using the next valid time and the earlier occurrence respectively. Each slot creates at most one task however often it is processed. After downtime, Task creates the newest missed occurrences up to `task.recurrence.maxCatchUp` and records the rest as skipped. A series runs under the authority recorded by the person who activated it, rechecked for every occurrence; if that fails, or the template or queue is no longer valid, it pauses with a reason. Pausing or editing affects future slots only.
+
+### 2.14 Notices (TASK-18)
+
+Task asks Notifications to tell eligible people about offers, assignment, verification requests and returns, blocks, due-soon and overdue work, cancellation, changed prerequisites, reassignment needs, failed evidence and paused series. Recipients come from current participants, followers and, for exceptions, holders of `task.work:assign`. Eligibility is rechecked before submission. Each intent has a stable key, so retries do not duplicate it. Content has a generic message and authorised link; a title is included only where `task.notices.includeTitle` allows. Delivery proves nothing about reading or acceptance, and failure never undoes work.
+
+Anyone who can view a task may set up to five private reminders on it, each at an instant or an offset before its due time. An offset follows a rescheduled due time and is dormant while there is none. Reminders go only to their author, through the same eligibility check and delivery, and end when the task closes or access is lost. A missed reminder is sent once, or not at all after closure.
+
+### 2.15 Consistency, idempotency and recovery
+
+Each task has one increasing revision. Every change states the expected revision; a stale one returns `task.revision-conflict` without effect. Commands carry an idempotency key scoped to context and caller; a repeat returns the original receipt after rechecking disclosure, and a reused key with different content conflicts. Receipts are kept for at least 30 days and while unresolved.
+
+One transaction commits the change, history entry, receipt and outbox records. Hierarchy and dependency changes are serialised so that concurrent commands cannot together create a cycle or exceed a limit. Calls to other owners follow a committed intent with a stable key; an uncertain result is queried before repetition and is never reported as success or failure. Bulk changes give each item its own authorisation and result and are not atomic across items.
+
+Due work is processed by idempotent handlers. Overdue and other conditions are calculated when read, so a late handler delays notices and recurrence but never misstates a task.
+
+### 2.16 Retention and disposal
+
+Closed tasks archive after `task.archive.afterDays`. Unpublished drafts and abandoned uploads are purged after their configured periods. Other records are kept until a configured retention period, an authorised rights instruction or lawful context closure applies, and never while a hold covers them.
+
+Disposal removes content, asks Storage to remove owned files, withdraws search and report contributions and leaves a minimal record of identifier, scope, time and authority. A referenced task is replaced by that record, not a dangling link. Stored bytes, issued exports, notices and copies held by others are reported separately as pending or outside Task's control. Restored data reapplies current revocations, erasures and holds before use.
+
+Group archival stops new assignment and recurrence. Tenant restriction stops changes. Group deletion or tenant closure proceeds only on an Identity instruction, after permitted export, and reports disposed, held and uncertain counts.
+
+### 2.17 Capacity and performance
+
+| Limit | Value |
+|---|---|
+| Title / instructions / note or reason | 200 / 20,000 / 4,000 characters |
+| Labels; checklist items; evidence requirements | 20; 100; 20 |
+| Contributors; followers | 20; 100 |
+| Own reminders per task; saved views per context | 5; 50 |
+| Attachments; resource requirements; dependencies (each direction) | 50; 50; 50 |
+| Work entries per task | 1,000 |
+| Depth; direct children; tasks in one tree | 8 by default, at most 32; 200; 2,000 |
+| Page; bulk or graph nodes per response | 1–100 (default 25); 100; 500 |
+| Import batch; export snapshot | 500; 10,000 tasks |
+| File size | 25 MiB by default, at most 100 MiB |
+
+A limit refuses with `task.limit-exceeded` and never truncates silently. The reference workload is 2 million tasks across 100 tenants, 10,000 unfinished in the largest group, 200 concurrent users, 50 queries and 10 commands a second. On the accepted reference deployment, excluding network transit and file transfer:
+
+| Operation | p95 target |
+|---|---|
+| Task detail; list or summary | 300 ms; 500 ms |
+| Single command; 100-item bulk command | 500 ms; 3 s |
+| Tree or graph response | 1 s |
+| 10,000-task export | 60 s |
+| Outbox dispatch and notice submission after commit | 60 s |
+| Recurrence creation after its slot | 5 minutes |
+
+Per-actor and per-tenant limits (by default 120 commands a minute for an actor) protect other tenants. Service workloads have their own quotas. Scaling application instances must not change behaviour.
+
+## 3. Public interfaces
+
+### 3.1 Shared semantics
+
+The typed contract is canonical; HTTP maps to it. Every call takes a trusted caller and context resolved by the host, correlation and purpose. Client-supplied tenant, group or actor values are requests to be verified, never proof. Commands also take `idempotencyKey` and, for existing records, `expectedRevision`. Unknown fields are rejected.
+
+`CommandResult` is `committed`, `unchanged`, `accepted` (durable work not finished), `rejected`, or `unknown`, with operation ID, record ID and revision where disclosable, safe error and observation time. `Page<T>` has items, opaque `nextCursor`, `asOf` and completeness. Cursors are bound to caller, context and filters, expire after 15 minutes and are reauthorised. Counts include only authorised records.
+
+### 3.2 Information model
+
+All identifiers are opaque UUIDs, unique within the installation. Every stored record also carries its scope (installation, or tenant and owning group), creation and change times and actors, and classification. References to other owners are `{owner, type, id, revision?}`, confer no access and are validated through that owner's binding where one exists. `?` marks optional fields and `[]` repeated ones.
+
+| Model | Fields and constraints |
+|---|---|
+| `Task` | id, revision, state, visibility `standard`/`restricted`, title, instructions?, priority `low`/`normal`/`high`/`urgent` (default normal), labels[], verificationMode, progressPercent? 0–100, parentId?, requiredForParent, requesterRef?, originRef?, source?, templateRevisionRef?, seriesSlot?, schedule, workCycle ≥1, closedAs? |
+| `Assignment` | taskId, accountable? (principal or group), lastQueueRef?, offer? {offereeRef, offeredBy, offeredAt, expiresAt}, acceptedAt?, needsReassignment |
+| `Participant` | taskId, principalRef, kind `contributor`/`verifier`/`follower`; unique per kind; at most one verifier |
+| `ChecklistItem` | id, taskId, text ≤500, position, mandatory, tickedBy?, tickedAt? |
+| `EvidenceRequirement` | id, taskId, description ≤500, acceptedKinds[], mandatory, sourceImposed |
+| `Attachment` | id, taskId, requirementId?, kind, title ≤200, contributorRef, status (§2.11), storageRef?, ownerRef?, url? ≤2,048, mediaType?, bytes?, digest?, assessmentRef? |
+| `Completion` | id, taskId, workCycle, reportedBy, reportedAt, effectiveAt?, statement?, evidence versions[], sourceRevision?, decision? `accepted`/`returned`/`recalled`, decidedBy?, decidedAt?, reason?; immutable once decided |
+| `Schedule` | plannedStart?, plannedFinish?, due? (each date+zone or instant+zone), estimatedEffortMinutes?, plannedDurationMinutes?, actualStart?, actualCompletion?, reported alternatives and reasons |
+| `WorkEntry` | id, taskId, workerRef, recordedBy, minutes >0, startedAt?, note?, correctionOf? |
+| `Dependency` | id, successorId, predecessor (task id or external reference), type, lagMinutes, strength, externalStatus?, override? {actor, reason, at, workCycle} |
+| `ResourceRequirement` | id, taskId, type, description, quantity, unit, period?, role?, estimatedCost?, targetRef?, allocationFacts[] {status, sourceRef, revision, observedAt} |
+| `SourceLink` | taskId, owner, ref, revision, requestKey (unique per owner and context), floors, disposition `active`/`withdrawn`/`released`, confirmedUntil? |
+| `Template` | id, revision, state `active`/`retired`, name ≤200, visibility, definition, subtasks[], dependencies[], relative schedule offsets |
+| `Series` | templateId (at most one), rule, state `active`/`paused`/`ended`, activatedBy, lastSlot?, pauseReason? |
+| `ExternalMapping` | id, taskId, connectionRef, remoteId (unique per connection), remoteRevision, checkpoint, field directions, conflict? {fields, observedAt, revision} |
+| `Hold` | id, scope or task selection, authorityRef, reason, reviewAt, placedBy, releasedBy?, releasedAt? |
+| `Reminder` | id, taskId, ownerRef, instant or offset from due, lastSentAt? |
+| `SavedView` | id, ownerRef, context, name ≤100, filters, sort, columns, layout |
+| `HistoryEntry` | id, taskId, taskRevision, action, actorRef, executingServiceRef?, assurance, recordedAt, effectiveAt?, reason?, changed fields with permitted before and after values, sourceRevision?, correlationId; append-only |
+| `Operation`, `Outbox` | idempotency key and request digest, status, result, safe error, expiry; event identity, payload and delivery state |
+
+Personal data appears in participant references, free text, evidence, work entries and history. Derived conditions, counts and trees are not stored authorities.
+
+### 3.3 Operations and HTTP mapping
+
+Paths are relative to `/api/task`. Permissions are shown in full. “Task” in an input means task ID and expected revision. Creating operations return 201, other commands and queries 200 and accepted work 202.
+
+| Typed operation | HTTP | Permission | Input → output |
 |---|---|---|---|
-| [`error-normalisation`](../../libraries/error-normalisation/stateless-library-record.md) — **pure library** | Task error code, known/unknown operation outcome, approved mapping/disclosure and safe correlation | Consistent category/code, `messageKey`, field hint, sanitised public/diagnostic projection, **advisory** retry hint | Stateless: no events, storage, logs, audit or reports. Task retains commit/retry authority; unknown timeout remains uncertain |
-| [Logging](../../services/logging/services-record.md) — **technical diagnostics** | Minimal sanitised error, operation/latency, scope and correlation | Accepted/rejected/throttled/uncertain intake and authorised sink health | No business history or Audit custody; routine outage cannot undo task work |
-| [Audit](../audit/capability-record.md) — **independent accountable evidence** | Policy-selected, attributable assignments, assertion/verification, overrides, withdrawal/reopen, protected access/export and significant denials with event/revision, actor/assurance and provenance | Accepted/pending/rejected/uncertain independent receipt, integrity/coverage and authorised evidence read | Task history is **not** Audit evidence. For mandatory capture, sensitive changes hold/fail safely or use explicitly authorised pending/reconciliation; MQ/log receipts do not substitute |
-| [Reporting](../reporting/capability-record.md) — **derived analysis** | Permission-filtered, revisioned Task facts, completion class, schedules, hierarchy, resource demand, unique event/correction ID, completeness and as-of | Authorised report results, execution/refresh status, derived throughput, overdue, lead times, resource demand, export, source coverage | No task decision, milestone certification or inferred resource allocation. Reporting outage does not interrupt work |
+| `createTask` | POST `/tasks` | `task.work:create` | context, definition, schedule?, parentId?, assignment?, publish?, originRef?; source binding from trusted server calls only → Task |
+| `reviseTask` | PATCH `/tasks/:id` | `task.work:edit` | Task, definition fields, visibility, verificationMode, requirements → Task |
+| `publishTask` / `deleteDraft` | POST `/tasks/:id/publish`; DELETE `/tasks/:id` | `task.work:edit` | Task → result |
+| `assignTask` | PUT `/tasks/:id/assignment` | `task.work:assign` | Task, person or queue, direct or offer, expiry?; or withdraw offer → Assignment |
+| `respondToOffer` | POST `/tasks/:id/assignment/response` | `task.work:perform` | Task, accept or decline, reason? → Assignment |
+| `claimTask` / `releaseTask` | POST `/tasks/:id/claim`, `/release` | `task.work:claim` | Task, reason on release → Assignment |
+| `setParticipants` | PUT `/tasks/:id/participants` | `task.work:assign` | Task, contributors, verifier?, followers → participants |
+| `followTask` | PUT `/tasks/:id/follow` | `task.work:view` | Task, on or off → own setting |
+| `startTask` | POST `/tasks/:id/start` | `task.work:perform` | Task, effectiveAt? → Task |
+| `recordProgress` | POST `/tasks/:id/progress` | `task.work:perform` | Task, percent?, note? → Task |
+| `blockTask` / `unblockTask` | POST `/tasks/:id/block`, `/unblock` | `task.work:perform` | Task, reason → Task |
+| `tickChecklistItem` | POST `/tasks/:id/checklist/:itemId` | `task.work:perform` | Task, ticked → Task |
+| `updateChecklist` | PUT `/tasks/:id/checklist` | `task.work:edit` | Task, items → Task |
+| `reportCompletion` / `recallCompletion` | POST `/tasks/:id/completion`, `/completion/recall` | `task.work:perform` | Task, statement?, effectiveAt?, reason → Completion |
+| `verifyCompletion` | POST `/tasks/:id/verification` | `task.work:verify` | Task, completion ID, accept or return, reason? → Completion |
+| `cancelTask` / `reopenTask` | POST `/tasks/:id/cancel`, `/reopen` | `task.work:cancel` | Task, reason, includeSubtasks?, preview? → affected tasks |
+| `archiveTask` / `restoreTask` | POST `/tasks/:id/archive`, `/restore` | `task.work:archive` | Task → Task |
+| `transferTask` | POST `/tasks/:id/transfer` | `task.work:edit` here and `task.work:create` in target | Task, target group, reason → Task and removals |
+| `scheduleTask` | PUT `/tasks/:id/schedule` | `task.work:schedule` | Task, schedule, reason? → Task |
+| `logWork` / `correctWork` | POST `/tasks/:id/work`, `/work/:entryId/correction` | `task.work:perform` | Task, WorkEntry fields, reason → entry |
+| `listWork` | GET `/tasks/:id/work` | `task.work:view`; others' entries `task.history:view` | task, cursor → Page |
+| `setParent` | PUT `/tasks/:id/parent` | `task.structure:change` | Task, parent? with revision → Task |
+| `addDependency` / `removeDependency` | POST `/tasks/:id/dependencies`; DELETE `/tasks/:id/dependencies/:depId` | `task.structure:change` on successor, `task.work:view` on predecessor | Task, Dependency fields → Dependency |
+| `overrideDependency` | POST `/tasks/:id/overrides` | `task.work:override` | Task, dependency or child, reason → override |
+| `setResources` | PUT `/tasks/:id/resources` | `task.resources:manage` | Task, requirements → requirements |
+| `reportResourceUse` | POST `/tasks/:id/resources/:resourceId/use` | `task.resources:manage` | Task, quantity, period? → self-reported fact |
+| `startUpload` / `completeUpload` | POST `/tasks/:id/uploads`, `/uploads/:uploadId/complete` | `task.evidence:attach` | Task, file facts, requirement? → transfer grant; Attachment |
+| `addAttachment` / `removeAttachment` | POST `/tasks/:id/attachments`; DELETE `/tasks/:id/attachments/:attachmentId` | `task.evidence:attach`; `task.evidence:remove` (own unused item: `:attach`) | Task, reference or link; reason → Attachment |
+| `downloadAttachment` | GET `/tasks/:id/attachments/:attachmentId/content` | `task.evidence:view` | ID → short-lived grant or stream |
+| `updateTasks` | POST `/tasks/bulk` | Permission of the single operation | one of assign, schedule, priority or labels, cancel or archive for ≤100 Tasks → per-item results |
+| `setReminders` | PUT `/tasks/:id/reminders` | `task.work:view`; own only | task ID, reminders → own reminders |
+| `listViews` / `saveView` / `deleteView` | GET, POST `/views`; PUT, DELETE `/views/:id` | `task.work:view`; own only | context, view, revision → views |
+| `listTasks` | GET `/tasks` | `task.work:view` | TaskQuery → Page of summaries |
+| `getTask` | GET `/tasks/:id` | `task.work:view`; evidence and resources need their view permissions | ID → detail, conditions and permitted actions |
+| `getTaskTree` / `getTaskGraph` | GET `/tasks/:id/tree`, `/dependencies` | `task.work:view` per node | ID, depth, cursor → permitted nodes and links |
+| `listHistory` | GET `/tasks/:id/history` | `task.history:view` | ID, filters, cursor → Page of HistoryEntry |
+| `getSummary` | GET `/summary` | `task.work:view`; group measures `task.reports:view` | context, period → measures (§3.6) |
+| `listTemplates` / `getTemplate` | GET `/templates`, `/templates/:id` | `task.templates:view` | filters or ID → Template |
+| `saveTemplate` / `retireTemplate` | POST `/templates`, PUT `/templates/:id`, POST `/templates/:id/retire` | `task.templates:manage` | definition and revision → Template |
+| `createFromTemplate` | POST `/templates/:id/tasks` | `task.templates:view` and `task.work:create` | context, start, overrides → root Task |
+| `previewSeries` / `setSeries` | POST `/templates/:id/series/preview`; PUT `/templates/:id/series` | `task.templates:manage` and `task.work:create` | rule, state → next ≤50 slots; Series |
+| `exportTasks` / `getExport` | POST `/exports`; GET `/exports/:id` | `task.data:export` | TaskQuery, format, fields → job; file |
+| `previewImport` / `importTasks` | POST `/imports/preview`, `/imports` | `task.data:import` and `task.work:create` | format, data, mapping, preview digest → per-row results |
+| `getOperation` | GET `/operations/:id` | Original caller, currently authorised, or `task.operations:view` | ID → receipt |
+| `getSettings` / `changeSettings` | GET `/settings`; POST `/settings/changes` | `task.settings:view`; `task.settings:manage` | context, values, revision → effective values; Configuration receipt |
+| `manageRetention` | POST `/retention` | `task.retention:manage` | list, preview or commit; selection, hold or disposal authority → holds or qualified result |
+| `getHealth` / `reconcileTasks` | GET `/health`; POST `/reconcile` | `task.operations:view`; `task.operations:manage` | scope, cursor or bounded selection → status, unresolved operations and external conflicts; job |
+| `resolveExternalConflict` | POST `/external-conflicts/:id/resolve` | `task.operations:manage` and `task.work:edit` | conflict revision, keep Task value or apply remote value → Task and mapping |
 
-No cross-schema reads, hidden two-way runtime imports or shared authority. Delayed, repeated or lost events require idempotent replay/coverage checks. Normalised errors and logs are not committed business events; Reporting cannot count them as complete Task work.
+`createTask` also needs `task.work:assign` to name another person or a queue and `task.structure:change` to set a parent. A title-only `createTask` with `publish` and self-assignment is the quick path for a personal to-do and needs only `task.work:create`.
 
-## Security, data and recovery
+**Server-only operations** have no HTTP route because they require a registered workload, never browser authority.
 
-Use server-enforced tenant/resource/action and field-level permission for every create, tree query, assignment, evidence download, status change, export or admin setting. Source requests are authenticated and independently rechecked; team/project membership does not automatically grant another scope. Separation of requester, worker and verifier applies where policy requires it; sensitive actions demand suitable assurance and recency. Descriptions, comments, links and filenames are untrusted. Require allowed attachment types and Content Security scanning before mandatory use, signed/opaque Storage references and bounded exports.
+| Typed operation | Authority | Input → output |
+|---|---|---|
+| `getSourceTask`, `reviseSourceTask`, `confirmSourceTask`, `withdrawSourceTask` | The task's bound source workload | source reference, revision, keys → outcome projection or result |
+| `applyOwnerFact` | Bound owner of the fact | prerequisite, resource, evidence or assessment fact with revision → applied, duplicate, stale or gap |
+| `applyLifecycleChange` | Bound Identity or Authorisation source | change reference and checkpoint → affected assignments |
+| `applyExternalTask` | Bound Integrations connection | mapping, remote revision, permitted fields → applied or conflict |
+| `runTaskMaintenance`, `relayTaskOutbox` | Scoped worker identity | handler, limit, checkpoint → counts and continuation |
+| `exportPrincipalData`, `erasePrincipal`, `disposeContext` | Privacy or Identity instruction with rights authority | subject or context, instruction → export or per-category results |
+| `readReportSource`, `readDiscoverySource` | Registered Reporting or Search consumer | scope, watermark, cursor → approved projection and changes |
 
-Task owns its schema/migrations and transactional outbox, with documented host persistence ports; use durable retries with idempotency and source reconciliation. Distinguish failure, timeout, unknown remote commit and authoritative cancellation. Preserve deletion/retention evidence subject to Privacy and Legal Compliance; never promise immutable personal data beyond legal rights or confirmed external erasure without proof. Browser storage/cookies must be declared in Task's future `STORAGE-REGISTER.md` if used; native headless authority cannot depend on a browser.
+### 3.4 Queries and exchange
 
-Clock supplies time-zone and DST rules. Configuration holds effective tenant policies and notification preferences; mandatory security/legal floors cannot be weakened. Follow OWASP ASVS 5 L2 and L3 for applicable critical actions, WCAG 2.2 AA for optional UI, i18n and accepted governing ADRs. Standards guidance is **not** proof of compliance or certification.
+`TaskQuery` requires a context or `mine` (across the caller's authorised contexts in the active tenant; never across tenants). `view` is mine, offered, claimable, created, requested, following, team or all. Filters are state, condition, priority, label, accountable, source owner, parent, series, due range and a title substring of 2–100 characters. Sort is due, priority, updated or created, with ID as tie-breaker; missing due times sort last.
 
-## Standards and full-source permissive libraries
+A saved view keeps a person's name for a set of filters, sort order, columns and layout in one context, up to 50 per context. It is private, grants nothing and is applied under current access.
 
-**Owner-approved recommendations (23 November 2026), not mandatory certification, implemented dependencies or approved exact releases.**
+Export formats are CSV, JSON and iCalendar. CSV is UTF-8 and protected against formula injection. JSON is a versioned document with units, references and a manifest of scope, filters, snapshot time, digest and omissions. Exports contain no file bytes; history and work entries need `task.history:view`. Downloads expire after 24 hours and recheck access.
 
-| Body / reference | Relevance and priority |
+iCalendar export and import use `VTODO` under [RFC 5545](../../../RESOURCES.md#ietf-rfc-5545), with [RFC 10051](../../../RESOURCES.md#rfc-10051) status and estimate properties and [RFC 9253](../../../RESOURCES.md#rfc-9253) relationships where supported. Properties that cannot be preserved are listed; assignment, verification and evidence are never inferred from imported data.
+
+Import accepts JSON, CSV with an explicit column mapping or iCalendar, up to 500 tasks and 5 MiB. Preview writes nothing and reports each row. Commit binds to the preview digest and creates drafts or open tasks under current authority, never completed or verified ones. Each row reports created, skipped as already imported, rejected or unknown.
+
+External task systems connect only through Integrations (TASK-04A). Task stays authoritative: each mapping records direction per field, remote identifier and revision and cursor. Inbound completion becomes a progress note for a person to act on. Conflicting changes are held for resolution. Making an external system primary needs a separate design approval.
+
+### 3.5 Errors
+
+Codes are `task.<suffix>`; each is also its `messageKey`. Error Normalisation shapes public and diagnostic views. Errors disclose only safe field names, limits, permitted revisions and a correlation token. A concealed record is reported as `task.not-found`.
+
+| Suffix | Category; meaning | Outcome and retry | HTTP |
+|---|---|---|---|
+| `invalid-input`, `invalid-time`, `invalid-recurrence`, `unsupported-format` | invalid; correct the named field | rejected; no | 400 |
+| `unauthenticated` | unauthenticated; no trusted caller | rejected; after sign-in | 401 |
+| `access-denied`, `assurance-required` | forbidden; authority or assurance missing | rejected; after it is obtained | 403 |
+| `not-found` | not_found; absent or concealed | rejected; no | 404 |
+| `invalid-state`, `revision-conflict`, `idempotency-conflict` | conflict; reload or use the original request | rejected; after reload | 409 |
+| `participant-ineligible` | forbidden; person or queue cannot hold this role | rejected; after eligibility changes | 409 |
+| `completion-incomplete`, `dependency-unmet`, `verifier-not-independent` | conflict; a completion or ordering rule is unmet; visible items listed | rejected; after it is met | 409 |
+| `cycle`, `relationship-refused` | conflict; hierarchy or dependency rule | rejected; no | 409 |
+| `source-confirmation-required`, `procedure-required` | conflict; current source or procedural evidence needed | rejected; conditional | 409 |
+| `evidence-ineligible` | invalid; file or reference cannot be used | rejected; after replacement | 409 |
+| `retention-held` | forbidden; a hold or duty blocks disposal | rejected; no | 409 |
+| `limit-exceeded`, `rate-limited` | invalid; throttled | rejected; no; after stated delay | 413; 429 |
+| `dependency-unavailable`, `feature-unavailable` | unavailable; required provider absent or mode not selected | rejected before commitment; conditional | 503 |
+| `outcome-unknown` | unavailable; effect cannot be established | unknown; query the operation | 503 |
+| `internal` | internal; unexpected or malformed failure | unknown unless proven not committed; reconcile | 500 |
+
+Unrecognised provider errors become `dependency-unavailable` or `internal` without their text. A business result such as a returned completion or rejected file is state, not an error.
+
+### 3.6 Events and measures
+
+Committed events use the common envelope, with source `task`, type `task.<name>`, version, event ID, scope, task ID and revision, effective and recorded times, correlation and causation. Payloads carry state, qualification, changed-field names and opaque references; no titles, notes, files or names.
+
+Names are `created`, `published`, `revised`, `assignment-offered`, `assignment-changed`, `started`, `progressed`, `blocked`, `unblocked`, `completion-reported`, `verified`, `completion-returned`, `completed`, `cancelled`, `reopened`, `archived`, `restored`, `transferred`, `schedule-changed`, `structure-changed`, `resources-changed`, `evidence-changed`, `source-disposition-changed`, `series-changed` and `disposed`. `completed` is emitted once per work cycle, with its qualification.
+
+The outbox delivers at least once through Message Queue when composed. Order is by task revision, not arrival; consumers deduplicate by event ID and query the task to fill gaps. Replay republishes retained events without repeating work. Without a transport, events are retained and queries remain authoritative.
+
+`getSummary` and the report source give, for an authorised context and period: counts by state and priority; created, completed and cancelled counts; current overdue, blocked and unassigned counts; on-time completion (completed by due ÷ completed with a due time); median lead time (publication to completion) and cycle time (first start to completion, where known); returned-verification rate; estimated and reported effort; and resource requirements by type and unit. Each states period, zone, numerator, denominator, exclusions, `asOf` and coverage. A zero denominator gives no value. Self-reported and verified completions are separate. Task produces no ranking or score of individuals; measures grouped by person are available only to that person or to a `task.reports:view` holder with a recorded purpose.
+
+## 4. Roles, permissions and data protection
+
+### 4.1 Permission vocabulary
+
+Task registers these definitions with Authorisation. Organisations decide which roles hold them.
+
+| Permission | Allows | Risk |
+|---|---|---|
+| `task.work:view` | See tasks, lists, trees and graphs | low, view |
+| `task.work:create` | Create tasks in a context | low |
+| `task.work:edit` | Change definition, publish, delete drafts, transfer | low |
+| `task.work:assign` | Assign, offer and manage participants | medium |
+| `task.work:claim` | Claim and release queue work | low |
+| `task.work:perform` | Do work, answer own offer and report completion | low |
+| `task.work:verify` | Accept or return completion | medium |
+| `task.work:schedule` | Set dates and estimates | low |
+| `task.work:cancel` | Cancel and reopen | medium |
+| `task.work:archive` | Archive and restore | low |
+| `task.work:override` | Override a dependency or required child | high |
+| `task.restricted:view` | See restricted tasks without participating | high, view |
+| `task.structure:change` | Change parents and dependencies | low |
+| `task.evidence:view`, `:attach`, `:remove` | Read, add or withdraw evidence | medium view; low; medium |
+| `task.resources:view`, `:manage` | Read or declare resources and costs | medium view; low |
+| `task.history:view` | Read history and others' work entries | medium, view |
+| `task.templates:view`, `:manage` | Use or control templates and series | low view; medium |
+| `task.data:export`, `:import` | Bulk export or import | high; medium |
+| `task.reports:view` | Group and tenant measures | medium, view |
+| `task.settings:view`, `:manage` | Read or change Task settings | medium view; high |
+| `task.retention:manage` | Holds and disposal | critical |
+| `task.operations:view`, `:manage` | Health, receipts and reconciliation | medium view; high |
+
+For each decision Task supplies verified facts: state, visibility, context kind, verification mode, source owner and whether the caller is creator, requester, accountable, offeree, queue member, contributor or verifier. Roles may condition permits on them, for example allowing `task.work:perform` only to the accountable person or a contributor. Regardless of roles, Task enforces as source constraints: an offer is answered only by its offeree; recall only by the reporter or a holder of `task.work:assign`; verification independence; restricted visibility; and floors set by a source or policy.
+
+Suggested bundles are Requester (create, view), Worker (view, claim, perform, evidence), Coordinator (assign, schedule, cancel, reports), Verifier (view, evidence view, verify) and Task administrator (templates, settings). They are guidance, not predefined roles. A team takes requests from outside it by granting a role that permits creation in its context and viewing only where the caller is the requester, so requesters see none of its other work. Permissions never include record content for installation operators merely because they operate the service.
+
+### 4.2 Identity, assurance and isolation
+
+- The host's IAM composition supplies the verified caller and current access decision. Lists and counts use authorised scope before selecting records; detail and side effects are rechecked per record. Authorisation is rechecked before commitment, delivery and download.
+- Required assurance follows the Authorisation risk defaults. Disposal and holds additionally require authentication within five minutes. Stricter policy applies.
+- Service workloads have scoped identities and only the server operations they are bound to. They cannot verify on a person's behalf. A service identity may be a contributor or accountable only for work that needs no human verification, and never a verifier.
+- Delegation, sharing and emergency access are Authorisation's. Task has no access list of its own. Emergency access cannot bypass verification, holds or isolation.
+- Missing, ambiguous or unavailable identity, context or decision refuses the operation. There is no default tenant.
+- Cross-tenant links, assignments, queries and roll-ups are refused. An explicit Authorisation cross-tenant grant may allow an external person to view or contribute to one exact task; it cannot make them accountable or verifier, and reveals no related record.
+- Persistence, search, reports, events, exports, idempotency and cursors are keyed by scope; knowing an identifier reveals nothing.
+
+### 4.3 Security, privacy and compliance
+
+Treat text, filenames, links, imports and provider facts as untrusted. Render text escaped. Protect browser commands against cross-site request forgery. Encrypt connections and backups; keep secrets out of records, events and logs. Task stores no credentials; transfer grants are short-lived and single-purpose. Rate, size and graph limits resist exhaustion. Responses carrying task data are private and not stored by shared caches.
+
+Where a tenant's data region applies, it covers records, files, derived data and backups, and Task refuses to store what it cannot keep there.
+
+Collect only what coordinating work needs. Free-text fields warn against unnecessary sensitive data. Task is not a monitoring tool: it records no presence, location or keystrokes. Apply UK GDPR and the Data Protection Act 2018 as amended by the Data (Use and Access) Act 2025 where applicable, and qualified duties for other jurisdictions. Access and portability use export or `exportPrincipalData`; correction appends. Erasure removes or replaces personal references and eligible text across tasks, history, evidence, contributions and pending notices, retaining only what a lawful duty or hold requires, and reports retained categories. Task declares store and browser use in its storage register.
+
+Apply [OWASP ASVS 5.0.0](../../../RESOURCES.md#owasp-asvs-500) Level 2, and Level 3 controls for disposal and cross-tenant paths. [ISO 15489-1](../../../RESOURCES.md#iso-15489-12016-2) informs history and records handling. Project-management standards such as [ISO 21502](../../../RESOURCES.md#iso-215022020) are optional organisational guidance. None of these establishes certification or legal compliance.
+
+### 4.4 Accountability and diagnostics
+
+**History** is Task's own record for users. **Audit** is independent evidence. Each committed change, and each significant denial, export, restricted read by a non-participant, override, settings change, hold and disposal, is submitted to Audit from a durable intent, with actor, assurance, action `task.<operation>`, scope, resource and revision, outcome, reason reference, time and correlation. No instructions, notes or file content are included.
+
+| Events | Capture tier |
 |---|---|
-| [IETF RFC 5545](../../../RESOURCES.md#ietf-rfc-5545) `VTODO`, [RFC 9253](../../../RESOURCES.md#rfc-9253), [RFC 10051](../../../RESOURCES.md#rfc-10051) (2026) | **Preferred optional task interchange profile**: structured work, status, assignment, timing and relationships; map unknown/lossy fields explicitly, do not replace native authority |
-| [ISO 15489-1:2016](../../../RESOURCES.md#iso-15489-12016-2), [ISO 23081-1:2017](../../../RESOURCES.md#iso-23081), [ISO 16175-1:2020](../../../RESOURCES.md#iso-16175-12020) | **Strong history/evidence guidance**: attributable revisions, retention, metadata and records retrieval |
-| [ISO 21502:2020](../../../RESOURCES.md#iso-215022020), ISO 21500:2021, ISO 21511:2018, ISO 21508:2026, ISO 21512:2024, [ISO 31000](../../../RESOURCES.md#iso-310002018-2) | **Optional Project/work-planning profile**: breakdown structures, schedules, resource and qualified risk/earned-value information; not a mandatory project methodology |
-| [PMI PMBOK 8](../../../RESOURCES.md#pmi-pmbok-8), [APM BoK 8](../../../RESOURCES.md#apm-body-of-knowledge-8), PRINCE2 7, [UK GovS 002](../../../RESOURCES.md#govs-002) | Optional organisational guidance, UK public-sector rules where applicable, not a Task package dependency |
-| [OMG BPMN 2.0.2](../../../RESOURCES.md#omg-bpmn-202) / ISO/IEC 19510 | Optional Process/Workflow human-task integration vocabulary, not approval authority |
-| [ISO 8601-1](../../../RESOURCES.md#8601--wwwisoorgstandard70907html), [RFC 3339](../../../RESOURCES.md#rfc-3339-2), [RFC 9557](../../../RESOURCES.md#rfc-9557) | Date/time exchange guidance through Clock, preserving zone and instant meaning |
-| [W3C WCAG 2.2 AA](../../../RESOURCES.md#w3c-wcag-22), [WAI-ARIA](../../../RESOURCES.md#wai-aria), [ARIA APG](../../../RESOURCES.md#aria-apg), [PROV-O](../../../RESOURCES.md#prov-o) | WCAG AA is **binding baseline**; ARIA/APG guide accessible UI, PROV-O is optional provenance vocabulary without graph-database requirement |
-| [OWASP ASVS 5](../../../RESOURCES.md#owasp-asvs-500), ISO/IEC 27001:2022, ISO/IEC 27701:2025, [ICO UK GDPR guidance](../../../RESOURCES.md#uk-gdpr-and-ico-guidance) | ASVS baseline governs security; ISO management guidance optional; actual applicable UK GDPR duties determined by context and specialist owners |
+| Ordinary work changes | standard |
+| Verification, override, source-work cancellation, restricted access, export, import, settings, transfer, erasure | controlled |
+| Disposal and hold release | critical: refuse or remain pending until custody is established |
 
-**Library selection policy:** complete public source, commercially permissive MIT/BSD/Apache-2.0/PostgreSQL licence, no gated flagship capability, no mandatory paid enterprise plugins. Verify precise version, transitive licences, release integrity, Node/TS/Nuxt compatibility, security advisories and maintenance before installing.
+A protected baseline or policy may raise a tier. When the required guarantee cannot be met, the affected action is held or refused; ordinary work continues.
 
-| Preferred / optional | Licence and role |
+**Diagnostics** use the Logging input with these codes:
+
+| Code | Severity |
 |---|---|
-| [Zod](../../../RESOURCES.md#zod) **preferred** | MIT, public command/query validation |
-| [PostgreSQL](../../../RESOURCES.md#postgresql) + [node-postgres `pg`](../../../RESOURCES.md#node-postgres--pg) **reuse platform** | PostgreSQL licence / MIT, Task-owned durable records and outbox |
-| [Kysely](../../../RESOURCES.md#kysely) **preferred if SQL abstraction needed** | MIT, typed SQL/query layer; **do not** combine with a second ORM unnecessarily |
-| [@dagrejs/graphlib](../../../RESOURCES.md#dagrejsgraphlib) **preferred if DB recursion insufficient** | MIT, dependency/parent graph traversal/cycle checks; PostgreSQL remains authoritative |
-| [TanStack Table](../../../RESOURCES.md#tanstack-table) **optional GUI priority** | MIT, headless list/tree/grid state; accessibility belongs to the rendered UI |
-| [Graphology](../../../RESOURCES.md#graphology), [Drizzle ORM](../../../RESOURCES.md#drizzle-orm), [Ajv](../../../RESOURCES.md#ajv) **alternatives/conditional** | MIT / Apache-2.0 / MIT; choose Graphology **instead of** Graphlib if needed, Drizzle **instead of** Kysely; Ajv only for JSON Schema interchange |
-| [Frappe Gantt](../../../RESOURCES.md#frappe-gantt), [Cytoscape.js](../../../RESOURCES.md#cytoscapejs), [Vue Flow](../../../RESOURCES.md#vue-flow), [SortableJS](../../../RESOURCES.md#sortablejs) **optional GUI** | MIT core; timetable, graph or drag/drop only where useful; avoid simultaneous graph editors, paid extras and pointer-only actions |
-| [Yjs](../../../RESOURCES.md#yjs) **defer** | MIT, only if simultaneous co-editing is demonstrated; does not replace Task revisions |
+| `task.request.rejected`, `task.access.denied` | warn, rate-limited |
+| `task.operation.failed`, `task.provider.unavailable`, `task.job.failed`, `task.delivery.failed` | error |
+| `task.reconciliation.required`, `task.capacity.exceeded`, `task.outbox.delayed` | warn |
+| `task.integrity.failed` | fatal |
+| `task.service.ready`, `task.provider.recovered` | info |
 
-Do **not** introduce Neo4j, Redis, Elasticsearch/open-core flagship platforms or paid FullCalendar Premium features as Task dependencies. PostgreSQL, public graph algorithms, and existing platform capabilities suffice. The shortlist is **owner-approved as guidance**, not selected pinned packages.
+Context is limited to operation, safe error code, duration, counts, provider contract and correlation; no titles, text, filenames, links or personal identifiers. Logging failure never changes a task outcome and is not logged recursively; bounded local counters remain.
 
-## Optional Task GUI and representative host
+## 5. Dependencies and composition
 
-**Owner-approved GUI design (23 November 2026):** host-owned sidebar **Capabilities → Tasks**, optionally a **Tasks** card on the host `/admin` test dashboard, opening a Task dashboard (illustrative `/tasks` route) inside the shared themed app. The route is host-configured, not a claimed Task runtime API. Reference: [`nuxt-layers-test/application-test-template` README](../../../RESOURCES.md#application-test-template-2), [`app/pages/admin.vue`](../../../RESOURCES.md#apppagesadminvue), `nuxt.config.ts`, `app/app.config.ts`. Reference master uses home `/`, `/admin`, responsive collapsible/mobile-overlay sidebar, Theme Manager dashboard card and Appearance controls. It uses Theme Manager local **test** mode and **Not signed in** placeholder; **never** deploy that unauthenticated template as production security.
+Apply ADR-0001–0003, ADR-0005, ADR-0006, ADR-0008, ADR-0009, ADR-0011, ADR-0012, ADR-0016–0019, ADR-0021 and ADR-0022 with the governing standards. Providers are consumed only through public contracts. No provider may need Task in order to answer a request that Task makes of it; composition rejects a selection of optional modes that would create such a loop.
 
-| Screen | Purpose and public surface |
+### 5.1 Required
+
+| Provider and interface | Needed for | If missing or failing |
+|---|---|---|
+| IAM Integration: `caller-resolution`, `access-decision-port` | Caller, assurance, decisions, permission registration | Refuse protected operations |
+| Authorisation: `access-scope-query` | Scoped lists, eligibility of participants | Refuse the affected query or assignment |
+| Identity: `directory-query`, `standing-query` | Groups, queues, membership and standing | Refuse affected assignment and context changes |
+| Clock: `current-time`, `temporal-arithmetic`, `temporal-validation`, `time-zone-interpretation` | Times, overdue, recurrence | Refuse changes; do not guess conditions |
+| Configuration: `effective-settings` | Effective settings | Use no invented values; refuse affected operations |
+| Audit: `evidence-intake` | §4.4 | Retain intent; hold controlled and critical actions as their tier requires |
+| UUID Generator: `generate-uuid`; Cryptographic: `content-digests`, `authenticated-encryption` | Identifiers, request digests, cursors | Refuse the affected operation |
+| Error Normalisation: `normalise-error` | Safe errors | Fixed generic safe error |
+| Host: compatible PostgreSQL-class store and scheduler | Owned records, outbox and handlers | Not ready; never fall back to temporary storage |
+
+### 5.2 Optional
+
+| Provider and interface | Feature | Absent or failing |
+|---|---|---|
+| Storage: `staged-transfer`, `file-delivery`, `file-deletion` | File evidence | Uploads and downloads unavailable; references remain; disposal stays pending |
+| Content Security: `assessment-request`, `eligibility` | File eligibility | Uploads unavailable; unassessed files stay ineligible |
+| Notifications: `notice-intake` | Notices | Lists and conditions still work; retry unexpired intents |
+| Message Queue: `message-handoff` | Event delivery and subscribed changes | Retain outbox; reconcile by checkpoint |
+| Scheduler: `schedule-registration`, `occurrence-dispatch` | Durable execution of handlers | Host scheduler runs the same handlers |
+| Policy: `policy-evaluation` | Governed verification, override, cancellation or disposal rules | Unbound: ordinary rules apply. Bound but unavailable: refuse governed actions |
+| Workflow: `approval-outcome` | Procedure a bound policy requires | Refuse the governed action |
+| Privacy: `disclosure-constraint`, `retention-coordination` | Coordinated rights and restrictions | Unbound: Task's own operations apply. Bound but unknown: hold disclosure or disposal |
+| Legal Compliance: `qualified-constraint` | Legal holds and duties | Unknown applicable constraint blocks disposal |
+| Search: `source-registration` | Shared discovery | Native filters remain |
+| Integrations: `synchronisation` | External task systems | Native work continues; sync shows delayed |
+| Logging: `diagnostic-intake`; Observability: `signal-intake` | Operations | Bounded local counters |
+| Theme Manager: `effective-theme`; UI: `component-library` | Workspace | Workspace not mounted |
+
+Task declares to Policy only typed facts (action, context, verification mode, source owner, priority) and admits permit, refuse, require stricter verification or require procedure. A policy can tighten Task's rules, never relax them.
+
+Project, Process, Workflow, Todo, Office, Organisation Console, Logistics and other consumers depend on Task's public interfaces; Task does not depend on them. Process receives task outcomes through `getSourceTask` and events and re-reads before using them. Project links authorised evidence, history and progress references and alone accepts milestones. Workflow may request work; its approvals remain separate. Reporting, Help and Localisation consume declared contributions without becoming runtime requirements.
+
+Task needs no shared cache: authority is never cached and derived counts are computed from owned records.
+
+### 5.3 Data, composition and operation
+
+Task owns a logical `task` schema, its migrations, row-level containment where available and transactional outbox. Cross-owner references are not foreign keys. There is no published database read interface. Migrations are versioned, compatible with the previous release during rollout and preserve identifiers, history and unresolved operations; incompatible state blocks writes. Recovery targets are at most 15 minutes of data loss and four hours to restore, tightened by installation objectives. After restore, reconcile outbox, Storage, source and external checkpoints and reapply revocations and erasures before admitting work.
+
+One documented composition operation binds store, caller, access, clock, settings and selected providers, registers permissions, settings, handlers, events, help and messages and returns typed operations and optional routes, within ADR-0012's 50-line host budget. A headless consumer can do the same without Nuxt.
+
+Readiness verifies schema, required providers, registrations and recovery; optional-provider failure degrades only its feature. Shutdown stops admission, completes or releases claimed work and keeps receipts. Handlers are: due and offer expiry and recurrence (every minute), outbox and provider retry (every minute), upload and source reconciliation (every five minutes), eligibility sweep, archive and retention (daily). Each is bounded, resumable, fenced against overlap and fair between tenants. Retries back off for up to 24 hours, then raise an operator exception.
+
+Health reports readiness, backlog, oldest due work, unresolved operations, provider status and limits by authorised scope. Operational signals cover latency, failures, conflicts, queue age and reconciliation without tenant content.
+
+### 5.4 Configuration
+
+Configuration owns storage, inheritance, change control and history; Task declares and validates these settings. Scope resolves installation, then tenant, then group. A lower scope may tighten but not loosen a setting marked floor. Changes apply prospectively from their effective time. Invalid values are refused; an unavailable effective value refuses the operations that depend on it. There are no Task secrets.
+
+| Setting | Type and default | Scope and limits |
+|---|---|---|
+| `task.assignment.acceptanceRequired` | boolean, false | tenant, group; floor |
+| `task.assignment.individualRequiredToStart` | boolean, true | tenant, group |
+| `task.verification.minimumMode` | none, review, independent; none | installation, tenant, group; floor |
+| `task.hierarchy.maxDepth` | integer, 8 | tenant; 1–32 |
+| `task.due.soonHours` | integer, 24 | tenant, group; 1–336 |
+| `task.files.maxBytes` | integer, 26,214,400 | installation, tenant; ≤104,857,600; floor |
+| `task.files.mediaTypes` | list, PDF, plain text, CSV, PNG, JPEG, WebP, Office Open XML and OpenDocument | installation, tenant; floor |
+| `task.notices.enabled` | boolean, true | tenant, group |
+| `task.notices.includeTitle` | boolean, false | tenant; floor |
+| `task.recurrence.maxCatchUp` | integer, 1 | tenant; 0–31 |
+| `task.archive.afterDays` | integer or off, 90 | tenant; 30–3,650 |
+| `task.drafts.purgeAfterDays` | integer, 90 | tenant; 7–365 |
+| `task.retention.days` | integer or unset, unset (no automatic disposal) | installation, tenant; 30–36,500 |
+
+### 5.5 Compatibility and library guidance
+
+Published types, errors, events, permissions and export formats are versioned. Additive optional fields are compatible; changed meaning, removed values or new mandatory input need a new major version with a migration and overlap period. Consumers must treat unknown states and events safely. Deprecations name the replacement and removal release. Upgrades need no unchanged consumer to alter its code.
+
+Preferred open-source candidates, not selected dependencies: [Zod](../../../RESOURCES.md#zod) for validation; the platform [PostgreSQL](../../../RESOURCES.md#postgresql) and [`pg`](../../../RESOURCES.md#node-postgres--pg); [Kysely](../../../RESOURCES.md#kysely) or, instead, [Drizzle ORM](../../../RESOURCES.md#drizzle-orm) if an abstraction is needed; [Graphlib](../../../RESOURCES.md#dagrejsgraphlib) or [Graphology](../../../RESOURCES.md#graphology) only if database recursion is insufficient; [TanStack Table](../../../RESOURCES.md#tanstack-table), [Frappe Gantt](../../../RESOURCES.md#frappe-gantt), [Vue Flow](../../../RESOURCES.md#vue-flow) or [Cytoscape.js](../../../RESOURCES.md#cytoscapejs), and [SortableJS](../../../RESOURCES.md#sortablejs) for optional views. Require complete public source and a permissive licence, with no paid or gated core feature, and verify versions, transitive licences and advisories before use. No graph database, separate search engine or co-editing library is justified.
+
+## 6. Presentation, help and internationalisation
+
+### 6.1 Workspace
+
+The workspace is optional; every function remains available headless. The host mounts it, normally at **Capabilities → Tasks**, with an optional administration card. Routes below are defaults. Task exports embeddable `TaskList`, `TaskDetail`, `TaskSummary` and `MyWork` components that take a context and use the public operations.
+
+| Screen and route | Content and actions |
 |---|---|
-| **Tasks dashboard** | My tasks, Assigned by me, overdue/blocked, authorised team/all counts, filters, contextual create; scoped `listMine`, assignment and summary reads |
-| **My tasks / Team queue** | Worker inbox; authorised manager offers, reassigns, escalates, views workload; list, accept, reassign, progress commands |
-| **Task detail / create/edit** | Work instructions, one accountable assignee, contributors, state, planned/actual time, nested children, checklist, typed dependencies, resources, attachment/evidence, verification and actions; version-aware detail/commands |
-| **Timeline/dependencies / resource plan** | Optional Gantt/graph, accessible equivalent tables/tree, source-qualified available vs requested resources; task projections only |
-| **History and evidence** | Scan/availability, versioned timeline, self-reported vs verified work, provenance, source document links, authorised export; Task public history, never a second Audit store |
-| **Templates and settings** | Role-authorised policy defaults, assignment, notices, retention references; Configuration and Task public settings |
-| **External integration health** | Only when provider enabled, permitted mapping/conflict/retry status, no credential disclosure |
+| My work `/tasks` | Offered, assigned, claimable and created tabs; due and overdue grouping; quick add; accept, claim, start, complete, set reminders |
+| Team `/tasks/team` | Queue and group work, unassigned, overdue, blocked and needs-reassignment filters; assign and bulk changes |
+| All tasks `/tasks/all` | Context, filters, sort and pages; saved views and shareable addresses; export and import |
+| Task `/tasks/:id` | Summary and qualification; instructions, checklist, people, dates, subtasks, dependencies, resources, evidence, effort, history; only permitted actions, with reasons for relevant unavailable ones |
+| Create or edit `/tasks/new`, `/tasks/:id/edit` | Grouped fields, progressive detail, person and queue chooser, date and zone entry, unsaved-change protection |
+| Plan `/tasks/:id/plan` | Tree, timeline and dependency view, each with an equivalent table; set parent, dependency and dates |
+| Templates `/tasks/templates` | Templates, preview of created work and next recurrences, pause and retire |
+| Overview `/tasks/overview` | Summary measures with definitions, period, coverage and drill-through to permitted lists |
+| Settings `/tasks/settings` | Effective values, inherited source, floors and change status; holds and disposal with preview |
+| Operations `/tasks/operations` | Readiness, delayed and unknown work, external conflicts; reconcile |
 
-The host owns navigation, branding, routes, authentication context and server composition. Optional Task presentation consumes only public Task exports, uses Theme Manager semantic tokens and Clock/i18n formatting and fits ADR-0012's one-call/50-line host-specific integration budget. Project/Process/Workflow links deep-link only where independently authorised. Avoid global sidebar proliferation; use dashboard tabs and responsive detail drawers/pages.
-
-**GUI requirements:** WCAG 2.2 AA; keyboard/screen-reader equivalence for tree, drag/drop, dependency editor, calendar, attachments, actions; reduced motion; mobile layout; visible source-status and validation/conflict announcements; role- and field-level authorisation enforced **on server**, not by hidden buttons. Distinguish self-reported, awaiting verification, verified, withdrawn, blocked, overdue, missing resource proof, stale provider and mandatory Audit hold. No implementation of these screens is claimed. Disable all Task UI without disabling headless service.
-
-
-**Todo collection composition (23 November 2026; owner clarification; interface refinements proposed):** The [Todo conceptual record](../../compositions/todo/compositions-record.md) defines sparse, durable Todo-native collection/items that work **without** Task and optional Task-linked entries when Task is composed. Task stays authoritative for rich work, completion qualification, deadlines, assignees and history; Todo owns only its native checkbox items and collection membership/order. Todo may request idempotent promotion of a native item into Task through Task's published create contract, preserving provenance and avoiding two active work authorities. A Task outage never silently downgrades linked tasks to native items. Task does **not** depend on Todo. The owner approved the minimal native Todo contract, optional Task-link/promotion semantics and conditional native Todo events (TODO-05–06, 23 November 2026). Todo's reviewed optional GUI uses the representative test host's host-owned **Capabilities → To-dos** sidebar → Todo dashboard → collection checklist; alternatively the host can place **Tasks → My To-dos** when Task is composed. Task owns the rich detail view, verification and completion, while Todo owns only its native item controls and collection/link presentation. The `/admin` capability card is a derived-host acceptance aid, not a mandated Task route or an implemented template modification. Future published Task CONTRACT.md reconciliation remains necessary; TASK-01–14 remain unchanged. Optional IETF RFC 5545 VTODO/JSCalendar interchange belongs to Task or Integrations when required; no Todo-owned substitute for Task's authoritative task history or completion.
-
-## Conceptual acceptance and completion status
-
-| Scenario | Required result |
+| Journey | Sequence |
 |---|---|
-| Native standalone create/assign/complete without Project/Workflow/Scheduler/Reporting | Durable, authorised Task revision, stable status and history |
-| Cross-tenant request, revoked assignee, wrong role/assurance | Denied, no leaked task/resource existence or file access |
-| Cyclic parent/dependency, blocking prerequisite, stale revision or invalid time | Clear safe validation/conflict; no unauthorised transition |
-| Deep child tree, hidden descendant, parent completion | Bounded permission-filtered views; no automatic child/parent authority |
-| Unscanned file or external evidence withdrawn | Evidence-critical verification held, preserved historical attribution |
-| Planned resource unavailable or Accounting missing | Still a requirement, not confirmed allocation/spend |
-| External source/provider offline, task completion pending verification | Explicit pending/unknown; no fabricated source approval |
-| Same command/event retried, or timed-out provider later confirms | No duplicate authoritative change; reconcile by ID/revision |
-| Completed task withdrawn or reopened | Previous work and evidence retained; new revision/disposition |
-| Logging/Reporting/Notifications down; policy-mandatory Audit down | Native work normally continues without optional services; risk-critical action safely held/failed for missing required evidence |
-| Project consumes Task evidence | Qualified reference only; Project alone accepts milestones, no copied history or file bytes |
-| GUI on local derived template / disabled GUI | Sidebar-to-dashboard, accessible full workflows and verified server restrictions in derived host; all Task operations independently available headless |
+| Personal | Quick add → optional date or repeat → start → complete |
+| Team request | Create in team → assign queue → claim → evidence → report → verify or return → rework |
+| Exception | Overdue or needs reassignment → open reason → reassign, reschedule or cancel |
+| Repeat work | Choose repeat on a task → save it as a template (`saveTemplate`) → preview and activate the series (`setSeries`) |
 
-### Approved decisions and remaining checks
+Every actionable control calls the matching operation in §3.3 with its permission; hiding a control is never enforcement. Person and group choosers are host-bound components from the IAM owners, returning references that Task validates.
 
-**Owner-approved on 23 November 2026:** TASK-01–08 (independent durable work, qualified completion, versioned lifecycle, essential IAM/persistence, bounded public ports/outbox, cross-cutting evidence, optional GUI, source-outage safeguards); TASK-02A independent verification; TASK-03A single accountable owner plus contributors; TASK-03B preservation on withdrawal; TASK-04A native primary/external optional; TASK-09 attachments; TASK-10 recursive subtasks; TASK-11 planned/actual time; TASK-12 typed acyclic dependencies; TASK-13 resource declarations; TASK-14 history and project-facing evidence. Standards guidance, full-source permissive candidate strategy, Error Normalisation/Logging/Audit/Reporting public boundaries and representative host GUI recommendations **also owner-approved**.
+States cover loading, empty (with a next action), no filter matches, partial or stale, access lost, unavailable feature and failure with safe retry. Success is shown only for committed results; accepted and unknown results show their status and how to check. Conflicts keep the user's input and show what changed. Completion with unmet requirements lists them beside their controls. Cancel, disposal, override, bulk change and removal require confirmation that states the effect; routine actions do not. Changing tenant or account clears cached data, selections and drafts.
 
-**Project-side exception:** Project's proposed Documents & Evidence **view** needs independent Project owner sign-off if adopted; it does not block Task's public evidence output. No new project-document library, paid product, extra database or mandatory PM methodology is approved.
+Meet [WCAG 2.2 AA](../../../RESOURCES.md#w3c-wcag-22) under the [Presentation Standard](../../standards/presentation-standard.md): keyboard and touch operation, visible focus, labelled errors with focus management, announced status changes, no colour-only meaning, reduced motion and reflow from 320 pixels with equal function. Drag and drop, timeline and graph always have non-drag, textual equivalents. Use Theme Manager tokens and shared UI. Titles of restricted tasks do not appear in browser titles or addresses.
 
-**Conceptual review assessment:** complete *for Task's approved design scope*, pending current-master reconciliation and final owner confirmation of the consolidated document; not a governing adoption, deployed capability or verified root `CONTRACT.md`. Implementation must publish real exports, versioned schemas/permissions/errors, root contract and storage register; prove durable outbox, audit-gated transitions, failure/recovery, threat model, accessibility, provider mapping, CI and independent test-host acceptance. The assistant does **not** run tests/builds. Do not merge before protected-branch and concurrent-PR review plus explicit owner approval.
+### 6.2 Help and developer documentation
 
-## Time & Attendance reciprocal conceptual note — 23 November 2026
+Task owns native help under `help/`, contributed to Help under ADR-0011, filtered by permission and matched to the release. Essential instructions remain on screen if Help is unavailable.
 
-**Status: Time & Attendance TA-01–TA-06 owner-approved conceptually on 23 November 2026; draft PR #143. This does not approve a published task interface or implementation.** Time & Attendance owns authoritative qualified **worked-time intervals and approval**, whereas Task's already approved TASK-11 owns task-specific **planned and actual effort**. Neither may duplicate the other's master time record: exchange scoped ID/revision, activity evidence and an explicit reconciliation of discrepancy or unallocated working time. A Task timer alone cannot prove worked hours; a punch cannot prove task effort, task completion, milestone acceptance or billability. This is a proposed interoperability contract, not a change to TASK-11. See [the proposed source-of-truth and input/output contract](../time-attendance/capability-record.md). Existing approved decisions remain authoritative.
+| Topic | Audience and screens |
+|---|---|
+| `task.overview`, `task.my-work`, `task.reminders`, `task.states` | All users: meaning of states, qualification and conditions |
+| `task.assigning`, `task.completing`, `task.evidence` | Workers, coordinators, verifiers |
+| `task.planning`, `task.recurrence` | Planners: subtasks, dependencies, time, resources, templates |
+| `task.access` | Contexts, restricted tasks, sharing and lost access |
+| `task.exchange` | Holders of export or import permission |
+| `task.administration`, `task.operations` | Settings, retention, recovery; restricted to those permissions |
+| `task.errors` | One entry per error with corrective action |
 
-## Workflow conceptual review — reciprocal alignment (23 November 2026; draft PR #150)
+The root `CONTRACT.md` documents composition, operations, schemas, permissions, events, errors, source cooperation and failure behaviour with a headless and a source-workload example, sufficient without private source. Task owns and versions both with each release.
 
-**Status: Workflow-side conceptual design owner-approved (WF-01–08, 23 November 2026); not new approval of this neighbouring capability or an implemented integration.** [Workflow's idealised public contract](../workflow/capability-record.md) keeps human review-route definitions, approver eligibility/assignment, delegation and qualified approval evidence with Workflow; each originator retains its own authoritative source record and final decision. Task owns accountable work, work verification and its history; a verified or completed Task is not a Workflow vote. Workflow may request work and consume evidence without allowing assignment to grant permission.
+### 6.3 Internationalisation
 
-Dependencies are host-composed public ports/events, not private storage or automatic package imports. Resolve concurrent draft changes against latest master before merging.
+Task owns the `task` message namespace under `i18n/`, complete initially in en-GB, with validated host overrides and deterministic fallback from the requested locale to its language and then en-GB. Key families are `task.nav`, `.screen`, `.field`, `.action`, `.state`, `.condition`, `.qualification`, `.status`, `.confirm`, `.notice`, `.measure` and `.permission`; error keys are the codes in §3.5. Parameters are named and typed; plurals, dates, numbers, quantities, currencies, lists and sorting use locale-aware platform formatting, and dates show their zone where it matters. Support right-to-left layouts.
+
+Titles, instructions, notes and other user content are shown as written and are not automatically translated. Localisation may manage interface translation from the contribution; it is not a runtime requirement. Regional and jurisdictional differences in retention come from settings and qualified duties, not from locale.
+
+## 7. Acceptance criteria
+
+G2 requires the complete design above, a reconciled root contract, public definitions, permission, setting and error declarations, storage register, help, messages and prepared verification. G3 uses an independent consumer and real required providers. G4 uses the composed host and selected optional providers.
+
+| Gate | Outcome | Condition |
+|---|---|---|
+| G3 | Standalone use (§1, §2.3) | A headless consumer creates, assigns, performs, verifies, reopens and exports work within the composition budget using only `CONTRACT.md` |
+| G3 | Mapping (§3.3, §4.1) | Every operation, route, permission and screen action corresponds as specified; direct calls enforce the same rules; server operations are unreachable over HTTP |
+| G3 | Lifecycle and assignment (§2.3–2.6) | Every listed transition succeeds and every other is refused; concurrent claims and stale revisions commit once; ineligible participants and self-verification are refused |
+| G3 | Isolation (§2.1, §4.2) | Two tenants, parent and child groups, personal and installation contexts, multiple memberships and accounts show no disclosure, inference or inherited privilege through lists, counts, trees, graphs, search, events, exports, cursors, retries or errors |
+| G3 | Revocation | Ended or suspended membership stops access at once and returns accountability; history is unchanged |
+| G3 | Structure and planning (§2.7–2.10) | Cycles, including concurrent ones, limits and ancestor dependencies are refused; all four dependency types with lag, unknown prerequisites and overrides behave as stated |
+| G3 | Time and recurrence (§2.9, §2.13) | Date-only and instant due times, zone changes, daylight-saving gaps and repeats, month ends and downtime produce the stated results with no duplicate occurrence |
+| G3 | Evidence (§2.11) | Unassessed, rejected, withdrawn or unverified items cannot satisfy mandatory requirements or be downloaded by the unauthorised |
+| G3 | Source work (§2.12) | Repeated requests return one task; floors cannot be lowered; missing confirmation holds verification; withdrawal preserves completed evidence |
+| G3 | Reliability (§2.15, §5.3) | Lost responses, duplicate and reordered facts, crashes between commit and delivery, restore and each provider outage cause no lost, duplicated or falsely reported outcome |
+| G3 | Exchange (§3.4) | Exports respect field access and neutralise formulae; import preview matches commit; iCalendar omissions are reported; no import creates verified work; reminders and saved views stay private and grant nothing |
+| G3 | Privacy and accountability (§2.16, §4) | Holds block disposal; erasure reaches all stores and reports exceptions; audit tiers hold or continue as stated; logs and events contain no task content |
+| G3 | Performance (§2.17) | Targets hold at the reference workload and limits refuse safely without affecting other tenants |
+| G3 | Workspace (§6) | Every journey and state works by keyboard, touch and screen reader across the Presentation Standard widths and modes, with help and no missing messages; owner approves visual quality |
+| G4 | Cooperation (§5) | Representative Process, Project and Todo journeys, notices, file evidence, reporting and search exercise real providers; none lets task completion stand in for another owner's decision; optional-provider removal matches §5.2 |
+
+No material conceptual decision or relationship remains unresolved. Implemented interfaces, provider configuration and verification evidence belong to the implementation and acceptance records.

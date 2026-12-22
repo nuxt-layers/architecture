@@ -3,40 +3,390 @@
   "profile": "conceptual",
   "id": "task",
   "name": "Task",
-  "description": "Owns accountable work, assignments, deadlines, progress, completion evidence, verification and attributable history.",
+  "description": "Owns accountable work, assignments, subtasks, dependencies, deadlines, progress, completion evidence, verification, templates and attributable history.",
   "kind": "capability",
   "subtype": "service",
   "classification": "platform",
   "ownership": "domain",
+  "presentation": "optional",
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ],
   "designRecord": "docs/capabilities/task/capability-record.md",
   "provides": [
     {
       "id": "task-definition",
       "type": "service",
-      "description": "task definition within the stated ownership boundary."
+      "description": "Define, publish, correct, cancel, archive and query accountable work, including source-requested work."
     },
     {
       "id": "task-assignment",
       "type": "service",
-      "description": "task assignment within the stated ownership boundary."
+      "description": "Offers, queues, accountability, contributors, verifiers and followers."
     },
     {
       "id": "task-progress",
       "type": "service",
-      "description": "task progress within the stated ownership boundary."
+      "description": "Performance, progress, blockers, reported effort and qualified work views."
     },
     {
       "id": "task-completion",
       "type": "service",
-      "description": "task completion within the stated ownership boundary."
+      "description": "Completion gates and attributable completion statements."
     },
     {
       "id": "task-verification",
       "type": "service",
-      "description": "task verification within the stated ownership boundary."
+      "description": "Independent acceptance or return of reported completion."
+    },
+    {
+      "id": "task-planning",
+      "type": "service",
+      "description": "Subtasks, dependencies, planned and actual time and resource requirements."
+    },
+    {
+      "id": "task-evidence",
+      "type": "service",
+      "description": "Evidence requirements, attachments and their eligibility."
+    },
+    {
+      "id": "task-templates",
+      "type": "service",
+      "description": "Reusable templates and recurring series."
+    },
+    {
+      "id": "task-history",
+      "type": "query",
+      "description": "Authorised attributable task history."
+    },
+    {
+      "id": "task-portability",
+      "type": "service",
+      "description": "Scoped CSV, JSON and iCalendar export and import."
+    },
+    {
+      "id": "task-http",
+      "type": "http-api",
+      "description": "Protected HTTP mapping of the typed operations."
+    },
+    {
+      "id": "task-events",
+      "type": "event",
+      "description": "Committed, versioned task events from the owned outbox."
+    },
+    {
+      "id": "task-errors",
+      "type": "errors",
+      "description": "Stable source-owned error codes."
+    },
+    {
+      "id": "task-settings",
+      "type": "configuration",
+      "description": "Owned setting declarations."
+    },
+    {
+      "id": "task-jobs",
+      "type": "service",
+      "description": "Due work, recurrence, delivery, reconciliation and retention handlers."
+    },
+    {
+      "id": "task-report-source",
+      "type": "query",
+      "description": "Authorised measures and reporting source contribution."
+    },
+    {
+      "id": "task-discovery",
+      "type": "query",
+      "description": "Authorised minimal projection for shared discovery."
+    },
+    {
+      "id": "task-presentation",
+      "type": "presentation",
+      "description": "Optional workspace and embeddable task components."
+    },
+    {
+      "id": "help-resources",
+      "type": "resource",
+      "description": "Native help contribution."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "resource",
+      "description": "Interface message contribution."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "rationale": "Trusted caller and current access decisions for protected operations.",
+      "scope": "Trusted caller and current access decisions for protected operations"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "rationale": "Trusted caller and current access decisions for protected operations.",
+      "scope": "Trusted caller and current access decisions for protected operations"
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-scope-query",
+      "optional": false,
+      "rationale": "Scoped queries and participant eligibility.",
+      "scope": "Scoped queries and participant eligibility"
+    },
+    {
+      "id": "identity",
+      "interface": "directory-query",
+      "optional": false,
+      "rationale": "Groups, queues, membership and standing.",
+      "scope": "Groups, queues, membership and standing"
+    },
+    {
+      "id": "identity",
+      "interface": "standing-query",
+      "optional": false,
+      "rationale": "Groups, queues, membership and standing.",
+      "scope": "Groups, queues, membership and standing"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "rationale": "Qualified time, due conditions and recurrence.",
+      "scope": "Qualified time, due conditions and recurrence"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "rationale": "Qualified time, due conditions and recurrence.",
+      "scope": "Qualified time, due conditions and recurrence"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "rationale": "Qualified time, due conditions and recurrence.",
+      "scope": "Qualified time, due conditions and recurrence"
+    },
+    {
+      "id": "clock",
+      "interface": "time-zone-interpretation",
+      "optional": false,
+      "rationale": "Qualified time, due conditions and recurrence.",
+      "scope": "Qualified time, due conditions and recurrence"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "rationale": "Effective task settings.",
+      "scope": "Effective task settings"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "rationale": "Independent accountable evidence custody.",
+      "scope": "Independent accountable evidence custody"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "rationale": "Stable owned identifiers.",
+      "scope": "Stable owned identifiers"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "rationale": "Request digests and protected cursors.",
+      "scope": "Request digests and protected cursors"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "authenticated-encryption",
+      "optional": false,
+      "rationale": "Request digests and protected cursors.",
+      "scope": "Request digests and protected cursors"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "rationale": "Safe error projection.",
+      "scope": "Safe error projection"
+    },
+    {
+      "id": "storage",
+      "interface": "staged-transfer",
+      "optional": true,
+      "rationale": "File evidence.",
+      "scope": "File evidence",
+      "absenceMode": "Uploads and downloads are unavailable; references remain and file disposal stays pending."
+    },
+    {
+      "id": "storage",
+      "interface": "file-delivery",
+      "optional": true,
+      "rationale": "File evidence.",
+      "scope": "File evidence",
+      "absenceMode": "Uploads and downloads are unavailable; references remain and file disposal stays pending."
+    },
+    {
+      "id": "storage",
+      "interface": "file-deletion",
+      "optional": true,
+      "rationale": "File evidence.",
+      "scope": "File evidence",
+      "absenceMode": "Uploads and downloads are unavailable; references remain and file disposal stays pending."
+    },
+    {
+      "id": "content-security",
+      "interface": "assessment-request",
+      "optional": true,
+      "rationale": "Eligibility of uploaded files.",
+      "scope": "Eligibility of uploaded files",
+      "absenceMode": "Uploads are unavailable and unassessed files stay ineligible."
+    },
+    {
+      "id": "content-security",
+      "interface": "eligibility",
+      "optional": true,
+      "rationale": "Eligibility of uploaded files.",
+      "scope": "Eligibility of uploaded files",
+      "absenceMode": "Uploads are unavailable and unassessed files stay ineligible."
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "rationale": "Task notices.",
+      "scope": "Task notices",
+      "absenceMode": "Native lists and conditions remain; unexpired intents are retried."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "rationale": "Event delivery.",
+      "scope": "Event delivery",
+      "absenceMode": "The owner outbox is retained and queries remain authoritative."
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "rationale": "Durable execution of maintenance handlers.",
+      "scope": "Durable execution of maintenance handlers",
+      "absenceMode": "The host scheduler runs the same handlers."
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": true,
+      "rationale": "Durable execution of maintenance handlers.",
+      "scope": "Durable execution of maintenance handlers",
+      "absenceMode": "The host scheduler runs the same handlers."
+    },
+    {
+      "id": "policy",
+      "interface": "policy-evaluation",
+      "optional": true,
+      "rationale": "Governed verification, override, cancellation and disposal rules.",
+      "scope": "Governed verification, override, cancellation and disposal rules",
+      "absenceMode": "With no bound policy ordinary rules apply; an unavailable bound policy refuses governed actions."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "rationale": "Procedure required by a bound policy.",
+      "scope": "Procedure required by a bound policy",
+      "absenceMode": "The governed action is refused."
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": true,
+      "rationale": "Coordinated rights and disclosure constraints.",
+      "scope": "Coordinated rights and disclosure constraints",
+      "absenceMode": "Native rights operations apply when unbound; an unknown bound constraint holds disclosure and disposal."
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": true,
+      "rationale": "Coordinated rights and disclosure constraints.",
+      "scope": "Coordinated rights and disclosure constraints",
+      "absenceMode": "Native rights operations apply when unbound; an unknown bound constraint holds disclosure and disposal."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "rationale": "Legal holds and duties.",
+      "scope": "Legal holds and duties",
+      "absenceMode": "An unknown applicable constraint blocks disposal."
+    },
+    {
+      "id": "search",
+      "interface": "source-registration",
+      "optional": true,
+      "rationale": "Shared discovery.",
+      "scope": "Shared discovery",
+      "absenceMode": "Native filtering remains available."
+    },
+    {
+      "id": "integrations",
+      "interface": "synchronisation",
+      "optional": true,
+      "rationale": "External task systems.",
+      "scope": "External task systems",
+      "absenceMode": "Native work continues and synchronisation is shown as delayed."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "rationale": "Redacted diagnostics.",
+      "scope": "Redacted diagnostics",
+      "absenceMode": "Bounded local counters only."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "rationale": "Operational signals.",
+      "scope": "Operational signals",
+      "absenceMode": "Core behaviour is unchanged."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "rationale": "Optional workspace.",
+      "scope": "Optional workspace",
+      "absenceMode": "The workspace is not mounted; headless operation is unaffected."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "rationale": "Optional workspace.",
+      "scope": "Optional workspace",
+      "absenceMode": "The workspace is not mounted; headless operation is unaffected."
+    }
+  ],
   "relationships": [
     {
       "target": "project",
@@ -54,27 +404,12 @@
       "rationale": "Source-owned public cooperation; see canonical record."
     },
     {
-      "target": "identity",
+      "target": "todo",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
     },
     {
-      "target": "authorisation",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
-    },
-    {
-      "target": "scheduler",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
-    },
-    {
-      "target": "storage",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
-    },
-    {
-      "target": "audit",
+      "target": "time-attendance",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
     },
@@ -82,18 +417,39 @@
       "target": "reporting",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "metadata",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0003",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0021",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
-    }
-  ]
+  "unresolvedRelationships": []
 }

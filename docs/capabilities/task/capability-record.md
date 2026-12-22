@@ -109,7 +109,7 @@ All commands validate input, current access, expected revision and command ident
 | Block and unblock | A blocker has a reason, category and optional expected date. Blockers are added or resolved, never deleted. | State per §2.2 |
 | Progress and checklist | Up to 100 checklist items, each required or optional, with who and when ticked. Manual progress is 0–10000 basis points with a note. A required item cannot be removed from a source-bound requirement. | New revision |
 | Assert completion | By the accountable person or a contributor, or a manager on their behalf, recorded as such. Requires all completion gates (§2.4). An optional outcome note is shown to the requester, as is one given on cancellation. | completed (`selfCertified`) or awaitingVerification |
-| Verify | Accept or reject with reasons. The verifier must not have been accountable, a contributor, an effort logger or the asserter in the current cycle. Gates are rechecked on acceptance. | completed (`verified`) or inProgress |
+| Verify | Accept, or reject with reasons. The verifier must not have been accountable, a contributor, an effort logger or the asserter in the current cycle. Gates are rechecked on acceptance. | completed (`verified`) or inProgress |
 | Cancel | Reason required. Open subtasks must each be named for cancellation or detachment; the whole action is refused if any is beyond the caller's authority. | cancelled |
 | Override | A holder of `task.tasks:override` may pass an unmet or unknown dependency, or an incomplete required subtask, with a reason. Never overrides access, verification independence, evidence safety, holds or policy. | Recorded on the task and history |
 
@@ -483,6 +483,13 @@ Startup validates settings, providers, schema version and permission registratio
 
 The workspace is optional, reusable and built only on §3. It follows the [Presentation Standard](../../standards/presentation-standard.md) and uses shared UI and Theme Manager. The host mounts routes (default `/tasks`), navigation and identity; names and pickers for people and groups come from IAM-owned components supplied by the host.
 
+### Experience principles
+
+- **Next step first.** Each screen and task shows what needs attention and offers one visually primary action.
+- **Simple until needed.** A title is enough to capture work. Other fields, empty sections and team features appear when wanted or relevant.
+- **Say it plainly.** Controls name their effect ("Mark done", "Send for verification", "Claim"); internal terms such as revision, cycle or receipt are not shown as labels. An unavailable expected action says why and what would allow it.
+- **Calm by default.** Colour and badges mark exceptions, not ordinary work.
+
 ### Screens
 
 | Screen / route | Content and interaction | Operations |
@@ -497,6 +504,61 @@ The workspace is optional, reusable and built only on §3. It follows the [Prese
 | Operations `/tasks/operations` | Readiness, held and pending work, permitted retry; no task content | getHealth, getOperation, cancelOperation |
 
 Settings are edited in Configuration's workspace, sharing in IAM's and reports in Reporting's. Embeddable public components are quick add, task list, task detail, task picker and "work for this record" (filtered by source or reference), each independently authorised. A representative host derived from `nuxt-layers-test/application-test-template` places a **Capabilities → Tasks** sidebar entry and may add a dashboard card; its unauthenticated test mode is never a production configuration.
+
+### Layout and visual language
+
+The workspace follows the Presentation Standard's [shared visual language](../../standards/presentation-standard.md#22-shared-visual-language) and takes the accepted Logging interface as its [primary reference](../../standards/presentation-standard.md#reference-presentation-evidence): a rounded workspace, a page heading with the current scope and primary action, labelled icon-led section navigation (My work, All work, Templates, Import and export, Operations, each only where permitted), then a toolbar and results. Colour, type, spacing, density and radius come only from the effective theme. Titles carry the strongest emphasis in a row; supporting facts are quieter. Lists are the default layout; rows align their facts in consistent positions, long titles wrap and whitespace separates groups in preference to borders.
+
+| Shown | Words and badge tone |
+|---|---|
+| open | Unmarked in lists; "Open" (neutral) on the task |
+| draft; cancelled; archived | Neutral |
+| inProgress | "In progress" (info) |
+| blocked; waiting; unknown readiness | "Blocked", "Waiting", "Prerequisite unknown" (warning) |
+| awaitingVerification; review required | "Awaiting verification", "Review needed" (notification) |
+| completed | "Done, self-certified" or "Done, verified" (success), with different icons |
+| overdue | "Overdue" with the date (error) |
+| priority | Low and normal unmarked; "High" (neutral) and "Urgent" (warning) with icons |
+| restricted; source-bound | "Restricted" with a lock; source name (neutral) |
+| pending; uncertain | "Saving" (info); "Not yet confirmed" (warning) with a check-again action |
+
+Every badge has words; tone and icon never carry meaning alone.
+
+**Task row and card**, in order: a completion control where permitted; title; due date; accountable person or queue; then only the exceptions and progress that apply (state, readiness, priority, restriction, checklist or subtask progress). The number and, in mixed lists, the scope are secondary text. Selecting the row opens the task. Summary results therefore include these facts and the caller's permitted row actions.
+
+**Task detail** shows a header with title, state, due, accountable party and primary action; a main column with instructions, checklist, attachments and evidence, and subtasks; and a side panel with details, people, dependencies and reminders. Effort, resource needs and activity (history and discussion) are collapsed sections, with their counts where known. An empty section is a single "Add" action. On narrow widths the columns stack in that order and the primary action stays within reach without covering content or focus. Other actions sit in a labelled menu, with destructive ones last and separated.
+
+| Situation | Primary action |
+|---|---|
+| Draft | Publish |
+| Offered to the caller | Accept, beside Decline |
+| Queued and claimable | Claim |
+| Open, caller accountable | Start; "Mark done" remains beside it |
+| In progress | Mark done, or Send for verification |
+| Blocked | Resolve blocker |
+| Awaiting the caller's verification | Accept, beside Reject |
+| Completed, cancelled or archived | None; Reopen or Unarchive is in the menu |
+
+**Editing** happens in place, one field or section at a time, with explicit save and cancel for text. Board columns are states: dropping a card performs the matching operation, asks for any required input and is unavailable where the move is not allowed. Dragging on the calendar changes the due date. Both have menu equivalents.
+
+### Core journeys
+
+| Journey | Steps the user sees |
+|---|---|
+| Capture | Type a title in quick add and press Enter. The task appears in place, open, with focus back in the field. Due date (today, tomorrow, next week or a chosen date), priority and queue are optional one-touch choices; "More details" opens the full form without losing input. |
+| Triage | Offers sit at the top of My work with Accept and Decline. A queue lists unclaimed work by due date and priority with Claim on each row. |
+| Do and finish | Open the task, Start, tick the checklist, add evidence, then Mark done. Unmet gates are listed beside the action, each linking to what is needed. |
+| Verify | "To verify" in My work opens the task showing the outcome note, checklist and evidence together. Accept, or Reject with a reason that the worker sees. |
+| Request from another team | Choose "Ask a team", the team, a title, what is needed and when. Confirmation explains what the requester will be able to see; "Requested" then shows status and the team's outcome note. |
+
+### Ease of use
+
+- **Quick add** creates in the current scope, shown beside the field; on My work it is personal unless changed. Ownership defaults follow §2.2.
+- **My work** orders Offers, Overdue, Today, This week, Later and No date, followed by To verify, Blocked, Following and Requested. Empty groups are hidden.
+- **First use** shows a short sentence about what appears here and a focused quick add. Empty queues and filtered results say why they are empty and offer the next step. There is no mandatory tour.
+- **Personal use** hides the scope selector, queues, assignment, requests and verification while the person has no group scope and no task involving others.
+- **Undo** is offered briefly after a change only where a permitted public operation reverses it without loss: claim (release, recording that the claim was undone), field and due-date edits, checklist ticks, follow and archive. It is an ordinary new command and can be refused. Completion, cancellation and deletion are not presented as undoable; Reopen explains that it starts a new cycle.
+- **Low friction.** No confirmation for reversible, single-item actions. Filters and sort are visible, removable and saveable as views; returning from a task restores the list position within the session.
 
 ### Behaviour
 
@@ -529,6 +591,7 @@ Task owns message key families `task.screen.*`, `task.action.*`, `task.state.*`,
 | G2 | §6 | All screens and journeys work by keyboard, touch and pointer with every specified state; messages and help are complete; the core runs without GUI packages |
 | G3 | Independent consumption | A consumer integrates from `CONTRACT.md` alone within the composition budget, against real PostgreSQL and required providers, exercising each optional provider present and absent |
 | G3 | §§2.14–2.15 | Targets met at the reference workload; limits refuse safely; interrupted jobs, lost responses, provider outages and restore reconcile without duplicate or lost committed work |
+| G3 | Usability and visual quality | At least five representative users for each of individual, worker, requester and verifier complete their core journeys without help, with 90% of attempts successful. A titled personal task takes one field and Enter; completing an ungated task or claiming one takes one action from a list; accepting a verification takes at most three from My work. Every participant tells self-certified from verified work. Recorded owner visual approval covers desktop, tablet and mobile in light and dark modes |
 | G3 | Security and accessibility | Negative-path, direct-invocation and ASVS evidence; WCAG 2.2 AA with manual assistive-technology and visual review at 320–1920 pixels |
 | G3 | Traceability | Requirement↔operation, route↔operation, operation↔permission, GUI action↔operation and dependency↔contract mappings verified in both directions |
 | G4 | Composed journeys | In a multi-tenant host: request between teams, offer and verify; Process or Project requests work and reads a qualified outcome without treating it as its own decision; Todo promotes an item once; membership removal stops access and requeues work; policy, audit and source outages behave as specified |

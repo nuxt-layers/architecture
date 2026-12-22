@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "quality",
   "name": "Quality",
-  "description": "Owns inspection plans, tests, findings, non-conformances, technical quality disposition and corrective action evidence.",
+  "description": "Owns quality plans, inspections, technical conformity and disposition, non-conformances, CAPA, quality-management reviews and evidence.",
   "kind": "capability",
   "subtype": "service",
   "classification": "domain",
@@ -13,77 +13,423 @@
     {
       "id": "quality-plan",
       "type": "service",
-      "description": "quality plan within the stated ownership boundary."
+      "description": "Versioned quality plans, standards profiles, methods, sampling and controlled retirement."
     },
     {
       "id": "inspection",
       "type": "service",
-      "description": "inspection within the stated ownership boundary."
+      "description": "Independent inspection, observations, review and retest."
     },
     {
       "id": "non-conformance",
       "type": "service",
-      "description": "non conformance within the stated ownership boundary."
+      "description": "Finding, impact, containment and verification."
     },
     {
       "id": "quality-disposition",
       "type": "service",
-      "description": "quality disposition within the stated ownership boundary."
+      "description": "Technical gate queries, dispositions and owner-action requests and reconciliation."
     },
     {
       "id": "corrective-action",
       "type": "service",
-      "description": "corrective action within the stated ownership boundary."
-    }
-  ],
-  "requires": [],
-  "relationships": [
-    {
-      "target": "manufacturing",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "description": "CAPA and independent effectiveness verification."
     },
     {
-      "target": "product",
+      "id": "quality-review",
+      "type": "service",
+      "description": "Quality-management audit and review evidence."
+    },
+    {
+      "id": "quality-evidence",
+      "type": "service",
+      "description": "Evidence intake, attestation, scoped disclosures and retention."
+    },
+    {
+      "id": "quality-query",
+      "type": "query",
+      "description": "Authorised record, history and operation status queries."
+    },
+    {
+      "id": "quality-portability",
+      "type": "service",
+      "description": "Native CSV/JSON export, optional qualified PDF projection through Export and qualified evidence import."
+    },
+    {
+      "id": "quality-report-source",
+      "type": "data",
+      "description": "Authorised native measures, bounded statistical and chart-source projections, and reporting source snapshots."
+    },
+    {
+      "id": "quality-discovery",
+      "type": "data",
+      "description": "Authorised discovery projections."
+    },
+    {
+      "id": "quality-events",
+      "type": "event",
+      "description": "Committed source-owned quality changes."
+    },
+    {
+      "id": "quality-settings",
+      "type": "configuration",
+      "description": "Settings declaration and effective configuration."
+    },
+    {
+      "id": "quality-tasks",
+      "type": "service",
+      "description": "Scoped tasks, health, cancellation and reconciliation."
+    },
+    {
+      "id": "quality-ingress",
+      "type": "port",
+      "description": "Trusted source evidence and acknowledgement intake."
+    },
+    {
+      "id": "quality-http",
+      "type": "http-api",
+      "description": "Versioned mapping of public operations."
+    },
+    {
+      "id": "quality-errors",
+      "type": "errors",
+      "description": "Stable error catalogue."
+    },
+    {
+      "id": "quality-presentation",
+      "type": "presentation",
+      "description": "Optional reusable role-aware quality workspace, adaptive inspection and review workstations, plan designer, case journeys and accessible analytical views."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native contextual help contribution."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Native messages and translation contribution."
+    }
+  ],
+  "requires": [
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "rationale": "Trusted caller and assurance"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "rationale": "Current resource and field access"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "rights-manifest",
+      "optional": false,
+      "rationale": "Register Quality permissions"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "rationale": "Declare Quality settings"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "rationale": "Effective scoped settings"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-change",
+      "optional": false,
+      "rationale": "Change authorised settings"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "rationale": "Qualified authoritative time"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "rationale": "Validate evidence and effective dates"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "rationale": "Time and deadlines"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "rationale": "Safe source error mapping"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "rationale": "Independent accountability evidence"
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": false,
+      "rationale": "Safe diagnostics"
+    },
+    {
+      "id": "media",
+      "interface": "media-intake",
+      "optional": true,
+      "rationale": "File evidence",
+      "absenceMode": "File evidence unavailable"
+    },
+    {
+      "id": "media",
+      "interface": "media-reference-admission",
+      "optional": true,
+      "rationale": "Qualify scoped attachment",
+      "absenceMode": "File evidence unavailable"
+    },
+    {
+      "id": "media",
+      "interface": "media-delivery",
+      "optional": true,
+      "rationale": "Authorised evidence delivery",
+      "absenceMode": "File evidence unavailable"
+    },
+    {
+      "id": "policy",
+      "interface": "policy-evaluation",
+      "optional": true,
+      "rationale": "Qualified applicable policy",
+      "absenceMode": "Operations requiring policy evidence refuse"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "rationale": "Qualified binding rules and retention",
+      "absenceMode": "Affected regulated actions refuse"
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": true,
+      "rationale": "Qualified privacy conditions",
+      "absenceMode": "Affected disclosure or disposal refuses"
+    },
+    {
+      "id": "workflow",
+      "interface": "procedure-requirement-evidence",
+      "optional": true,
+      "rationale": "Required procedural evidence",
+      "absenceMode": "Affected controlled action refuses"
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "rationale": "Qualified mandated procedure result",
+      "absenceMode": "Affected controlled action refuses"
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "rationale": "External laboratory requests",
+      "absenceMode": "External lab feature unavailable"
+    },
+    {
+      "id": "integrations",
+      "interface": "callback-intake",
+      "optional": true,
+      "rationale": "Qualified external receipt",
+      "absenceMode": "External lab result remains pending"
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "rationale": "Durable transport",
+      "absenceMode": "Retain outbox, source queries remain"
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "rationale": "Automatic due and reconciliation jobs",
+      "absenceMode": "Manual reconciliation and on-access expiry"
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "rationale": "Scoped optional notifications",
+      "absenceMode": "Due state remains native"
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "rationale": "Platform operational metrics",
+      "absenceMode": "Collector degraded; source remains"
+    },
+    {
+      "id": "export",
+      "interface": "render-document",
+      "optional": true,
+      "rationale": "Qualified PDF report",
+      "absenceMode": "Native CSV/JSON remains"
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "rationale": "Optional workspace",
+      "absenceMode": "Headless only"
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "rationale": "Optional workspace",
+      "absenceMode": "Headless only"
+    },
+    {
+      "id": "help",
+      "interface": "contextual-help",
+      "optional": true,
+      "rationale": "Optional workspace",
+      "absenceMode": "Headless only"
+    },
+    {
+      "id": "localisation",
+      "interface": "translation-request",
+      "optional": true,
+      "rationale": "Optional content translation",
+      "absenceMode": "Native messages and original evidence remain"
+    }
+  ],
+  "relationships": [
+    {
+      "target": "asset",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Calibration and instrument suitability proof"
     },
     {
       "target": "inventory",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Actual stock restrictions, receipts and genealogy; Quality technical disposition"
     },
     {
-      "target": "warehouse",
+      "target": "manufacturing",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
-    },
-    {
-      "target": "asset",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Designated independent gate and separate operational decision"
     },
     {
       "target": "party",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Qualified external recipient and producer references"
+    },
+    {
+      "target": "product",
+      "type": "information-exchange",
+      "rationale": "Pinned approved design, criteria and revisions"
     },
     {
       "target": "verification",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Qualified issuer and authenticity proof"
+    },
+    {
+      "target": "warehouse",
+      "type": "information-exchange",
+      "rationale": "Receipt and handling source evidence"
+    },
+    {
+      "target": "facility",
+      "type": "information-exchange",
+      "rationale": "Site safety and scope constraints"
+    },
+    {
+      "target": "logistics",
+      "type": "information-exchange",
+      "rationale": "Custody and delivery evidence"
+    },
+    {
+      "target": "order",
+      "type": "information-exchange",
+      "rationale": "Contractual acceptance requirements"
+    },
+    {
+      "target": "qualification",
+      "type": "information-exchange",
+      "rationale": "Competence and award evidence"
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Separate evidence custody"
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Bounded diagnostics"
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Authorised quality measure contributions; no runtime requirement"
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Authorised discovery contributions; no runtime requirement"
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Native help contribution"
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Native message contribution"
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0003",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0007",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0020",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
-    }
-  ]
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ],
+  "presentation": "optional"
 }

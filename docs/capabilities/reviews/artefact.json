@@ -255,13 +255,6 @@
     },
     {
       "id": "privacy",
-      "interface": "rights-request",
-      "optional": false,
-      "rationale": "Qualified rights coordination according to section 5.",
-      "scope": "Qualified rights coordination"
-    },
-    {
-      "id": "privacy",
       "interface": "disclosure-constraint",
       "optional": false,
       "rationale": "Disclosure constraints according to section 5.",
@@ -326,14 +319,6 @@
       "rationale": "Qualified case decision according to section 5.",
       "scope": "Qualified case decision",
       "absenceMode": "No contested decision applied"
-    },
-    {
-      "id": "moderation",
-      "interface": "appeal",
-      "optional": true,
-      "rationale": "Independent appeal according to section 5.",
-      "scope": "Independent appeal",
-      "absenceMode": "No independent appeal execution; pending referral"
     },
     {
       "id": "integrations",
@@ -422,6 +407,13 @@
       "rationale": "Selected GUI according to section 5.",
       "scope": "Selected GUI",
       "absenceMode": "Headless only"
+    },
+    {
+      "id": "content-security",
+      "interface": "eligibility",
+      "optional": false,
+      "rationale": "Current exact-revision admission and exposure eligibility required before ordinary storage or publication.",
+      "scope": "Admission and exposure eligibility"
     }
   ],
   "relationships": [

@@ -53,12 +53,12 @@
     {
       "id": "quality-portability",
       "type": "service",
-      "description": "Native CSV/JSON export and qualified evidence import."
+      "description": "Native CSV/JSON export, optional qualified PDF projection through Export and qualified evidence import."
     },
     {
       "id": "quality-report-source",
       "type": "data",
-      "description": "Authorised measures and reporting source snapshots."
+      "description": "Authorised native measures, bounded statistical and chart-source projections, and reporting source snapshots."
     },
     {
       "id": "quality-discovery",
@@ -98,7 +98,7 @@
     {
       "id": "quality-presentation",
       "type": "presentation",
-      "description": "Optional reusable quality workspace."
+      "description": "Optional reusable role-aware quality workspace, adaptive inspection and review workstations, plan designer, case journeys and accessible analytical views."
     },
     {
       "id": "help-resources",

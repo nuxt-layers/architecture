@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "payment-gateway",
   "name": "Payment Gateway",
-  "description": "Owns provider-neutral external payment operations, attempts, capture/refund/reversal and qualified execution evidence, not financial recognition or general banking.",
+  "description": "Provider-neutral external payment execution, merchant eligibility, customer hand-off, capture, reversal, refunds, recurring mandate references and verified reconciliation evidence, without financial recognition or custody.",
   "kind": "service",
   "subtype": "service",
   "classification": "domain",
@@ -12,68 +12,493 @@
   "provides": [
     {
       "id": "payment-initiation",
-      "type": "service",
-      "description": "payment initiation within the stated ownership boundary."
+      "type": "command",
+      "description": "Preview and admit qualified collection and hosted payer action."
     },
     {
       "id": "payment-capture",
-      "type": "service",
-      "description": "payment capture within the stated ownership boundary."
+      "type": "command",
+      "description": "Preview and execute capture, void or cancellation."
     },
     {
       "id": "payment-refund",
-      "type": "service",
-      "description": "payment refund within the stated ownership boundary."
+      "type": "command",
+      "description": "Preview and execute qualified refunds."
     },
     {
       "id": "payment-reconciliation",
       "type": "service",
-      "description": "payment reconciliation within the stated ownership boundary."
+      "description": "Verified status, movement history, recovery jobs and exceptions."
+    },
+    {
+      "id": "payment-connections",
+      "type": "service",
+      "description": "Qualified merchant/provider eligibility and cutover."
+    },
+    {
+      "id": "payment-methods",
+      "type": "service",
+      "description": "Conditional provider-hosted method setup and mandate lifecycle."
+    },
+    {
+      "id": "payment-queries",
+      "type": "query",
+      "description": "Scoped payment and dispute queries."
+    },
+    {
+      "id": "payment-report-source",
+      "type": "data",
+      "description": "Qualified evidence and scoped native summaries."
+    },
+    {
+      "id": "payment-portability",
+      "type": "data",
+      "description": "Bounded export and qualified privacy custodian operations."
+    },
+    {
+      "id": "payment-provider-adapter",
+      "type": "port",
+      "description": "Provider-specific mapping, callback verification and reconciliation boundary."
+    },
+    {
+      "id": "payment-tasks",
+      "type": "service",
+      "description": "Durable due work and recovery handlers."
+    },
+    {
+      "id": "payment-events",
+      "type": "event",
+      "description": "Committed versioned payment and lifecycle events."
+    },
+    {
+      "id": "payment-http",
+      "type": "http-api",
+      "description": "Mapped protected HTTP operations and authenticated callback."
+    },
+    {
+      "id": "payment-health",
+      "type": "query",
+      "description": "Scoped operational readiness and coverage."
+    },
+    {
+      "id": "payment-settings",
+      "type": "configuration",
+      "description": "Owner-declared settings and validation."
+    },
+    {
+      "id": "payment-errors",
+      "type": "errors",
+      "description": "Stable safe error catalogue."
+    },
+    {
+      "id": "payment-presentation",
+      "type": "presentation",
+      "description": "Optional merchant workspace and payer embedding."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native contextual and developer help."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Namespaced interface messages."
+    },
+    {
+      "id": "payment-policy-definitions",
+      "type": "data",
+      "description": "Versioned execution policy definitions and domain-owned interpretation for governed Policy composition."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "scope": "Protected operations",
+      "rationale": "Trusted caller and scope-specific decisions"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "scope": "Protected operations",
+      "rationale": "Trusted caller and scope-specific decisions"
+    },
+    {
+      "id": "party",
+      "interface": "party-reference",
+      "optional": false,
+      "scope": "Qualified merchant and payer",
+      "rationale": "Legal merchant and representation evidence"
+    },
+    {
+      "id": "party",
+      "interface": "representation-evidence",
+      "optional": false,
+      "scope": "Qualified merchant and payer",
+      "rationale": "Legal merchant and representation evidence"
+    },
+    {
+      "id": "verification",
+      "interface": "qualified-finding",
+      "optional": true,
+      "scope": "Independent claim verification",
+      "rationale": "Qualified finding",
+      "absenceMode": "Only equivalent qualified evidence where permitted; otherwise refuse."
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "scope": "Governed settings",
+      "rationale": "Qualified effective settings and declaration"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "scope": "Governed settings",
+      "rationale": "Qualified effective settings and declaration"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "Owned identities",
+      "rationale": "Stable opaque identifiers"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "validate-uuid",
+      "optional": false,
+      "scope": "Owned identities",
+      "rationale": "Stable opaque identifiers"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Lifecycle and deadlines",
+      "rationale": "Qualified time and expiry"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "scope": "Lifecycle and deadlines",
+      "rationale": "Qualified time and expiry"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "scope": "Lifecycle and deadlines",
+      "rationale": "Qualified time and expiry"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "Safe outcomes",
+      "rationale": "Canonical source error projection"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "scope": "Accountability",
+      "rationale": "Independent evidence custody"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-definition",
+      "optional": false,
+      "scope": "Accountability",
+      "rationale": "Independent evidence custody"
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": false,
+      "scope": "Operational diagnostics",
+      "rationale": "Redacted diagnostic submission"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": false,
+      "scope": "Live and legal lifecycle",
+      "rationale": "Legal constraints and qualified fenced disposition"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": false,
+      "scope": "Live and legal lifecycle",
+      "rationale": "Legal constraints and qualified fenced disposition"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "privacy-custodian",
+      "optional": false,
+      "scope": "Live and legal lifecycle",
+      "rationale": "Legal constraints and qualified fenced disposition"
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": false,
+      "scope": "Data protection",
+      "rationale": "Disclosure and retention constraints"
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": false,
+      "scope": "Data protection",
+      "rationale": "Disclosure and retention constraints"
+    },
+    {
+      "id": "integrations",
+      "interface": "adapter-registration",
+      "optional": false,
+      "scope": "External payment mode",
+      "rationale": "Qualified provider transport and read-back"
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": false,
+      "scope": "External payment mode",
+      "rationale": "Qualified provider transport and read-back"
+    },
+    {
+      "id": "integrations",
+      "interface": "callback-intake",
+      "optional": false,
+      "scope": "External payment mode",
+      "rationale": "Qualified provider transport and read-back"
+    },
+    {
+      "id": "integrations",
+      "interface": "synchronisation",
+      "optional": false,
+      "scope": "External payment mode",
+      "rationale": "Qualified provider transport and read-back"
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": false,
+      "scope": "Operational event relay",
+      "rationale": "Durable committed event delivery"
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": false,
+      "scope": "Operational recovery",
+      "rationale": "Durable scheduled reconciliation"
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": false,
+      "scope": "Operational recovery",
+      "rationale": "Durable scheduled reconciliation"
+    },
+    {
+      "id": "workflow",
+      "interface": "procedure-requirement-evidence",
+      "optional": true,
+      "scope": "Applicable mandatory procedure",
+      "rationale": "Qualified requirement and exact completion evidence",
+      "absenceMode": "Hold required effects; direct execution only where confirmed absent."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "Applicable mandatory procedure",
+      "rationale": "Qualified requirement and exact completion evidence",
+      "absenceMode": "Hold required effects; direct execution only where confirmed absent."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Enabled presentation",
+      "rationale": "Effective theme",
+      "absenceMode": "Headless only."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Enabled presentation",
+      "rationale": "Reusable accessible primitives",
+      "absenceMode": "Headless only."
+    },
+    {
+      "id": "help",
+      "interface": "contextual-help",
+      "optional": true,
+      "scope": "Contextual presentation",
+      "rationale": "Help resolution",
+      "absenceMode": "Native help and essential instructions remain."
+    },
+    {
+      "id": "reporting",
+      "interface": "report-query",
+      "optional": true,
+      "scope": "Advanced report navigation",
+      "rationale": "Authorised report output",
+      "absenceMode": "Native qualified summaries remain."
+    },
+    {
+      "id": "localisation",
+      "interface": "translation-request",
+      "optional": true,
+      "scope": "Selected external translation",
+      "rationale": "Qualified translation workflow",
+      "absenceMode": "Approved source variants only; mandatory missing variant blocks offer."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "scope": "Evidence integrity and protected values",
+      "rationale": "Approved commitments and encryption"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "authenticated-encryption",
+      "optional": false,
+      "scope": "Evidence integrity and protected values",
+      "rationale": "Approved commitments and encryption"
+    },
+    {
+      "id": "policy",
+      "interface": "policy-definition-intake",
+      "optional": true,
+      "scope": "Governed execution policy mode",
+      "rationale": "Versioned domain definition registration and current qualified scoped evaluation",
+      "absenceMode": "Standalone only with independently qualified confirmed absence; unavailable or indeterminate governing policy holds new effects."
+    },
+    {
+      "id": "policy",
+      "interface": "policy-evaluation",
+      "optional": true,
+      "scope": "Governed execution policy mode",
+      "rationale": "Versioned domain definition registration and current qualified scoped evaluation",
+      "absenceMode": "Standalone only with independently qualified confirmed absence; unavailable or indeterminate governing policy holds new effects."
+    },
+    {
+      "id": "policy",
+      "interface": "policy-representation",
+      "optional": true,
+      "scope": "Governed execution policy mode",
+      "rationale": "Versioned domain definition registration and current qualified scoped evaluation",
+      "absenceMode": "Standalone only with independently qualified confirmed absence; unavailable or indeterminate governing policy holds new effects."
+    }
+  ],
   "relationships": [
     {
       "target": "party",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Qualified party references and merchant representation."
     },
     {
       "target": "checkout",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Qualified collection/reversal request and payment outcome."
     },
     {
       "target": "order",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Commercial source authority and verified execution evidence."
     },
     {
       "target": "billing",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Charge and refund authority; qualified payment outcome."
     },
     {
       "target": "accounting",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Movement, fee and settlement observations, not bank receipt."
     },
     {
       "target": "integrations",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Payment adapter meaning and generic transport cooperation."
     },
     {
       "target": "verification",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Qualified independent merchant claims."
+    },
+    {
+      "target": "invoice",
+      "type": "information-exchange",
+      "rationale": "Invoice context and movement references; source owns allocations."
+    },
+    {
+      "target": "subscription",
+      "type": "information-exchange",
+      "rationale": "Qualified recurring agreement and per-charge authority; no entitlement decision."
+    },
+    {
+      "target": "pricing",
+      "type": "information-exchange",
+      "rationale": "Approved source quote context, not authority or pricing logic."
+    },
+    {
+      "target": "marketplace",
+      "type": "information-exchange",
+      "rationale": "Merchant attribution only, no split or payout."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Authorised projection and qualified summaries."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Optional committed event subscriber; no delivery-to-payment inference."
+    },
+    {
+      "target": "policy",
+      "type": "information-exchange",
+      "rationale": "Gateway owns payment operation meaning and qualified facts; Policy owns governed rule evaluation and revisions."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0020",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": []
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ],
+  "presentation": "optional"
 }

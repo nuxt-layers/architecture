@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "shop",
   "name": "Shop",
-  "description": "Composes product discovery, basket, checkout and customer or seller journeys without owning commerce records.",
+  "description": "Composes source-qualified storefront, persistent basket, checkout, customer and protected seller or management journeys without owning commerce records.",
   "kind": "composition",
   "subtype": "application",
   "classification": "presentation",
@@ -13,40 +13,380 @@
     {
       "id": "storefront",
       "type": "service",
-      "description": "storefront within the stated ownership boundary."
+      "description": "Trusted context and scoped storefront, product and account projections."
     },
     {
       "id": "checkout-presentation",
-      "type": "service",
-      "description": "checkout presentation within the stated ownership boundary."
+      "type": "presentation",
+      "description": "Basket, checkout and qualified attempt projections and owner-directed interactions."
     },
     {
       "id": "seller-views",
-      "type": "service",
-      "description": "seller views within the stated ownership boundary."
+      "type": "presentation",
+      "description": "Scoped seller and operator views and owner navigation."
+    },
+    {
+      "id": "shop-presentation",
+      "type": "presentation",
+      "description": "Optional embeddable storefront and protected workspace contributions."
+    },
+    {
+      "id": "shop-errors",
+      "type": "errors",
+      "description": "Safe Shop-owned error definitions and message references."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Versioned native Shop help contribution."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Versioned namespaced Shop interface messages."
     }
   ],
   "requires": [
     {
-      "id": "pricing",
+      "id": "product",
+      "interface": "product-query",
+      "optional": false,
+      "rationale": "SHOP-F01–02 catalogue and selection",
+      "scope": "SHOP-F01–02 catalogue and selection"
+    },
+    {
+      "id": "product",
+      "interface": "variant-configuration",
+      "optional": false,
+      "rationale": "SHOP-F02 variant selection",
+      "scope": "SHOP-F02 variant selection"
+    },
+    {
+      "id": "publisher",
+      "interface": "publication-query",
       "optional": true,
-      "rationale": "Authoritative price needed to present a valid price.",
-      "scope": "Priced offers",
-      "absenceMode": "Do not display fabricated current prices."
+      "rationale": "SHOP-F01 released editorial and protected preview",
+      "scope": "SHOP-F01 released editorial and protected preview",
+      "absenceMode": "Omit editorial sections or display unavailable."
+    },
+    {
+      "id": "media",
+      "interface": "media-delivery",
+      "optional": true,
+      "rationale": "SHOP-F01 permitted assets",
+      "scope": "SHOP-F01 permitted assets",
+      "absenceMode": "Use accessible text; no inaccessible private assets."
+    },
+    {
+      "id": "pricing",
+      "interface": "price-decision",
+      "optional": true,
+      "rationale": "SHOP-F01–02 display price",
+      "scope": "SHOP-F01–02 display price",
+      "absenceMode": "Unpriced catalogue only; no payable promise."
+    },
+    {
+      "id": "shopping-basket",
+      "interface": "basket-lifecycle",
+      "optional": true,
+      "rationale": "SHOP-F03 persistent intent in transactional mode",
+      "scope": "SHOP-F03 persistent intent in transactional mode",
+      "absenceMode": "Disable baskets; no substitute."
+    },
+    {
+      "id": "shopping-basket",
+      "interface": "basket-line",
+      "optional": true,
+      "rationale": "SHOP-F03 edit and refresh",
+      "scope": "SHOP-F03 edit and refresh",
+      "absenceMode": "Disable affected basket action."
+    },
+    {
+      "id": "shopping-basket",
+      "interface": "guest-claim",
+      "optional": true,
+      "rationale": "SHOP-F03 guest proof and claim",
+      "scope": "SHOP-F03 guest proof and claim",
+      "absenceMode": "No guest or claim flow absent proof."
+    },
+    {
+      "id": "shopping-basket",
+      "interface": "basket-merge",
+      "optional": true,
+      "rationale": "SHOP-F03 explicit merge",
+      "scope": "SHOP-F03 explicit merge",
+      "absenceMode": "Retain original owner state; no merge."
+    },
+    {
+      "id": "shopping-basket",
+      "interface": "checkout-preparation",
+      "optional": true,
+      "rationale": "SHOP-F04 basket-backed checkout",
+      "scope": "SHOP-F04 basket-backed checkout",
+      "absenceMode": "No basket-backed submission."
+    },
+    {
+      "id": "checkout",
+      "interface": "checkout-session",
+      "optional": true,
+      "rationale": "SHOP-F04–06 session",
+      "scope": "SHOP-F04–06 session",
+      "absenceMode": "Browse only; no checkout."
+    },
+    {
+      "id": "checkout",
+      "interface": "purchase-proposal",
+      "optional": true,
+      "rationale": "SHOP-F04 prepare and eligibility",
+      "scope": "SHOP-F04 prepare and eligibility",
+      "absenceMode": "No commitment."
+    },
+    {
+      "id": "checkout",
+      "interface": "purchase-confirmation",
+      "optional": true,
+      "rationale": "SHOP-F05 exact assent",
+      "scope": "SHOP-F05 exact assent",
+      "absenceMode": "No commitment."
+    },
+    {
+      "id": "checkout",
+      "interface": "purchase-submission",
+      "optional": true,
+      "rationale": "SHOP-F05 submission and retry groups",
+      "scope": "SHOP-F05 submission and retry groups",
+      "absenceMode": "No commitment."
+    },
+    {
+      "id": "checkout",
+      "interface": "checkout-result",
+      "optional": true,
+      "rationale": "SHOP-F05–06 outcome",
+      "scope": "SHOP-F05–06 outcome",
+      "absenceMode": "Unknown or unavailable; never infer success."
+    },
+    {
+      "id": "checkout",
+      "interface": "attempt-reconciliation",
+      "optional": true,
+      "rationale": "SHOP-F06 restore/reconcile",
+      "scope": "SHOP-F06 restore/reconcile",
+      "absenceMode": "Display unknown; no duplicate purchase."
     },
     {
       "id": "order",
+      "interface": "order-acceptance",
       "optional": true,
-      "rationale": "Ordinary sale acceptance requires Order; alternate commitment source separately governed.",
-      "scope": "Ordinary sales",
-      "absenceMode": "Catalogue/enquiry-only or explicit hold."
+      "rationale": "SHOP-F05 ordinary sale authority via Checkout",
+      "scope": "SHOP-F05 ordinary sale authority via Checkout",
+      "absenceMode": "No ordinary sale; catalogue/enquiry only."
+    },
+    {
+      "id": "order",
+      "interface": "order-queries",
+      "optional": true,
+      "rationale": "SHOP-F07–08 order account and overview",
+      "scope": "SHOP-F07–08 order account and overview",
+      "absenceMode": "No order view or false outcome."
+    },
+    {
+      "id": "order",
+      "interface": "order-amendment",
+      "optional": true,
+      "rationale": "SHOP-F07 amendment request",
+      "scope": "SHOP-F07 amendment request",
+      "absenceMode": "Omit action."
+    },
+    {
+      "id": "order",
+      "interface": "order-cancellation",
+      "optional": true,
+      "rationale": "SHOP-F07 cancellation request",
+      "scope": "SHOP-F07 cancellation request",
+      "absenceMode": "Omit action."
+    },
+    {
+      "id": "order",
+      "interface": "order-cases",
+      "optional": true,
+      "rationale": "SHOP-F07 return/dispute request",
+      "scope": "SHOP-F07 return/dispute request",
+      "absenceMode": "Omit action."
+    },
+    {
+      "id": "order",
+      "interface": "order-history",
+      "optional": true,
+      "rationale": "SHOP-F07 history",
+      "scope": "SHOP-F07 history",
+      "absenceMode": "Omit history or display unavailable."
+    },
+    {
+      "id": "order",
+      "interface": "order-review-eligibility",
+      "optional": true,
+      "rationale": "SHOP-F07 review invitation",
+      "scope": "SHOP-F07 review invitation",
+      "absenceMode": "No invitation; do not claim verified purchase."
     },
     {
       "id": "marketplace",
+      "interface": "venue-policy",
       "optional": true,
-      "rationale": "Multi-seller venue/listing authority.",
-      "scope": "Multi-seller mode",
-      "absenceMode": "Single-seller mode remains independent."
+      "rationale": "SHOP-F01 multi-seller scope",
+      "scope": "SHOP-F01 multi-seller scope",
+      "absenceMode": "No venue mode."
+    },
+    {
+      "id": "marketplace",
+      "interface": "listing-decision",
+      "optional": true,
+      "rationale": "SHOP-F01 multi-seller eligibility",
+      "scope": "SHOP-F01 multi-seller eligibility",
+      "absenceMode": "No venue listing journey."
+    },
+    {
+      "id": "marketplace",
+      "interface": "marketplace-source",
+      "optional": true,
+      "rationale": "SHOP-F01 listing queries",
+      "scope": "SHOP-F01 listing queries",
+      "absenceMode": "No venue storefront."
+    },
+    {
+      "id": "marketplace",
+      "interface": "marketplace-account",
+      "optional": true,
+      "rationale": "SHOP-F08 seller summary",
+      "scope": "SHOP-F08 seller summary",
+      "absenceMode": "No seller dashboard."
+    },
+    {
+      "id": "search",
+      "interface": "search-query",
+      "optional": true,
+      "rationale": "SHOP-F01 free text discovery",
+      "scope": "SHOP-F01 free text discovery",
+      "absenceMode": "Use permitted Product/Marketplace filters, not fake relevance."
+    },
+    {
+      "id": "reviews",
+      "interface": "rating-aggregate",
+      "optional": true,
+      "rationale": "SHOP-F01 rating",
+      "scope": "SHOP-F01 rating",
+      "absenceMode": "No rating when unavailable."
+    },
+    {
+      "id": "reviews",
+      "interface": "review-query",
+      "optional": true,
+      "rationale": "SHOP-F01 reviews",
+      "scope": "SHOP-F01 reviews",
+      "absenceMode": "Omit reviews."
+    },
+    {
+      "id": "seo",
+      "interface": "head-projection",
+      "optional": true,
+      "rationale": "SHOP-F09 public SEO",
+      "scope": "SHOP-F09 public SEO",
+      "absenceMode": "Minimal safe host head; no unqualified metadata."
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": true,
+      "rationale": "SHOP-F09 effective host settings if governed by Configuration",
+      "scope": "SHOP-F09 effective host settings if governed by Configuration",
+      "absenceMode": "Required bindings unavailable: refuse affected mode; static host defaults only where permitted."
+    },
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": true,
+      "rationale": "SHOP-F03–09 protected or holder-scoped journeys",
+      "scope": "SHOP-F03–09 protected or holder-scoped journeys",
+      "absenceMode": "No protected disclosure; public qualified scope only."
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": true,
+      "rationale": "SHOP-F03–09 protected navigation and projection",
+      "scope": "SHOP-F03–09 protected navigation and projection",
+      "absenceMode": "Fail closed for protected view."
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "rationale": "SHOP-F01–09 safe failure projections",
+      "scope": "SHOP-F01–09 safe failure projections"
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "rationale": "SHOP-F09 enabled GUI",
+      "scope": "SHOP-F09 enabled GUI",
+      "absenceMode": "Do not mount unstyled GUI; headless only."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "rationale": "SHOP-F09 reusable GUI",
+      "scope": "SHOP-F09 reusable GUI",
+      "absenceMode": "Do not mount enabled GUI absent shared components."
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": true,
+      "rationale": "SHOP-F02–06 expiry/freshness when evaluated locally",
+      "scope": "SHOP-F02–06 expiry/freshness when evaluated locally",
+      "absenceMode": "Do not assert current eligibility; owner revalidation."
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": true,
+      "rationale": "SHOP-F03–09 protected disclosure where applicable",
+      "scope": "SHOP-F03–09 protected disclosure where applicable",
+      "absenceMode": "Withhold subject data if mandatory constraint unavailable."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "rationale": "SHOP-F04–05 required legal qualification through Checkout and owners",
+      "scope": "SHOP-F04–05 required legal qualification through Checkout and owners",
+      "absenceMode": "No binding purchase absent mandatory qualification."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "rationale": "SHOP-F09 diagnostic handoff",
+      "scope": "SHOP-F09 diagnostic handoff",
+      "absenceMode": "Bounded local diagnostic status."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": true,
+      "rationale": "SHOP-F08–09 required originating accountable evidence",
+      "scope": "SHOP-F08–09 required originating accountable evidence",
+      "absenceMode": "Refuse affected protected action if mandatory custody unknown."
+    },
+    {
+      "id": "reporting",
+      "interface": "report-query",
+      "optional": true,
+      "rationale": "SHOP-F08 source-qualified insights",
+      "scope": "SHOP-F08 source-qualified insights",
+      "absenceMode": "Hide analytics; preserve independent operations."
     }
   ],
   "relationships": [
@@ -94,13 +434,82 @@
       "target": "theme-manager",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "media",
+      "type": "information-exchange",
+      "rationale": "Source-qualified cooperation for SHOP-F01 permitted assets."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Source-qualified cooperation for SHOP-F01 free text discovery."
+    },
+    {
+      "target": "reviews",
+      "type": "information-exchange",
+      "rationale": "Source-qualified cooperation for SHOP-F01 rating."
+    },
+    {
+      "target": "seo",
+      "type": "information-exchange",
+      "rationale": "Source-qualified cooperation for SHOP-F09 public SEO."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Source-qualified cooperation for SHOP-F09 effective host settings if governed by Configuration."
+    },
+    {
+      "target": "iam-integration",
+      "type": "information-exchange",
+      "rationale": "Source-qualified cooperation for SHOP-F03–09 protected or holder-scoped journeys."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "information-exchange",
+      "rationale": "Source-qualified cooperation for SHOP-F01–09 safe failure projections."
+    },
+    {
+      "target": "clock",
+      "type": "information-exchange",
+      "rationale": "Source-qualified cooperation for SHOP-F02–06 expiry/freshness when evaluated locally."
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Source-qualified cooperation for SHOP-F03–09 protected disclosure where applicable."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Source-qualified cooperation for SHOP-F04–05 required legal qualification through Checkout and owners."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Source-qualified cooperation for SHOP-F09 diagnostic handoff."
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Source-qualified cooperation for SHOP-F08–09 required originating accountable evidence."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Source-qualified cooperation for SHOP-F08 source-qualified insights."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0022"
   ],
   "unresolvedRelationships": []
 }

@@ -219,7 +219,7 @@ Identifiers are opaque UUIDs. Instants are canonical UTC from Clock. Revisions a
 |---|---|---|
 | Scope | `installation`, or `organisational`/`personal` with tenant ID where Identity supplies one and owning group ID | Taken from verified context and stored records, never trusted from input alone |
 | Site | siteId, scope, label (1–80), routeProfile, state, primaryClaimId?, createdBy, timestamps, revision | Label unique within its scope |
-| Domain | claimId, siteId, hostname, unicodeName, kind, state, holds, method?, aliasBehaviour `redirect`/`serve`, autoActivate, expiresAt?, verifiedAt?, lastCheck?, graceEndsAt?, readiness, revision | Personal or business-linked; hostname is public only while resolving |
+| Domain | claimId, siteId, hostname, unicodeName, kind, state, holds, status (derived headline, §6.3), method?, aliasBehaviour `redirect`/`serve`, autoActivate, expiresAt?, verifiedAt?, lastCheck?, nextCheckAt?, graceEndsAt?, readiness, revision | Personal or business-linked; hostname is public only while resolving |
 | Readiness | proof, pointing, route (desired and applied revisions) and certificate, each with state, observedAt and source | States `ready`, `pending`, `failed`, `unknown`; never combined into one “healthy” value |
 | Check | claimId, claim revision, result, reason, method, observedAt, resolver reference, TTL? | No other record content |
 | RouteEntry | hostname, siteId, scope reference, routeProfile, claim revision, desired `present`/`absent`, generation | Contains no token, person or label |
@@ -232,7 +232,7 @@ Identifiers are opaque UUIDs. Instants are canonical UTC from Clock. Revisions a
 | CommandResult | commandId, `committed`/`unchanged`/`refused`/`conflict`/`uncertain`, record reference and revision?, error? | `uncertain` never asserts either outcome |
 | Page | items, cursor?, asOf, completeness | Stable order with ID tie-break; cursor bound to caller, scope and filter and expiring after five minutes |
 
-Lists filter by scope (authorised first), site, state, hold, kind, readiness and exact or prefix hostname, and sort by hostname, state or last change. There is no search across scopes.
+Lists filter by scope (authorised first), site, state, status, hold, kind, readiness and exact or prefix hostname, and sort by hostname, state or last change. There is no search across scopes.
 
 ### 3.2 Typed operations and HTTP mapping
 
@@ -241,7 +241,7 @@ HTTP base is `/api/site-hosting`. Permissions are prefixed `site-hosting.`. Chan
 | Typed operation | HTTP method and path | Permission | Input → Output |
 |---|---|---|---|
 | createSite | POST /sites | sites:manage | scope, label, routeProfile → Site |
-| listSites | GET /sites | sites:view | filters, page → Page of Site with domain summary |
+| listSites | GET /sites | sites:view | filters, page → Page of Site with primary hostname, name counts and most urgent status |
 | getSite | GET /sites/:siteId | sites:view | ID → Site with domain summary |
 | updateSite | PATCH /sites/:siteId | sites:manage | label or routeProfile → Site; a profile change issues new route revisions and also needs domains:publish |
 | pauseSite / resumeSite | POST /sites/:siteId/pause, /resume | domains:publish | ID → Site |
@@ -252,7 +252,7 @@ HTTP base is `/api/site-hosting`. Permissions are prefixed `site-hosting.`. Chan
 | claimDomain | POST /domains | domains:manage (autoActivate also domains:publish) | siteId, name, method, autoActivate → Domain and instructions |
 | listPlatformDomains | GET /platform-domains | domains:manage | scope → domains open to that audience |
 | allocatePlatformName | POST /platform-names | domains:manage | siteId, platform domain, label, autoActivate → Domain, or `name-unavailable` |
-| listDomains | GET /domains | domains:view | filters, page → Page of Domain |
+| listDomains | GET /domains | domains:view | filters, page → Page of Domain with counts by status for the authorised filter scope |
 | getDomain | GET /domains/:claimId | domains:view | ID → Domain and permitted next actions |
 | getSetupInstructions | GET /domains/:claimId/setup | domains:manage | ID → records including token |
 | renewChallenge | POST /domains/:claimId/challenge | domains:manage | pending or contested claim → new token and expiry |
@@ -496,94 +496,202 @@ Most people connect a domain rarely and know little about DNS. The design theref
 
 A rounded workspace has a heading, the current scope (personal, group or installation) and icon-led section navigation: Sites, Domain names, Transfers and, where permitted, Installation and Operations. Changing scope clears lists, forms, tokens and codes.
 
-### 6.2 Visual language
+### 6.2 Visual design
 
-Use a calm, uncluttered layout in which a name and its status are read at a glance. Each screen reads in this order: title; status with the next action; the working content; history and technical detail, collapsed until wanted. Hostnames are the most prominent text, in full, wrapping rather than truncated. DNS names and values use a fixed-width face so that similar characters are distinguishable.
+The workspace should feel calm and trustworthy: generous space, few borders, one strong action and colour kept for meaning. Theme Manager alone supplies colour values, type families and scales, spacing, radii, borders, shadows and motion, so every host theme, light or dark, applies unchanged. Site Hosting uses only its published semantic roles and adds no palette or raw values.
 
-Every status uses the same words, icon and badge role wherever it appears. A name shows one headline status, taken from the first row that applies; other conditions are listed below it.
+**Surfaces and emphasis**
 
-| Headline | When | Role |
-|---|---|---|
-| Blocked by an administrator | `installation-hold` | error |
-| Stopped | `scope-suspended`, `recovery`, `proof-lost` or `proof-stale` | error |
-| Paused | `owner-paused` or paused site | neutral |
-| Claimed by someone else | `contested`, or a contest on a held name | warning |
-| Live, needs attention | `active` with degraded readiness or a proof grace period | warning |
-| Live | `active` with no such condition | success |
-| Publishing | `activating` | info |
-| Ready to publish | `verified` | notification |
-| Waiting for your DNS record | `pending-proof`; “web file” for HTTP proof | notification |
-| Removing, Released, Expired | the matching state | neutral |
-
-An unchecked or unavailable readiness value reads “Not yet checked” or “Cannot check just now”, never as success or failure.
-
-The **progress tracker** shows four labelled steps: *Prove it's yours*, *Point it here*, *Connect*, *Secure*. They correspond to proof, pointing, route and certificate readiness. Each shows done, waiting, needs action or not known, by icon and words, with when it was last checked and, if unfinished, why. Platform names omit proof and pointing.
-
-A **DNS record card** presents one record: its purpose in a sentence, then type, name and value as separate labelled fields, each with its own copy button, and the result of the last check. The name is given both in full and as most providers expect it (without the domain), with a note that some differ.
-
-The name page, on a wide screen:
-
-```text
-Domain names / www.example.com
-www.example.com            [Waiting for your DNS record]
-Add the record below at your DNS provider.     [Check now]
-
-(1) Prove it's yours ─ (2) Point it here ─ (3) Connect ─ (4) Secure
-
-┌ DNS record 1 of 2: proves the domain is yours ───────────┐
-│ Type   TXT                                        [Copy] │
-│ Name   _nl-challenge.www                          [Copy] │
-│ Value  nl-site-verification=3f9c…                 [Copy] │
-│ Not found yet · checked 1 minute ago                     │
-└──────────────────────────────────────────────────────────┘
-▸ DNS record 2: sends visitors here
-▸ History and technical detail
-```
-
-The value is shown in full on screen. On narrow screens the tracker stacks vertically, each field takes its own line and actions follow the content they affect.
-
-### 6.3 Journeys
-
-| Journey | Path and finish |
+| Element | Treatment |
 |---|---|
-| First site | Empty Sites screen → name the site → choose a platform name or your own domain. One flow, ending on the name page |
-| Platform name | Type a label, see the full address as you type → add. No DNS steps; finishes on the progress tracker |
-| Own domain | Type or paste the name (a pasted web address is reduced to its hostname, and shown before use) → see the records → add them at the provider → leave or wait → a notice says when it is ready or live |
-| Publish | “Publish as soon as it's ready”, preselected when the person may publish and the site has no live name; otherwise a Publish button on the ready name. Finishes with “Your site is live” and a link to visit it |
-| Fix a problem | Notice or Sites list → the name page opens at the failing step, showing what was expected, what was found and the correction → Check now |
-| Change the main address | Choose a live name → see which address visitors will reach and which will redirect → confirm |
-| Hand a name over | Holder creates a code and is told what will happen → recipient redeems it and follows the own-domain path |
+| Page | `floor` surface; content centred, at most about 75rem wide, with forms and explanatory text at most about 40rem |
+| Cards and panels | `base` surface, theme card radius, one edge; no shadow, and no card inside another card |
+| Secondary material | `muted` surface for technical detail, examples and disclosures |
+| Primary action | `primary` fill, one per screen; other actions secondary or quiet; destructive actions use the danger variant, set apart |
+| Links | `link` role, underlined in running text |
+| Focus | The theme focus ring, never removed or obscured |
 
-After an apex or `www` name is added, offer to add the other as an alias. Offer it once; never add it unasked. “Copy instructions” places every record in plain text, for sending to whoever manages the domain.
+**Typography**, using the theme's semantic scale in descending prominence: hostname on its own page (largest, semibold); page title; section heading; body; supporting text (check times, hints) in a subdued pen that still meets contrast. Sentence case throughout; no all-capitals or text set in images. Record names, values and codes use the theme's fixed-width family.
+
+**Rhythm.** Use the theme spacing scale in three steps: tight within a field, medium between related items, wide between sections. Align content to one left edge. Default density is comfortable; the Domain names table also offers compact.
+
+**Icons** come from the host's approved set, accompany words and never replace them: check (done), clock (waiting), exclamation (needs action), cross-circle (stopped), pause, lock (secure), question mark (not known), copy, external link and chevron (disclosure).
+
+**Motion** is brief and uses theme durations: disclosure, dialog entry and a short “Copied” confirmation. A name that has become live shows a single success banner, without celebration effects. Reduced motion removes all of it.
+
+**Width** follows the container, not the window:
+
+| Container | Layout |
+|---|---|
+| Below 40rem | One column; section navigation wraps; tables become cards; tracker vertical; primary action full width; dialogs fill the view |
+| 40–64rem | One column with wider rows; site cards two abreast; tracker horizontal |
+| Above 64rem | Site cards up to three abreast; name page gains a side column for “Manage” and help |
+
+**Components.** Compose the workspace from shared UI primitives:
+
+| Part | Built from and anatomy |
+|---|---|
+| Frame | `UiWorkspace` and `UiNavigation`: heading, scope label, icon-led sections with the current one marked |
+| Status badge | `UiBadge`: icon, headline words and the role in §6.3 |
+| Next-step banner | `UiAlert` or `UiSurface`: one sentence on the situation, one on what to do, one action |
+| Site card | `UiSurface`: label; main address as a link; badge; “3 names”; next action if any |
+| Name row | `UiAdaptiveRow` or `UiTable`: hostname, site, badge, last checked, one action |
+| DNS record card | `UiSurface`: purpose, “1 of 2”, labelled read-only values each with a copy button, result line. The record name is shown as most providers expect it (without the domain), with the full name below and a note that providers differ |
+| Progress tracker | Ordered list: step number or state icon, step name, state words, time; joined by a line that is solid only up to the last finished step |
+| Forms | `UiInput` and `UiSelectMenu`: label above, hint below, error beside the field with icon and words |
+| Kind choice | Two large radio cards, each with a title, an example address and what the person will need |
+| Confirmation | Modal dialog: question as title, consequences as short lines, typed name where required, Cancel then the named action |
+| No records | `UiEmptyState`: plain illustration-free icon, what goes here and the first action |
+
+Each component has default, hover, focus, pressed, disabled, loading, error and, where selectable, selected appearances from the theme's interaction states. Loading uses still or gently fading placeholders matching the final layout, so content does not jump.
+
+### 6.3 Status, progress and wording
+
+Every status uses the same words, icon and badge role wherever it appears. A name shows one headline, taken from the first row that applies; other conditions are listed below it. The server derives it so that lists, filters and pages agree.
+
+| Headline | When | Role | Next-step banner and action |
+|---|---|---|---|
+| Blocked by an administrator | `installation-hold` | error | “An administrator has stopped this name. Contact your installation's support.” None |
+| Stopped | `scope-suspended`, `recovery`, `proof-lost` or `proof-stale` | error | Says which: account or group suspended (no action), being restored (no action), or proof missing: “Put the DNS record back to restore your site.” Check now |
+| Paused | `owner-paused` or paused site | neutral | “Visitors can't reach this name while it is paused.” Resume |
+| Claimed by someone else | `contested`, or a contest on a held name | warning | Holder: “Someone else has proved control. Keep your DNS record in place.” Claimant: “This name is in use. We'll tell you if it becomes available.” Check now |
+| Live, needs attention | `active` with degraded readiness or a proof grace period | warning | Names the failing step and any deadline: “The DNS record is missing. Restore it by 3 January.” Check now |
+| Live | `active` with no such condition | success | “Your site is live at this address.” Visit site |
+| Publishing | `activating` | info | “We're connecting your site. You can leave this page.” None |
+| Ready to publish | `verified` | notification | “The domain is yours. Publish it when you're ready.” Publish |
+| Waiting for your DNS record | `pending-proof`; “web file” for HTTP proof | notification | “Add the record below at your DNS provider.” Check now |
+| Removing, Released, Expired | the matching state | neutral | Says what happened and when; offers “Add again” once ended |
+
+An unchecked or unavailable readiness value reads “Not yet checked” or “Cannot check just now”, never as success or failure. People without the needed permission see the situation and “Ask someone who manages domain names”.
+
+The **progress tracker** shows four steps: *Prove it's yours*, *Point it here*, *Connect*, *Secure*, corresponding to proof, pointing, route and certificate readiness. Each shows done, waiting, needs action or not known, with when it was checked and, if unfinished, why. Platform names omit the first two.
+
+**Words.** Say “domain name”, “DNS provider”, “main address” and “publish”. Never show state identifiers or error codes as the message, and never blame the reader. Messages say what happened and what to do:
+
+| Situation | Wording |
+|---|---|
+| Record not found | “We couldn't find the record yet. DNS changes can take up to 48 hours. We'll keep checking until 29 December.” |
+| Different value | “There's a record with that name, but not with this value. Copy the value again and replace it.” |
+| Lookup failed | “We couldn't reach your DNS provider just now. Nothing has changed; we'll try again.” |
+| Refused name | The rule and a way forward: “Leave out ‘https://’ and any path”, “Wildcard names aren't supported: add each name you need” |
+| Limit reached | “You've added 50 names, the most allowed here. Release one you no longer need.” |
+| Uncertain outcome | “We don't know yet whether that worked. Check before trying again.” with a check action |
+| Mixed scripts | “This name mixes alphabets and could be mistaken for another. Check it before continuing.” |
+
+The record shows where checking has reached; it never displays other DNS values.
 
 ### 6.4 Screens
 
-| Screen and route | Composition and actions | Empty or first use |
-|---|---|---|
-| Sites `/site-hosting` | Names needing attention → site cards: label, main address, headline status, number of names, next action, Visit when live; search and add | “Create your first site”, saying what a site is in one sentence |
-| Site `/site-hosting/sites/:siteId` | Main address and status → names with role (main, redirects here, also serves) → settings: label and profile; pause and archive apart from routine actions | Offer both kinds of name, with a sentence on choosing |
-| Domain names `/site-hosting/domains` | Search, status filters with counts → name, site, status, last checked, next action; rows become cards when narrow; import and export in a menu | “Add a domain name” |
-| Add `/site-hosting/domains/new` | Site → kind → name, validated as typed with any refusal beside the field → review → records | — |
-| Name `/site-hosting/domains/:claimId` | As in §6.2; primary action follows the status (check, publish, resume or renew); pause, move, alias behaviour, transfer and release grouped under “Manage” | — |
-| Transfers `/site-hosting/transfers` | Offers made and received with state and expiry; “Receive a name” code field; codes shown once with copy and a warning | Explain how handing over works |
-| Installation `/site-hosting/installation` | Tabs for platform domains, name rules, find a name, holds and contests; contests show deadlines and the evidence required | State that there is nothing to decide |
-| Operations `/site-hosting/operations` | Health by function → overdue and degraded work → reconcile | “All functions ready” with the check time |
+`getHostingSummary` has no screen: it is for Reporting and hosts. Settings are managed through Configuration's presentation. Embeddable components are the site domain panel, name setup panel and status badge, identical to those in the workspace and fitted to their container. For public visitors Site Hosting supplies only the outcome and a neutral message key; the host presents any error page.
 
-Lists show loading placeholders in the shape of the result, and distinguish no records from no matches. `getHostingSummary` has no screen: it is for Reporting and hosts. Settings are managed through Configuration's presentation. Embeddable components are the site domain panel, name setup panel and status badge, identical to those in the workspace and fitted to their container.
+**Sites** `/site-hosting` — names needing attention appear first, and only when there are any.
 
-For public visitors Site Hosting supplies only the outcome and a neutral message key; the host presents any error page.
+```text
+Site Hosting · Riverside Rowing Club
+[Sites] Domain names  Transfers
 
-### 6.5 Wording, interaction and accessibility
+Sites                                             [Create site]
+! join.riverside.example needs attention               [Fix]
+┌ Club website ─────────────┐  ┌ Regatta ──────────────────┐
+│ www.riverside.example  ↗  │  │ regatta.clubs.example  ↗  │
+│ [✓ Live]        3 names   │  │ [◷ Publishing]   1 name   │
+└───────────────────────────┘  └───────────────────────────┘
+```
 
-- **Words.** Say “domain name”, “DNS provider”, “main address” and “publish”. Introduce CNAME, CAA and similar only beside the record that needs them. Never show state identifiers or error codes as the message, and never blame the reader.
-- **Messages.** Say what happened and what to do: “We couldn't find the record yet. DNS changes can take up to 48 hours; we'll keep checking until 29 December.” Distinguish a missing record, a different value (show both) and a provider that could not be reached.
-- **Waiting.** Refresh at a bounded interval without moving focus, show when the last check ran and say that the page may be closed. After Check now, disable it until another check is allowed and say when. No animation implies progress that is not measured.
-- **Actions.** Label them by outcome (“Release www.example.com”). A disabled action says why; an action the person may not perform is not shown.
-- **Confirmation.** Required for publication-changing actions: release, transfer, move, pause, change of main address and holds. Name the hostname and say what visitors will experience and whether it can be undone. Release and transfer require typing the name. Request step-up sign-in at that moment and return to the same place.
-- **Outcomes.** Keep results on screen. Show conflicts with the current value and a reload, and uncertain outcomes with a way to check them. No optimistic success.
-- **Privacy.** Never keep tokens or codes in URLs or browser storage.
+Empty: “A site is one website or app that visitors reach by a domain name. Create your first one.”
 
-Meet WCAG 2.2 AA in light, dark and forced-colour modes: keyboard and touch use, visible focus, reflow to 320 CSS pixels, labelled fields, errors tied to inputs, an ordered and announced progress tracker, copy results and check results announced politely, reduced motion, and text alternatives for every status icon.
+**Site** `/site-hosting/sites/:siteId` — main address and badge with Visit; “Domain names” listing each with its role (*Main address*, *Redirects to main*, *Also serves this site*) and *Add domain name*; then “Settings” (name and type of site) and, last and apart, “Pause or archive” saying what each does.
+
+**Domain names** `/site-hosting/domains`
+
+```text
+Domain names                      [Add domain name]  [⋯]
+[Search names…]  All 12 · Needs attention 1 · Waiting 2 · Live 9
+Name                   Site     Status             Checked
+join.riverside.example  Club    ! Needs attention   2 h    [Fix]
+www.riverside.example   Club    ✓ Live              5 h    [View]
+```
+
+The overflow menu holds import, export and density. Rows sort by urgency by default. No matches offers to clear filters.
+
+**Add a domain name** `/site-hosting/domains/new` — one page revealing each choice as the one before is made: *Which site?* (preselected if only one, or create one here), *Which kind?*, *What name?*, then **Add**.
+
+```text
+Add a domain name
+Which site?   [Club website ▾]
+(•) Use a free address          ( ) Use a domain you own
+    yourname.clubs.example          www.yourclub.org
+    Ready in minutes                You'll add a DNS record
+Your address  [regatta______] .clubs.example
+Visitors will use https://regatta.clubs.example
+[✓] Publish as soon as it's ready          [Add domain name]
+```
+
+**Name** `/site-hosting/domains/:claimId`, wide:
+
+```text
+Domain names / www.riverside.example
+www.riverside.example          [◷ Waiting for your DNS record]
+Add the record below at your DNS provider.          [Check now]
+
+(1) Prove it's yours ─ (2) Point it here ─ (3) Connect ─ (4) Secure
+
+┌ 1 of 2 · Proves the domain is yours ────────┐  Manage
+│ Type   TXT                           [Copy] │   Publish options
+│ Name   _nl-challenge.www             [Copy] │   Move to another site
+│ Value  nl-site-verification=3f9c…    [Copy] │   Release
+│ Not found yet · checked 1 minute ago        │
+└─────────────────────────────────────────────┘  Help
+▸ 2 of 2 · Sends visitors here                    Where do I add this?
+▸ History and technical detail                    It's not working
+[Copy all instructions]
+```
+
+Values appear in full on screen. Below 40rem the same page reads:
+
+```text
+‹ Domain names
+www.riverside.example
+[◷ Waiting for your DNS record]
+Add the record below at your DNS provider.
+[          Check now          ]
+● Prove it's yours   Waiting
+○ Point it here      Not started
+○ Connect            Not started
+○ Secure             Not started
+(record card, then Manage, then Help)
+```
+
+Once live, the records collapse under “DNS records (keep these)” and the banner gives way to the address and Visit.
+
+**Transfers** `/site-hosting/transfers` — two lists, *Handing over* and *Receiving*, each with name, state and expiry. “Receive a name” takes a code and a site. A new code appears once, large and copyable: “Give this to the new owner privately. It works once, until 29 December, and won't be shown again.”
+
+**Installation** `/site-hosting/installation` — tabs *Platform domains*, *Name rules*, *Find a name*, *Holds*, *Contests*. Tables with one add action; contests sort by deadline and show what evidence a decision needs. Empty tabs say there is nothing to decide.
+
+**Operations** `/site-hosting/operations` — health cards by function with check time; then overdue and degraded work, oldest first; *Reconcile* per row and for the whole plan.
+
+### 6.5 Journeys and ergonomics
+
+| Journey | Path, finish and effort |
+|---|---|
+| Free address | Choose it, type the label, Add. From an existing single site: two entries, no DNS; finishes on the tracker |
+| Own domain | Type or paste the name, Add, copy the records to the provider, leave or wait. A notice says when it is ready or live |
+| First site | Empty Sites → create → continue straight into Add a domain name |
+| Publish | Preselected “Publish as soon as it's ready” when the person may publish and the site has no live name; otherwise one Publish action. Finishes “Your site is live” with Visit |
+| Fix a problem | From a notice or list, one step to the name page, open at the failing step with the correction |
+| Change the main address | Choose a live name, see where visitors will land and what will redirect, confirm |
+| Hand a name over | Holder creates a code → recipient enters it and follows the own-domain path |
+
+- **Reduce typing.** A pasted web address becomes its hostname, shown before use. Trim spaces and accept capitals. Focus the first field; Enter submits; drafts survive a failed request.
+- **Explain at the point of need.** “Where do I add this?” describes a provider's DNS settings in general terms; “It's not working” lists the likely causes: doubled domain in the name field, extra quotes, wrong record type, old record still cached. Terms such as CNAME and CAA are introduced only beside the record that needs them.
+- **Suggest the obvious next step.** After an apex or `www` name, offer once to add the other as an alias.
+- **Waiting.** Refresh at a bounded interval without moving focus, show when checking last ran and will run next, and say the page may be closed. After Check now, disable it until another check is allowed and say when.
+- **Actions.** Label by outcome (“Release www.riverside.example”). A disabled action says why; an action the person may not perform is not shown.
+- **Confirmation.** Required for release, transfer, move, pause, change of main address and holds. Say what visitors will experience and whether it can be undone, for example “Visitors will stop reaching your site at this name. To use it again you'd have to prove it's yours again.” Release and transfer require typing the name. Request step-up sign-in then and return to the same place.
+- **Outcomes.** Keep results on screen, show conflicts with the current value and a reload, and claim no success before it is confirmed.
+- **Privacy.** Never keep tokens or codes in URLs or browser storage; changing scope clears them.
+
+Meet WCAG 2.2 AA in light, dark and forced-colour modes: keyboard and touch use with targets of at least 44 CSS pixels where practical, visible focus, logical order, reflow to 320 CSS pixels and 400% zoom, labelled fields, errors tied to inputs, the tracker exposed as an ordered list with state in words, polite announcement of copy and check results, focus returned after dialogs and right-to-left support.
 
 ### 6.6 Help and developer documentation
 
@@ -632,8 +740,9 @@ Apply [DNS](../../../RESOURCES.md#rfc-1034) ([RFC 1035](../../../RESOURCES.md#rf
 | Failure | Each §5.1 absence or outage behaves as stated; interruption leaves committed or retryable state; restore recovery serves no unreconfirmed name |
 | Performance | §2.10 targets are met against the real database with the reference workload |
 | Privacy and security | Disposition and retention complete; no token, code or header in logs or events; threat controls have negative tests |
-| SH-05 | Keyboard, screen-reader, mobile and light and dark journeys complete add, verify, activate, change primary, transfer and release; screens match §6 |
-| Usability | People unfamiliar with DNS add a platform name unaided, and add their own domain using only the screens; each can say whether their site is live and what to do next. Findings and the owner's visual approval are recorded |
+| SH-05 | Keyboard, screen-reader, mobile and light and dark journeys complete add, verify, activate, change primary, transfer and release; screens match §§6.2–6.5 at 320, 390, 768, 1024, 1440 and 1920 CSS pixels and in a narrow host panel, under the default and one host theme |
+| Usability | At least five people unfamiliar with DNS, on desktop and phone, using only the screens: all say within ten seconds of opening a name whether it is live and what to do; at least four add a free address within two minutes; at least four find, copy and enter the records for their own domain; none releases, pauses or transfers by mistake. Failures are corrected and retested |
+| Visual quality | The owner reviews the built screens in light and dark against §6.2 and the Presentation Standard's reference evidence and records approval |
 
 ### G4 — integrated acceptance
 

@@ -88,17 +88,17 @@
     {
       "id": "roster-presentation",
       "type": "presentation",
-      "description": "Optional adaptive, permissions-aware planner and worker workspace with synchronised timeline, table and agenda views, coverage remediation, publication review, accessible changes and operational journeys."
+      "description": "Optional theme-governed, container-adaptive and permissions-aware planner, worker, publisher, administrator and operator workspace: 15 independently embeddable screens, synchronised timeline/table/agenda, accessible draft move/resize and batch preview, interval-aligned coverage and candidate comparison, publication and historical review, personal offers, availability and changes, source-scoped management and durable outcome recovery."
     },
     {
       "id": "help-resources",
       "type": "data",
-      "description": "Native contextual workflow guidance with stable audience and locale declarations."
+      "description": "Native contextual workflow guidance with stable audience and locale declarations, including timeline/table navigation, keyboard and pointer editing, coverage interpretation, candidate comparison and durable outcome recovery."
     },
     {
       "id": "internationalisation-resources",
       "type": "data",
-      "description": "Namespaced localised interface, accessibility, notice, status and error resources."
+      "description": "Namespaced localised interface, accessibility, notice, status and error resources for all 15 screens, including time-axis labels, qualified coverage states, candidate comparison, gesture alternatives and outcome feedback."
     }
   ],
   "requires": [
@@ -438,7 +438,7 @@
       "interface": "component-library",
       "optional": true,
       "scope": "Enabled presentation",
-      "rationale": "Reuse shared accessible interaction components.",
+      "rationale": "Shared adaptive workspace, navigation, accessible forms, comparison/table, selection, feedback and interaction primitives; domain schedule, source measures and gesture semantics remain Workforce Scheduling-owned.",
       "absenceMode": "Headless mode remains; presentation unavailable."
     },
     {
@@ -446,7 +446,7 @@
       "interface": "effective-theme",
       "optional": true,
       "scope": "Enabled presentation",
-      "rationale": "Use designated effective theme and semantic tokens.",
+      "rationale": "Effective semantic theme roles for hierarchy, typography, spacing, density, focus, state and adaptive screen composition; no local theme or palette.",
       "absenceMode": "Headless mode remains; no unstyled UI."
     },
     {
@@ -803,13 +803,13 @@
       "target": "ui",
       "type": "interface-consumption",
       "interface": "component-library",
-      "rationale": "Reuse shared accessible interaction components."
+      "rationale": "Shared adaptive workspace, navigation, accessible forms, comparison/table, selection, feedback and interaction primitives; domain schedule, source measures and gesture semantics remain Workforce Scheduling-owned."
     },
     {
       "target": "theme-manager",
       "type": "interface-consumption",
       "interface": "effective-theme",
-      "rationale": "Use designated effective theme and semantic tokens."
+      "rationale": "Effective semantic theme roles for hierarchy, typography, spacing, density, focus, state and adaptive screen composition; no local theme or palette."
     },
     {
       "target": "search",

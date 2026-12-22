@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "qualification",
   "name": "Qualification",
-  "description": "Owns qualification schemes, evidence admissibility, authorised local formal award decisions, appeals, corrections and withdrawal.",
+  "description": "Owns qualification schemes and revisions, verified awarding mandate assertions, evidence and credit eligibility, authorised local awards, qualified external outcomes, appeals, corrections and teach-out.",
   "kind": "capability",
   "subtype": "service",
   "classification": "domain",
@@ -13,77 +13,567 @@
     {
       "id": "scheme-definition",
       "type": "service",
-      "description": "scheme definition within the stated ownership boundary."
+      "description": "Versioned catalogue, scheme governance and teach-out."
     },
     {
       "id": "award-eligibility",
       "type": "service",
-      "description": "award eligibility within the stated ownership boundary."
+      "description": "Evidence admissibility, credit allocation and explainable eligibility."
     },
     {
       "id": "award-decision",
       "type": "service",
-      "description": "award decision within the stated ownership boundary."
+      "description": "Authorised local decision and qualified external award facts."
     },
     {
       "id": "award-appeal",
       "type": "service",
-      "description": "award appeal within the stated ownership boundary."
+      "description": "Independent appeal, impact review and disposition."
     },
     {
       "id": "award-history",
       "type": "service",
-      "description": "award history within the stated ownership boundary."
+      "description": "Authorised immutable decision and effective-time history."
+    },
+    {
+      "id": "authority-assertions",
+      "type": "service",
+      "description": "Verified scope and time of recognition and issuing/delegated powers."
+    },
+    {
+      "id": "external-award-reconciliation",
+      "type": "service",
+      "description": "Qualified external source outcomes and uncertain submission reconciliation."
+    },
+    {
+      "id": "qualification-comparison",
+      "type": "query",
+      "description": "Competent-source framework and outcome comparisons with limitations."
+    },
+    {
+      "id": "qualification-http",
+      "type": "http-api",
+      "description": "Versioned authorised catalogue, case, award and operational endpoints."
+    },
+    {
+      "id": "qualification-events",
+      "type": "event",
+      "description": "Committed qualification facts through owner outbox."
+    },
+    {
+      "id": "qualification-report-source",
+      "type": "query",
+      "description": "Authorised native source queries, reports and CSV/JSON export."
+    },
+    {
+      "id": "qualification-work",
+      "type": "service",
+      "description": "Bounded due work, reconciliation and operational status."
+    },
+    {
+      "id": "qualification-settings",
+      "type": "configuration",
+      "description": "Validated technical setting definitions."
+    },
+    {
+      "id": "qualification-errors",
+      "type": "errors",
+      "description": "Stable safe source error definitions."
+    },
+    {
+      "id": "qualification-presentation",
+      "type": "presentation",
+      "description": "Separable learner, issuer and administrative workspaces."
+    },
+    {
+      "id": "qualification-discovery",
+      "type": "data",
+      "description": "Approved source discovery projections."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Contextual qualification guidance."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Namespaced interface and error message catalogues."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "scope": "Protected operations",
+      "rationale": "Trusted caller context"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "scope": "Protected operations",
+      "rationale": "Scoped authorisation and assurance"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Time-dependent operations",
+      "rationale": "Trusted effective and recorded time"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "scope": "Deadlines",
+      "rationale": "Calendar arithmetic"
+    },
+    {
+      "id": "clock",
+      "interface": "time-zone-interpretation",
+      "optional": false,
+      "scope": "Deadlines",
+      "rationale": "Jurisdictional zone interpretation"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "scope": "All operating modes",
+      "rationale": "Validated effective settings"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "scope": "Composition",
+      "rationale": "Technical settings contribution"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "All operating modes",
+      "rationale": "Safe error projection"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "scope": "Accountable acts",
+      "rationale": "Durable accountable evidence"
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": false,
+      "scope": "Runtime",
+      "rationale": "Source diagnostics"
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": false,
+      "scope": "Committed events",
+      "rationale": "Durable owner event transport"
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": false,
+      "scope": "Due work",
+      "rationale": "Scoped occurrence and recovery"
+    },
+    {
+      "id": "policy",
+      "interface": "policy-evaluation",
+      "optional": false,
+      "scope": "Governed decisions",
+      "rationale": "Qualified constraints and procedural requirement"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": false,
+      "scope": "Scheme and award decisions",
+      "rationale": "Applicable legal constraints"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": false,
+      "scope": "Disposition",
+      "rationale": "Qualified hold and retention instructions"
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": false,
+      "scope": "Protected disclosure",
+      "rationale": "Purpose and field scope"
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": false,
+      "scope": "Disposition",
+      "rationale": "Qualified privacy lifecycle instructions"
+    },
+    {
+      "id": "verification",
+      "interface": "qualified-finding",
+      "optional": false,
+      "scope": "Formal acts and evidence",
+      "rationale": "Qualified source proof"
+    },
+    {
+      "id": "verification",
+      "interface": "issuer-trust",
+      "optional": false,
+      "scope": "Formal acts",
+      "rationale": "Competent issuer and mandate evidence"
+    },
+    {
+      "id": "workflow",
+      "interface": "procedure-requirement-evidence",
+      "optional": true,
+      "scope": "Mandated procedures",
+      "rationale": "Verify bound completion evidence",
+      "absenceMode": "Refuse mandated act when absent; direct authorised operation when confirmed no procedure"
+    },
+    {
+      "id": "party",
+      "interface": "party-reference",
+      "optional": true,
+      "scope": "Non-account subjects or issuers",
+      "rationale": "Qualified counterparty identity",
+      "absenceMode": "Use authorised IAM or qualified external reference only"
+    },
+    {
+      "id": "assessment",
+      "interface": "assessment-results",
+      "optional": true,
+      "scope": "Assessment pathway",
+      "rationale": "Final moderated results",
+      "absenceMode": "Affected path incomplete; other paths unaffected"
+    },
+    {
+      "id": "training",
+      "interface": "competency-finding",
+      "optional": true,
+      "scope": "Training pathway",
+      "rationale": "Verified competency",
+      "absenceMode": "Affected path incomplete"
+    },
+    {
+      "id": "training",
+      "interface": "completion-decision",
+      "optional": true,
+      "scope": "Training pathway",
+      "rationale": "Verified completion",
+      "absenceMode": "Affected path incomplete"
+    },
+    {
+      "id": "course",
+      "interface": "learning-outcomes",
+      "optional": true,
+      "scope": "Course pathway",
+      "rationale": "Versioned outcome definitions",
+      "absenceMode": "Affected path incomplete"
+    },
+    {
+      "id": "enrolment",
+      "interface": "enrolment-status",
+      "optional": true,
+      "scope": "Admission/cohort pathway",
+      "rationale": "Scoped enrolment evidence",
+      "absenceMode": "Affected path incomplete"
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "Connected external awarding",
+      "rationale": "Provider-neutral external request/status",
+      "absenceMode": "Manual verified evidence only; connected route unavailable"
+    },
+    {
+      "id": "integrations",
+      "interface": "callback-intake",
+      "optional": true,
+      "scope": "Connected external awarding",
+      "rationale": "Verified callback intake",
+      "absenceMode": "Connected route unavailable"
+    },
+    {
+      "id": "storage",
+      "interface": "staged-transfer",
+      "optional": true,
+      "scope": "Evidence attachments",
+      "rationale": "Scoped evidence byte placement",
+      "absenceMode": "Refuse attachments; existing source references supported"
+    },
+    {
+      "id": "storage",
+      "interface": "byte-integrity",
+      "optional": true,
+      "scope": "Evidence attachments",
+      "rationale": "Verified evidence bytes",
+      "absenceMode": "Refuse unverified attachments"
+    },
+    {
+      "id": "content-security",
+      "interface": "eligibility",
+      "optional": true,
+      "scope": "Evidence attachments",
+      "rationale": "Qualified content eligibility",
+      "absenceMode": "Refuse unavailable or unsafe attachments"
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "scope": "Notice delivery",
+      "rationale": "Permissioned notification requests",
+      "absenceMode": "Optional notices unavailable; hold required notice-dependent acts"
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Optional presentation",
+      "rationale": "Approved semantic theme",
+      "absenceMode": "Do not activate unstyled presentation"
+    },
+    {
+      "id": "ui",
+      "interface": "interaction-primitives",
+      "optional": true,
+      "scope": "Optional presentation",
+      "rationale": "Accessible shared interaction patterns",
+      "absenceMode": "Headless remains available"
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "Operational telemetry",
+      "rationale": "Scoped aggregate signals",
+      "absenceMode": "Native readiness and logging remain available"
+    }
+  ],
   "relationships": [
     {
       "target": "assessment",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Final moderated results"
     },
     {
       "target": "training",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Verified competency; Verified completion"
     },
     {
       "target": "course",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Versioned outcome definitions"
     },
     {
       "target": "enrolment",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Scoped enrolment evidence"
     },
     {
       "target": "verification",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Qualified source proof; Competent issuer and mandate evidence"
     },
     {
       "target": "credentials",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Consumes formal award facts; independent credential issuance."
     },
     {
       "target": "legal-compliance",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Applicable legal constraints; Qualified hold and retention instructions"
+    },
+    {
+      "target": "iam-integration",
+      "type": "information-exchange",
+      "rationale": "Trusted caller context; Scoped authorisation and assurance"
+    },
+    {
+      "target": "clock",
+      "type": "information-exchange",
+      "rationale": "Trusted effective and recorded time; Calendar arithmetic; Jurisdictional zone interpretation"
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Validated effective settings; Technical settings contribution"
+    },
+    {
+      "target": "error-normalisation",
+      "type": "information-exchange",
+      "rationale": "Safe error projection"
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Durable accountable evidence"
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Source diagnostics"
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Durable owner event transport"
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Scoped occurrence and recovery"
+    },
+    {
+      "target": "policy",
+      "type": "information-exchange",
+      "rationale": "Qualified constraints and procedural requirement"
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Purpose and field scope; Qualified privacy lifecycle instructions"
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Verify bound completion evidence"
+    },
+    {
+      "target": "party",
+      "type": "information-exchange",
+      "rationale": "Qualified counterparty identity"
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "Provider-neutral external request/status; Verified callback intake"
+    },
+    {
+      "target": "storage",
+      "type": "information-exchange",
+      "rationale": "Scoped evidence byte placement; Verified evidence bytes"
+    },
+    {
+      "target": "content-security",
+      "type": "information-exchange",
+      "rationale": "Qualified content eligibility"
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Permissioned notification requests"
+    },
+    {
+      "target": "theme-manager",
+      "type": "information-exchange",
+      "rationale": "Approved semantic theme"
+    },
+    {
+      "target": "ui",
+      "type": "information-exchange",
+      "rationale": "Accessible shared interaction patterns"
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Scoped aggregate signals"
+    },
+    {
+      "target": "job",
+      "type": "information-exchange",
+      "rationale": "Consumes scheme requirements."
+    },
+    {
+      "target": "recruitment",
+      "type": "information-exchange",
+      "rationale": "Consumes qualified comparison; owns selection."
+    },
+    {
+      "target": "employment",
+      "type": "information-exchange",
+      "rationale": "Consumes qualified award facts."
+    },
+    {
+      "target": "workforce-scheduling",
+      "type": "information-exchange",
+      "rationale": "Consumes qualified competence evidence."
+    },
+    {
+      "target": "quality",
+      "type": "information-exchange",
+      "rationale": "Consumes scoped qualification findings."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Host registers source-owned catalogue discovery projection."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Consumes source-authorised reporting projections."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Host registers native contextual help resources."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Optional source-owned translation handoff."
+    },
+    {
+      "target": "publisher",
+      "type": "information-exchange",
+      "rationale": "Optional authorised catalogue publication."
+    },
+    {
+      "target": "federation",
+      "type": "information-exchange",
+      "rationale": "Optional explicitly trusted source exchange."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0007",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
-    }
+  "unresolvedRelationships": [],
+  "presentation": "optional",
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
   ]
 }

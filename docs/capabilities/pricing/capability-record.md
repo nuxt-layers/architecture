@@ -264,7 +264,7 @@ The logical schema is `pricing`. It needs transactional relational storage with 
 | PromotionCode | promotionRef; digest (unique in scope); hint; useLimit; used; expiresAt?; state; batchRef |
 | BudgetCounter | promotion and limit key; consumed; limit. Never negative or above limit |
 | Reservation | promotion revision and code?; quoteRef?; subjectRef?; consumerRef; quantity; discountValue; state (§2.6); expiresAt; commitmentRef?; evidence; restored |
-| Quote | kind; state; issuingGroup; sourceOwners; buyerSubject? or consumerRef; agreementRef?; context; lines (1..200); components; totals; taxCertainty; validUntil?; digest; supersedes?; reasons; engineVersion |
+| Quote | number (readable, unique in the issuing group); kind; state; issuingGroup; sourceOwners; buyerSubject? or consumerRef; agreementRef?; context; lines (1..200); components; totals; taxCertainty; validUntil?; digest; supersedes?; reasons; engineVersion |
 | Line and Component | lineId; offerRef; description; quantity; unit; service time?; entry and revision refs or bespoke author. Components: type base/adjustment/fee/tax/rounding; signed exact amount; tax treatment and rate?; rule ref; safe label |
 | PriceDecision | context, lines, components and totals as for a quote; pricingInstant; pinnedRevision?; consumerRef; digest; never changes |
 | Share | bookRef; recipientGroup; level use/view; expiresAt?; revokedAt? |
@@ -282,7 +282,7 @@ Interfaces: `price-book`, `price-decision`, `quote`, `promotion-redemption`, `pr
 
 Each protected call receives a server-established caller context (actor or service, installation, tenant, group, assurance, correlation); clients cannot supply it. Commands take an idempotency key (1–128 safe characters) and, when changing a record, an expected revision (`If-Match` over HTTP). Unknown fields are rejected.
 
-A command returns `Result<T>`: operation identifier; outcome `committed`, `not-committed`, `pending` or `unknown`; value or error; recorded time; retry advice. Calculations and queries return their value with `asOf`, certainty (`complete`, `partial` or `unavailable`, with reasons) and source freshness. Lists use an opaque cursor bound to filters, scope and access, valid for 15 minutes. Filters are allow-listed: code or name prefix, state, audience, currency, offer reference, buyer or consumer reference, dates and kind. Sorting is by name, code, updated, effective or expiry time, then identifier. There is no free-text search, arbitrary expression or count beyond what the caller may see.
+A command returns `Result<T>`: operation identifier; outcome `committed`, `not-committed`, `pending` or `unknown`; value or error; recorded time; retry advice. Calculations and queries return their value with `asOf`, certainty (`complete`, `partial` or `unavailable`, with reasons) and source freshness. Lists use an opaque cursor bound to filters, scope and access, valid for 15 minutes. Filters are allow-listed: code or name prefix, quote number, state, audience, currency, offer reference, buyer or consumer reference, dates, kind and the state of a pending version (so approvals can be listed). Sorting is by name, code, updated, effective or expiry time, then identifier. There is no free-text search, arbitrary expression or count beyond what the caller may see.
 
 Status codes: 200 for reads and completed changes, 201 for creation, 202 for jobs and pending results, 400 invalid, 401, 403, 404 (also for hidden records), 409 conflict, 412 stale revision, 413 too large, 429 throttled and 503 unavailable. Errors use Problem Details from Error Normalisation.
 
@@ -302,6 +302,7 @@ Paths are relative to `/api/pricing/v1`. Permissions omit the `pricing.` prefix.
 | submitRevision; returnRevision | POST /revisions/:rid/submission; POST …/return | price-books:edit | → state |
 | decideRevision | POST /revisions/:rid/decision | price-books:approve | approve or reject, reason → state |
 | publishRevision | POST /revisions/:rid/publication | price-books:approve; past start also price-books:backdate | start instant, reason → publication and impact |
+| previewPublication | POST /revisions/:rid/publication-preview | price-books:approve | start instant → changes, large movements, affected quotes and decisions; no change |
 | stopPricing; cancelPublication | POST /price-books/:id/stop; POST /publications/:pid/cancel | price-books:approve | instant or publication, reason → timeline |
 | listTaxSchedules; getTaxSchedule | GET /tax-schedules; GET /tax-schedules/:id | tax-schedules:view | → schedule and revisions |
 | createTaxSchedule; reviseTaxSchedule; submitTaxSchedule | POST /tax-schedules; POST, PATCH /tax-schedules/:id/revisions; POST …/submission | tax-schedules:edit | rows and citation → revision |
@@ -494,32 +495,139 @@ Pricing declares these settings under `pricing.` to Configuration. Precedence is
 
 ## 6. Presentation, help and internationalisation
 
-Presentation is optional. When selected it covers every staff journey below; operations marked for services or jobs have no control. The host owns shell, branding, sign-in, group selection and route placement. Buyer-facing price display belongs to Shop and other consumers, which may embed the price breakdown component.
+Presentation is optional. When selected it covers every staff journey; service and job operations have no control. The host owns shell, branding, sign-in, group selection and route placement. Consumers own buyer storefronts and may embed Pricing's read-only components.
 
-Use Theme Manager tokens and UI primitives, one responsive reading order, keyboard and touch operation and WCAG 2.2 AA. Every screen has loading, empty, denied, unavailable, stale, validation and success states, with text and icon rather than colour alone. Tables reflow to labelled cards on small screens. Show the seller, currency, tax basis and effective time wherever an amount appears. Irreversible actions use a confirmation naming the record, effect and time, then return focus. A conflict preserves the user's input and shows the current version. An unknown outcome is never shown as success. Actions the user cannot perform are absent or explained, and always enforced by the server. One host navigation entry leads to the overview; screens are deep-linkable, keep list filters and position on return, and clear protected content when the group or session changes.
+### 6.1 Experience principles
 
-| Screen and route | Content and actions |
+- **Say what will happen.** Each rule, offer and publication shows a plain-language sentence and a worked result before it is committed.
+- **One obvious next step.** Each view has at most one primary action. Destructive actions are separate and never preselected.
+- **Simple first.** A single price needs only an item, a unit and an amount. Tiers, phases, conditions and time windows appear when chosen.
+- **Never guess about money.** Every amount shows its currency and tax basis. Unknown is written as unknown, never blank or zero.
+- **Safe to explore.** Drafts and simulations are visibly distinct from live prices and cannot affect buyers.
+- **Familiar words.** The interface says *version* for revision, *held offer* for reservation, *checking out* for committing and *record of the calculation* for evidence. Contracts keep their technical names.
+
+### 6.2 Visual design
+
+Apply UX-01–12 and the [shared visual language](../../standards/presentation-standard.md#22-shared-visual-language), with the accepted Configuration workspace as the reference for forms and Logging for operational lists. These are visual references, not dependencies. Use Theme Manager tokens and UI primitives only: no private palette, fonts or spacing values.
+
+Every screen has the same anatomy, inside one rounded workspace:
+
+```text
+Pricing › Price books › Retail UK                      [host group switcher]
+Retail UK   GBP · prices include tax        (Live) (Draft: 4 changes)
+Overview | Price books | Offers | Quotes | Operations        section navigation
+[search by name or code] [filters] [sort]              [Primary action]
+---------------------------------------------------------------------------
+main content (table, form or record)            | context panel
+                                                | summary, warnings, history
+---------------------------------------------------------------------------
+[unsaved changes: 4]                              [Discard]  [Save changes]
+```
+
+| Element | Treatment |
 |---|---|
-| Overview `/pricing` | Items needing attention: approvals, imminent changes, stale sources, expiring quotes, exhausted offers and exceptions |
-| Price books `/pricing/price-books` | Filtered list, create; detail with timeline, suspend or archive, sharing, history, import and export |
-| Revision editor `/pricing/price-books/:id/revisions/:rid` | Entry grid, tier editor with worked example, rules, bulk adjustment, findings, comparison, simulate, submit |
-| Review and publish (same route, approval view) | Changes and large movements, affected period, approve or reject, publish now or later, stop, cancel, correction with impact |
-| Tax schedules `/pricing/tax-schedules` | List, rows, citation, review date, approval and publication |
-| Promotions `/pricing/promotions` | Definition wizard with plain-language summary and example, approval, pause or end, budget use, codes (shown and saved only from the issuing response) |
-| Quotes `/pricing/quotes` | Calculator and simulator, clearly labelled; issue indicative, firm or bespoke quote; list, breakdown, verify, supersede, withdraw, evidence |
-| Reservations `/pricing/reservations` | State, age and expiry; release, record redemption or reversal with evidence |
-| Price history `/pricing/history` | As-at and known-at view, advertisements, prior price with coverage |
-| Operations `/pricing/operations` | Health, jobs, exceptions and guided resolution, source bindings and authority change, disposition preview and execution |
+| Hierarchy | One page title; a metadata line beneath it; section headings; cards only to group related content, never nested |
+| Navigation | Icon and label; current section has a neutral fill and bottom indicator. Sections: Overview; Price books (with tax schedules); Offers (promotions and held offers); Quotes (with price history); Operations |
+| Spacing and density | Theme spacing scale. Comfortable density for forms, compact for entry and reservation tables, following the user's preference |
+| Numbers | Tabular figures, aligned on the decimal point, currency in the column header or beside the amount. Changes show old, new and signed difference with an arrow and words |
+| Actions | One filled primary button; secondary outlined; tertiary as text; destructive styled as danger and worded with the effect, for example *Stop pricing* |
+| Status | A passive badge of icon, word and semantic tone, never a button and never colour alone |
+| Motion | Brief transitions only to show where content came from; none under reduced motion |
+| Empty states | An icon, one sentence on what belongs here and the first permitted action. No decorative artwork |
 
-Settings are edited through Configuration's interface. Reports and audit records are linked, not duplicated. Reusable components are the price breakdown (lines, discounts, fees, tax certainty, total, validity), price-book editor, promotion editor, quote panel and exception list; each works with an authorised public service binding and has no calculation of its own.
+| Status words | Tone and icon |
+|---|---|
+| Draft, Not yet active | neutral, pencil or clock |
+| Waiting for approval, Scheduled, Held, Checking out | information, clock |
+| Live, Active, Firm, Redeemed, Healthy | success, tick |
+| Ends soon, Stale, Incomplete, Needs attention | warning, triangle |
+| Stopped, Suspended, Withdrawn, Failed, Capacity lost | danger, stop |
+| Expired, Archived, Superseded, Released | muted, archive |
+| Unknown outcome | warning, question mark, with *Check status* |
 
-**Help.** Pricing supplies native help under ADR-0011, contextual to screens, fields and error codes and filtered by permission: getting started, price books and charge models, tax basis and schedules, publishing and corrections, how a price is chosen and stacked, promotions and codes, quote kinds and expiry, reservations, sharing, prior-price evidence, import and export, external sources, privacy and retention, operator recovery and error guidance. The root `CONTRACT.md` and developer documentation give independent integration examples for each consumer journey, idempotency, uncertainty and events. Pricing maintains them with each release.
+Layout follows container width. Wide: content with a context panel. Medium: the panel moves below a sticky summary. Narrow: one column; tables become labelled cards led by name and amount; filters open in a drawer; the save bar stays reachable without covering the focused field. No page scrolls sideways; the tier and comparison tables may scroll inside a labelled region.
 
-**Internationalisation.** The `pricing` message namespace supplies all labels, instructions, statuses, reasons, confirmations, errors and accessible announcements, initially `en-GB`, with key families `screen.*`, `action.*`, `field.*`, `state.*`, `reason.*`, `validation.*`, `feedback.*`, `error.*`, `help.*` and `a11y.*`. Parameters are typed, bounded values. Negotiate BCP 47 locales with fallback to language then `en-GB`, with validated host overrides and right-to-left layout. Format money, numbers, dates and zones with CLDR; formatting never alters amounts or currency. Book, entry, rule and promotion names are seller content stored as plain text, optionally with variants by locale supplied by the seller; translation workflows belong to Localisation.
+### 6.3 Screens
+
+| Screen and route | Layout, content and actions |
+|---|---|
+| Overview `/pricing` | *Needs your attention*, ordered by urgency: approvals, changes going live within 7 days, overdue checkouts, stale sources, offers above 80 % of a limit, exceptions. Each row says why and links to the exact record. Below: live books and expiring quotes. A new seller sees the three-step start instead |
+| Price books `/pricing/price-books` | Table: name, audience, currency, status, next change, last published. Filters for status, audience, currency and waiting for approval. *New price book*. Tax schedules are a second tab |
+| Price book `…/price-books/:id` | Header with status; version timeline (past, live, scheduled, gaps); live entries; context panel with audience, sharing and warnings. Primary *Change prices* copies the live version. Secondary: suspend, archive, share, import, export |
+| Version editor `…/:id/revisions/:rid` | Persistent *Draft* banner. Entry table with search, inline amount editing and *Add price*; selecting a row opens a side editor grouped as What, Price, When, Advanced. Tabs: Prices, Discounts and fees, Settings, Changes, Try it. Save bar; then *Send for approval* |
+| Review (same route) | Summary counts; largest increases and decreases first; large movements flagged; unchanged rows hidden by default; simulator with current and proposed results side by side. *Approve* or *Request changes* with a reason; then *Publish now* or *Schedule* |
+| Tax schedules `/pricing/tax-schedules[/:id]` | Rate rows, source citation, review date with overdue warning, version timeline; same draft and approval pattern |
+| Offers `/pricing/promotions[/:id]` | Cards or table with plain summary, window, status and budget used as a labelled meter with numbers. Detail: summary, limits, usage, codes, *Pause*, *End*. *Held offers* tab (`/pricing/promotions/held`) lists state, age, expiry and resolution actions |
+| Quotes `/pricing/quotes[/:id]` | List by number, buyer reference, kind, total, status, expiry. *New quote* is a two-pane builder: lines on the left, live breakdown on the right. Detail: breakdown, validity countdown in words, check, replace, withdraw, calculation record. *Price history* tab (`/pricing/quotes/history`): as-at and recorded-at selectors, step chart with equivalent table, advertisements and 30-day prior price with coverage |
+| Operations `/pricing/operations` | Tabs for Health, Exceptions, Jobs, Sources and Data requests. Exceptions explain what happened, what is safe to do and what will not change |
+
+The overview, lists and tabs show only what the user may see. Record identifiers are secondary, copyable details; names and numbers lead. Item, buyer and group pickers are supplied by the host from their owners; without one, the form accepts a reference and labels it unverified.
+
+### 6.4 Key components
+
+**Price breakdown**, used for quotes, simulations and embedding:
+
+```text
+Studio hire, 3 hours                                  £90.00
+  Member discount (10%)                               −£9.00
+Booking fee                                            £2.50
+                                               -------------
+Total including VAT £13.92                            £83.50
+Firm price until 14:30 today (BST)
+Not applied: SUMMER10 (cannot be combined with member discount)
+```
+
+Mandatory charges are never collapsed. An indicative or incomplete result replaces the validity line with what is missing and labels the total accordingly; with unknown tax it shows no inclusive total.
+
+**Price entry editor** asks *What are you pricing?*, *How is it charged?* and *How much?* The six charge models are labelled cards with a one-line example (for example *Graduated: first 10 at £5, the rest at £4*). Tier rows fill in each start from the previous end and highlight gaps. Where permitted, a test quantity shows the result from simulatePrice; the interface never calculates prices itself.
+
+**Rule and offer builder** reads as a sentence with fillable parts: *Give [10 %] off [these items] to [members] when [quantity is at least 2], from [date] to [date].* The summary, stacking effect, limits and an example update as it is completed.
+
+**Version timeline** is an ordered list with a visual rail, so it reads correctly without graphics.
+
+Reusable components are the price breakdown, read-only quote view (also for a buyer's own quote), price-book editor, offer builder, quote builder and exception list. Each uses an authorised public service binding, emits navigation and selection events and holds no price rules.
+
+### 6.5 Journeys
+
+| Journey | Steps and operations |
+|---|---|
+| First price | Name and currency (createPriceBook) → tax and audience settings, one price (createRevision, editRevision) → check and publish (simulatePrice, submitRevision, decideRevision, publishRevision). A sole seller sees these as *Review* and *Publish* |
+| Change prices | Change prices → edit or bulk adjust → review differences → send → approve → schedule (createRevision, editRevision, adjustRevision, compareRevisions, submitRevision, decideRevision, previewPublication, publishRevision) |
+| Correct the past | Choose an earlier start → see affected quotes and decisions and what stays unchanged → reason, reauthentication, independent approval (previewPublication, publishRevision) |
+| Run an offer | Build → preview → approve → publish → watch usage → pause or end; save issued codes (promotion operations, issueCodes) |
+| Quote a customer | Choose buyer and lines → live indicative breakdown (calculatePrice) → *Save as quote* or *Make firm* with expiry stated (issueQuote) → check, replace or withdraw |
+| Resolve a stuck checkout | Open exception → see evidence and consequences → record completion or confirm no purchase (resolveException, confirmRedemption, releaseReservation) |
+| Import | Choose file → map columns → row-level preview → create draft (previewImport, applyImport, getJob) → normal review |
+
+A multi-step journey shows progress, keeps entered values when moving back and resumes from the saved draft.
+
+### 6.6 Feedback, errors and accessibility
+
+| Situation | Behaviour |
+|---|---|
+| Loading | Skeleton in the final layout; controls that depend on it are disabled with a reason |
+| Saving or publishing | Button shows progress and cannot repeat; success states what changed and when it takes effect |
+| Validation | On leaving a field and on submit; message beside the field saying how to fix it, with a linked summary for several errors |
+| Conflict | Show what changed and by whom where permitted; keep the user's edits for comparison and reapplication |
+| Unknown outcome | State that it may or may not have happened; *Check status* reads the original operation; no blind retry |
+| Unavailable or partial | Name the affected function and what still works; never present old figures as current |
+| Empty or filtered empty | Distinguish *nothing yet* from *no matches*, with *Clear filters* |
+| Irreversible action | Confirmation naming record, effect, time and what will not change; initial focus on the safe choice |
+| Session, group or access change | Clear protected content, explain, and return to a permitted view |
+
+Meet WCAG 2.2 AA. Every journey works by keyboard alone; the entry table supports arrow-key movement, Enter to edit and Escape to cancel, with an equivalent form. Charts and meters have text or table equivalents. Announce totals, save results and job progress without moving focus; restore focus after dialogs. Targets are at least 44 × 44 CSS pixels where possible. Unsaved edits prompt before leaving. Lists keep filters and position on return, links are deep-linkable without personal data, and no amount or buyer reference appears in a page title or URL. An expiry is shown with its time and zone, is never conveyed by a moving countdown alone and warns before a firm quote lapses.
+
+### 6.7 Help and internationalisation
+
+Settings are edited through Configuration's interface. Reports and audit records are linked, not duplicated.
+
+**Help.** Pricing supplies native help under ADR-0011, contextual to screens, fields and error codes and filtered by permission: getting started, price books and charge models, tax basis and schedules, publishing and corrections, how a price is chosen and stacked, promotions and codes, quote kinds and expiry, reservations, sharing, prior-price evidence, import and export, external sources, privacy and retention, operator recovery and error guidance. Essential instructions and examples appear on the screen itself; Help adds depth. The root `CONTRACT.md` and developer documentation give independent integration examples for each consumer journey, idempotency, uncertainty and events. Pricing maintains them with each release.
+
+**Internationalisation.** The `pricing` message namespace supplies all labels, instructions, statuses, reasons, confirmations, errors and accessible announcements, initially `en-GB`, with key families `screen.*`, `action.*`, `field.*`, `state.*`, `reason.*`, `validation.*`, `feedback.*`, `error.*`, `help.*` and `a11y.*`. Parameters are typed, bounded values. Sentence-style builders use whole translatable patterns, not joined fragments. Negotiate BCP 47 locales with fallback to language then `en-GB`, with validated host overrides and right-to-left layout. Format money, numbers, dates and zones with CLDR; formatting never alters amounts or currency. Book, entry, rule and promotion names are seller content stored as plain text, optionally with variants by locale supplied by the seller; translation workflows belong to Localisation.
 
 <a id="security-compliance-internationalisation-and-standards"></a>
 
-### 6.1 Standards and legal constraints
+### 6.8 Standards and legal constraints
 
 Use [ISO 4217](../../../RESOURCES.md#iso-4217) currencies, [ISO 8601](../../../RESOURCES.md#iso-8601) time interchange, ISO 3166 markets, [BCP 47](../../../RESOURCES.md#bcp-47-2) locales, [UN/CEFACT Recommendation 20](../../../RESOURCES.md#uncefact-recommendation-20-2) unit codes where exchanged, and [Schema.org PriceSpecification](../../../RESOURCES.md#schemaorg-offerpricespecification) as an optional public mapping by display owners.
 
@@ -543,7 +651,8 @@ For UK trade, relevant duties include the [Digital Markets, Competition and Cons
 | A12 | G3 | Privacy and security (§4) | No rules, codes, personal data or secrets in errors, logs or events; code guessing and oversized input are limited; disposition honours holds |
 | A13 | G3 | Performance (§2.13) | Reference workload meets targets with limits enforced and no loss of correctness |
 | A14 | G3 | History and exchange (§§2.8, 2.9) | As-at and known-at answers are reproducible; incomplete prior-price coverage is labelled; export and import round-trip into drafts with identical prices |
-| A15 | G3 | Presentation, help and messages (§6) | Representative seller, approver and operator complete each journey by keyboard and on a 320 px screen in light, dark and high-contrast themes; automated and manual accessibility checks and owner visual review pass |
+| A15 | G3 | Presentation, help and messages (§6) | Each §6.5 journey works by keyboard and touch at 320, 768, 1440 and 1920 CSS pixels and in a narrow container, in light, dark and high-contrast themes, with no serious or critical accessibility finding |
 | A16 | G4 | Real composition (§5) | Real IAM, Clock, Configuration, Audit and persistence, plus selected providers, complete basket-to-order pricing with holds, partial return allocation and billing rating, including provider outages and restart |
+| A17 | G3 | Usability and visual quality (§§6.1–6.4) | At least five first-time users attempt, without coaching: publish a first price, schedule a change, build a two-for-one offer, issue a firm quote and explain its total. At least four complete each task, none publishes or withdraws anything unintentionally, and resulting defects are resolved. The owner approves the composed screens against §6.2 and the reference workspaces |
 
 No conceptual Pricing decision remains open. Qualified tax, legal and retention facts for each market are deployment inputs, and affected modes remain unavailable without them.

@@ -12,7 +12,7 @@
     {
       "id": "generation-catalogue",
       "type": "data",
-      "description": "Discover immutable generation profiles and actual local availability."
+      "description": "Discover immutable generation profiles, public search aliases, localisable metadata and actual local availability."
     },
     {
       "id": "generation-assessment",
@@ -37,17 +37,17 @@
     {
       "id": "secret-string-presentation",
       "type": "presentation",
-      "description": "Optional browser-only generator workspace and embeddable generator field."
+      "description": "Optional browser-only quick generation workspace, searchable profile catalogue, specialist configuration and result flows, instance-local favourites and host-owned safe preferences, and constrained embeddable generator field with explicit selection, masking, copying and export."
     },
     {
       "id": "help-resources",
       "type": "data",
-      "description": "Native source-owned help resources."
+      "description": "Native source-owned contextual help for discovery, specialist profiles, safe delivery, preferences and embedded generation."
     },
     {
       "id": "internationalisation-resources",
       "type": "data",
-      "description": "Source-owned message and translation resources."
+      "description": "Source-owned localisable profile, control, assessment, confirmation, error, state and accessibility messages."
     }
   ],
   "requires": [
@@ -80,6 +80,14 @@
       "rationale": "Host-supplied semantic presentation theme for optional components.",
       "scope": "Optional presentation",
       "absenceMode": "Disable presentation; no unstyled fallback."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "rationale": "Use the designated generic accessible controls and shared workspace components through the host-composed public Nuxt contract; all generation and task-specific interaction remain owned by Secret String.",
+      "scope": "Optional standard presentation",
+      "absenceMode": "Disable standard presentation; core and compliant independently host-drawn screens remain usable."
     }
   ],
   "relationships": [
@@ -99,6 +107,12 @@
       "type": "interface-consumption",
       "interface": "effective-theme",
       "rationale": "Host supplies the effective theme to optional presentation."
+    },
+    {
+      "target": "ui",
+      "type": "interface-consumption",
+      "interface": "component-library",
+      "rationale": "Standard optional workspace and field consume public shared form, action, alert and layout primitives; no reverse or headless dependency."
     }
   ],
   "governingDecisions": [

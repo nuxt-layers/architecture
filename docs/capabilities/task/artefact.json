@@ -71,6 +71,11 @@
       "description": "Authorised discovery projections."
     },
     {
+      "id": "task-resource-source",
+      "type": "data",
+      "description": "Trusted resource descriptors for access decisions and grants."
+    },
+    {
       "id": "task-settings",
       "type": "configuration",
       "description": "Settings declaration."
@@ -135,7 +140,7 @@
       "id": "authorisation",
       "interface": "access-scope-query",
       "optional": false,
-      "rationale": "Authorised scopes for queries"
+      "rationale": "Authorised scopes and granted resources for queries"
     },
     {
       "id": "clock",
@@ -447,6 +452,7 @@
     "ADR-0003",
     "ADR-0005",
     "ADR-0006",
+    "ADR-0007",
     "ADR-0009",
     "ADR-0011",
     "ADR-0012",

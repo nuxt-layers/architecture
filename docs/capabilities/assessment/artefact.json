@@ -150,6 +150,20 @@
       "rationale": "Settings registration"
     },
     {
+      "id": "policy",
+      "interface": "policy-definition-intake",
+      "optional": false,
+      "scope": "Governed assessment policy definitions",
+      "rationale": "Governed assessment policy definitions"
+    },
+    {
+      "id": "policy",
+      "interface": "policy-evaluation",
+      "optional": false,
+      "scope": "Governed assessment rule evaluation",
+      "rationale": "Governed assessment rule evaluation"
+    },
+    {
       "id": "uuid-generator",
       "interface": "generate-uuid",
       "optional": false,
@@ -575,6 +589,11 @@
       "target": "help",
       "type": "information-exchange",
       "rationale": "Scoped cooperation or source contribution as defined in the assessment design."
+    },
+    {
+      "target": "policy",
+      "type": "information-exchange",
+      "rationale": "Policy owns governed rule custody and evaluation; Assessment owns domain facts, enforcement and outcomes."
     }
   ],
   "governingDecisions": [
@@ -594,12 +613,7 @@
     "ADR-0021",
     "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Registry synchronisation for the governed Policy contract established by ADR-0018",
-      "reason": "The conceptual dependency, direction, required mode, inputs, outputs, authority, failure behaviour and non-recursive operation are fully specified in section 5. The accepted catalogue does not yet contain the Policy descriptor, so its machine-readable requirement cannot be indexed until that owner is registered. This is a registry synchronisation item, not an unresolved conceptual decision or prerequisite for Assessment design acceptance."
-    }
-  ],
+  "unresolvedRelationships": [],
   "presentation": "optional",
   "implementation": [
     "typescript",

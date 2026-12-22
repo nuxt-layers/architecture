@@ -158,49 +158,49 @@ All HTTP paths relative to /api/assessment/v1. Typed server operations and HTTP 
 | Typed operation | HTTP method and path | Permission | Input → Output |
 |---|---|---|---|
 | listPublicInstruments | GET /public/instruments | public | filters → approved summaries |
-| listBanks / getBank | GET /banks; GET /banks/:id | bank.read | filters/ID → bank page/detail |
-| createBank / reviseBank / retireBank | POST /banks; PATCH /banks/:id; POST /banks/:id/retire | bank.manage | bank fields/reason → receipt |
-| listReuseGrants / grantReuse / revokeReuse | GET /banks/:id/reuse-grants; POST /banks/:id/reuse-grants; POST /reuse-grants/:id/revoke | bank.share | source/version, receiving scope, use, licence, period or revocation reason → scoped grants or revision receipt; current source authority and receiving entitlement checked independently |
-| listItems / getItem | GET /banks/:id/items; GET /items/:id/versions/:v | bank.read | bank/item/version → permitted records |
-| createItem / reviseItem / retireItem | POST /banks/:id/items; POST /items/:id/revisions; POST /items/:id/retire | bank.manage | item fields/reason → receipt |
-| listInstruments / getInstrument | GET /instruments; GET /instruments/:id/versions/:v | instrument.read | filters/version → permitted records |
-| createInstrument / reviseInstrument | POST /instruments; POST /instruments/:id/revisions | instrument.manage | instrument fields → draft receipt |
-| validateInstrument / publishInstrument / withdrawInstrument / retireInstrument | POST /instruments/:id/validate; POST /instruments/:id/publish; POST /instruments/:id/withdraw; POST /instruments/:id/retire | instrument.manage for validate; instrument.publish otherwise | version, effective time/reason → findings or receipt |
-| allocateCandidate / allocateBatch | POST /allocations; POST /allocations/batch | attempt.allocate | allocation(s) ≤100 → individual receipts |
-| listAllocations / getAllocation | GET /allocations; GET /allocations/:id | attempt.read | filters/ID → permitted allocations |
-| amendAllocation / revokeAllocation | PATCH /allocations/:id; POST /allocations/:id/revoke | attempt.allocate | permitted future window/limit/session changes or revocation reason, expected revision → eligibility-qualified allocation receipt; active attempts unchanged pending explicit control |
-| evaluateEligibility | POST /allocations/:id/eligibility | attempt.start or attempt.allocate | allocation/purpose → qualified decision |
-| createAttempt / startAttempt | POST /allocations/:id/attempts; POST /attempts/:id/start | attempt.start | allocation/attempt → authorisation or started paper |
-| listAttempts / getAttempt / getPaper | GET /attempts; GET /attempts/:id; GET /attempts/:id/paper | attempt.read; attempt.respond for paper | scope/ID → permitted status/paper |
-| saveResponse / stageAttachment / getEvidence | PUT /attempts/:id/responses/:item; POST /attempts/:id/attachments; GET /evidence/:id | attempt.respond; evidence.read for retrieval | response/transfer metadata → receipt; ID → admitted evidence |
-| submitAttempt / cancelAttempt | POST /attempts/:id/submit; POST /attempts/:id/cancel | attempt.respond; attempt.cancel | manifest revision/reason → receipt |
-| pauseAttempt / resumeAttempt / holdAttempt / clearHold / voidAttempt | POST /attempts/:id/pause; POST /attempts/:id/resume; POST /attempts/:id/hold; POST /attempts/:id/clear-hold; POST /attempts/:id/void | attempt.control | reason/interval/resolution → receipt |
-| requestAdjustment / decideAdjustment / listAdjustments / getAdjustment | POST /adjustments; POST /adjustments/:id/decision; GET /adjustments; GET /adjustments/:id | adjustment.request; adjustment.decide; adjustment.read for both queries | allocation or attempt reference, requested type/instruction/evidence, decision or scoped filters/ID → receipt/page/detail; restrict sensitive evidence by purpose |
-| listEvidence / listSessionAttempts | GET /attempts/:id/evidence; GET /sessions/:id/attempts | evidence.read; attempt.read respectively | scoped attempt/session, permitted filters → evidence manifest or session roster with qualified status/deadline; no unsafe bytes or unauthorised candidate data |
-| recordObservation / recordIncident / decideIncident | POST /attempts/:id/observations; POST /attempts/:id/incidents; POST /incidents/:id/decision | evidence.observe; incident.record; incident.decide | observation/incident/decision → receipt |
-| listIncidents / getIncident | GET /incidents; GET /incidents/:id | incident.read | scoped filters/ID → permitted case and response timeline |
-| submitIncidentResponse / requestIncidentResponse | POST /incidents/:id/responses; POST /incidents/:id/response-requests | incident.respond; incident.decide respectively | case revision, statement/evidence or clarification request/deadline → immutable submission/request receipt or reasoned rejection; candidate own case or explicitly authorised party; independent reviewer for requests |
-| assignAssessor / reassignAssessor / listAssignments | POST /attempts/:id/assignments; POST /assignments/:id/reassign; GET /assignments | marking.assign; marking.read for list | role/assessor/due/conflict → receipt/queue |
-| getAssignment / getMarkingPaper / getMark | GET /assignments/:id; GET /assignments/:id/paper; GET /assignments/:id/mark | marking.read | assigned case → permitted assignment, frozen paper/rubric and admitted evidence references, or own permitted draft/submitted mark; independent marks hidden until permitted comparison |
-| saveMark / submitMark | PUT /assignments/:id/mark; POST /assignments/:id/mark/submit | marking.write | scores/feedback/evidence → draft or submitted mark |
-| getModerationCase | GET /attempts/:id/moderation | marking.moderate | authorised case → permitted original marks, disagreement, rubric/evidence and pending decision; independent marks hidden until both submit |
-| moderateMark / unblindAttempt | POST /attempts/:id/moderate; POST /attempts/:id/unblind | marking.moderate; marking.unblind | adjudicated criteria/reason or legitimate need → receipt/scoped identity |
-| determineResult / releaseResult / finaliseResult / correctResult / withdrawResult | POST /attempts/:id/determine; POST /results/:id/release; POST /results/:id/finalise; POST /results/:id/correct; POST /results/:id/withdraw | result.determine/release/finalise/correct/withdraw respectively | decision/revision/time/reason → result revision receipt |
-| getResult / listResults / getResultHistory | GET /results/:id; GET /results; GET /results/:id/history | result.read; result.history for history | ID/filters → permitted snapshot/lineage |
-| fileAppeal / listAppeals / getAppeal | POST /results/:id/appeals; GET /appeals; GET /appeals/:id | appeal.file; appeal.read | grounds/evidence or filters → receipt/view |
-| submitAppealResponse / requestAppealResponse | POST /appeals/:id/responses; POST /appeals/:id/response-requests | appeal.respond; appeal.manage respectively | case revision, statement/evidence or clarification request/deadline → immutable response or request receipt; authorised parties only, preserve original grounds and timelines |
-| admitAppeal / assignAppeal / decideAppeal / closeAppeal / withdrawAppeal | POST /appeals/:id/admission; POST /appeals/:id/assignment; POST /appeals/:id/decision; POST /appeals/:id/close; POST /appeals/:id/withdraw | appeal.manage; appeal.decide for decision; appeal.file for own withdrawal | reviewer/reason/remedy → case and result/reliance receipt |
-| createReassessment | POST /attempts/:id/reassessment | attempt.allocate | prior attempt/new entitlement → linked allocation |
-| importExternalEvidence / evaluateExternalAssessmentEvidence | POST /external-evidence; POST /external-evidence/:id/evaluate | external.import; external.decide | source snapshot/proof, qualified trust and mapping/purpose → local decision receipt |
-| recheckExternalEvidence / getExternalEvidence / listExternalEvidence | POST /external-evidence/:id/recheck; GET /external-evidence/:id; GET /external-evidence | external.decide; external.read | source/current decision or filters → recheck receipt/status |
-| importInstruments / exportAssessment | POST /imports; POST /exports | bank.manage; export.request | versioned JSON or scoped selection/format → work receipt |
-| getOperation / cancelOperation | GET /operations/:id; POST /operations/:id/cancel | operation.read; operation.cancel | ID/reason → status/cancellation |
-| getReportSource | GET /report-source | report.read | period/dimensions/filters → scoped measures |
-| getDiscoveryProjection | GET /discovery | instrument.read or explicit public | scope/revision → safe projection |
-| getSettings / changeSettings | GET /settings; PATCH /settings | settings.read/manage | scope/values → effective settings or receipt via Configuration |
-| getPolicy / previewPolicy / requestPolicyChange | GET /policies/:id; POST /policies/:id/preview; POST /policies/:id/change | policy.read; policy.manage for preview/change | scoped policy or valid domain facts/rules → qualified Policy result |
-| getDisposition / requestDisposition | GET /dispositions/:id; POST /dispositions | privacy.manage | ID or scoped rights/hold instruction → disposition receipt/status |
-| getHealth / reconcileWork | GET /health; POST /operations/:id/reconcile | operations.manage | scope or operation ID → restricted health/reconciliation |
+| listBanks / getBank | GET /banks; GET /banks/:id | bank:read | filters/ID → bank page/detail |
+| createBank / reviseBank / retireBank | POST /banks; PATCH /banks/:id; POST /banks/:id/retire | bank:manage | bank fields/reason → receipt |
+| listReuseGrants / grantReuse / revokeReuse | GET /banks/:id/reuse-grants; POST /banks/:id/reuse-grants; POST /reuse-grants/:id/revoke | bank:share | source/version, receiving scope, use, licence, period or revocation reason → scoped grants or revision receipt; current source authority and receiving entitlement checked independently |
+| listItems / getItem | GET /banks/:id/items; GET /items/:id/versions/:v | bank:read | bank/item/version → permitted records |
+| createItem / reviseItem / retireItem | POST /banks/:id/items; POST /items/:id/revisions; POST /items/:id/retire | bank:manage | item fields/reason → receipt |
+| listInstruments / getInstrument | GET /instruments; GET /instruments/:id/versions/:v | instrument:read | filters/version → permitted records |
+| createInstrument / reviseInstrument | POST /instruments; POST /instruments/:id/revisions | instrument:manage | instrument fields → draft receipt |
+| validateInstrument / publishInstrument / withdrawInstrument / retireInstrument | POST /instruments/:id/validate; POST /instruments/:id/publish; POST /instruments/:id/withdraw; POST /instruments/:id/retire | instrument:manage for validate; instrument:publish otherwise | version, effective time/reason → findings or receipt |
+| allocateCandidate / allocateBatch | POST /allocations; POST /allocations/batch | attempt:allocate | allocation(s) ≤100 → individual receipts |
+| listAllocations / getAllocation | GET /allocations; GET /allocations/:id | attempt:read | filters/ID → permitted allocations |
+| amendAllocation / revokeAllocation | PATCH /allocations/:id; POST /allocations/:id/revoke | attempt:allocate | permitted future window/limit/session changes or revocation reason, expected revision → eligibility-qualified allocation receipt; active attempts unchanged pending explicit control |
+| evaluateEligibility | POST /allocations/:id/eligibility | attempt:start or attempt:allocate | allocation/purpose → qualified decision |
+| createAttempt / startAttempt | POST /allocations/:id/attempts; POST /attempts/:id/start | attempt:start | allocation/attempt → authorisation or started paper |
+| listAttempts / getAttempt / getPaper | GET /attempts; GET /attempts/:id; GET /attempts/:id/paper | attempt:read; attempt:respond for paper | scope/ID → permitted status/paper |
+| saveResponse / stageAttachment / getEvidence | PUT /attempts/:id/responses/:item; POST /attempts/:id/attachments; GET /evidence/:id | attempt:respond; evidence:read for retrieval | response/transfer metadata → receipt; ID → admitted evidence |
+| submitAttempt / cancelAttempt | POST /attempts/:id/submit; POST /attempts/:id/cancel | attempt:respond; attempt:cancel | manifest revision/reason → receipt |
+| pauseAttempt / resumeAttempt / holdAttempt / clearHold / voidAttempt | POST /attempts/:id/pause; POST /attempts/:id/resume; POST /attempts/:id/hold; POST /attempts/:id/clear-hold; POST /attempts/:id/void | attempt:control | reason/interval/resolution → receipt |
+| requestAdjustment / decideAdjustment / listAdjustments / getAdjustment | POST /adjustments; POST /adjustments/:id/decision; GET /adjustments; GET /adjustments/:id | adjustment:request; adjustment:decide; adjustment:read for both queries | allocation or attempt reference, requested type/instruction/evidence, decision or scoped filters/ID → receipt/page/detail; restrict sensitive evidence by purpose |
+| listEvidence / listSessionAttempts | GET /attempts/:id/evidence; GET /sessions/:id/attempts | evidence:read; attempt:read respectively | scoped attempt/session, permitted filters → evidence manifest or session roster with qualified status/deadline; no unsafe bytes or unauthorised candidate data |
+| recordObservation / recordIncident / decideIncident | POST /attempts/:id/observations; POST /attempts/:id/incidents; POST /incidents/:id/decision | evidence:observe; incident:record; incident:decide | observation/incident/decision → receipt |
+| listIncidents / getIncident | GET /incidents; GET /incidents/:id | incident:read | scoped filters/ID → permitted case and response timeline |
+| submitIncidentResponse / requestIncidentResponse | POST /incidents/:id/responses; POST /incidents/:id/response-requests | incident:respond; incident:decide respectively | case revision, statement/evidence or clarification request/deadline → immutable submission/request receipt or reasoned rejection; candidate own case or explicitly authorised party; independent reviewer for requests |
+| assignAssessor / reassignAssessor / listAssignments | POST /attempts/:id/assignments; POST /assignments/:id/reassign; GET /assignments | marking:assign; marking:read for list | role/assessor/due/conflict → receipt/queue |
+| getAssignment / getMarkingPaper / getMark | GET /assignments/:id; GET /assignments/:id/paper; GET /assignments/:id/mark | marking:read | assigned case → permitted assignment, frozen paper/rubric and admitted evidence references, or own permitted draft/submitted mark; independent marks hidden until permitted comparison |
+| saveMark / submitMark | PUT /assignments/:id/mark; POST /assignments/:id/mark/submit | marking:write | scores/feedback/evidence → draft or submitted mark |
+| getModerationCase | GET /attempts/:id/moderation | marking:moderate | authorised case → permitted original marks, disagreement, rubric/evidence and pending decision; independent marks hidden until both submit |
+| moderateMark / unblindAttempt | POST /attempts/:id/moderate; POST /attempts/:id/unblind | marking:moderate; marking:unblind | adjudicated criteria/reason or legitimate need → receipt/scoped identity |
+| determineResult / releaseResult / finaliseResult / correctResult / withdrawResult | POST /attempts/:id/determine; POST /results/:id/release; POST /results/:id/finalise; POST /results/:id/correct; POST /results/:id/withdraw | result:determine/release/finalise/correct/withdraw respectively | decision/revision/time/reason → result revision receipt |
+| getResult / listResults / getResultHistory | GET /results/:id; GET /results; GET /results/:id/history | result:read; result:history for history | ID/filters → permitted snapshot/lineage |
+| fileAppeal / listAppeals / getAppeal | POST /results/:id/appeals; GET /appeals; GET /appeals/:id | appeal:file; appeal:read | grounds/evidence or filters → receipt/view |
+| submitAppealResponse / requestAppealResponse | POST /appeals/:id/responses; POST /appeals/:id/response-requests | appeal:respond; appeal:manage respectively | case revision, statement/evidence or clarification request/deadline → immutable response or request receipt; authorised parties only, preserve original grounds and timelines |
+| admitAppeal / assignAppeal / decideAppeal / closeAppeal / withdrawAppeal | POST /appeals/:id/admission; POST /appeals/:id/assignment; POST /appeals/:id/decision; POST /appeals/:id/close; POST /appeals/:id/withdraw | appeal:manage; appeal:decide for decision; appeal:file for own withdrawal | reviewer/reason/remedy → case and result/reliance receipt |
+| createReassessment | POST /attempts/:id/reassessment | attempt:allocate | prior attempt/new entitlement → linked allocation |
+| importExternalEvidence / evaluateExternalAssessmentEvidence | POST /external-evidence; POST /external-evidence/:id/evaluate | external:import; external:decide | source snapshot/proof, qualified trust and mapping/purpose → local decision receipt |
+| recheckExternalEvidence / getExternalEvidence / listExternalEvidence | POST /external-evidence/:id/recheck; GET /external-evidence/:id; GET /external-evidence | external:decide; external:read | source/current decision or filters → recheck receipt/status |
+| importInstruments / exportAssessment | POST /imports; POST /exports | bank:manage; export:request | versioned JSON or scoped selection/format → work receipt |
+| getOperation / cancelOperation | GET /operations/:id; POST /operations/:id/cancel | operation:read; operation:cancel | ID/reason → status/cancellation |
+| getReportSource | GET /report-source | report:read | period/dimensions/filters → scoped measures |
+| getDiscoveryProjection | GET /discovery | instrument:read or explicit public | scope/revision → safe projection |
+| getSettings / changeSettings | GET /settings; PATCH /settings | settings:read/manage | scope/values → effective settings or receipt via Configuration |
+| getPolicy / previewPolicy / requestPolicyChange | GET /policies/:id; POST /policies/:id/preview; POST /policies/:id/change | policy:read; policy:manage for preview/change | scoped policy or valid domain facts/rules → qualified Policy result |
+| getDisposition / requestDisposition | GET /dispositions/:id; POST /dispositions | privacy:manage | ID or scoped rights/hold instruction → disposition receipt/status |
+| getHealth / reconcileWork | GET /health; POST /operations/:id/reconcile | operations:manage | scope or operation ID → restricted health/reconciliation |
 
 Queries filter exact IDs, status, scope, version, assignment and applicable due/release/recorded date; stable sort requested date/status then ID, default newest first; page 25, max 100, scope/filter/revision-bound opaque cursor expires 15 minutes and on authority change. No unauthorised totals. Reusable free-text discovery of eligible instrument metadata uses Search; no keys or responses indexed. Native exact filters work without Search.
 
@@ -239,24 +239,24 @@ Source measures: allocated/started/submitted/expired/cancelled/void attempts, co
 
 ## 4. Roles, permissions and data protection
 
-Permissions are assessment.<suffix> from the operation table. IAM assigns roles/grants, standing and assurance; Assessment checks resource, subject, assignment, purpose and domain constraints. Candidate scoped to own verified subject/attempt; staff explicit delegated scope; no organisation ancestry or installation administrator privilege inheritance. Platform templates and public projection separate from protected tenant data. Background work uses scoped service authority and recorded intent, never impersonates approver. Current authority at every protected action, download, cursor, report and unblinding. Revoked/unknown/missing/conflicting context denies. Hold affected work on departure; retain lawful history. Cross-installation exchange only explicit qualified external evidence transfer, not shared private stores.
+Permissions are `assessment.<resource>:<action>`, using the resource and action pairs in the operation table. IAM assigns roles/grants, standing and assurance; Assessment checks resource, subject, assignment, purpose and domain constraints. Candidate scoped to own verified subject/attempt; staff explicit delegated scope; no organisation ancestry or installation administrator privilege inheritance. Platform templates and public projection separate from protected tenant data. Background work uses scoped service authority and recorded intent, never impersonates approver. Current authority at every protected action, download, cursor, report and unblinding. Revoked/unknown/missing/conflicting context denies. Hold affected work on departure; retain lawful history. Cross-installation exchange only explicit qualified external evidence transfer, not shared private stores.
 
 | Permission | Purpose / action | Resource and scope | Authority / constraints |
 |---|---|---|---|
-| bank.read/manage/share | item bank read/author/reuse/grant/revoke | owned or explicitly shared bank | keys only required author/marker; share only with source-owner authority and applicable procedure |
-| instrument.read/manage/publish | author, validate, publish, retire | scoped instrument | publish step-up and required procedure |
-| attempt.allocate/start/read/respond/cancel/control | attempt lifecycle | named entitlement/attempt | candidate own or delegated; intervention reason |
-| adjustment.request/read/decide | accommodations | named candidate/attempt | minimal instructions, restricted evidence |
-| evidence.read/observe, incident.read/record/respond/decide | evidence and integrity | own or assigned case/attempt | purpose-limited access, safe evidence, authorised response and independent decision |
-| marking.assign/read/write/moderate/unblind | assign, mark, moderate, disclose identity | eligible assigned case | separation, conflict declarations, unblind step-up |
-| result.determine/release/finalise/correct/withdraw | authoritative decisions | scoped case | step-up for release/correction/withdrawal/manual finalisation |
-| result.read/history | result access | own released or authorised case | separately granted history |
-| appeal.file/read/respond/manage/decide | appeal lifecycle | own/assigned appeal | authorised party response, independent reviewer, decision step-up |
-| external.import/read/decide | external evidence and reliance | receiving scope/purpose | qualified trust, acceptance step-up |
-| export.request, report.read | export/aggregates | explicit purpose/scope | export step-up and custody |
-| operation.read/cancel, operations.manage | work/maintenance | own or operator scope | no candidate payload; intervention step-up |
-| settings.read/manage, policy.read/manage | governed settings/rules | delegated scope | amendment step-up and procedure |
-| privacy.manage | rights/disposition | qualified scope | hold check and step-up |
+| bank:read/manage/share | item bank read/author/reuse/grant/revoke | owned or explicitly shared bank | keys only required author/marker; share only with source-owner authority and applicable procedure |
+| instrument:read/manage/publish | author, validate, publish, retire | scoped instrument | publish step-up and required procedure |
+| attempt:allocate/start/read/respond/cancel/control | attempt lifecycle | named entitlement/attempt | candidate own or delegated; intervention reason |
+| adjustment:request/read/decide | accommodations | named candidate/attempt | minimal instructions, restricted evidence |
+| evidence:read/observe, incident:read/record/respond/decide | evidence and integrity | own or assigned case/attempt | purpose-limited access, safe evidence, authorised response and independent decision |
+| marking:assign/read/write/moderate/unblind | assign, mark, moderate, disclose identity | eligible assigned case | separation, conflict declarations, unblind step-up |
+| result:determine/release/finalise/correct/withdraw | authoritative decisions | scoped case | step-up for release/correction/withdrawal/manual finalisation |
+| result:read/history | result access | own released or authorised case | separately granted history |
+| appeal:file/read/respond/manage/decide | appeal lifecycle | own/assigned appeal | authorised party response, independent reviewer, decision step-up |
+| external:import/read/decide | external evidence and reliance | receiving scope/purpose | qualified trust, acceptance step-up |
+| export:request, report:read | export/aggregates | explicit purpose/scope | export step-up and custody |
+| operation:read/cancel, operations:manage | work/maintenance | own or operator scope | no candidate payload; intervention step-up |
+| settings:read/manage, policy:read/manage | governed settings/rules | delegated scope | amendment step-up and procedure |
+| privacy:manage | rights/disposition | qualified scope | hold check and step-up |
 
 Recent phishing-resistant human assurance maximum five minutes for specified sensitive actions, stricter IAM/security/qualified policy wins. Security invariants and mandatory legal obligations prevail; then applicable authorised domain policy, then discretionary settings. Policy owns governed records/evaluation under ADR-0018; Assessment defines domain facts/semantics, enforces evaluation and owns outcome. No risk classification itself imposes approval. Workflow completion does not grant access or prove execution. Policy change cannot retrospectively validate missing procedure or weaken fairness/pinned rubric.
 
@@ -299,18 +299,18 @@ Configuration owns schema-validated operational settings and provenance. Install
 
 | Setting | Type / default | Scope / constraints | Authority and activation |
 |---|---|---|---|
-| assessment.enabledModes | set standalone, linked, file, external, GUI; standalone default | installation/tenant, required providers | settings.manage before enabling |
-| assessment.maxItems / maxPoolItems | integer 100 / 1000 | 1..200 / 1..5000 | prospective publication |
-| assessment.maxTextBytes / maxFileBytes / maxFiles | integer 65536 / 25 MiB / 5 | 1..65536 / 1..100 MiB / 0..10; lower source cap wins | prospective admission |
-| assessment.maxActivePerEntitlement / maxAttempts | integer 1 / 1 | 1..5 / 1..100; instrument may tighten | prospective allocation |
-| assessment.maxDurationMinutes | integer 480 | 1..1440; assignment window default 7 days/max 365 | prospective publication |
-| assessment.defaultAppealDays / maxGraceMinutes | integer 14 / 0 | 0..90 (zero only lawful) / 0..60 | pinned effective rule |
-| assessment.externalFreshnessHours | integer 24 | 1..720; issuer/risk can shorten | recheck current reliance |
-| assessment.minReportCell | integer 10 | 5..100; privacy may increase | immediate disclosure |
-| assessment.recentAssuranceMinutes | integer 5 | 1..5; stricter IAM | immediate |
-| assessment.retentionSchedule | object required | class, trigger, duration, purpose, jurisdiction and hold/disposal | qualified legal/privacy approval |
-| assessment.rateLimit / maxConcurrentWork | integer 120 actor/min / 8 | 10..600 / 1..64; tenant and installation cap | operational |
-| assessment.defaultLocale / enabledLocales | BCP 47 en-GB / [en-GB] | approved variants | presentation, pinned paper |
+| assessment.enabled-modes | set standalone, linked, file, external, GUI; standalone default | installation/tenant, required providers | settings:manage before enabling |
+| assessment.max-items / max-pool-items | integer 100 / 1000 | 1..200 / 1..5000 | prospective publication |
+| assessment.max-text-bytes / max-file-bytes / max-files | integer 65536 / 25 MiB / 5 | 1..65536 / 1..100 MiB / 0..10; lower source cap wins | prospective admission |
+| assessment.max-active-per-entitlement / max-attempts | integer 1 / 1 | 1..5 / 1..100; instrument may tighten | prospective allocation |
+| assessment.max-duration-minutes | integer 480 | 1..1440; assignment window default 7 days/max 365 | prospective publication |
+| assessment.default-appeal-days / max-grace-minutes | integer 14 / 0 | 0..90 (zero only lawful) / 0..60 | pinned effective rule |
+| assessment.external-freshness-hours | integer 24 | 1..720; issuer/risk can shorten | recheck current reliance |
+| assessment.min-report-cell | integer 10 | 5..100; privacy may increase | immediate disclosure |
+| assessment.recent-assurance-minutes | integer 5 | 1..5; stricter IAM | immediate |
+| assessment.retention-schedule | object required | class, trigger, duration, purpose, jurisdiction and hold/disposal | qualified legal/privacy approval |
+| assessment.rate-limit / max-concurrent-work | integer 120 actor/min / 8 | 10..600 / 1..64; tenant and installation cap | operational |
+| assessment.default-locale / enabled-locales | BCP 47 en-GB / [en-GB] | approved variants | presentation, pinned paper |
 
 Governed policy definitions: entitlement and attempt count; scores/thresholds/bands; allowed aids, timing, late/cancel/expiry; blinded mode, assessor qualifications/conflicts, single/double marking, moderation tolerance and sample percentage 0..100 with minimum cases, reconciliation; adjustments and special consideration; release, feedback, finality; appeal admission/reliance; external issuer scope/freshness/equivalence; licence, disclosure and disposition. Defaults: no late acceptance, single mark, no moderation unless required, manual release, provisional until 14-day window closes, no external reliance until approved, latest admissible final result. Require explicit scoring/outcome mapping and applicable qualified retention/regulatory rules. Invalid/contradictory policy prevents affected action. Do not maintain competing policy records.
 
@@ -353,11 +353,11 @@ The screen inventory below is the minimum complete presentation surface. Related
 | Screen / route | Purpose, information and controls | Public operations / permissions | Help context |
 |---|---|---|---|
 | Catalogue / | approved title/kind/duration/outcomes, accessible summary | listPublicInstruments | catalogue |
-| Banks /banks, /banks/:id | bank/rights, item type, prompt, choices, answer rule, rubric, feedback, assets, preview, revision/retire, reuse grant/revoke | bank/item/reuse operations; bank.read/manage/share | item-bank |
-| Instrument /instruments/:id | pools/version, scoring, thresholds/bands, timing, adjustment, outcome, moderation, release/appeal; validate/publish/withdraw | instrument operations; instrument.read/manage/publish | instrument |
-| Allocation /allocations | candidate, entitlement, instrument, session/window, limit, eligibility, batch outcomes/resit | allocation/eligibility/reassessment; attempt.allocate/read | allocation |
+| Banks /banks, /banks/:id | bank/rights, item type, prompt, choices, answer rule, rubric, feedback, assets, preview, revision/retire, reuse grant/revoke | bank/item/reuse operations; bank:read/manage/share | item-bank |
+| Instrument /instruments/:id | pools/version, scoring, thresholds/bands, timing, adjustment, outcome, moderation, release/appeal; validate/publish/withdraw | instrument operations; instrument:read/manage/publish | instrument |
+| Allocation /allocations | candidate, entitlement, instrument, session/window, limit, eligibility, batch outcomes/resit | allocation/eligibility/reassessment; attempt:allocate/read | allocation |
 | Candidate /my | own assessments, instructions, deadlines, adjustments, status, start/resume and released results | listAllocations/listAttempts/startAttempt/listResults; scoped candidate | candidate |
-| Attempt /attempts/:id | paper, progress, timer, question navigation, response/file inputs, save/pending, pause, submission review and receipt | getPaper/saveResponse/stageAttachment/submitAttempt; attempt.respond | attempt |
+| Attempt /attempts/:id | paper, progress, timer, question navigation, response/file inputs, save/pending, pause, submission review and receipt | getPaper/saveResponse/stageAttachment/submitAttempt; attempt:respond | attempt |
 | Adjustments /adjustments | requested type/evidence, minimal instruction, decision/reason/status | adjustment operations | adjustments |
 | Invigilation /sessions/:id | scoped candidate status, observation/incident, assistance, pause/hold/cancel/void | attempt control and incident/observation operations | invigilation |
 | Marking /marking | queue, conflict, blind label, due, evidence, criterion scores, feedback, draft/submit | assignment/evidence/mark operations | marking |

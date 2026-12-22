@@ -11,27 +11,332 @@
   "designRecord": "docs/services/seo/services-record.md",
   "provides": [
     {
-      "id": "seo-assignment",
-      "type": "service",
-      "description": "seo assignment within the stated ownership boundary."
-    },
-    {
       "id": "head-projection",
       "type": "service",
-      "description": "head projection within the stated ownership boundary."
+      "description": "Safe public metadata and protected, inert search/social/effective preview with qualified provenance."
     },
     {
-      "id": "sitemap",
-      "type": "service",
-      "description": "sitemap within the stated ownership boundary."
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native contextual SEO help for editorial, batch, inspection, approval, operational and integration journeys."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Localisable SEO screen, action, status, preview, inspection, review and batch messages."
     },
     {
       "id": "robots-policy",
       "type": "service",
-      "description": "robots policy within the stated ownership boundary."
+      "description": "Validated crawler policy and public robots projection, separate from indexability and source access."
+    },
+    {
+      "id": "seo-assignment",
+      "type": "service",
+      "description": "Versioned resource-specific SEO draft, validation, independent approval, activation and withdrawal."
+    },
+    {
+      "id": "seo-assignment-batch",
+      "type": "command",
+      "description": "Non-mutating authorised batch preview and atomic digest-bound draft save, never bulk activation."
+    },
+    {
+      "id": "seo-composition",
+      "type": "service",
+      "description": "Single composition entry, task handlers and relay"
+    },
+    {
+      "id": "seo-discovery-inspection",
+      "type": "query",
+      "description": "Protected qualified flat or hierarchical public-resource discovery inspection with current authority, filters, reasons and manifest status."
+    },
+    {
+      "id": "seo-errors",
+      "type": "errors",
+      "description": "Stable error and finding definitions"
+    },
+    {
+      "id": "seo-events",
+      "type": "event",
+      "description": "Committed and replayable SEO event contributions"
+    },
+    {
+      "id": "seo-findings",
+      "type": "query",
+      "description": "Scope-qualified metadata, coverage and actionable diagnostic findings with explicit severity and current source revision."
+    },
+    {
+      "id": "seo-http",
+      "type": "http-api",
+      "description": "Protected operations, scoped discovery inspection and reviewed atomic batch drafting; native crawler protocols."
+    },
+    {
+      "id": "seo-jobs",
+      "type": "service",
+      "description": "Rebuild, reconciliation, job lifecycle, receipts and health"
+    },
+    {
+      "id": "seo-policy",
+      "type": "configuration",
+      "description": "Effective site policy and Configuration validation"
+    },
+    {
+      "id": "seo-portability",
+      "type": "service",
+      "description": "Scoped owned assignment import/export"
+    },
+    {
+      "id": "seo-presentation",
+      "type": "presentation",
+      "description": "Optional accessible adaptive SEO workspace and editor panel: overview, findings, interactive previews, batch draft review, sitemap/crawl explorer, fact/language inspection, approval comparisons, settings, operations and portability."
+    },
+    {
+      "id": "seo-report-source",
+      "type": "data",
+      "description": "Qualified SEO coverage and generation facts"
+    },
+    {
+      "id": "seo-submissions",
+      "type": "service",
+      "description": "Optional authorised external submission and status"
+    },
+    {
+      "id": "sitemap",
+      "type": "service",
+      "description": "Authoritative SEO sitemap generation and native crawler protocol publication, with safe current manifest inspection."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "publisher",
+      "interface": "publication-query",
+      "optional": true,
+      "scope": "Publisher source mode",
+      "rationale": "Read current public source and protected preview",
+      "absenceMode": "Other registered owners can supply their own sources."
+    },
+    {
+      "id": "publisher",
+      "interface": "source-events",
+      "optional": true,
+      "scope": "Publisher source mode",
+      "rationale": "Publication/address invalidation hints",
+      "absenceMode": "Other registered owners supply their own hints."
+    },
+    {
+      "id": "site-hosting",
+      "interface": "hostname-resolution",
+      "optional": false,
+      "scope": "Public site",
+      "rationale": "Resolve trusted active request host through resolveHost"
+    },
+    {
+      "id": "site-hosting",
+      "interface": "site-binding",
+      "optional": false,
+      "scope": "Public site",
+      "rationale": "Verify primary origin, aliases, withdrawn names and binding revision through readSiteOrigins"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "scope": "Protected operations",
+      "rationale": "Establish caller"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "scope": "Protected operations",
+      "rationale": "Authorise scoped SEO operations"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "scope": "All modes",
+      "rationale": "Register SEO validation/settings"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "scope": "All modes",
+      "rationale": "Resolve effective site policy"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-change",
+      "optional": false,
+      "scope": "All modes",
+      "rationale": "Receive changes and invalidate"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Durable/timed operations",
+      "rationale": "Authoritative UTC and expiry"
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": false,
+      "scope": "Scheduled service",
+      "rationale": "Register bounded SEO tasks"
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": false,
+      "scope": "Delivery mode",
+      "rationale": "Deliver committed SEO outbox"
+    },
+    {
+      "id": "message-queue",
+      "interface": "consumer-acknowledgement",
+      "optional": false,
+      "scope": "Delivery mode",
+      "rationale": "Qualified transport receipt"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "All modes",
+      "rationale": "Pure safe mapped errors"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "scope": "Accountable actions",
+      "rationale": "Mandatory evidence capture"
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": false,
+      "scope": "All modes",
+      "rationale": "Technical diagnostics"
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": false,
+      "scope": "Approval operations",
+      "rationale": "Independent approval outcome"
+    },
+    {
+      "id": "workflow",
+      "interface": "procedure-requirement-evidence",
+      "optional": false,
+      "scope": "Approval operations",
+      "rationale": "Exact procedure evidence"
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": false,
+      "scope": "Applicable processing",
+      "rationale": "Enforce disclosure restrictions"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": false,
+      "scope": "Applicable processing",
+      "rationale": "Preserve required holds"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": false,
+      "scope": "Applicable processing",
+      "rationale": "Enforce legal restrictions"
+    },
+    {
+      "id": "metadata",
+      "interface": "metadata-projection",
+      "optional": true,
+      "scope": "Enrichment",
+      "rationale": "Authoritative public semantic facts",
+      "absenceMode": "Omit enrichment."
+    },
+    {
+      "id": "localisation",
+      "interface": "localisation-coverage",
+      "optional": true,
+      "scope": "Enrichment",
+      "rationale": "Confirmed locale coverage",
+      "absenceMode": "Omit unconfirmed alternates."
+    },
+    {
+      "id": "media",
+      "interface": "media-source-projection",
+      "optional": true,
+      "scope": "Enrichment",
+      "rationale": "Confirm eligible imagery",
+      "absenceMode": "Omit unconfirmed images."
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "External submission",
+      "rationale": "Send qualified provider request",
+      "absenceMode": "Disable submission."
+    },
+    {
+      "id": "integrations",
+      "interface": "connection-management",
+      "optional": true,
+      "scope": "External submission",
+      "rationale": "Verify property/connection",
+      "absenceMode": "Disable submission."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "Monitoring",
+      "rationale": "Send safe metrics/traces",
+      "absenceMode": "Core health/logging remain."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Optional GUI",
+      "rationale": "Shared UI components",
+      "absenceMode": "Disable GUI."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Optional GUI",
+      "rationale": "Semantic tokens",
+      "absenceMode": "Disable GUI."
+    },
+    {
+      "id": "help",
+      "interface": "help-context-resolution",
+      "optional": true,
+      "scope": "Optional help presentation",
+      "rationale": "Resolve native help context",
+      "absenceMode": "Resources remain, help presentation unavailable."
+    },
+    {
+      "id": "help",
+      "interface": "help-toolbar-entry",
+      "optional": true,
+      "scope": "Optional help presentation",
+      "rationale": "Shared toolbar help",
+      "absenceMode": "Resources remain, help presentation unavailable."
+    }
+  ],
   "relationships": [
     {
       "target": "publisher",
@@ -62,6 +367,197 @@
       "target": "search",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "publisher",
+      "type": "interface-consumption",
+      "interface": "publication-query",
+      "rationale": "Read current public source and protected preview"
+    },
+    {
+      "target": "publisher",
+      "type": "interface-consumption",
+      "interface": "source-events",
+      "rationale": "Publication/address invalidation hints"
+    },
+    {
+      "target": "site-hosting",
+      "type": "interface-consumption",
+      "interface": "hostname-resolution",
+      "rationale": "Resolve trusted active request host"
+    },
+    {
+      "target": "site-hosting",
+      "type": "interface-consumption",
+      "interface": "site-binding",
+      "rationale": "Verify primary origin and binding revision"
+    },
+    {
+      "target": "iam-integration",
+      "type": "interface-consumption",
+      "interface": "caller-resolution",
+      "rationale": "Establish caller"
+    },
+    {
+      "target": "iam-integration",
+      "type": "interface-consumption",
+      "interface": "access-decision-port",
+      "rationale": "Authorise scoped SEO operations"
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "setting-declaration",
+      "rationale": "Register SEO validation/settings"
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "effective-settings",
+      "rationale": "Resolve effective site policy"
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "setting-change",
+      "rationale": "Receive changes and invalidate"
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "interface": "current-time",
+      "rationale": "Authoritative UTC and expiry"
+    },
+    {
+      "target": "scheduler",
+      "type": "interface-consumption",
+      "interface": "schedule-registration",
+      "rationale": "Register bounded SEO tasks"
+    },
+    {
+      "target": "message-queue",
+      "type": "interface-consumption",
+      "interface": "message-handoff",
+      "rationale": "Deliver committed SEO outbox"
+    },
+    {
+      "target": "message-queue",
+      "type": "interface-consumption",
+      "interface": "consumer-acknowledgement",
+      "rationale": "Qualified transport receipt"
+    },
+    {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "interface": "normalise-error",
+      "rationale": "Pure safe mapped errors"
+    },
+    {
+      "target": "audit",
+      "type": "interface-consumption",
+      "interface": "evidence-intake",
+      "rationale": "Mandatory evidence capture"
+    },
+    {
+      "target": "logging",
+      "type": "interface-consumption",
+      "interface": "diagnostic-intake",
+      "rationale": "Technical diagnostics"
+    },
+    {
+      "target": "workflow",
+      "type": "interface-consumption",
+      "interface": "approval-outcome",
+      "rationale": "Independent approval outcome"
+    },
+    {
+      "target": "workflow",
+      "type": "interface-consumption",
+      "interface": "procedure-requirement-evidence",
+      "rationale": "Exact procedure evidence"
+    },
+    {
+      "target": "privacy",
+      "type": "interface-consumption",
+      "interface": "disclosure-constraint",
+      "rationale": "Enforce disclosure restrictions"
+    },
+    {
+      "target": "legal-compliance",
+      "type": "interface-consumption",
+      "interface": "hold-instruction",
+      "rationale": "Preserve required holds"
+    },
+    {
+      "target": "legal-compliance",
+      "type": "interface-consumption",
+      "interface": "qualified-constraint",
+      "rationale": "Enforce legal restrictions"
+    },
+    {
+      "target": "metadata",
+      "type": "interface-consumption",
+      "interface": "metadata-projection",
+      "rationale": "Authoritative public semantic facts"
+    },
+    {
+      "target": "localisation",
+      "type": "interface-consumption",
+      "interface": "localisation-coverage",
+      "rationale": "Confirmed locale coverage"
+    },
+    {
+      "target": "media",
+      "type": "interface-consumption",
+      "interface": "media-source-projection",
+      "rationale": "Confirm eligible imagery"
+    },
+    {
+      "target": "integrations",
+      "type": "interface-consumption",
+      "interface": "provider-operation",
+      "rationale": "Send qualified provider request"
+    },
+    {
+      "target": "integrations",
+      "type": "interface-consumption",
+      "interface": "connection-management",
+      "rationale": "Verify property/connection"
+    },
+    {
+      "target": "observability",
+      "type": "interface-consumption",
+      "interface": "signal-intake",
+      "rationale": "Send safe metrics/traces"
+    },
+    {
+      "target": "ui",
+      "type": "interface-consumption",
+      "interface": "component-library",
+      "rationale": "Shared UI components"
+    },
+    {
+      "target": "theme-manager",
+      "type": "interface-consumption",
+      "interface": "effective-theme",
+      "rationale": "Semantic tokens"
+    },
+    {
+      "target": "help",
+      "type": "interface-consumption",
+      "interface": "help-context-resolution",
+      "rationale": "Resolve native help context"
+    },
+    {
+      "target": "help",
+      "type": "interface-consumption",
+      "interface": "help-toolbar-entry",
+      "rationale": "Shared toolbar help"
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "SEO supplies authorised report facts, Reporting owns report computation."
     }
   ],
   "governingDecisions": [
@@ -70,5 +566,14 @@
     "ADR-0016",
     "ADR-0019"
   ],
-  "unresolvedRelationships": []
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ],
+  "presentation": "optional"
 }

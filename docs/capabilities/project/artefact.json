@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "project",
   "name": "Project",
-  "description": "Owns project charters, plans, milestones, project acceptance, risk and issue records, forecasts and qualified closure.",
+  "description": "Owns project charters, versioned plans and forecasts, milestone acceptance, governance registers, evidence associations, qualified progress and closure.",
   "kind": "capability",
   "subtype": "service",
   "classification": "platform",
@@ -34,9 +34,333 @@
       "id": "project-closure",
       "type": "service",
       "description": "project closure within the stated ownership boundary."
+    },
+    {
+      "id": "project-query",
+      "type": "query",
+      "description": "Scoped detail, plan, progress, register, grouping and role queries."
+    },
+    {
+      "id": "project-governance",
+      "type": "service",
+      "description": "Revisioned approvals, issues, decisions and corrections."
+    },
+    {
+      "id": "project-evidence",
+      "type": "service",
+      "description": "Source-owned evidence associations and qualified metadata."
+    },
+    {
+      "id": "project-finance",
+      "type": "service",
+      "description": "Plan, forecast and qualified external financial references."
+    },
+    {
+      "id": "project-portability",
+      "type": "service",
+      "description": "Draft import and authorised snapshot export."
+    },
+    {
+      "id": "project-source",
+      "type": "service",
+      "description": "Qualified source observation and reconciliation."
+    },
+    {
+      "id": "project-report-source",
+      "type": "data",
+      "description": "Authorised project measures and report source rows."
+    },
+    {
+      "id": "project-search-source",
+      "type": "data",
+      "description": "Permitted search projections and removal facts."
+    },
+    {
+      "id": "project-events",
+      "type": "event",
+      "description": "Committed Project-owned facts."
+    },
+    {
+      "id": "project-http",
+      "type": "http-api",
+      "description": "Mapped protected Project operations."
+    },
+    {
+      "id": "project-errors",
+      "type": "errors",
+      "description": "Stable owned errors and outcome certainty."
+    },
+    {
+      "id": "project-settings",
+      "type": "configuration",
+      "description": "Scoped effective settings declaration."
+    },
+    {
+      "id": "project-maintenance",
+      "type": "service",
+      "description": "Bounded maintenance and qualified receipt status."
+    },
+    {
+      "id": "project-disposition",
+      "type": "service",
+      "description": "Qualified custodial instruction handling."
+    },
+    {
+      "id": "project-health",
+      "type": "query",
+      "description": "Redacted readiness and operational signals."
+    },
+    {
+      "id": "project-composition",
+      "type": "service",
+      "description": "One host-selected composition and lifecycle boundary."
+    },
+    {
+      "id": "project-presentation",
+      "type": "presentation",
+      "description": "Optional reusable workspace."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Versioned native Project help resources."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Versioned native Project messages."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "rationale": "Trusted caller and assurance."
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "rationale": "Current action/resource authority."
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "rationale": "Qualified effective time."
+    },
+    {
+      "id": "clock",
+      "interface": "time-zone-interpretation",
+      "optional": false,
+      "rationale": "Validate project zone and temporal boundaries."
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "rationale": "Stable owned identifiers."
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "rationale": "Declare Project settings."
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "rationale": "Effective validated scoped settings."
+    },
+    {
+      "id": "policy",
+      "interface": "policy-evaluation",
+      "optional": false,
+      "rationale": "Entitlement, governing rules and required procedure."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "rationale": "Independent accountable custody."
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "rationale": "Safe public error projection."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "rationale": "Operation-bound procedure completion.",
+      "absenceMode": "Hold procedure-gated changes; native review for ungated changes."
+    },
+    {
+      "id": "task",
+      "interface": "task-progress",
+      "optional": true,
+      "rationale": "Qualified linked task progress.",
+      "absenceMode": "Manual self-reported progress remains."
+    },
+    {
+      "id": "task",
+      "interface": "task-completion",
+      "optional": true,
+      "rationale": "Qualified linked completion.",
+      "absenceMode": "No source completion qualification."
+    },
+    {
+      "id": "task",
+      "interface": "task-verification",
+      "optional": true,
+      "rationale": "Qualified Task evidence.",
+      "absenceMode": "Evidence unavailable."
+    },
+    {
+      "id": "process",
+      "interface": "process-outcome",
+      "optional": true,
+      "rationale": "Qualified external process outcome.",
+      "absenceMode": "Source outcome unavailable."
+    },
+    {
+      "id": "time-attendance",
+      "interface": "approved-time-statement",
+      "optional": true,
+      "rationale": "Approved actual time evidence.",
+      "absenceMode": "Actual time unknown."
+    },
+    {
+      "id": "accounting",
+      "interface": "budgets-and-allocations",
+      "optional": true,
+      "rationale": "Funding qualification and source-owned allocations.",
+      "absenceMode": "Only project plans; hold funding-gated action."
+    },
+    {
+      "id": "accounting",
+      "interface": "accounting-source",
+      "optional": true,
+      "rationale": "Qualified actuals and commitments.",
+      "absenceMode": "Finance actuals and variance unknown."
+    },
+    {
+      "id": "storage",
+      "interface": "file-delivery",
+      "optional": true,
+      "rationale": "Authorised source evidence delivery.",
+      "absenceMode": "No preview or delivery."
+    },
+    {
+      "id": "publisher",
+      "interface": "publication-query",
+      "optional": true,
+      "rationale": "Qualified published revision.",
+      "absenceMode": "Unavailable source reference."
+    },
+    {
+      "id": "integrations",
+      "interface": "synchronisation",
+      "optional": true,
+      "rationale": "External source synchronisation.",
+      "absenceMode": "Native operation and import remain."
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "rationale": "Provider-qualified operation receipts.",
+      "absenceMode": "External provider operations unavailable."
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": true,
+      "rationale": "Qualified disclosure restriction.",
+      "absenceMode": "Refuse affected access where mandatory."
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": true,
+      "rationale": "Qualified retention or restriction instruction.",
+      "absenceMode": "Hold affected disposal."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "rationale": "Qualified applicable legal constraint.",
+      "absenceMode": "Hold affected change if mandatory."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": true,
+      "rationale": "Qualified hold/release.",
+      "absenceMode": "No disposal with unknown required constraint."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "rationale": "Distributed event delivery.",
+      "absenceMode": "Durable outbox retained."
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "rationale": "Deferred reminders and maintenance dispatch.",
+      "absenceMode": "Derived deadline views and operator maintenance remain."
+    },
+    {
+      "id": "scheduler",
+      "interface": "execution-reconciliation",
+      "optional": true,
+      "rationale": "Qualify scheduler execution.",
+      "absenceMode": "Operator reconciles pending Project work."
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "rationale": "Authorised deadline notifications.",
+      "absenceMode": "Dashboard deadlines remain."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "rationale": "Sanitised diagnostics.",
+      "absenceMode": "Local outcome unaffected."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "rationale": "Scope-neutral metrics.",
+      "absenceMode": "Local outcome unaffected."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "rationale": "Shared visual tokens for selected GUI.",
+      "absenceMode": "GUI disabled; headless remains."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "rationale": "Shared UI for selected GUI.",
+      "absenceMode": "GUI disabled; headless remains."
+    }
+  ],
   "relationships": [
     {
       "target": "task",
@@ -64,26 +388,96 @@
       "rationale": "Source-owned public cooperation; see canonical record."
     },
     {
-      "target": "identity",
+      "target": "time-attendance",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Qualified source, operational or resource contribution as specified in the Project record."
     },
     {
-      "target": "authorisation",
+      "target": "storage",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Qualified source, operational or resource contribution as specified in the Project record."
+    },
+    {
+      "target": "publisher",
+      "type": "information-exchange",
+      "rationale": "Qualified source, operational or resource contribution as specified in the Project record."
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "Qualified source, operational or resource contribution as specified in the Project record."
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Qualified source, operational or resource contribution as specified in the Project record."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Qualified source, operational or resource contribution as specified in the Project record."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Qualified source, operational or resource contribution as specified in the Project record."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Qualified source, operational or resource contribution as specified in the Project record."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Qualified source, operational or resource contribution as specified in the Project record."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Qualified source, operational or resource contribution as specified in the Project record."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Qualified source, operational or resource contribution as specified in the Project record."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Qualified source, operational or resource contribution as specified in the Project record."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Qualified source, operational or resource contribution as specified in the Project record."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0003",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0007",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
-    }
-  ]
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ],
+  "presentation": "optional"
 }

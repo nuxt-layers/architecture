@@ -160,6 +160,8 @@ A need names a kind (person or skill, equipment, material, service, facility), d
 
 A template belongs to a scope and holds title, instructions, checklist, priority, labels, visibility, effort estimate, requirements, relative due offset and up to 50 subtasks. Instantiation creates the whole tree or nothing.
 
+`repeatTask` makes an existing task repeat in one step: atomically it saves the task's definition, with its checklist unticked, as a template and starts a series in the same scope, with that task as the first occurrence. It copies no progress, evidence or history, and refuses a task already in a series. A preview returns the next three dates and writes nothing.
+
 A series combines a template with a rule in an IANA zone: daily, weekly, monthly or yearly with interval, weekdays or month day, and optional end date or count; or a fixed interval after the previous occurrence completes or is cancelled. A month day beyond a month's end uses its last day; Clock resolves skipped and repeated local times. Each scheduled occurrence has one identity and creates at most one task. After an outage, a series creates only the latest missed occurrence, or all up to 12 when set to `all`, and records what it skipped. A series pauses if its template is retired, its owning scope closes or its owner no longer qualifies to create those tasks.
 
 ### 2.11 Requests between teams and sources (TASK-17)
@@ -311,6 +313,7 @@ HTTP base is `/api/task/v1`; T is `/tasks/{id}`. Permission names omit the `task
 | listTemplates; saveTemplate; retireTemplate | GET /templates; PUT /templates/{id}; POST /templates/{id}/retire | tasks:view; templates:manage | Scope, template → page or Receipt |
 | instantiateTemplate | POST /templates/{id}/instances | tasks:create | Scope, dates, overrides → Receipt with task tree |
 | listSeries; saveSeries; setSeriesState | GET /series; PUT /series/{id}; POST /series/{id}/state | tasks:view; templates:manage | Rule, state → page or Receipt |
+| repeatTask | POST T/repeat | templates:manage and tasks:create | Rule, preview flag → next dates; Series and Receipt |
 | createRequest | POST /requests | tasks:request on target; no view needed | Group, title, instructions, due → Receipt |
 | getRequestStatus | GET /requests/{id} | tasks:request, relation requester | → minimal request status |
 | withdrawRequest | POST /requests/{id}/withdraw | tasks:request, relation requester | Reason → Receipt |
@@ -383,7 +386,7 @@ Codes are stable, with message key `task.errors.<subject>.<reason>`, safe field,
 
 ### Identity and enforcement
 
-IAM supplies the caller, tenant context, assurance, membership and decisions. Task declares its permissions and resource facts (scope, visibility, state, and the subject's relations to the task) and enforces every decision server-side for each operation, record, field, list, count, file, export, job and event consumption. Missing, unknown or failed identity or authority refuses the request. Task defines no roles; hosts and tenants assign permissions through Authorisation. A useful default lets members view and create in their group, claim and perform their own work, and managers assign, verify and manage.
+IAM supplies the caller, tenant context, assurance, membership and decisions. Task declares its permissions and resource facts (scope, visibility, state, and the subject's relations to the task) and enforces every decision server-side for each operation, record, field, list, count, file, export, job and event consumption. Missing, unknown or failed identity or authority refuses the request. Task defines no roles; hosts and tenants assign permissions through Authorisation. A useful default lets members view and create in their group, claim and perform their own work, and manage templates in their personal scope so that they can repeat their own tasks; managers assign, verify and manage.
 
 | Permission | Purpose | Risk; constraints |
 |---|---|---|
@@ -507,7 +510,7 @@ Settings are edited in Configuration's workspace, sharing in IAM's and reports i
 
 ### Layout and visual language
 
-The workspace follows the Presentation Standard's [shared visual language](../../standards/presentation-standard.md#22-shared-visual-language) and takes the accepted Logging interface as its [primary reference](../../standards/presentation-standard.md#reference-presentation-evidence): a rounded workspace, a page heading with the current scope and primary action, labelled icon-led section navigation (My work, All work, Templates, Import and export, Operations, each only where permitted), then a toolbar and results. Colour, type, spacing, density and radius come only from the effective theme. Titles carry the strongest emphasis in a row; supporting facts are quieter. Lists are the default layout; rows align their facts in consistent positions, long titles wrap and whitespace separates groups in preference to borders.
+The workspace follows the Presentation Standard's [shared visual language](../../standards/presentation-standard.md#22-shared-visual-language) and takes the accepted Logging interface as its [primary reference](../../standards/presentation-standard.md#reference-presentation-evidence): a rounded workspace, a page heading with the current scope and primary action, labelled icon-led section navigation (My work and All work, with Templates, Import and export and Operations under More, each only where permitted), then a toolbar and results. Colour, type, spacing, density and radius come only from the effective theme. Titles carry the strongest emphasis in a row; supporting facts are quieter. Lists are the default layout; rows align their facts in consistent positions, long titles wrap and whitespace separates groups in preference to borders.
 
 | Shown | Words and badge tone |
 |---|---|
@@ -524,7 +527,7 @@ The workspace follows the Presentation Standard's [shared visual language](../..
 
 Every badge has words; tone and icon never carry meaning alone.
 
-**Task row and card**, in order: a completion control where permitted; title; due date; accountable person or queue; then only the exceptions and progress that apply (state, readiness, priority, restriction, checklist or subtask progress). The number and, in mixed lists, the scope are secondary text. Selecting the row opens the task. Summary results therefore include these facts and the caller's permitted row actions.
+**Task row and card**, in order: a completion control where permitted; title; due date; accountable person or queue; then one attention marker, with "+n" for any others, chosen in this order: overdue, blocked, review needed, awaiting verification, prerequisite unknown, waiting; then restriction, high or urgent priority and checklist or subtask progress. Opening the task shows every marker. The number and, in mixed lists, the scope are secondary text. Selecting the row opens the task. Summary results therefore include these facts and the caller's permitted row actions.
 
 **Task detail** shows a header with title, state, due, accountable party and primary action; a main column with instructions, checklist, attachments and evidence, and subtasks; and a side panel with details, people, dependencies and reminders. Effort, resource needs and activity (history and discussion) are collapsed sections, with their counts where known. An empty section is a single "Add" action. On narrow widths the columns stack in that order and the primary action stays within reach without covering content or focus. Other actions sit in a labelled menu, with destructive ones last and separated.
 
@@ -541,11 +544,23 @@ Every badge has words; tone and icon never carry meaning alone.
 
 **Editing** happens in place, one field or section at a time, with explicit save and cancel for text. Board columns are states: dropping a card performs the matching operation, asks for any required input and is unavailable where the move is not allowed. Dragging on the calendar changes the due date. Both have menu equivalents.
 
+### Narrow layouts
+
+| Screen | On narrow widths |
+|---|---|
+| My work | One column in the same order; row facts wrap beneath the title |
+| All work | Scope and filters wrap, further filters open in a sheet; list layout, with a Select control for bulk change |
+| New task or request | Full screen, with Save and Cancel always reachable |
+| Task | Header, then the columns stacked as described above |
+| Plan | Outline first; timeline and dependencies open as their equivalent tables |
+| Templates; Import and export; Operations | One card or step at a time in one column |
+
 ### Core journeys
 
 | Journey | Steps the user sees |
 |---|---|
 | Capture | Type a title in quick add and press Enter. The task appears in place, open, with focus back in the field. Due date (today, tomorrow, next week or a chosen date), priority and queue are optional one-touch choices; "More details" opens the full form without losing input. |
+| Repeat | On a task, choose Repeat, pick how often, check the next three dates and save. Stop repeating ends future copies and keeps existing ones. Offered only to those who may set a series. |
 | Triage | Offers sit at the top of My work with Accept and Decline. A queue lists unclaimed work by due date and priority with Claim on each row. |
 | Do and finish | Open the task, Start, tick the checklist, add evidence, then Mark done. Unmet gates are listed beside the action, each linking to what is needed. |
 | Verify | "To verify" in My work opens the task showing the outcome note, checklist and evidence together. Accept, or Reject with a reason that the worker sees. |
@@ -559,6 +574,20 @@ Every badge has words; tone and icon never carry meaning alone.
 - **Personal use** hides the scope selector, queues, assignment, requests and verification while the person has no group scope and no task involving others.
 - **Undo** is offered briefly after a change only where a permitted public operation reverses it without loss: claim (release, recording that the claim was undone), field and due-date edits, checklist ticks, follow and archive. It is an ordinary new command and can be refused. Completion, cancellation and deletion are not presented as undoable; Reopen explains that it starts a new cycle.
 - **Low friction.** No confirmation for reversible, single-item actions. Filters and sort are visible, removable and saveable as views; returning from a task restores the list position within the session.
+
+### Messages
+
+| Case | Message and next step |
+|---|---|
+| No personal work yet | "Nothing to do yet. Type a task above and press Enter." |
+| All finished | "You're all caught up." with View done |
+| Empty queue | "No unclaimed work for this team." with New task |
+| No match | "No tasks match these filters." with Clear filters |
+| May view but not add | "You can view these tasks but not add to them." |
+| Missing or no longer accessible | "This task isn't available." with Back to My work |
+| Uncertain result | "We couldn't confirm that this was saved." with Check again |
+
+A confirming button names its effect, such as "Cancel task and 3 subtasks", beside "Keep task".
 
 ### Behaviour
 
@@ -591,7 +620,7 @@ Task owns message key families `task.screen.*`, `task.action.*`, `task.state.*`,
 | G2 | §6 | All screens and journeys work by keyboard, touch and pointer with every specified state; messages and help are complete; the core runs without GUI packages |
 | G3 | Independent consumption | A consumer integrates from `CONTRACT.md` alone within the composition budget, against real PostgreSQL and required providers, exercising each optional provider present and absent |
 | G3 | §§2.14–2.15 | Targets met at the reference workload; limits refuse safely; interrupted jobs, lost responses, provider outages and restore reconcile without duplicate or lost committed work |
-| G3 | Usability and visual quality | At least five representative users for each of individual, worker, requester and verifier complete their core journeys without help, with 90% of attempts successful. A titled personal task takes one field and Enter; completing an ungated task or claiming one takes one action from a list; accepting a verification takes at most three from My work. Every participant tells self-certified from verified work. Recorded owner visual approval covers desktop, tablet and mobile in light and dark modes |
+| G3 | Usability and visual quality | At least five representative users for each of individual, worker, requester and verifier complete their core journeys without help, with 90% of attempts successful. A titled personal task takes one field and Enter; completing an ungated task or claiming one takes one action from a list; accepting a verification takes at most three from My work. Participants who may repeat work make a task repeat without help. Every participant tells self-certified from verified work. Recorded owner visual approval covers desktop, tablet and mobile in light and dark modes |
 | G3 | Security and accessibility | Negative-path, direct-invocation and ASVS evidence; WCAG 2.2 AA with manual assistive-technology and visual review at 320–1920 pixels |
 | G3 | Traceability | Requirement↔operation, route↔operation, operation↔permission, GUI action↔operation and dependency↔contract mappings verified in both directions |
 | G4 | Composed journeys | In a multi-tenant host: request between teams, offer and verify; Process or Project requests work and reads a qualified outcome without treating it as its own decision; Todo promotes an item once; membership removal stops access and requeues work; policy, audit and source outages behave as specified |

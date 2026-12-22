@@ -314,6 +314,7 @@ Paths are relative to `/api/product/v1`; permissions omit the `product.` prefix.
 | previewMerge; mergeItems; reverseMerge; splitItem | POST /merges/preview; POST /merges; POST /merges/:id/reversal; POST /items/:id/split | matching:resolve and items:approve | items and mapping → impact or result |
 | listTranslations; saveTranslation; decideTranslation | GET, PUT /revisions/:rid/translations/:locale; POST …/decision | items:view; translations:edit; translations:approve | content → translation |
 | listClaims; recordClaim | GET, POST /items/:id/claims | items:view; claims:record | claim → record |
+| listAllClaims | GET /claims | items:view | catalogue, state, expiry window → page |
 | verifyClaim; revokeClaim | POST /claims/:id/verification; …/revocation | claims:verify | basis → state |
 | listHolds; placeHold; releaseHold | GET /holds; POST /holds; POST /holds/:id/release | items:view; holds:manage | scope, reason → hold |
 | listShares; setShare; revokeShare; acceptShare | GET, POST /catalogues/:id/shares; POST /shares/:id/revocation; …/acceptance | sharing:manage | recipient, selection, level, expiry → share |
@@ -494,7 +495,58 @@ Product declares these settings under `product.` to Configuration. Precedence is
 
 ## 6. Presentation, help and internationalisation
 
-Presentation is optional and uses only the public operations; hiding a control never replaces server enforcement. Apply the Presentation Standard, its [shared visual language](../../standards/presentation-standard.md#22-shared-visual-language), UI primitives and Theme Manager tokens. The host owns shell, sign-in, group selection, navigation placement and public storefronts. Suggested base route `/products`, configurable.
+Presentation is optional and uses only the public operations; hiding a control never replaces server enforcement. The host owns shell, sign-in, group selection, navigation placement and public storefronts. Suggested base route `/products`, configurable.
+
+### 6.1 Experience principles
+
+- **Start small.** A new item needs a name, kind and unit. Everything else appears when the user adds it or a template requires it.
+- **One obvious next step.** Each view has at most one primary action, chosen by state and permission: *Publish*, *Send for approval*, *Review* or *Edit*.
+- **Say what will happen.** Publishing, merging, holding and sharing state their effect in a sentence before confirmation.
+- **Never lose work.** Drafts save as the user types, show *Saved* or *Not saved*, and resume where left.
+- **Familiar words.** The interface says *version* for revision, *parts list* for eBOM, *block* for hold and *suggestion* for proposal. Specialist terms appear as secondary text where the trade uses them.
+- **Explain in place.** Unfamiliar fields carry one line of guidance and an example; a disabled action says why.
+
+### 6.2 Visual design
+
+Apply UX-01–12 and the [shared visual language](../../standards/presentation-standard.md#22-shared-visual-language), with the accepted Configuration workspace as the reference for forms and Logging for lists. Use Theme Manager tokens and shared UI primitives only; define no private colours, fonts or spacing. Every screen has one rounded workspace:
+
+```text
+Products › Catalogue › Trail jacket                      [host group switcher]
+Trail jacket   SKU TJ-100 · Good · family          (Active) (Draft: 3 changes)
+Overview | Variants | Parts | Identifiers | Claims | Languages | Used in | History
+[section tools: search, filter]                              [Primary action]
+------------------------------------------------------------------------------
+main content (form, table or tree)        | context panel: image, warnings,
+                                          | checklist, scheduled change
+------------------------------------------------------------------------------
+Saved just now                                        [Discard]  [Send for approval]
+```
+
+| Element | Treatment |
+|---|---|
+| Hierarchy | One page title, one metadata line, plain section headings; cards only group related content and are never nested |
+| Navigation | Section list: Overview, Catalogue, Reviews, Suggestions, Assurance, Sharing, Exchange, Set-up, Operations; only permitted sections; icon and label with a current-page indicator |
+| Density | Comfortable for forms; compact for catalogue, parts and import tables, following the user's preference |
+| Images | A fixed square thumbnail that never crops content; a neutral kind icon when there is none, so rows do not move |
+| Numbers | Tabular figures aligned on the decimal point, each with its unit |
+| Actions | One filled primary; secondary outlined; tertiary as text; destructive in danger style, worded with its effect (*Retire item*) |
+| Differences | Old and new side by side, marked *Added*, *Removed* or *Changed* in words as well as tone |
+| Motion | Brief, only to show where content came from; none under reduced motion |
+| Empty states | Icon, one sentence on what belongs here and the first permitted action |
+
+| Status badge | Tone and icon |
+|---|---|
+| Draft, Proposed | neutral, pencil |
+| Waiting for approval, Scheduled, Offered | information, clock |
+| Active, Verified, Healthy | success, tick |
+| Expiring, Update available, Out of date, Needs information | warning, triangle |
+| Blocked, Withdrawn, Failed, Link broken, Conflict | danger, stop |
+| Retired, Merged, Superseded, Expired | muted, archive |
+| Unknown outcome | warning, question mark, with *Check status* |
+
+Badges are passive. Light, dark and high-contrast modes come from the theme. Layout follows container width: wide has the context panel beside the content; medium moves it below the header; narrow has one column, tables become cards led by image, name and state, filters open in a drawer, section navigation becomes a labelled menu and the save bar stays reachable without covering the focused field.
+
+### 6.3 Screens
 
 | Screen and route | Content and actions | Permissions |
 |---|---|---|
@@ -514,17 +566,47 @@ Presentation is optional and uses only the public operations; hiding a control n
 
 Embeddable components are item picker, item summary, variant and configuration selector, structure view and hold notice. Each uses an authorised service binding, emits selection events and contains no Product rules.
 
-**Journeys.** First item: create a catalogue, add name, kind and unit, *Publish* (submit and approve in one confirmed step where self-approval applies). Variants: choose axes, preview, generate, review. Engineering change: open draft, edit structure, preview impact, submit, independent approval with date. Recall: place hold with notice, see affected parents, release with approval. Import: choose, map, preview, apply, review drafts. Multi-step work saves as a draft and resumes.
+### 6.4 Key components
 
-**States and feedback.** Show loading placeholders, *nothing yet* distinct from *no matches*, denied, unavailable and partial, with what still works. State badges use icon and words, never colour alone. Draft and effective content are visibly distinct. Validation appears beside fields with a linked summary. Conflicts show the newer values and keep the user's edits. Unknown outcomes offer *Check status*, never blind retry. Irreversible actions confirm the named item, effect and what will not change. Scope or access changes clear protected content.
+| Component | Behaviour |
+|---|---|
+| Item finder | One box that accepts a name, code or scanned identifier; results show thumbnail, name, SKU, kind and state; an exact identifier opens the item |
+| New item | Three fields, then live *Possible duplicates* beside the form; choosing to continue asks why it is different |
+| Variant grid | Pick axes and values, see the count before generating; a two-axis matrix or a list for more; bulk fill down and paste, with each rejected cell explained |
+| Configuration tester | Choices in order; impossible values stay visible, disabled, with the rule that excludes them |
+| Parts editor | Indented tree and table in one: add by item finder, type quantity and unit, move with buttons or keys; totals beneath; substitutes expand under their line; restricted and unresolved lines are labelled |
+| Readiness checklist | In the context panel: missing fields, translations and approvals, each linking to its field; publishing is available when complete |
+| Review view | Plain summary of changes, then differences; affected parents, variants, links and holds; *Approve* or *Request changes* with a comment |
+| Block notice | A persistent banner giving reason, date, public wording and who can release it |
+| Import mapper | Column-to-field matching with suggestions and sample values; row results filterable by create, change, ambiguous and rejected, with a downloadable error file |
+
+Embeddable components are item finder, item summary, variant and configuration selector, parts view and block notice. Each uses an authorised service binding, emits selection events and contains no Product rules.
+
+### 6.5 Journeys
+
+| Journey | Steps and operations |
+|---|---|
+| First item | Empty overview explains three steps: name the catalogue (createCatalogue), add the item (matchItem, createItem), *Publish* (submitRevision, decideRevision, confirmed once where self-approval applies) |
+| Variants | Choose axes, preview, generate, fill the grid, send (generateVariants, editDraft, submitRevision) |
+| Engineering change | Edit item, change parts, see impact, send; approver picks a date (createDraft, editDraft, previewImpact, decideRevision) |
+| Block and release | State reason and wording, see affected parents, confirm; release with independent approval (placeHold, releaseHold) |
+| Resolve a suggestion or duplicate | Compare side by side, then accept, link, merge or reject (decideProposal, resolveMatchCase, previewMerge, mergeItems) |
+| Share and adopt | Choose items, recipient and level; recipient links and later reviews updates (setShare, createLink, previewUpdate, adoptUpdate) |
+| Import | Choose file, map, preview, apply, review drafts (previewImport, applyImport, getJob) |
+
+Journeys longer than one step show progress, keep entries on moving back and resume from the draft. Lists keep search, filters, sort and position on return.
+
+**States and feedback.** Loading shows placeholders in the final layout. Distinguish *nothing yet* from *no matches* (with *Clear filters*), denied, unavailable and partial, and say what still works; never present old figures as current. Validation appears on leaving a field and on submit, beside the field, with how to fix it and a linked summary. Saving and publishing show progress and cannot be repeated; success says what changed and when it takes effect. Conflicts show the newer values and keep the user's edits. Unknown outcomes offer *Check status*, never blind retry. Irreversible actions confirm the named item, effect and what will not change, with focus on the safe choice. Draft and live content are visibly distinct. Scope or access changes clear protected content and explain why.
 
 Meet WCAG 2.2 AA: every journey works by keyboard and screen reader, structures have an equivalent accessible table, reordering never requires dragging, results are announced without moving focus, targets are at least 44 × 44 CSS pixels where possible and layouts reflow to one column without horizontal page scrolling. Unsaved changes prompt before leaving. No design content or contact appears in page titles or URLs.
+
+### 6.6 Help and internationalisation
 
 **Help.** Product owns native help under ADR-0011, contextual to screens, fields and error codes and filtered by permission: getting started, kinds and forms, variants and configuration, units, identifiers and matching, revisions and approval, structures, claims and holds, sharing and links, proposals, import, export and sources, retention, recovery and errors. The root `CONTRACT.md` and developer documentation give independent examples for resolution, selection validation, proposals, events, idempotency and uncertainty. Essential instructions remain on screen without Help.
 
 **Internationalisation.** The `product` message namespace supplies all labels, statuses, reasons, confirmations, errors and accessible announcements, initially `en-GB`, in families `screen.*`, `action.*`, `field.*`, `state.*`, `reason.*`, `unit.*`, `validation.*`, `feedback.*`, `error.*`, `help.*` and `a11y.*`, with typed bounded parameters and whole translatable patterns. Negotiate BCP 47 locales with language then `en-GB` fallback, host overrides and right-to-left layout. Format numbers, quantities and dates with CLDR without changing stored values or units. Catalogue content language and interface language are chosen independently; identifiers and codes are never translated.
 
-### 6.1 Standards and legal constraints
+### 6.7 Standards and legal constraints
 
 Use [GS1 GTIN](../../../RESOURCES.md#gs1-global-trade-item-number) rules for trade identifiers where applicable, [UN/CEFACT Recommendation 20](../../../RESOURCES.md#uncefact-recommendation-20) unit codes for exchange, [Schema.org Product](../../../RESOURCES.md#schemaorg-product) and [ProductGroup](../../../RESOURCES.md#schemaorg-productgroup) for structured export, [BCP 47](../../../RESOURCES.md#bcp-47-2) locales and ISO 8601 time. ISO 80000 quantities, ISO/IEC 11179 attribute definitions, ISO 8000 data quality and ISO 10007 configuration management inform the design. GS1 Global Data Synchronisation Network and Digital Link, ISO 10303 (STEP), IEC 61360 and IEC 82474 are conditional exchange profiles, not native formats. Sector profiles (for example food, medical, chemical, construction or batteries) are activated by qualified configuration, never assumed. No conformance is claimed without evidence.
 
@@ -550,3 +632,4 @@ Applicability depends on product, market and role and is determined by Legal Com
 | A14 | G3 | Accessible presentation | Every §6 journey passes keyboard, screen-reader, reflow, state and theme checks with visual approval; headless mode is unaffected when presentation is absent |
 | A15 | G4 | Real integration | With real IAM, store and Audit, and each selected provider, an engineering change and a catalogue-to-order journey complete; consumers hold pinned references and private access is absent |
 | A16 | G4 | Composition | One composition operation, at most 50 host lines, unchanged host source across a compatible upgrade |
+| A17 | G3 | Usability and visual quality | In moderated tasks with at least five people new to the product, at least four complete *first item*, *find and change an item* and *approve a change* without Help or prompting, the first within 5 minutes; every screen passes recorded owner visual review against the §6.2 references at 320, 768 and 1440 CSS pixels in light and dark modes. Failures are corrected and retested |

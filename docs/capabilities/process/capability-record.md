@@ -100,7 +100,7 @@ Validation rejects unknown or duplicate keys, cycles, unreachable stages, condit
 
 ### 2.3 Instances and states (PROC-03, PROC-07)
 
-Starting requires a published version, owner context, accountable owner (person or group), subject reference and revision where the subject is versioned, initiating source, typed facts and role bindings. A title, business reference and due instant are optional. An initiator binds only roles the definition lets them choose; defaults or a manager fill the others. A source may supply a correlation key. Process verifies the version, scope, source, facts and bindings, then creates the instance and activates its entry stages atomically. A repeated start with the same command or source correlation returns the original instance. Where the definition permits one open instance per subject, a second start is refused with the existing reference only if the caller may see it. Starting never proves the subject's domain state.
+A manual process with no domain subject uses the built-in subject type `process.case`: Process issues the subject identifier and the starter only names it, so the title is then required. Starting requires a published version, owner context, accountable owner (person or group), subject reference and revision where the subject is versioned, initiating source, typed facts and role bindings. A title, business reference and due instant are optional. An initiator binds only roles the definition lets them choose; defaults or a manager fill the others. A source may supply a correlation key. Process verifies the version, scope, source, facts and bindings, then creates the instance and activates its entry stages atomically. A repeated start with the same command or source correlation returns the original instance. Where the definition permits one open instance per subject, a second start is refused with the existing reference only if the caller may see it. Starting never proves the subject's domain state.
 
 | State | Meaning | Permitted next states |
 |---|---|---|
@@ -144,7 +144,7 @@ Role bindings and the accountable owner may be changed by a manager with a reaso
 
 Due, escalation, wait, lapse and evidence-expiry instants are calculated at activation or acceptance and stored with their calculation basis. Periods are elapsed durations or calendar days in a named time zone; business-day calendars are not supported. Overdue work is flagged, escalated to the declared role and notified; it never completes or fails anything. Only a declared lapse or an authorised command fails an instance. Pausing does not extend deadlines unless the manager records an explicit, reasoned extension; a lapse falling within a pause is assessed on resumption. All instants are rechecked on every consequential command, whether or not scheduled work has run.
 
-An exception records kind (blocker, dispute, missing evidence, revoked evidence, unfilled role, integration failure), severity, affected stage or requirement, description, assignee and state open, acknowledged or resolved. Participants may raise one. A blocking exception prevents the affected stage from completing. Resolution needs a reason and, for system-raised exceptions, removal of the cause or an authorised disposition. Acknowledgement is not resolution.
+An exception records kind (blocker, dispute, missing evidence, revoked evidence, unfilled role, integration failure), severity (low, medium, high or critical), affected stage or requirement, description, assignee and state open, acknowledged or resolved. Participants may raise one. A blocking exception prevents the affected stage from completing. Resolution needs a reason and, for system-raised exceptions, removal of the cause or an authorised disposition. Acknowledgement is not resolution.
 
 ### 2.6 Version migration
 
@@ -254,8 +254,10 @@ Lists require an authorised scope, offer only declared exact, range and prefix f
 | updateException | POST /exceptions/:id | process.instance:manage | Acknowledge, assign, escalate or resolve, reason → receipt |
 | previewMigration | POST /migration-previews | process.instance:manage | Versions, mapping, selection → per-instance effects |
 | startMigration | POST /migrations | process.instance:manage | Accepted preview → job |
+| listMigrations | GET /migrations | process.instance:manage | Definition, state filters → jobs in the caller's scope |
 | getMigration | GET /migrations/:id | process.instance:manage | Job → progress and per-instance results |
 | exportInstances | POST /exports | process.instance:export | Bounded query, format, purpose → export job |
+| listExports | GET /exports | process.instance:export | Caller's own unexpired export jobs → summaries |
 | getExport | GET /exports/:id | process.instance:export | Job → status and authorised JSON or CSV |
 | getMeasures | GET /measures | process.report:view | Scope, period, grouping → measures and coverage |
 | getReceipt | GET /receipts/:id | Permission of the original operation | Command ID → result |
@@ -383,7 +385,7 @@ Apply [Persistence](../../architecture/persistence.md), [Installation Architectu
 
 Reporting, Help, Localisation, Project, Checkout and source domains consume or contribute through public contracts without becoming Process prerequisites. Temporal Gateway is not used directly; Scheduler may use it.
 
-One composition operation takes the scoped database connection, the providers above, the Policy declaration, evidence sources and workspace selection; registers permissions, the policy definition, settings, handlers, help and messages; and returns typed operations, the HTTP adapter and lifecycle hooks within ADR-0012's 50-line host limit. The host adds no process rules, stores or mappings.
+One composition operation takes the scoped database connection, the providers above, the Policy declaration, evidence sources and workspace selection (with the host's choosers, §6.5); registers permissions, the policy definition, settings, handlers, help and messages; and returns typed operations, the HTTP adapter and lifecycle hooks within ADR-0012's 50-line host limit. The host adds no process rules, stores or mappings.
 
 Process needs a durable transactional database (the PostgreSQL 18 baseline) with separate migration, runtime and diagnostic roles; it owns its schema, migrations, storage register and restore verification. Recovery targets are a 15-minute recovery point and 60-minute recovery time where the selected infrastructure supports them. A missing store means not ready; memory is never a substitute. Readiness is separate from liveness. Status shows open and blocked counts, oldest due and relay age, pending and unknown provider requests, exhausted work, and recovery position.
 
@@ -416,35 +418,187 @@ Retention classes may lengthen or shorten the closed-instance default within qua
 
 ## 6. Presentation, help and internationalisation
 
-### 6.1 Workspace
+The optional workspace (PROC-06) is the complete participant, designer, manager and operator surface. Apply the [Presentation Standard](../../standards/presentation-standard.md), including UX-01–12 and its shared visual language, with the accepted Logging workspace as the primary visual reference. Colour, type and spacing come only from Theme Manager roles; controls come from [UI](../../presentation/ui/presentation-record.md).
 
-The optional workspace (PROC-06) is the complete participant, designer, manager and operator surface. The host places one **Process** navigation entry and optional dashboard card, supplies context and theme, and keeps subsidiary pages inside the workspace. The work list, instance view, start form and outcome summary are also embeddable components for domain screens. Visibility of a menu or control never replaces server checks. Apply the [Presentation Standard](../../standards/presentation-standard.md).
+### 6.1 Experience principles and usability targets
+
+1. **Next action first.** Every screen leads with what the viewer can or must do now; history and detail follow.
+2. **Self-explanatory.** Plain task language, visible labels and a one-line purpose under each heading. An unavailable action relevant to the viewer's role states why and who can act; actions outside their permissions are not shown.
+3. **One primary action** per screen or panel. Secondary actions are quieter; destructive ones are set apart.
+4. **Progressive disclosure.** Participants never need designer or operator concepts. Identifiers, revisions and provenance sit under "Details".
+5. **Never lose work or overstate success.**
+
+Usability targets, measured at G3 with at least five representative first-time users for each of participant, designer and manager, using no training or help page:
+
+| Task | Target (first attempt) |
+|---|---|
+| Find the next assigned item and submit a confirmation or data requirement | 90% succeed; median 60 seconds |
+| Start a process from a published definition | 90% succeed; median 2 minutes |
+| Say why an instance is blocked and who can unblock it | 90% succeed; median 30 seconds |
+| Create, validate and publish a three-stage process | 80% succeed; median 15 minutes |
+| Resolve an exception or return a stage | 80% succeed; median 3 minutes |
+
+No unresolved problem that stops a task or causes an unintended consequential action is accepted. Median ease rating for each role is at least 5 on a 7-point scale, and the owner approves visual quality.
+
+### 6.2 Navigation and page frame
+
+The host places one **Process** entry and optional dashboard card (my open and overdue counts) and supplies context and theme. Inside, a section navigation with icon, label and current-page indicator offers Overview, My work, Instances, Exceptions, Definitions, Migrations, Reports and Operations; only permitted sections appear. A participant lands on My work, others on Overview.
+
+```text
+Process  ·  [context name]                         [primary action]
+Overview | My work | Instances | Exceptions | Definitions | …
+--------------------------------------------------------------------
+Page title, one-line purpose, freshness                     Help (?)
+Toolbar: search, filters, sort
+Content
+```
+
+Detail pages show a "back to list" link that restores the list's filters, sort and position. Filters and the selected stage are deep-linkable without protected values. The context name is always visible; changing context returns to the section's first page and clears protected state. After an action, focus stays on the affected item or moves to the next one.
+
+### 6.3 Visual design
+
+The look is calm and record-like: a rounded workspace on a neutral surface, content grouped in bordered panels, generous spacing between groups and compact spacing within them. Hierarchy is page title, panel heading, item title, then supporting text; only the first three use emphasis weight. Body text lines do not exceed about 80 characters. Lists use comfortable density, with a compact option for Instances, Operations and Reports. Icons accompany words and never replace them on actions or statuses. Motion is limited to brief disclosure and progress feedback and respects reduced motion.
+
+Status is a badge with an icon and word; tone alone carries no meaning:
+
+| Tone | Instance, stage, requirement or condition |
+|---|---|
+| neutral | cancelled, withdrawn, skipped, pending stage, waiting, waived |
+| info | active, needed |
+| notification | awaiting approval or verification, attention needed, unfilled role |
+| success | completed, met |
+| warning | paused, due soon, blocked, returned, contested, expired, revoked, stale, unknown |
+| error | failed, overdue, rejected |
+
+Exception severity low, medium, high and critical uses success, info, warning and error. An item shows its state badge and at most its two most urgent conditions, with "+n" revealing the rest.
+
+Due times show relative wording ("Due in 2 days") with the exact date and zone available without hover. People show the name their owner permits, never a raw identifier.
+
+### 6.4 Screens
 
 | Screen and route | Content | Actions and operations |
 |---|---|---|
-| Overview `/process` | My work, due soon, overdue, blocked, recent conclusions, freshness | Open items; listWork, listInstances, getMeasures as permitted |
-| My work `/process/work` | Items by due time with process, subject, stage and required action | listWork and the instance actions |
-| Instances `/process/instances` | Filtered, sorted, paged list in a stated context | startInstances, exportInstances, getExport |
-| Start `/process/start` | Choose definition, subject, owner, facts and role holders; review | listDefinitions, getDefinition, startInstance |
-| Instance `/process/instances/:id` | Stage map and equivalent list, current requirements, blockers, people, deadlines, evidence, exceptions, timeline, outcome | All instance, evidence, exception, waiver, return, reopen and outcome operations permitted to the caller |
-| Exceptions `/process/exceptions` | Open exceptions by severity and age | listExceptions, updateException |
-| Definitions `/process/definitions` | Own and offered definitions with status and versions | createDefinition, adoptDefinition, importDefinition, exportDefinition, setOffer, retireDefinition |
-| Designer `/process/definitions/:id` | Structured stage and requirement forms, read-only diagram, findings beside fields, preview, version comparison | saveDraft, deleteDraft, validateDefinition, previewDefinition, compareVersions, publishDefinition |
-| Migration `/process/migrations` | Version mapping, preview, progress and refusals | previewMigration, startMigration, getMigration |
+| Overview `/process` | Counts of my work, due soon, overdue, blocked; recent conclusions | Open a filtered list; listWork, listInstances, getMeasures as permitted |
+| My work `/process/work` | Actionable items | listWork and the instance actions |
+| Instances `/process/instances` | Filtered, sorted, paged list | listInstances, startInstances, exportInstances, listExports, getExport |
+| Start `/process/start` | Guided start | listDefinitions, getDefinition, startInstance |
+| Instance `/process/instances/:id` | One case in full | All instance, evidence, exception, waiver, return, reopen and outcome operations permitted to the caller |
+| Exceptions `/process/exceptions` | Open exceptions by severity, then age | listExceptions, updateException |
+| Definitions `/process/definitions` | Own and offered definitions with status and version | createDefinition, adoptDefinition, importDefinition, exportDefinition, setOffer, retireDefinition |
+| Designer `/process/definitions/:id` | Draft editor and versions | getDefinition, saveDraft, deleteDraft, validateDefinition, previewDefinition, compareVersions, publishDefinition |
+| Migrations `/process/migrations` | Past and running jobs; new migration | listMigrations, previewMigration, startMigration, getMigration |
 | Reports `/process/reports` | Measures with period, grouping, coverage and definitions | getMeasures |
 | Operations `/process/operations` | Readiness, lag, failed and unknown work | getStatus, getReceipt, reconcile, applyDisposition |
 
-Source evidence submission and server handlers are headless. Settings use Configuration's screens; approvals and tasks link to their owners' screens after their own access checks.
+**Overview** shows up to four count tiles that link to filtered lists, then "Next for you" (five items) and recent conclusions. It has no decorative charts.
 
-Every screen states its context and distinguishes loading, empty, filtered-empty, denied, unavailable, partial, stale, pending, contested and unknown. Unmet requirements explain what is needed and who can supply it. Consequential actions name their effect and ask for confirmation and, where required, a reason. No optimistic success: a timeout is reconciled by command identity. A revision conflict keeps unsent input and shows what changed. Switching context clears protected state.
+**My work** groups items as Overdue, Due soon and Later. Each row reads as a sentence: the action ("Verify insurance certificate"), process and subject, stage, due time and one button. Tabs filter by All, Supply, Verify and Decide.
 
-The workspace meets WCAG 2.2 AA in light and dark modes, using Theme Manager tokens and UI components. All editing and navigation works by keyboard, touch and assistive technology without drag-and-drop or a diagram; status never relies on colour; errors are summarised and linked to fields; live updates are announced; tables become labelled lists on narrow containers. Unsaved designer changes are warned before leaving.
+**Instances** is a table of title, process, subject, stage, state, owner and due; search and the most used filters are visible and others sit under "More filters". Active filters are removable chips. Selection applies only to export; starting several is a separate, previewed list entry.
 
-### 6.2 Help
+**Start** has three steps with a step indicator: choose a process (search, category, description and stage summary); give details (subject, title, facts, people, due date), showing only what the definition needs; review and start. Back keeps entries. From a domain screen the subject is already filled.
 
-Process supplies native help under `help/` with stable `process.<topic>` identifiers: overview, contexts-and-access, designing, publishing-and-sharing, starting, my-work, evidence-and-verification, approvals-and-tasks, deadlines, exceptions, returns-and-reopening, migration, outcomes, export-and-retention, reports, operations and recovery, and errors. Every screen and error links to its topic. Topics are filtered by audience; restricted guidance stays out of public bundles. Headless composition still contributes them. The root `CONTRACT.md` documents all operations, models, ports, errors, events, permissions, settings, lifecycle and a minimal consumer, sufficient without reading private source. Process owns their accuracy.
+**Instance** answers, in order: what is this, where is it, what is needed from me.
 
-### 6.3 Internationalisation
+```text
+[Title]  [state] [conditions]        Owner · Subject · Due     [More ▾]
+Blocked: Insurance certificate is needed from Case handler — [name]
+Stages:  ✓ Apply ─ ● Checks ─┬─ ○ Approve ─ ○ Set up
+--------------------------------------------+-----------------------
+Current stage: Checks            1 of 3 met | People and roles
+  ● Insurance certificate  needed   [Upload] | Dates
+  ✓ Company details        met      [View]   | Open exceptions (1)
+  ○ Manager approval       after the others  | Outcome (when ended)
+  [Complete stage]  (2 requirements remain)  |
+--------------------------------------------+-----------------------
+Tabs: Activity | Evidence | Exceptions | About this process
+```
+
+The stage map shows state by icon, word and position, scrolls within its own region and has an equivalent ordered list naming prerequisites; selecting a stage shows it in the stage panel. Parallel active stages appear as separate panels, the viewer's own first. Each requirement says what is needed, who supplies it and its state, expanding to guidance, evidence and history. "More" holds permitted management actions: pause, return, cancel, fail, reopen, migrate, transfer and assign.
+
+**Exceptions** lists severity, kind, instance, stage, age and assignee. Opening one shows its cause, what it blocks and the permitted remedy beside acknowledge, assign, escalate and resolve.
+
+**Definitions** separates "Mine" and "Offered to me". Each row shows name, category, latest version and draft marker, with Open as the action.
+
+**Designer** edits one stage at a time:
+
+```text
+[Name]  Draft of version 3 · unsaved changes   [Save] [Preview] [Publish]
+Stages (ordered list, add, move) | Selected stage
+  1 Apply                        | Name, guidance, comes after, applies when
+  2 Checks        ⚠ 1            | Who is responsible
+  3 Approve                      | Requirements (add by kind, move, remove)
+Settings: subjects, roles, facts | Completion, choices, returns, deadlines
+--------------------------------------------------------------------
+Problems (1): Checks has no one responsible  →  go to field
+Diagram (read-only)  |  Compare versions
+```
+
+Adding a requirement starts from a plain-language choice ("Someone confirms", "Upload a document", "Get an approval") and reveals only that kind's fields. Keys are suggested from names and editable before first publication. Conditions are built from field, comparison and value selectors with a sentence preview. Rarely used settings are collapsed with their current values summarised. Saving is explicit. Publish is available for a saved draft that validates; its confirmation summarises changes and effect on new starts.
+
+**Migrations** guides select versions, map only changed items, select instances, preview and start; the preview groups carried over, to be redone and refused, with reasons. **Reports** pairs each chart with its table, period and coverage. **Operations** lists problems first with age, affected item and the safe next step; disposition is a separately confirmed action.
+
+### 6.5 Choosing people and subjects
+
+The host binds to the workspace one accessible people-and-group chooser over its IAM suite and, for each domain subject type or scoped reference it offers, the owner's chooser. A chooser returns a reference only and discloses only what its owner allows the caller; Process validates the choice. Without a subject chooser that type can be started only from the domain's screen or a typed call. Without a people chooser the workspace is not ready. Headless use needs neither.
+
+### 6.6 Journeys
+
+| Journey | Steps and completion |
+|---|---|
+| Design | Create or adopt → add stages and requirements → fix listed problems → preview with example facts → save → publish (and offer). Confirmation links to Start |
+| Start | Choose → details → review → start. Lands on the instance, showing who acts next |
+| Supply | Open from My work at the requirement → confirm, enter, upload or link → submitted state and who acts next → offer the next item |
+| Verify | See the evidence, its contributor and requirement together → accept, or reject with a reason |
+| Decide | Review satisfied requirements → choose decision → confirm effect → stage completes and next stages appear |
+| Unblock | Blocked banner → cause and owner → remedy (supply, assign, waive with reason, resolve) |
+| Put right | Return or reopen → preview of stages that reset and evidence to reconfirm → reason → confirm |
+| Manage | Pause, cancel, fail, withdraw or transfer → effect on outstanding work → reason → confirm |
+| Export | Filter → Export → purpose and format → progress → download from listExports until expiry |
+| Recover | Operations → failed or unknown item → receipt → reconcile → result |
+
+A governed operation or approval shows "Awaiting approval", names the next step and links to Workflow where permitted; users may leave and return.
+
+### 6.7 Adaptive behaviour
+
+Layout follows the workspace's container width: narrow below 600 CSS pixels, medium 600–1,023, wide from 1,024. All sizes offer the same authorised functions.
+
+| Element | Medium | Narrow |
+|---|---|---|
+| Section navigation | Wraps | Wraps as a compact labelled list |
+| Tables | Lower-priority columns move into row details | Labelled cards with action last |
+| Instance | Side panel moves below the stage panel | Header, blocker, current stage, then collapsed stage list, side details and tabs |
+| Designer | Stage list above the editor | Stage list, then one stage on its own view with back; problems reachable from a sticky count |
+| Toolbars | Wrap | Search visible; filters in a panel showing the active count |
+| Forms and steps | One column | One column; "Step 2 of 3"; primary action full width |
+
+Targets are at least 44 by 44 CSS pixels. Sticky actions never cover focused fields.
+
+### 6.8 States, feedback and wording
+
+Every screen distinguishes loading (layout placeholders), empty, filtered-empty, denied, unavailable, partial, stale, pending, contested and unknown. Empty states say what the area is for and offer the permitted next step:
+
+| Where | Message and action |
+|---|---|
+| My work | "Nothing needs your attention." View instances |
+| Instances | "No processes have been started here." Start a process |
+| Filtered list | "No matches for these filters." Clear filters |
+| Definitions | "No process definitions yet." Create or import |
+| Exceptions | "No open exceptions." |
+
+Field problems appear beside the field and in a linked summary, saying how to fix them. Consequential actions use a dialogue that names the item and effect, labels its button with the verb ("Cancel process", with "Keep process" to dismiss) and asks for a reason where required. No optimistic success: controls show progress, and a timeout is reconciled by command identity ("Checking whether this was saved"). A revision conflict keeps unsent input and shows what changed. Unsaved designer or evidence input is warned about before leaving. Live changes are announced and offered for refresh without moving content under the user.
+
+The workspace meets WCAG 2.2 AA in light and dark modes. All editing and navigation works by keyboard, touch and assistive technology without drag-and-drop or a diagram.
+
+### 6.9 Embeddable components
+
+For domain screens, each with host-supplied context and the same checks: **work list** (optionally limited to a subject), **start form** (subject prefilled; reports the new instance), **instance view** (compact: state, blocker and current stage, with a link to the full page) and **outcome summary** (disposition, version, time and current qualification). Each has loading, denied, unavailable and empty states and owns no navigation outside itself. Source evidence submission and server handlers are headless. Settings use Configuration's screens.
+
+### 6.10 Help
+
+Process supplies native help under `help/` with stable `process.<topic>` identifiers: overview, contexts-and-access, designing, publishing-and-sharing, starting, my-work, evidence-and-verification, approvals-and-tasks, deadlines, exceptions, returns-and-reopening, migration, outcomes, export-and-retention, reports, operations and recovery, and errors. Every screen and error links to its topic; essential instructions stay on screen. Topics are filtered by audience; restricted guidance stays out of public bundles. Headless composition still contributes them. The root `CONTRACT.md` documents all operations, models, ports, errors, events, permissions, settings, lifecycle and a minimal consumer, sufficient without reading private source. Process owns their accuracy.
+
+### 6.11 Internationalisation
 
 Process owns the `process` message namespace with a complete en-GB catalogue: `process.screen.<screen>.<element>`, `process.state.<kind>.<value>`, `process.action.<operation>`, `process.requirement.<kind>`, `process.permission.<resource>.<action>`, `process.notice.<intent>`, `process.help.<topic>` and every error key. Selected BCP 47 locales fall back deterministically to en-GB; parameters are typed and bounded. Dates, numbers, plurals, lists and sorting use CLDR through `Intl`, with Clock time-zone interpretation and right-to-left layouts supported. Definition text and user entries are content in their authored language; they are not machine-translated or treated as translated evidence. Host overrides follow ADR-0011.
 
@@ -465,7 +619,8 @@ Governing decisions are ADR-0001, 0002, 0006, 0008, 0009, 0011, 0012, 0016–001
 | G3 | Reliability and privacy (§2.9) | With a real database, crash, lost response, duplicate or late delivery, provider outage, restore, hold and erasure leave one consistent result, no duplicate external request and no restored revoked access |
 | G3 | Performance (§2.10) | The reference workload meets the stated limits; limit and throttling behaviour is demonstrated |
 | G3 | Independent consumption | A consumer using only `CONTRACT.md` runs a manual process headlessly with required providers only, within 50 lines; each optional provider works present and absent as §5 states |
-| G3 | Workspace (§6) | Design-to-publish, start-to-outcome, exception, migration, export and recovery journeys pass keyboard, screen reader, touch, responsive, light and dark, loading, failure and locale fallback checks, with owner visual approval |
+| G3 | Workspace (§6) | Every journey in §6.6 passes on representative 320, 390, 768, 1024, 1440 and 1920 pixel widths and narrow containers, in light and dark, with keyboard, screen reader and touch, including loading, empty, failure, conflict and locale fallback; screens match §6.2–6.4 and §6.7–6.8, with owner visual approval |
+| G3 | Usability (§6.1) | Recorded sessions meet every usability target; failures are corrected and retested |
 | G3 | Package condition (PROC-01) | Two independent consumers use the public contract without duplicating process state |
 | G4 | Domain cooperation | A source domain starts a process, supplies verified facts and reads a qualified outcome, then applies its own checks before committing; Process completion alone changes no domain result, Workflow decision, Task or Project milestone |
 | G4 | Installation | Bootstrap does not depend on Process; scoped connections, readiness, restart, recovery and revocation are demonstrated in the composed host |

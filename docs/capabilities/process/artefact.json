@@ -50,6 +50,11 @@
       "description": "Port implemented by source owners to describe and verify qualified facts."
     },
     {
+      "id": "process-choosers",
+      "type": "port",
+      "description": "Host-bound people, group, subject and reference choosers for the optional workspace; owners implement them and return references that Process validates."
+    },
+    {
       "id": "process-http",
       "type": "http-api",
       "description": "Protected HTTP mapping of the typed operations."

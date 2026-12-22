@@ -1,225 +1,552 @@
-# Product — canonical conceptual capability record
+# Product — Conceptual design specification
 
-**Classification:** Domain capability candidate. **Owner approval:** PRO-01–PRO-13 and supplementary design recommendations approved, 22 November 2026. **Status:** conceptually complete, subject to cross-review reconciliation and pre-merge checks; **not** implemented, merged or an independently published root `CONTRACT.md`. Direct lookup of `nuxt-layers/product` returned 404; this does not prove no implementation exists elsewhere. **Authority:** [architecture-rules](../../../RESOURCES.md#architecture-rules-2) accepted baseline `d7f7c2ee051244b8c81325f5ff1267568d99aab1`; blueprint review opening `master` `361566988ac53c55f6135e8acfa46cd5b013d7a0`. draft PR #122. Governing accepted ADRs and Capability Standard override this conceptual record.
+Product defines **what an item is**, independently of whether it is sold, stocked, manufactured or licensed. It owns catalogues, item identities, approved specifications, variants, units, engineering bills of materials, bundle and kit definitions and their revision history. This specification preserves PRO-01–13 (approved 22 November 2026). It defines intended public contracts, not implemented exports or operational readiness.
 
-## Purpose and authoritative ownership
+## 1. Purpose and ownership
 
-Product defines **what an item is**, independent of whether it is sold, stocked, manufactured or licensed. Its native catalogue covers physical goods, materials, components, intermediates, consumables, services and digital items, including non-saleable items (**PRO-01**).
+Without one product authority, shops, warehouses, factories and finance each keep their own item list, disagree about units and variants, create duplicates and lose what an item looked like when it was ordered or built. Product gives them one catalogue per owner, stable references and immutable approved revisions, natively and without an external product information system.
 
-Product owns catalogue-scoped stable identities; canonical matching and aliases; product families/models, variants and configuration constraints; approved descriptions and factual attributes; identifiers and SKU namespaces; dimensional units and technical specifications; design/engineering bills of materials (**eBOM**), substitutions and version effectivity; virtual commercial bundles and definitions of prepacked physical kits; source-qualified compliance *claims* and document/media references; product approval, revision and retirement (**PRO-02–PRO-06, PRO-09–PRO-13**).
+| User | Outcome |
+|---|---|
+| Catalogue editor, from a sole trader to a large organisation | Describe items once, with variants, identifiers, units and documents; import many at once; avoid duplicates |
+| Engineer | Maintain specifications and engineering bills of materials, see where a component is used and release a change on a date |
+| Approver | Review exactly what changed and what it affects before others rely on it |
+| Scanner, shop, warehouse or other consuming service | Resolve an identifier or selection to an approved, pinned definition and learn whether it may be used for new work |
+| Supplier, seller or inspector | Propose an item or change without gaining control of the catalogue |
+| Operator | Recover imports, source deliveries and event relay without reading commercial or design content |
 
-**Ownership exclusions:** Inventory owns actual stock, lot/serial instances, conversions and genealogy; Manufacturing owns executable mBOMs, routings and work orders; Quality owns inspections and technical dispositions; Marketplace owns seller offers, condition, listing and publication; Order owns accepted obligations and line snapshots; Pricing owns monetary prices, offers/discounts and pricing rules; Accounting owns valuation and journals; Asset owns individually managed equipment and rights; Warehouse/Logistics own handling execution; Legal Compliance and qualified authorities own legal interpretation/certification. Media owns file contents, Localisation language adaptation, Publisher publication, and IAM access decisions. Product never turns an identifier, engineering specification or certificate claim into evidence of stock, sale rights, delivery, financial value or regulatory compliance.
+A single person with one catalogue, a few fields and one approval action is a complete use. Categories, attribute definitions, variants, structures, claims, sharing, imports, external masters and presentation appear only when used.
 
-**Examples:** A unique used vehicle may reference a common Product model while its individual condition and seller listing remain with Inventory/Asset and Marketplace. A virtual bundle describes components but creates no stock; a prepacked kit becomes physical stock only when Inventory records the conversion. A service or digital item need not have stock or serials. Handmade or unlabelled goods need not carry a GTIN.
+| ID | Requirement |
+|---|---|
+| PRO-01 | One canonical catalogue covers goods, materials, components, intermediates, consumables, services and digital items, saleable or not |
+| PRO-02 | Versioned families, variants, specifications and units |
+| PRO-03 | Product is the authority for the engineering bill of materials (eBOM) |
+| PRO-04 | Virtual bundles and prepacked kits are distinct definitions; neither creates stock |
+| PRO-05 | Matching reports ambiguity and proposals honestly and never merges silently |
+| PRO-06 | A native lifecycle with immutable historical revisions |
+| PRO-07 | Qualified import and optional external master, without provider dependence |
+| PRO-08 | Headless core with optional presentation |
+| PRO-09 | Each organisation controls its catalogue; governed sharing uses permissioned, revision-pinned links with local overlays |
+| PRO-10 | Product approves engineering changes; Workflow is optional coordination |
+| PRO-11 | Compliance claims are attributed evidence; legal interpretation and certification stay with their authorities |
+| PRO-12 | Finite and constrained variants with scoped stock-keeping unit (SKU) codes |
+| PRO-13 | Canonical meaning, translation workflow and merchandising are separate responsibilities |
+| PRO-14 | One operation tells a consumer whether a selection may be used for new work and returns the pinned facts it needs |
+| PRO-15 | Product holds, including safety recalls, stop new use without erasing history |
+| PRO-16 | External parties contribute through proposals, never direct edits |
 
-## Identity, design and lifecycle
+| Responsibility outside Product | Owner |
+|---|---|
+| Stock, lot and serial instances, physical conversions, genealogy, availability | Inventory |
+| Execution bill of materials, routings, work orders, production | Manufacturing |
+| Inspections, dispositions, physical quarantine | Quality; Inventory |
+| Seller offers, condition, listings, marketing copy | Marketplace; Shop |
+| Prices, discounts, tax, quotes; cost and valuation | Pricing; Accounting |
+| Orders and accepted line obligations; billing and invoices | Order; Billing; Invoice |
+| Individually managed equipment and rights | Asset |
+| Handling execution and carriage | Warehouse; Logistics |
+| Shared vocabularies and semantic reasoning | Metadata |
+| File bytes and renditions; translation workflow; publication | Media; Localisation; Publisher |
+| Legal interpretation, certification, rights requests | Legal Compliance, qualified issuers, Privacy |
+| Identity, sessions, roles, access decisions; approval routing | IAM suite; Workflow |
+| Evidence custody, diagnostics, metrics, reports, transport, discovery, external connections | Audit, Logging, Observability, Reporting, Message Queue, Search, Integrations |
 
-- **Authority and sharing (PRO-09):** Every organisation controls its catalogue. An optional governed shared catalogue can be referenced using permissioned, source-revision-pinned links and scoped local overlays, never implicit cross-tenant writes or disclosure. Record original authority, alias precedence, override proposals and conflicts. Internal opaque IDs are authoritative within scope; trade identifiers, vendor SKUs and names are qualified evidence, not globally unique substitutes.
-- **Variants (PRO-02, PRO-12):** Support finite named variants and versioned rules for permitted configurable/build-to-order combinations. Reject invalid combinations; do not materialise every theoretical variant. SKU uniqueness applies within a declared organisation/catalogue namespace.
-- **Engineering design (PRO-03, PRO-10):** Product approves and versions the eBOM and design specifications. Workflow may coordinate reviews but does not approve Product state on its own. Manufacturing pins approved source revisions and owns production execution. Component substitutions, quantities, units and effective dates are validated; composition cycles, incompatible units/versions and inaccessible components block approval.
-- **Bundles and kits (PRO-04):** Keep versioned virtual bundle definitions distinct from potentially stock-managed physical kit definitions. Product never promises availability, allocates components or posts inventory movement.
-- **Matching (PRO-05):** Return confirmed match, distinct creation, pending review, ambiguous candidates or refusal with safe reasons. Compare source identifiers, item type, attributes, scope and provenance. Never silently merge records; merge/split needs controlled aliases, mapping, approval and traceable migration.
-- **Lifecycle (PRO-06):** Draft/proposed → submitted → approved/effective → superseded or retired; rejection/withdrawal preserves appropriate evidence. Approved revisions are immutable. Corrections, reactivation and design changes create attributable transitions. Authorised historical lookups must continue to resolve pinned versions without rewriting existing orders, stock or manufacturing work.
-- **Claims and content (PRO-11, PRO-13):** Product records technical requirements, attributed declarations and certificate/evidence references, not compliance verdicts. Mandatory legal controls can hold publication/approval. Factual meaning is Product-owned; source-linked translations belong to Localisation, seller marketing to Marketplace and publication to Publisher. Translations reference the original revision.
+Product does not provide price, cost, stock, demand forecasting, computer-aided design, label printing, a barcode allocation authority, a digital product passport registry or a legal compliance verdict. It validates and records identifiers; it does not issue GS1 numbers.
 
-**Native service:** Product provides create/edit/match, validation, review/approval, immutable revision retrieval, permitted exports and retirement with Product-owned persistence and a committed outbox. These functions work without Inventory, Manufacturing, Marketplace, Pricing, Reporting, external PIMs or a GUI.
+No scope, ownership or interface decision remains open. Rules, records and storage are private to Product. Consumers use only the public contract. Imported data, supplier claims, proposals and caller-supplied scope are untrusted until validated and authorised.
 
-**Provider-neutral imports (PRO-07):** Integrations may supply supplier feeds, ERP/PIM claims and source identifiers. Distinguish Product's local master from staged imports and explicitly declared external masters. Capture data licence, mapping, origin, authority, freshness, conflicts, revocation and last *confirmed* remote sync. Provider failure leaves qualified local approved records readable; uncertain remote writes remain pending/unknown until reconciled. No external provider is mandatory.
+## 2. Functional design and lifecycle
 
-## Approved conceptual public contract
+### 2.1 Scope, catalogues and visibility
 
-**This is business-level design, not shipped function names or routes.** A future implementation root `CONTRACT.md` must publish exact types, public exports, permissions, configuration, versions, errors, event schemas and absence behaviour.
+A **catalogue** belongs to exactly one installation, tenant and owning group, and every Product record belongs to exactly one catalogue. A person uses their personal group; an organisation uses its own group. A group may own several catalogues. The host or caller selects the scope and IAM verifies it; a supplied identifier is never proof of authority. A missing or unverifiable scope is refused; Product never infers a default.
 
-### Inputs — commands, evidence and context
+| Context | Rule |
+|---|---|
+| Public | Only public fields of the effective revision of an item marked public in a public-enabled catalogue may be read without sign-in |
+| Personal | A personal catalogue follows the same rules as any other; its owner may approve their own work |
+| Group or organisation | Records need a permission in that exact group. Parent, child and sibling groups inherit nothing |
+| Tenant | Records do not cross tenants except through an explicit share or installation publication |
+| Platform | Units, identifier schemes and message keys shipped with the release are read-only for all. An operator's reference catalogue is an ordinary catalogue of a designated group. Installation administration grants no access to tenant catalogues |
 
-| Source and requirement | What Product accepts | Boundary and failure rule |
-|---|---|---|
-| Authorised client/editor/Marketplace intake, per operation | Create/propose, edit, match, submit, approve/reject, activate, revise, retire; item classification, identity, units, attributes, variants, eBOMs, bundles and evidence | Validate shape, ownership, source rights, effective revision and domain invariants; ambiguity or conflicting approval fails/holds without partial write |
-| Host with Identity/Authentication/Authorisation, mandatory for protected operations | Trusted caller/tenant/catalogue scope, decision, assurance, resource/action and delegated context | Server-side least privilege, separation of duties and fresh decisions; denied/unknown mandatory authority fails closed |
-| Configuration, Clock and qualified Legal Compliance/Privacy, conditional by action | Approved schema/vocabulary, review/sharing/retention rules, time/effectivity, market obligations | Apply effective revision; mandatory unresolved safety/legal conditions block affected actions |
-| Product's approved component records, mandatory for an eBOM/bundle | Pinned component IDs/revisions, quantity/units, substitutions and effectiveness | Validate graph, scope, dimensions and compatibility; reject cycles or missing/inaccessible parts |
-| Supplier/Integrations, optional | Attributed supplier/PIM claims, cross-references, source licences and sync receipts | Stage conflicting/stale/untrusted evidence; provider result is not Product approval |
-| Manufacturing/Quality, optional | Feasibility, design-change and non-conformity proposals | Advisory only; Product decides its own engineering revision; Quality retains inspection decision |
-| Metadata/Localisation/Media/Publisher, optional | Controlled attributes, source-linked translations and rights-qualified media/publication references | Do not claim ownership of source files, language service or publication status |
+A catalogue may be **transferred** to another group in the same tenant. A holder of `product.catalogues:manage` in the source offers it and a holder in the target accepts; identifiers and history are unchanged and existing shares are revoked. An offer is `offered`, `accepted`, `declined`, `cancelled` or, after 7 days, `expired`. Moving content between tenants uses export and import. If an owning group or tenant is suspended or closed, writes, new shares and public reads stop, pinned historical reads continue for consumers still authorised by a live link, and authorised export remains available under ADR-0017. When a person leaves a group their records remain the group's.
 
-**Commands:** create/propose, amend, match/alias, submit/review/approve/reject, change variant/eBOM/bundle, activate/supersede/retire and import reconciliation. Use expected revision, correlation and idempotency for retries; distinguish request accepted, Product state committed and remote synchronisation confirmed. Only Product authorises and commits Product decisions.
+### 2.2 Catalogue structure
 
-### Outputs — authorised queries, decisions and committed events
+| Element | Rules |
+|---|---|
+| Category | A tree per catalogue, depth at most 10, no cycles. An item has one primary and up to 10 further categories. A category with items or children cannot be removed, only retired |
+| Attribute definition | Stable code, type (text, boolean, integer, decimal, quantity, date, choice, multi-choice, item reference), unit dimension, bounds or choices, classification `public`, `internal` or `engineering`, and optional Metadata term. A used definition's type and dimension never change; narrowing bounds affects only new revisions |
+| Item template | A named set of required and optional attribute definitions, defaults and permitted item kinds. Changes apply to later submissions, never to approved revisions |
 
-| Consumer | Product supplies | Guarantee and limitation |
-|---|---|---|
-| Inventory, Manufacturing, Quality, Order, Marketplace, Pricing, Asset, Warehouse and authorised hosts | Stable canonical item/family/variant identities, type, approved version/effective time, technical attributes, UoM, tracking *requirements* and provenance | Scope- and field-authorised, revision-qualified Product facts only; no stock, price, execution or compliance verdict |
-| Manufacturing, Quality and Inventory where relevant | Immutable approved eBOM with component revisions, quantities, units and substitutions | Design intent only; executable work, consumption and production results belong elsewhere |
-| Marketplace, Order, Pricing and Inventory | Virtual bundle/prepacked kit classification and pinned component structure | Does not create stock, price or accepted fulfilment obligation |
-| Marketplace, Integrations and editors | Confirmed/ambiguous/pending/refused match decision, mappings and safe reasons | Proposed matches do not authorise listing; cross-catalogue evidence remains protected |
-| Search, UI, Reporting and authorised integrators | Paginated catalogue reads, as-of history, safe search/export projections, operation and synchronisation status | Explicit rights, source revisions, completeness, freshness, effective and observation times |
-| Message Queue subscribers, Audit and other authorised consumers | Product-owned committed events such as `ProductProposed`, `ProductApproved`, `ProductRevisionEffective`, `ProductCompositionChanged`, `ProductMatchResolved`, `ProductRetired` | Product's own transactionally committed outbox; events have identity, version, scope, effective time, correlation and source sequence where available; duplicate/late delivery is possible |
+Categories, definitions and templates are optional. An item without a template carries the core fields and any declared attributes.
 
-**Queries:** resolve by opaque ID and revision/as-of time, list/search authorised catalogue, variants, specifications, BOMs/bundles, decisions/history, import/operation status and permitted export. Use bounded pagination and safe redaction; search indexes are not authoritative.
+### 2.3 Items, variants and configuration (PRO-02, PRO-12)
 
-**Shared invariants:** No universal request object is imposed, but each interaction carries the necessary trusted caller/scope, resource and revision, schema/contract version, source/provenance, applicable policy and time basis, correlation/idempotency and explicit unknown/partial state. Publishing an event is not permission. No exactly-once distributed guarantee; consumers deduplicate by event ID/revision and refetch authoritative facts when needed.
+An **item** is the stable identity that consumers reference. Its kind is `good`, `material`, `component`, `intermediate`, `consumable`, `service` or `digital`, and never changes; a wrong kind is corrected by retiring the item and creating another. Its form is:
 
-### Cooperating capability inputs and outputs
+- `single`: one definition;
+- `family`: shared facts and variant axes (up to 8, for example size and colour); not itself usable for new work unless it has a configuration model;
+- `variant`: an item with one parent family and a unique combination of axis values. It inherits the family's facts and may override only fields the family marks as variable.
 
-Cooperation uses public ports, queries and events, not circular package imports or private tables.
+Variants are created individually or generated from selected axis values with a preview; impossible combinations are never materialised. A family has at most 2,000 variants.
 
-| Capability | Product receives | Product supplies; dependency |
-|---|---|---|
-| IAM, Configuration, Clock | Trusted caller/access, catalogue policy, time semantics | Scoped business decisions; mandatory context only for protected/applicable operations |
-| Inventory | Tracking and conversion reference enquiries, item corrections | Versioned identifiers, units, serial/lot requirements, kit structures; optional |
-| Manufacturing | Design change/feasibility proposals | Approved engineering eBOM/specification and source revisions; optional |
-| Quality | Inspection findings and proposed changes | Technical acceptance characteristics and design revisions; optional |
-| Marketplace | Seller submissions, identifier/match requests | Approved canonical match or ambiguity/refusal, variant and item revisions; optional |
-| Order | Seller-specific accepted item/offer references and required characteristics | Pinned Product item/variant/bundle definitions, approved units and source-qualified trade identifiers; Order owns seller-specific accepted obligations, changes and returns; optional |
-| Pricing | Product/category/variant-context enquiries | Versioned pricing dimensions and bundle composition, **not amounts**; optional |
-| Warehouse/Logistics | Handling and packaging enquiries | Approved size, weight and handling specifications where known; optional |
-| Asset | Model references and proposed corrections | Model identity, specifications and revisions; optional |
-| Accounting/Billing/Invoice | Classification/identity enquiries | Historical item descriptor, UoM and reference, **not financial postings**; optional |
-| Metadata/Localisation/Media/Publisher | Controlled vocabularies, translations, evidence/media and publishing references | Canonical meaning, qualified revision and source references; optional |
-| Suppliers/Integrations | Claims, licensed catalogue data and provider status | Qualified imports, approved exports, reconciliation and conflicts; optional |
-| Legal Compliance/Privacy/Content Security/Moderation | Qualified restrictions, privacy/safety decisions and permissible evidence | Classified claims, evidence and scoped Product operation outcomes; conditional controls |
-| Process/Workflow/Scheduler/Message Queue | Approval coordination, activation trigger and event transport | Product-owned committed decisions/outbox; orchestration/transport optional as appropriate |
-| Search/Observability | Queries, technical measurements and platform status | Rights-qualified search projections, source events and telemetry; optional |
+A variant revision pins one family revision. Approving a family revision issues, for the same effective instant, a successor for each active variant; the impact preview lists them. A variant whose overrides no longer validate, or that has its own scheduled revision, is reported and keeps its earlier pin. Open variant drafts are rebased and revalidated.
 
-### Error Normalisation, Logging, Audit and Reporting
+A **configuration model** on a family describes made-to-order choices: options with typed values, defaults, and rules of the forms *requires*, *excludes* and *allowed combinations*. Evaluation is deterministic and needs no materialised variant. A valid selection has a `configurationKey`, the digest of the revision and the canonically ordered selections. Publication refuses defaults that break a rule and reports any value that cannot appear in a valid configuration; if this cannot be shown within 10,000 evaluated states, the revision records `reachability unverified` and every selection is still checked when used.
 
-These interfaces are owner-approved on the **Product** side. The adjacent conceptual records retain their own independent status: [error-normalisation](../../libraries/error-normalisation/stateless-library-record.md#conceptual-public-contract-inputs-and-outputs), [Logging](../../services/logging/services-record.md), [Audit](../audit/capability-record.md), [Reporting](../reporting/capability-record.md).
+Each revision states:
 
-| Consumer | Product passes into its public interface | Product receives or can consume back | Non-overlapping responsibility |
+| Group | Content |
+|---|---|
+| Description | Source locale, name, short and long plain-text description, brand label, optional translations (§2.8) |
+| Specification | Attribute values, dimensions, mass, material and handling facts (fragile, hazardous, temperature range) |
+| Units and quantity | Base unit, item-specific conversions, minimum, increment, maximum and whether only whole quantities are valid |
+| Stock requirements | Tracking requirement `none`, `lot`, `serial` or `lot-and-serial`, expiry tracking and shelf life. These state requirements; Inventory holds instances |
+| Packaging | Levels such as each, case and pallet, with contained quantity, gross dimensions and mass, and optional identifier |
+| Responsible parties | Manufacturer, importer or responsible person: name, contact and optional Party reference |
+| Media and documents | Media references or credential-free HTTPS links with role, order, language and accessible text |
+
+Product never fetches a supplied link.
+
+### 2.4 Units and quantities
+
+The release ships a unit register with code, dimension, exact factor to the dimension's reference unit and UN/CEFACT code where one exists. A catalogue may add named count units such as *box*; each item states how many base units they contain. Conversion within a dimension uses the register; conversion between dimensions needs an explicit item conversion, such as mass per litre. Offset scales such as degrees Celsius are attribute values and are never converted as quantities.
+
+Quantities are exact decimals of at most 18 significant digits and 9 fraction digits. Conversion returns an exact result where possible; otherwise the caller states the rounding mode (`up`, `down` or `half-even`) and precision, and the result says it was rounded. Binary floating-point arithmetic is prohibited.
+
+### 2.5 Identifiers and matching (PRO-05)
+
+An item may carry up to 50 scheme-qualified identifiers and 100 aliases. Internal identifiers are opaque and authoritative.
+
+| Scheme | Rule |
+|---|---|
+| GTIN (8, 12, 13 or 14 digits, including ISBN-13) | Check digit validated and compared in 14-digit form. At most one item or packaging level per catalogue. Never reassigned |
+| SKU | Unique in the catalogue's namespace, compared case-insensitively after Unicode normalisation. Never reassigned. Optional pattern-free allocation: prefix and next number |
+| MPN | Qualified by manufacturer name or Party reference |
+| Source reference | Qualified by source binding; unique per source |
+| Catalogue scheme | Declared name, permitted characters, length and whether unique |
+
+Identifiers belong to the item or one of its packaging level codes and are held outside revisions, each with assigned and retired instants. No item needs a GTIN. A catalogue may allow a duplicate only for non-unique schemes; a refused duplicate names the conflicting item only if the caller may view it.
+
+**Matching** compares a description (identifiers, kind, name, manufacturer, key attributes) with catalogues the caller may reference. Strength is `exact` (same unique identifier and kind), `strong` (manufacturer and MPN, or same normalised name, kind and all key attributes) or `possible` (same kind and similar normalised name). The result is one of:
+
+| Result | Meaning |
+|---|---|
+| confirmed | Exactly one exact candidate and no conflicting key attribute |
+| ambiguous | Several plausible candidates, or a strong candidate only |
+| conflict | An identifier matches but kind or a key attribute disagrees |
+| none | No candidate the caller may see; a new item may be proposed |
+| pending-review | Held for a steward |
+| refused | Invalid or not permitted, with a safe reason |
+
+Matching is deterministic and uses no learned model. It never changes an item. Creating an item whose unique identifier or strong candidate exists requires an explicit `distinct` reason.
+
+**Merge** keeps one survivor. The other item becomes `merged`, its identifiers become survivor aliases, and resolving it returns the survivor and the fact of merger; its revisions stay resolvable. Merge needs the same kind and base-unit dimension and lists affected structures first. It may be reversed only while neither item has a newer approved revision; otherwise split. **Split** creates new items and records the mapping; resolving the old item returns all successors for the consumer to choose. Product never rewrites another artefact's records.
+
+### 2.6 Revisions and item lifecycle (PRO-06, PRO-10)
+
+Content changes happen in a **draft**. An item has at most one open draft; concurrent editing uses expected revision numbers and reports conflicts.
+
+| Revision state | Transitions |
+|---|---|
+| draft | edit, discard, submit |
+| submitted | approve; reject or recall to draft. Content is frozen |
+| approved | immutable; effective from a stated instant, now or later |
+| superseded | a later revision took effect; remains resolvable |
+| cancelled | approved but cancelled before taking effect |
+| withdrawn | found to be wrong or unlawful after approval; resolvable with a warning; never becomes effective again |
+
+An item has at most one scheduled revision; approving another first needs its cancellation. Effective periods of one item never overlap. Which revision is effective is derived from the clock at the time of the query, so a delayed job never changes the answer. A new effective instant must not precede the current revision's; history is corrected by a new revision that records what it corrects, never by editing. Withdrawing the current revision leaves no effective revision until another is approved.
+
+| Item state | Meaning and transitions |
+|---|---|
+| proposed | No revision has been approved |
+| active | Has an approved revision. May be retired |
+| retired | Not usable for new work; history and identifiers remain. May be reactivated through an approved revision. May name a replacement |
+| merged, split | §2.5 |
+| disposed | Tombstone only (§2.11) |
+
+Discarding the only draft of a proposed item deletes it and releases its identifiers, as nothing may rely on them.
+
+**Approval.** Submission validates the whole revision and returns every finding. Approval shows differences from the current revision and the structures affected. Independent approval (the approver did not edit or submit) is required by default except in personal catalogues. A change to engineering content also needs `product.engineering:approve`. When a procedure is configured, a qualified Workflow outcome is required as well; it never replaces the permission. Approval binds the submitted content digest: any change returns the revision to draft. Components pinned by a revision must be approved, visible and not withdrawn at approval time.
+
+### 2.7 Structures: eBOM, bundles and kits (PRO-03, PRO-04)
+
+A revision may carry at most one structure of each type:
+
+| Type | Meaning |
+|---|---|
+| eBOM | Design components of a manufactured item. Design intent only |
+| virtual bundle | Items presented or sold together; never stocked as one unit |
+| prepacked kit | A stockable item whose content is defined; only Inventory records assembly or breakdown |
+
+Each line has a component item and either a pinned revision or `effective` resolution, a positive quantity and unit convertible to the component's base unit, position, optional effective window, reference designators, scrap allowance for design purposes, `optional` flag, and up to 20 ordered substitutes with their own quantity and conditions. eBOM lines are always pinned; bundles and kits may follow the effective revision where the owner accepts that.
+
+A component may not contain itself directly or through any line or substitute. Depth is at most 20, direct lines 2,000 and expanded nodes 50,000. Cycles are checked transactionally at approval, including concurrent approvals; a structure that follows effective revisions is rechecked when a referenced item gains a new revision, and an approval that would create a cycle or exceed a bound is refused.
+
+**Expansion** returns the structure at a revision or instant, optionally with configuration selections, as levels and aggregated totals, and states where content is withheld or unresolved. Lines the caller may not see are reported as `restricted`, never omitted. **Where-used** lists permitted parents, and reports that further uses exist only as `restricted`, without counts.
+
+### 2.8 Claims, holds and translations (PRO-11, PRO-13, PRO-15)
+
+A **claim** records an assertion about an item or revision: declaration, certificate, test report, material declaration, hazard or safety warning; with scheme, number, issuer, jurisdiction, validity dates, evidence reference and provenance. It is `unverified`, `verified` (an authorised person checked the evidence, not the law) or `revoked`; expiry is derived. Verification records who, when and on what basis. A public claim shows its state and never says *compliant*.
+
+A **hold** has a reason (`safety`, `recall`, `legal`, `quality`, `data` or `administrative`), an item or revision, a plain explanation, optional public notice and an authority reference. It takes effect at commit, makes `validateSelection` refuse new use and is carried on every read. Releasing it needs a reason; legal and safety releases need independent approval. A hold on a component is reported by parents' validation and expansion. Product does not recall stock or notify buyers; Inventory, Order and Shop act on the event and their own records.
+
+A **translation** supplies name, descriptions and accessible media text for one revision and locale, with its own `draft`, `approved` or `withdrawn` state and source attribution. Adding one does not create a product revision or change meaning. Where a translation is missing, the source locale is returned and labelled. Localisation may coordinate the work; Product owns the stored factual translation.
+
+### 2.9 Sharing, links and proposals (PRO-09, PRO-16)
+
+An owner may **share** a catalogue, a category or listed items with a named group at level `reference` (read approved revisions and link), `propose` (also submit proposals) or `copy` (also copy content into the recipient's catalogue). Engineering content is included only when stated. A share may expire and is revocable. It grants nothing by itself: the recipient's actor also needs the permission in the recipient group. It cannot be passed on. A share to another tenant needs installation permission and the recipient's acceptance. It is `offered` (awaiting acceptance), `active`, `declined`, `revoked` or `expired`. A catalogue may instead be published to the whole installation for `reference`, when the installation permits.
+
+A **link** places a source item in the recipient catalogue at a pinned revision. A local **overlay** may add names, descriptions, SKU, categories, internal attributes and media, never changing specification, units, structure, claims or holds; responses distinguish source and local values. A linked item has its own identifier in the recipient catalogue; a reference to it pins both the source revision and the overlay revision. Local aliases take precedence over source aliases when matching in that catalogue. A newer source revision is offered as an update to review and adopt. Source holds and withdrawals apply immediately. After revocation or retention disposal the link is `broken`: new use is refused, and only the snapshot kept at linking (identifiers, revision, name, kind and base unit) remains for historical display.
+
+A **copy** is a new, independent item with provenance to the source revision, without the source's unique GTIN assignments unless the recipient confirms them as theirs.
+
+A **proposal** is a new item, change or concern submitted by a seller, supplier, inspector, sharee or consuming service, identified by the submitter's request reference. It is `submitted`, `needs-information`, `accepted` (creating a draft or link), `matched`, `rejected` or `withdrawn`. Acceptance never approves a revision. Submitters see their own proposal, its outcome and safe reasons only.
+
+### 2.10 Exchange and external sources (PRO-07)
+
+**Import** accepts UTF-8 CSV or JSON up to 10 MiB and 10,000 rows per run. Stages are upload, mapping, preview, apply. Preview classifies each row as create, change, unchanged, ambiguous or rejected, with reasons, and writes nothing to the catalogue. Apply creates drafts or proposals in resumable batches; each row commits once and the manifest reports accepted, rejected and uncertain rows. Cancelling stops between rows and keeps committed drafts. The uploaded file is discarded after staging.
+
+**Export** produces the native versioned JSON package (complete authorised catalogue, including history if selected, with digests), flat CSV, expanded eBOM CSV and Schema.org `Product`/`ProductGroup` JSON-LD of public fields. CSV cells that a spreadsheet could execute are escaped. The native package imports into another installation as drafts or external-source deliveries; approval is never imported.
+
+A **source binding** connects a catalogue, or a category of it, to a supplier, ERP or product information system through Integrations. It is `advisory` (deliveries become proposals) or `authoritative` (the external system is master for mapped fields). Authoritative deliveries create attributed revisions, made effective automatically only if the binding allows it and the change passes every validation; local users may change only overlay fields. Changing authority is an explicit cut-over with mapping preview and new authority number; deliveries under an old number are refused. Deliveries carry source identity and sequence: repeats return the first receipt, stale ones are ignored and conflicts are quarantined. A binding records the data licence and permitted uses, field mapping, origin, authority number and last confirmed exchange. Revoking it stops deliveries and publication; content whose licence requires removal is held for disposition. A silent source is shown as stale after its freshness limit; local records stay readable. Outbound publication of approved revisions is `pending`, `confirmed`, `failed` or `unknown`; unknown outcomes are reconciled with the provider before any repeat.
+
+### 2.11 Concurrency, scheduled work, retention and recovery
+
+Every command carries an idempotency key; a change also carries the expected revision. The record, idempotency receipt and outbox entry commit together. Identical repetition returns the original receipt; reuse with different content is refused. Identifier, SKU and structure invariants are enforced atomically, so competing writers cannot both succeed. Bulk commands report each item and are not atomic across items.
+
+`runDueWork` emits effectiveness and claim-expiry events, advances jobs, expires shares and staging data and applies retention. `relayOutbox` delivers events. Both are bounded, resumable and safe to overlap; missed runs catch up without altering effective results. Jobs are `queued`, `running`, `succeeded`, `partially-succeeded`, `failed`, `cancelled` or `uncertain`, with progress and a manifest. They recheck authority when started and when results are downloaded.
+
+| Record | Retention |
+|---|---|
+| Approved, superseded and withdrawn revisions | While the item exists, then `retention.retiredDays` after retirement |
+| Rejected proposals, quarantined deliveries, discarded-draft evidence | `retention.workingDays` |
+| Import staging and export files | 24 hours |
+| Idempotency receipts | At least 7 days, and as long as their job |
+
+Disposal needs authority, a preview of pinned uses known to Product and no applicable hold. It removes content and leaves identifier, kind, disposal time and reserved unique codes. Consumers keep their own lawful snapshots. Personal data requests redact actor references and personal contact details while preserving design history where law permits. Restore keeps writes and public reads closed until current holds, withdrawals, revocations and erasures are reapplied; derived indexes and projections are rebuilt. An integrity check detects broken references, digest mismatches and overlapping periods, holds affected items with reason `data` and requires operator resolution. The design recovery objectives are at most 15 minutes of data loss and 4 hours to restore service; the host supplies and evidences them.
+
+### 2.12 Capacity and performance
+
+Design workload per installation: 1,000,000 items, 5,000,000 revisions, 100,000 items in one catalogue, 200 concurrent users and 200 resolutions a second. Targets are p95 on the accepted reference environment, excluding external providers.
+
+| Operation | Target or limit |
+|---|---|
+| Resolve by identifier; validate one selection | ≤150 ms; ≤200 ms |
+| Batch of 200 resolutions or validations | ≤500 ms |
+| Filtered list page of 100 | ≤500 ms |
+| Expansion up to 5,000 nodes | ≤2 s; larger runs as a job |
+| Import of 10,000 rows | ≤10 minutes |
+| Event available to relay; public cache staleness | ≤5 s after commit; ≤60 s by default |
+| Revision size; page size; batch commands | 1 MiB; 200; 200 |
+
+At a limit the request is refused whole with `limit-exceeded` or `throttled`; results are never silently truncated. Quotas apply per tenant so one tenant cannot exhaust shared workers or connections.
+
+### 2.13 Logical information model
+
+Product owns the logical namespace `product`. Every record carries installation, tenant, owning group, catalogue, opaque UUID, revision number, creator and change provenance and UTC instants; effective periods are half-open. Unknown fields are rejected. Name is at most 200 characters, short description 1,000, long description 20,000, attributes 200 per revision.
+
+| Model | Principal fields and integrity |
+|---|---|
+| Catalogue | code and name unique per group, default locale, public enabled, state `active`, `frozen` or `archived` |
+| Category, AttributeDefinition, ItemTemplate | §2.2; codes unique per catalogue |
+| Item | kind, form, parent family, axis values, state, replacement, merge or split mapping; axis combination unique per family |
+| Revision | item, number, state, effective from, content of §2.3, configuration model, structures, content digest, approval facts, corrected revision |
+| Identifier | scheme, normalised value, item or packaging level, assigned and retired instants; uniqueness as §2.5 |
+| StructureLine, Substitute | §2.7; pinned component revision belongs to the component |
+| Translation, Claim, Hold | §2.8; reference an existing item or revision |
+| Share, Link, Overlay | §2.9; link stores source identity, pinned revision and minimal snapshot, with no cross-tenant foreign key |
+| Proposal, MatchCase | submitter, request reference, payload, candidates, state, decision; unique per submitter and reference |
+| SourceBinding, Delivery, Publication | §2.10; no credentials |
+| ImportRun, ExportRun, Job | requester, selection, mapping, manifest, state |
+| Receipt, OutboxEntry | operation key and request digest; committed event |
+
+Effective state, expiry, where-used indexes and counts are derived and rebuildable. Media bytes, party facts, vocabulary terms, standing and grants are externally owned references.
+
+## 3. Public interfaces
+
+Interfaces: `item-definition`, `product-revision`, `variant-configuration`, `engineering-bom`, `product-query`, `catalogue-management`, `product-proposals`, `product-exchange`, `product-events`, `product-report-source`, `product-discovery-source`, `product-privacy-custodian`, `product-settings`, `product-operations`, `product-http`, `product-errors`, `product-presentation`, `help-resources`, `internationalisation-resources`. The root `CONTRACT.md` publishes versioned serialisable types, validation schemas, a framework-independent typed service and the HTTP mapping.
+
+### 3.1 Common rules
+
+Each protected call receives a server-established caller context (actor or service, installation, tenant, group, assurance, correlation); clients cannot supply it. Commands take an idempotency key (1–128 safe characters) and, for changes, an expected revision (`If-Match` over HTTP).
+
+A command returns operation identifier, outcome `committed`, `not-committed`, `pending` or `unknown`, value or error, recorded time and retry advice. Reads return value, revision used, `asOf`, completeness (`complete`, `partial` or `unavailable`, with reasons) and source (`own`, `linked` or `external`). Fields are filtered by classification and permission; withheld groups are named as `restricted`.
+
+A **reference** given to consumers is catalogue, item and revision identifiers, plus configuration selections, and for a linked item the overlay revision, where used. Lists use opaque cursors bound to filters, scope and access, valid for 15 minutes. Allowed filters: code, name and identifier prefix, category, kind, form, state, template, up to 10 typed attribute conditions, hold, claim state, source and changed-since. Sorting is by name, SKU, updated or effective time, then identifier. Free-text relevance search uses Search.
+
+HTTP: 200 reads and changes, 201 creation, 202 jobs and pending, 400 invalid, 401, 403, 404 including hidden records, 409 conflict, 412 stale revision, 413 too large, 429 throttled, 503 unavailable. Errors are Problem Details from Error Normalisation.
+
+### 3.2 Typed operations and HTTP
+
+Paths are relative to `/api/product/v1`; permissions omit the `product.` prefix. Direct and HTTP calls enforce identical rules.
+
+| Operations | HTTP | Permission | Input → Output |
 |---|---|---|---|
-| **error-normalisation** (stateless library) | Source-owned stable error code/definition, trusted operation/correlation, explicit mapping and disclosure policy | Deterministic safe error category, `messageKey`, advisory retry class, sanitised API/technical projections | Product decides outcome, idempotency, actual retry and recovery; the library persists nothing |
-| **Logging** | Bounded technical diagnostics for validation/BOM/import/provider faults, safe severity/source/correlation, no secrets or drawings | Intake accepted/rejected/throttled/unavailable/unknown, authorised diagnostic queries and sink/drop health | Diagnostics are **not** business confirmation or Audit evidence |
-| **Audit** | Risk-selected, attributable approvals/denials, revision/BOM/merge/retirement, privileged export and sharing changes; actual source outcome, outbox event/revision/checkpoint, actor/scope and minimised evidence | Durable evidence receipt, scope-qualified integrity/coverage and authorised review status | Audit owns custody and verification, never Product's committed state; mandatory capture policy may block sensitive actions |
-| **Reporting** | Authorised source-revisioned counts/states, approval/change history, match uncertainty, data quality, import/sync metrics, Product events and provenance/freshness/coverage | Report definitions, execution/results, derived trends, refresh completeness and controlled exports | Reporting cannot amend Product or infer stock, prices or legal compliance without those other sources |
+| listCatalogues; getCatalogue | GET /catalogues; /catalogues/:id | catalogues:view | filters → page; catalogue |
+| createCatalogue; updateCatalogue; setCatalogueState | POST /catalogues; PATCH /catalogues/:id; POST …/state | catalogues:manage | header or state → catalogue |
+| offerTransfer; acceptTransfer | POST /catalogues/:id/transfers; POST /transfers/:tid/acceptance | catalogues:manage in each group | target → transfer |
+| listTransfers; declineTransfer; cancelTransfer | GET /transfers; POST /transfers/:tid/decline; …/cancellation | catalogues:manage | → page; state |
+| listStructureElements; saveCategory; saveAttributeDefinition; saveItemTemplate; retireElement | GET /catalogues/:id/schema; PUT …/categories/:x, …/attributes/:x, …/templates/:x; POST …/schema/:x/retirement | catalogues:view; catalogues:manage | definition → element |
+| getDraft; listPendingDrafts | GET /items/:id/draft; /reviews | items:view; engineering content also engineering:view | → draft and findings; review queue page |
+| listItems | GET /items | items:view; none for public | §3.1 filters → page |
+| getItem; getRevision | GET /items/:id; /items/:id/revisions/:rid | items:view; none for public | optional asOf → item or revision |
+| getHistory; compareRevisions | GET /items/:id/history; /items/:id/comparison | items:view | range or two revisions → timeline; differences |
+| resolveReferences | POST /resolutions | items:view; none for public | up to 200 IDs or identifiers, asOf → per-entry result, including merged, split, retired |
+| validateSelection | POST /selections/validation | items:view; none for public | up to 200 of reference or item, selections, quantity, unit, purpose → per entry: usable, reasons, pinned reference, descriptor and trade identifiers, unit and increments, tracking, packaging, holds |
+| convertQuantity; listUnits | POST /conversions; GET /units | items:view; units need sign-in only | quantity, units, item, rounding → exact result; register |
+| evaluateConfiguration | POST /items/:id/configurations | items:view; none for public | partial selections → allowed values, errors, configurationKey |
+| createItem; createDraft; editDraft; discardDraft | POST /items; POST /items/:id/drafts; PATCH, DELETE /items/:id/draft | items:edit; engineering content also engineering:edit | content, distinct reason → item or draft with findings |
+| generateVariants | POST /items/:id/variants | items:edit | axis values, preview flag → preview or drafts |
+| bulkEdit | POST /items/bulk-changes | items:edit | up to 200 items and changes → per-item drafts |
+| submitRevision; recallRevision | POST /items/:id/draft/submission; …/recall | items:edit | → state, findings |
+| decideRevision | POST /items/:id/draft/decision | items:approve; engineering also engineering:approve | approve with effective instant, or reject with reason → revision |
+| previewImpact | POST /items/:id/draft/impact | items:view; engineering:view for structures | → differences, permitted parents, links, holds |
+| cancelScheduledRevision; withdrawRevision | POST /revisions/:rid/cancellation; …/withdrawal | items:approve | reason → state |
+| retireItem; reactivateItem | POST /items/:id/retirement; …/reactivation | items:retire | reason, replacement → state; reactivation needs an approved revision |
+| expandStructure; whereUsed | GET /items/:id/structure; /items/:id/where-used | engineering:view for eBOM; items:view for bundles and kits | revision or asOf, selections, depth → tree and totals, or job; page |
+| assignIdentifier; retireIdentifier | POST /items/:id/identifiers; …/:iid/retirement | identifiers:manage | scheme and value → identifier |
+| matchItem | POST /matches | items:view | description → §2.5 result |
+| listMatchCases; resolveMatchCase | GET /matches; POST /matches/:id/resolution | matching:resolve | → page; link, distinct or refusal |
+| previewMerge; mergeItems; reverseMerge; splitItem | POST /merges/preview; POST /merges; POST /merges/:id/reversal; POST /items/:id/split | matching:resolve and items:approve | items and mapping → impact or result |
+| listTranslations; saveTranslation; decideTranslation | GET, PUT /revisions/:rid/translations/:locale; POST …/decision | items:view; translations:edit; translations:approve | content → translation |
+| listClaims; recordClaim | GET, POST /items/:id/claims | items:view; claims:record | claim → record |
+| verifyClaim; revokeClaim | POST /claims/:id/verification; …/revocation | claims:verify | basis → state |
+| listHolds; placeHold; releaseHold | GET /holds; POST /holds; POST /holds/:id/release | items:view; holds:manage | scope, reason → hold |
+| listShares; setShare; revokeShare; acceptShare | GET, POST /catalogues/:id/shares; POST /shares/:id/revocation; …/acceptance | sharing:manage | recipient, selection, level, expiry → share |
+| listIncomingShares; declineShare; listLinks | GET /shares/incoming; POST /shares/:id/decline; GET /links | sharing:manage; links:manage | → page; state |
+| createLink; saveOverlay; previewUpdate; adoptUpdate; removeLink | POST /links; PUT /links/:id/overlay; GET /links/:id/update; POST …/adoption; DELETE /links/:id | links:manage | share and item → link |
+| copyItem | POST /items/:id/copies | items:edit and a `copy` share | target catalogue → draft item |
+| submitProposal; amendProposal; withdrawProposal | POST /proposals; PATCH /proposals/:id; POST …/withdrawal | proposals:submit | request reference and content → proposal |
+| listProposals; getProposal | GET /proposals; /proposals/:id | proposals:decide, or own with proposals:submit | → page; status |
+| decideProposal | POST /proposals/:id/decision | proposals:decide | accept, match, request information or reject → result |
+| previewImport; applyImport | POST /imports; POST /imports/:id/application | exchange:import and items:edit | file, mapping → report; job |
+| startExport; downloadExport | POST /exports; GET /exports/:id/content | exchange:export and view of each selected content | selection, format → job; file |
+| listJobs; getJob; cancelJob | GET /jobs; /jobs/:id; POST /jobs/:id/cancellation | originating permission | → progress, manifest |
+| listSources; saveSource; changeAuthority; publishToSource | GET, PUT /sources/:id; POST …/authority; …/publications | sources:manage; authority also items:approve | binding or selection → state |
+| submitDelivery | POST /sources/:id/deliveries | bound service identity | sequence and records → accepted, duplicate or quarantined |
+| getOperation | GET /operations/:id | permission of original operation | → receipt |
+| listExceptions; resolveException | GET /exceptions; POST /exceptions/:id/resolution | operations:view; operations:manage and underlying permission | → evidence; safe action |
+| getHealth | GET /health | operations:view | → readiness, backlog, source age |
+| previewDisposition; executeDisposition | POST /dispositions/preview; POST /dispositions | records:dispose | subject or records, authority → impact; job |
+| queryReportSource | GET /report-source | reports:view | measures, period, checkpoint → aggregates or changes |
 
-Product commit, diagnostic acknowledgement, Audit receipt, event delivery and Reporting refresh are **different outcomes**. Failure of ordinary Logging/Reporting does not undo a Product transaction. Required security/Audit capture must follow configured risk controls and fail closed where mandated.
+Server-only, with no HTTP route: `runDueWork` and `relayOutbox` (host or Scheduler workload identity); `getReadiness` and `shutdown` (host); `readDiscoverySnapshot` and `readDiscoveryChanges` (authenticated Search or Federation service); `readCustodyDeclaration` and `applyRightsAction` (authenticated Privacy service). Settings are managed through Configuration only.
 
-## Standards and legal applicability
+**Consumer guarantees.** A returned reference resolves to the same content until disposal. `validateSelection` is a current observation, not a reservation or saleability promise: consumers pin the reference and revalidate before committing. `usable` is false for retired, merged, split, held, withdrawn or not-yet-effective items, broken links, invalid selections or quantities, and whenever a required fact cannot be established. The consumer decides what to do with existing commitments. Consumers never copy Product rules.
 
-Adopt a **small common core**, with standards and statutory requirements activated by category, market, edition and effective period. Product records applicable identifiers, version, issuer, jurisdiction, source, evidence and verified/unverified/unknown status; Legal Compliance determines enforceable duties, while qualified issuers alone certify.
+### 3.3 Events
 
-| Source / standards | Design use |
-|---|---|
-| [GS1](../../../RESOURCES.md#gs1-epciscbv): GTIN, General Specifications, Global Data Model, GDSN, Digital Link | Scheme-qualified trade identifiers and catalogue exchange when applicable; not required for handmade, service or digital items |
-| ISO 80000; [UN/CEFACT Recommendation 20](../../../RESOURCES.md#uncefact-recommendation-20) | Dimensionally correct units and portable trade codes |
-| ISO/IEC 11179; ISO 8000 series | Attribute definitions, metadata quality, source and completeness |
-| ISO 10007 configuration management; ISO 10303 STEP | Approved engineering changes and optional CAD/product exchange; STEP is **not** the universal Product model |
-| IEC 61360 Common Data Dictionary; IEC 82474 material declarations | Conditional industrial/electrical attributes and materials evidence |
-| [Schema.org Product/ProductGroup](../../../RESOURCES.md#schemaorg-productproductgroup); [W3C JSON-LD 1.1](../../../RESOURCES.md#w3c-json-ld-11); [W3C PROV-O](../../../RESOURCES.md#prov-o) | Approved structured-data exports, product grouping and evidence provenance |
-| [W3C SHACL](../../../RESOURCES.md#shacl); [JSON Schema](../../../RESOURCES.md#json-schema); [OpenAPI](../../../RESOURCES.md#openapi-2) | Conditional semantic validation, exchange schemas and optional HTTP adapters; transport-neutral business contract |
-| [W3C WCAG 2.2 AA](../../../RESOURCES.md#w3c-wcag-22); BCP 47, Unicode CLDR and ECMA-402 | Accessible, language-aware optional screens |
-| OWASP ASVS 5 Level 2 baseline (Level 3 where critical); ISO/IEC 27001 guidance | Threat modelling, least privilege, protected import and security controls; no certification claim |
-| [BSI](../../../RESOURCES.md#bsi) BS/BS EN/BS ISO adoption; [UK OPSS](../../../RESOURCES.md#uk-opss) | Applicable UK standards and product marking/safety by sector and market; GB and NI may differ |
-| EU General Product Safety Regulation 2023/988 and [Ecodesign for Sustainable Products Regulation (EU) 2024/1781](../../../RESOURCES.md#ecodesign-for-sustainable-products-regulation-eu-20241781) | Conditional product-safety/traceability and Digital Product Passport readiness according to product-specific effective requirements |
+Events are `product.<name>`, version 1: item-created, revision-submitted, revision-approved, revision-effective, revision-cancelled, revision-withdrawn, item-retired, item-reactivated, items-merged, item-split, structure-changed, identifier-changed, hold-placed, hold-released, claim-changed, translation-changed, share-changed, link-changed, proposal-changed, match-resolved, delivery-quarantined, publication-changed, job-completed, disposition-completed.
 
-Additional automotive, food, construction, chemicals, batteries, medical device and other sector profiles are **conditional**, not assumed universal. A claimed certificate, GS1 match or external specification is not itself a compliance decision.
+The envelope follows the common event contract: event identifier, type, version, tenant and owning group, aggregate identifier, revision and sequence, effective and recorded times, correlation and causation. Payloads carry references and states only, never descriptions, design content, claims text or contact details. Events are committed to Product's outbox with the change and delivered at least once. Order holds per aggregate. Consumers deduplicate, reread current state and treat no event as permission. Authorised replay is bounded by scope and retention and repeats no effect. Without Message Queue the outbox is retained and consumers use changed-since queries.
 
-## Fully open-source, commercially permissive implementation candidates
+Product treats no inbound event as authority. Group closure, source changes and hold instructions are checked through their owners when used.
 
-**Approved selection rule:** Required source code must be fully public and free under permissive commercial terms (MIT, Apache-2.0, BSD-3-Clause or PostgreSQL Licence). Exclude restricted-source/open-core requirements, proprietary flagship services and community editions missing needed functions. Review exact releases, transitive licences, activity, security and platform compatibility before selection; these are candidates, not installed or verified production dependencies.
+### 3.4 Errors
 
-| Need | Candidate and licence | Selection rule |
+Product publishes an Error Normalisation schema 1 catalogue with source `product`; each code is `product.<code>` with message key `product.error.<code>`. Retry is `no` unless shown; failures are known not committed unless the code says otherwise.
+
+| Codes | Category; retry | Meaning, recovery and disclosure |
 |---|---|---|
-| Authoritative persistence, version and transactional outbox | [PostgreSQL](../../../RESOURCES.md#postgresql) (PostgreSQL Licence) | Reuse platform Persistence/Infrastructure; no second catalogue/search/graph server |
-| Type-safe database access | [Kysely](../../../RESOURCES.md#kysely) (MIT) or [Drizzle ORM](../../../RESOURCES.md#drizzle-orm) (Apache-2.0) | Choose **one only if** common Persistence does not already provide it |
-| Runtime schemas | [Zod](../../../RESOURCES.md#zod) (MIT); [Ajv](../../../RESOURCES.md#ajv) (MIT) | Prefer one; add Ajv when published JSON Schema supplier interchange justifies it |
-| Exact quantities | [decimal.js](../../../RESOURCES.md#decimaljs) (MIT) | Explicit unit/rounding policy, string/decimal serialisation; no financial valuation |
-| BOM/kit graph checks | [@dagrejs/graphlib](../../../RESOURCES.md#dagrejsgraphlib) (MIT) | In-process bounded cycle checking; database remains source |
-| Units and item IDs | [convert-units](../../../RESOURCES.md#convert-units) (MIT); [uuid](../../../RESOURCES.md#uuid) (MIT) | Optional; verify compound/offset units, precision, approved vocabulary and reuse shared IDs |
-| Optional Vue tables/fetching | [TanStack Table](../../../RESOURCES.md#tanstack-table) and [TanStack Query](../../../RESOURCES.md#tanstack-query) (MIT) | Only if host UI does not already provide comparable features |
-| Optional accessible BOM diagram | [Vue Flow](../../../RESOURCES.md#vue-flow) (MIT core); [Dagre](../../../RESOURCES.md#dagre) (MIT) | Accessible hierarchical table is baseline; no paid Pro examples/features |
-| Optional structured/supplier mapping | [jsonld.js](../../../RESOURCES.md#jsonldjs) (BSD-3-Clause), [N3.js](../../../RESOURCES.md#n3js) (MIT), [JSONata](../../../RESOURCES.md#jsonata) (MIT) | Only for real JSON-LD/RDF/supplier exchange; bound complexity and validate all mapped output |
+| invalid-request, invalid-identifier, invalid-unit, invalid-quantity, invalid-configuration, invalid-structure, structure-cycle, attribute-invalid, limit-exceeded, import-invalid | invalid | Correct the named safe field or row |
+| unauthenticated, assurance-required | unauthenticated; conditional | Sign in or reauthenticate |
+| forbidden, scope-invalid | forbidden | Not permitted in this context |
+| not-found | not_found | Absent and hidden records give the same response |
+| stale-revision, idempotency-conflict, invalid-transition, separation-required, duplicate-identifier, duplicate-candidate, component-unavailable, incompatible-merge, authority-external, authority-superseded | conflict | Reload, compare, choose or use another approver |
+| no-effective-revision, item-retired, item-held, link-broken, share-ended | conflict | New use refused; history remains |
+| throttled | throttled; conditional | Wait as advised |
+| dependency-unavailable, clock-unavailable, storage-unavailable, audit-required, mode-unavailable, source-unavailable | unavailable; conditional | No effect; retry the same request after recovery |
+| outcome-unknown | unavailable; no | Read the operation; do not use a new key |
+| integrity-failed | internal | Affected item held for operator review |
+| internal-error | internal; unknown | Safe correlation reference only |
 
-**Minimum suggested stack:** existing Persistence/PostgreSQL, one validator, decimal.js and Graphlib; reuse platform Clock, IAM, Message Queue, Integrations and Theme Manager. **Do not introduce** Neo4j, Redis, Elasticsearch, an independent PIM, a workflow engine, vector search or a second Product store simply to implement this capability. Confirm latest licence/source tree, package tags, SBOM, security and Node/TypeScript compatibility before pinning.
+Batch operations return errors per entry. Unexpected and malformed provider errors map to `dependency-unavailable` or `internal-error` at the adapter. Errors never carry another tenant's data, candidate names the caller cannot see, design content, provider text or stack traces.
 
-## Configuration, security, privacy and reliability
+## 4. Roles, permissions and data protection
 
-**Policy:** Configuration/host supplies catalogue scopes, attribute/schema rules, unit vocabulary, identifier namespaces, approvals/separation of duties, shared-master overlays, retention, import adapters, public visibility and effective policy. Product validates domain invariants; organisational settings cannot weaken legal/security floors. No implicit user preference or provider assertion grants catalogue authority.
+Apply ADR-0003, ADR-0005, ADR-0017, ADR-0018 and ADR-0020, the Identity and Access, Security and Privacy Standards and Installation Architecture. IAM establishes identity, session, assurance, membership and decisions; Product enforces them on every operation, job, export, event replay and disclosure and also checks its own facts (catalogue owner, share, link, classification, state). If identity or a decision cannot be established, refuse; only public reads continue. Lists and searches use Authorisation's access scope before selecting records, never after.
 
-**Security/privacy:** server-side resource/tenant/cross-catalogue authorisation (including exports and derived counts), risk-proportionate approval/assurance, least privilege, safe external input with XSS/SSRF/import limits, source licence and permitted media rights, GDPR/UK GDPR minimisation/retention/redaction and protected engineering IP. Prohibit cross-tenant inference through searches, candidate matching or reporting. Respect legal holds and independent historical retention. Capture attributable decisions and safe technical diagnostics without storing raw secrets or full supplier payloads in logs.
+### 4.1 Permissions
 
-**Reliability:** PostgreSQL transactional Product state/outbox, source-revision optimistic concurrency, idempotent writes, bounded paginated reads/graph traversal, explicit effective date/time and clock quality, safe cached source projections invalidated by committed events, out-of-order replay tolerance, recovery by operation status and reconciliation after uncertain provider writes. Separate accepted from completed/delivered. Standard Product error codes include denied/wrong scope, invalid definition/unit/configuration, composition cycle, duplicate ambiguity, revision conflict, not effective, unavailable source, policy hold and unknown operation status. Normalised safe messages must not expose restricted item existence. Search, Logging and Reporting outages do not corrupt Product truth.
+All are prefixed `product.`, scoped to the owning group and, where stated, one catalogue, and declared to Authorisation.
 
-## Optional GUI and host presentation (PRO-08)
+| Permission | Allows | Risk |
+|---|---|---|
+| catalogues:view; catalogues:manage | Read; create, configure, transfer and archive catalogues and schema | low; high |
+| items:view; items:edit | Read non-engineering content, match and validate; draft and submit | low; medium |
+| items:approve; items:retire | Approve, cancel, withdraw; retire and reactivate | high; high |
+| engineering:view; engineering:edit; engineering:approve | Read, draft and approve engineering attributes and eBOMs | medium; medium; high |
+| identifiers:manage | Assign and retire identifiers | medium |
+| translations:edit; translations:approve | Draft; approve or withdraw translations | low; medium |
+| claims:record; claims:verify | Record; verify or revoke | medium; high |
+| holds:manage | Place and release holds | high |
+| matching:resolve | Resolve candidates, merge and split | high |
+| sharing:manage; links:manage | Share out; link and overlay | high; medium |
+| proposals:submit; proposals:decide | Submit own; decide | low; medium |
+| exchange:import; exchange:export | Import; export | high; high |
+| sources:manage | External bindings and authority | critical |
+| operations:view; operations:manage | Health and exceptions; recovery | low; high |
+| records:dispose | Disposition | critical |
+| reports:view | Report source | medium |
 
-**Headless is mandatory; UI is optional and independently disabled.** Verified `nuxt-layers-test/application-test-template` `master` supplies a shared shell, homepage `/`, test dashboard `/admin`, responsive collapsible **Capabilities** sidebar, a Theme Manager link `/theme-manager`, a top-bar Appearance menu and `Not signed in` placeholder. Its Theme Manager `test` mode is **local-only and unauthenticated**, not safe for production. Product is not installed there. Theme Manager's published [root contract](../../../RESOURCES.md#theme-manager--contractmd) also flags its own outstanding host-composition gaps; do not copy private providers.
+Settings use Configuration's permissions for the `product` namespace. Permissions are not roles; organisations assign them. Typical bundles are viewer, editor, engineer, approver, data steward, safety officer, contributor, operator and consuming service. Only own-proposal access is self-scoped. No permission is guest-eligible: public reads are a separate, field-limited path. Delegation follows Authorisation and never crosses tenants. Service identities receive only the operations and catalogues they need and cannot approve revisions.
 
-**Target presentation:** host adds **Capabilities → Products → Product dashboard**, suggested configurable base `/products`. Host owns navigation, routing and enablement; Product supplies optional separable views through public Product ports. The sidebar is not an authorisation grant.
+High-risk actions require at least AAL2; critical actions require phishing-resistant authentication within 900 seconds. Authority is rechecked at commit, job execution and download. Losing membership, a grant or a share ends access at the next decision.
 
-| View / suggested route | Purpose and public operations |
+### 4.2 Disclosure, privacy and security
+
+- Treat unpublished designs, eBOMs, supplier references and source mappings as confidential. Engineering content needs its own permission even inside a shared catalogue.
+- Prevent inference across catalogues and tenants through search, matching, identifier conflicts, where-used, counts, timings, cursors, caches and errors.
+- Personal data is limited to actor references and business contact details of responsible parties; advise business contacts. Do not build behaviour profiles. Privacy supplies rights and purpose instructions, Legal Compliance retention and holds; Product reports the actual result.
+- Validate all input with closed schemas and size, depth and rate limits; store text as plain text and encode on output; parse CSV and JSON safely; never evaluate formulae, scripts or caller regular expressions; fetch no caller-supplied URL.
+- Protect public reads against scraping and enumeration with unguessable identifiers, quotas and short public caching.
+- Encrypt in transit and at rest; use Cryptographic digest profiles. Secrets come from the host and never appear in records, settings, events, errors or logs.
+- Apply OWASP ASVS 5.0 Level 2 and relevant Level 3 controls to approval, sharing, source authority and disposal. No certification is claimed.
+
+### 4.3 Audit, logging and measures
+
+**Audit.** Evidence types are `product.` catalogue-created, catalogue-changed, catalogue-transferred, schema-changed, revision-approved, revision-rejected, revision-cancelled, revision-withdrawn, item-retired, item-reactivated, identifier-changed, items-merged, merge-reversed, item-split, claim-verified, claim-revoked, hold-placed, hold-released, share-changed, link-changed, engineering-read, data-imported, data-exported, source-changed, authority-changed, publication-requested, disposition-executed, access-denied and separation-refused. Each records producer, actor or service and assurance, tenant, group and catalogue, action, target and revision, outcome, reason code, time and correlation, without design content or contact details. `engineering-read` covers eBOM expansion and engineering export, not ordinary field display. High and critical changes are refused when evidence cannot be accepted or durably queued; other events commit an outbox assertion and retry, refusing further audited changes at the backlog limit. Audit owns custody and access to evidence.
+
+**Logging.** Codes are `product.` request-refused, validation-failed, conflict, dependency-failed, delivery-quarantined, import-failed, job-failed, relay-delayed, source-stale, integrity-failed, settings-invalid, throttled and internal-error. Expected refusals are info, degradation and suspicious refusals warning, failed work and integrity faults error. Fields are operation, outcome, error code, duration, counts, opaque scope reference and correlation. Never log request bodies, names, descriptions, identifier values, design content or contacts. Logging failure never changes an outcome or reports itself recursively.
+
+**Signals** for Observability: rate, latency and errors by operation; job and outbox backlog; source age; quarantine count; dependency state. No catalogue content.
+
+**Report source.** Items by kind and state; pending approvals and their age; change and approval times; missing required data, translations and identifiers; duplicate candidates; active holds; claims near expiry; import and source outcomes. Dimensions are period, catalogue, category, kind and source within one owning group. Figures state cut-off and completeness and are at most five minutes behind commitment. Reporting owns report definitions, presentation and export.
+
+**Discovery source.** For Search, publish approved, effective, explicitly permitted fields with source revision, locale, audience and change cursor. Withdrawals, holds, retirement and access narrowing are published immediately; opening a result rechecks Product. Drafts and engineering content are never contributed.
+
+## 5. Dependencies and composition
+
+| Dependency | Public contract | Applicability | Behaviour when missing or failing |
+|---|---|---|---|
+| Authentication; Authorisation | authentication-assertion; access-decision, access-scope-query | Protected operations | Refuse; public reads continue |
+| Identity | standing-query | Scope, sharing, transfer | Refuse changes and new disclosure that need standing |
+| Clock | current-time, temporal-validation | All modes | Refuse writes and as-of-now answers; reads of a pinned revision continue with `time unqualified`, public reads stop |
+| Configuration | setting-declaration, effective-settings | All modes | Affected features not ready |
+| UUID Generator; Cryptographic | generate-uuid, validate-uuid; content-digests | All modes | Refuse new records and approvals |
+| Error Normalisation | normalise-error | All modes | Safe internal fallback |
+| Audit | evidence-intake | Durable modes | As §4.3 |
+| Persistence | Transactional PostgreSQL-compatible store with separate migration and runtime roles, supplied by the host | All modes | Not ready; never substitute temporary storage |
+| Media | media-reference-admission, media-delivery | Stored files | HTTPS links only; existing references shown as unavailable |
+| Workflow | approval-outcome | Configured procedures | Affected approval held |
+| Integrations | connection-management, provider-operation | External sources | Local catalogue continues; deliveries and publications wait |
+| Message Queue | message-handoff | Event delivery | Outbox retained |
+| Scheduler | schedule-registration | Unattended due work | Host invokes due work; derived effectiveness stays correct |
+| Metadata | classification-assignment | Shared vocabulary terms | Local categories and attributes continue; new term assignments unavailable |
+| Localisation | translation-request | Coordinated translation | Editors enter translations directly |
+| Legal Compliance | qualified-constraint, hold-instruction | Regulated publication, retention, holds | Affected publication or disposal held |
+| Privacy | disclosure-constraint, retention-coordination | Coordinated rights handling | Native authorised disposition; coordination pending |
+| Export | render-document | Datasheets | JSON, CSV and on-screen views remain |
+| Notifications | notice-intake | Review, proposal and update notices | Queues show the work |
+| Caching | cache-read, cache-write, cache-invalidation | Acceleration | Read the store |
+| Logging; Observability | diagnostic-intake; signal-intake | Diagnostics | Product continues |
+| UI; Theme Manager | component-library; effective-theme | Presentation | Headless unaffected |
+
+No commercial entitlement or usage charge applies: limits are technical, and a host that restricts features does so through its own governed policy. Search, Reporting, Federation and Help consume Product contributions and are not runtime dependencies. Caches are keyed by installation, scope and audience; only immutable revision content and public projections are cached, never access decisions. Holds, withdrawals, revocations and state are read authoritatively or invalidated at commit, and unreliable invalidation disables caching.
+
+**Consumers.** Product calls none of them; all use public contracts and pinned references.
+
+| Consumer | Uses and boundary |
 |---|---|
-| **Dashboard** `/products` | Authorised catalogue counts, pending reviews, recent revisions and import/data-quality issues; link to optional Reporting without depending on it |
-| **Catalogue** `/products/catalogue` | Filtered/paginated search by category, item type, identifier, status and scope; proposal/create |
-| **Detail/editor** `/products/catalogue/:id` or `/new` | Approved descriptions/specifications, source references, editable draft, UoM validation, evidence and submit |
-| **Families/variants** detail tab | Finite variants, valid configuration rules, source-qualified SKU and revision |
-| **Engineering eBOM** detail tab | Accessible component hierarchy, quantity/substitution validation, revisions, cycle warning; optional graph with equivalent accessible table |
-| **Bundles/kits** detail tab | Virtual/stocked definition and components, with optional Inventory link for actual stock |
-| **Reviews** `/products/reviews` | Reviewer queue, match ambiguity, sharing/engineering change requests, diff/approve/reject with risk-appropriate separation of duties |
-| **History** detail tab | Compare immutable revisions, effective times and provenance; separate Audit proof links |
-| **Imports** `/products/imports` | Supplier match/conflicts, connection status, unknown remote completion and safe reconciliation via Integrations |
-| **Settings** `/products/settings` | Catalogue policy, types, approved identifiers, sharing and effective configuration |
+| Inventory, Warehouse, Logistics | Identifier resolution, units, tracking requirements, packaging, handling, kit structures. They own stock and execution |
+| Manufacturing | Pinned revisions and eBOM expansion; proposals for design change. Running work keeps its pinned revision |
+| Quality | Specifications, tolerances and revisions; findings arrive as proposals. Dispositions stay with Quality |
+| Marketplace | matchItem, proposals and approved references. Offers, condition and listings stay with Marketplace |
+| Shopping Basket, Checkout, Order, Subscription | validateSelection, evaluateConfiguration, pinned descriptors. Product never imports their lines or obligations; a stale or unknown answer cannot be treated as sellable |
+| Pricing | Item, variant, unit and bundle facts, never amounts |
+| Shop, Publisher, SEO | Public fields, approved media and structured data. Publication and price display are theirs |
+| Asset, Accounting, Billing, Invoice | Model and historical descriptor references; no financial or unit-specific state |
+| Reviews | Item identity, visibility and lifecycle; ratings never enter Product |
 
-Use qualified viewer/editor/engineer/reviewer/admin **policy decisions**, not hard-coded role permissions. Re-authorise every server query and command. The GUI must distinguish loading/empty/denied/draft/pending/approved/rejected/retired/stale/unknown, show safe field errors and revision conflicts, and expose unavailable neighbour actions as unavailable. Use Theme Manager semantic tokens, WCAG 2.2 AA, keyboard and screen-reader alternatives, mobile/zoom/reduced motion, locale-aware units/date/number presentation and source-linked translation status. No sensitive prefetching or unbounded cache.
+Cooperation that would make a dependency cycle is resolved by the consumer calling Product or a host subscribing to events; Product gains no reverse dependency.
 
-**Host composition:** a future Nuxt adapter documents one public composition operation and ≤50 lines of capability-specific host wiring (accepted ADR-0012); exact route names, feature detection, ports and disable controls belong to implementation. Derived test app adds Product navigation and scenarios without changing the shared template; public deployment uses real IAM, not the local test fixture.
+Composition follows ADR-0012 and the Composition Standard: one documented operation and no more than 50 host lines. The host supplies persistence, trusted context, provider ports, workload identities and route placement. Product contributes migrations, permission, setting, error, evidence and log definitions, events, routes, screens, help and messages declaratively. Initialisation validates schema version, migrations, providers, unit register and settings and reports readiness per mode; `dependencies ready` is not `catalogue populated`. Shutdown stops intake, checkpoints work and releases connections. Restart recovers jobs and outbox. Maintenance may stop writes while reads continue.
 
-## Conceptual acceptance criteria
+The core is framework-independent TypeScript; Nuxt integration is separable. Minimum suggested libraries, subject to current licence, security and compatibility review: [decimal.js](../../../RESOURCES.md#decimaljs) for quantities, [Zod](../../../RESOURCES.md#zod) for validation, [@dagrejs/graphlib](../../../RESOURCES.md#dagrejsgraphlib) for bounded graph checks. No second product, graph or search store is required.
 
-These examples describe expected behaviour, **not** tests executed.
+**Compatibility.** Contracts, events, export packages, unit register and schema are versioned. Additive optional fields are compatible; consumers tolerate unknown event types. Changed meaning needs a new major version, a documented transition and at least one minor release of deprecation. Migrations preserve identifiers, digests, history and outstanding drafts and jobs, and tolerate the previous version during rolling deployment. A unit factor never changes under the same code.
 
-| Scenario/input | Expected authoritative outcome |
-|---|---|
-| Editor creates a non-sale raw material, service or digital definition | Product accepts valid scoped drafts and revisions without stock, shop or provider |
-| Approve grade-specific material with dimensional UoM | Validated immutable approved item with no implied inventory quantity |
-| Engineer changes approved vehicle eBOM while production is underway | New pinned Product revision; prior Manufacturing jobs retain their source version |
-| Configure finite variants and a build-to-order combination | Valid permitted combination; invalid or cyclic/unsafe configuration rejected |
-| Import seller GTIN with conflicting attributes, or handmade item without GTIN | Ambiguous candidate held; valid identifier-free proposal supported |
-| Define virtual bundle and prepacked kit | Structures only; Inventory alone records consumption or creation |
-| Quality submits non-conforming tolerance evidence | Product stages a change proposal; Quality disposition remains independent |
-| Two editors or duplicate approval retries collide | Explicit revision conflict or same idempotent outcome; no silent double-approval |
-| Wrong-tenant caller queries unpublished design | Denied without existence/count disclosure, even through searches |
-| External PIM times out during a write | Pending/unknown sync, safe reconciliation, no false remote success |
-| Retired item is referenced by an older Order | Authorised pinned historical revision remains resolvable |
-| Audit required for high-risk Product approval | Product commits only under the approved capture policy; Audit receipt distinguished from source commit |
-| Logging or Reporting unavailable | Native catalogue still works, technical loss/coverage uncertainty is disclosed |
-| Host sidebar opens Product without optional neighbouring layers | Authorised dashboard and editor work; absent neighbour actions are disabled |
-| Mobile/keyboard/screen-reader review flow | Accessible form, table and decision feedback; no graph-only interaction |
+### 5.1 Configuration
 
-## Decisions, consistency and completion gates
+Product declares these settings under `product.` to Configuration. Precedence is mandatory legal and security floors, installation limits, tenant, then owning group or catalogue; a narrower scope may only tighten. Changes are authorised, validated together, versioned and audited by Configuration and apply to new operations. Approved revisions and pinned references never change. A missing or invalid setting disables its feature and never loosens a limit. No setting holds a secret; connections belong to Integrations.
 
-**Owner-approved:** PRO-01 canonical catalogue scope; PRO-02 versioned families/variants/specifications/units; PRO-03 engineering eBOM authority; PRO-04 virtual bundle versus stocked kit; PRO-05 match/proposal ambiguity; PRO-06 native lifecycle/historical revisions; PRO-07 qualified external master/import; PRO-08 optional GUI/headless; PRO-09 tenant-owned master plus governed shared references; PRO-10 Product-owned engineering approval with optional Workflow; PRO-11 source-attributed compliance claims with Legal Compliance/issuer authority; PRO-12 finite and constrained variants with scoped SKU; PRO-13 canonical content/translation/merchandising separation. Supplementary standards, permissive-source library selection, Error Normalisation/Logging/Audit/Reporting boundaries, security and presentation recommendations approved.
+| Setting | Type and default | Constraints and scope |
+|---|---|---|
+| approval.independent | boolean, true; false for personal catalogues | Tenant may require it everywhere; safety and legal hold release always independent |
+| approval.procedureRef | reference, none | Group or catalogue; needs Workflow |
+| publication.publicAllowed | boolean, false | Installation, tenant; catalogue must also enable it |
+| sharing.crossTenantAllowed; sharing.installationAllowed | boolean, false | Installation |
+| catalogue.maximumPerGroup | integer, 20 | 1–100; installation, tenant |
+| catalogue.maximumItems | integer, 100,000 | 1–1,000,000; installation, tenant |
+| catalogue.requiredLocales | BCP 47 list, empty | At most 20; catalogue; checked at approval |
+| identifiers.skuPrefix | text, empty | ≤20 safe characters; catalogue |
+| import.maximumRows | integer, 10,000 | 100–100,000; installation |
+| sources.maximumStalenessSeconds | integer, 86,400 | 60–2,592,000; binding |
+| sources.autoApprove | boolean, false | Authoritative binding only |
+| public.maximumAgeSeconds | integer, 60 | 0–300; catalogue |
+| retention.retiredDays | integer, 3,653 | 365–36,525; tenant; qualified rules must confirm before production |
+| retention.workingDays | integer, 365 | 30–2,192; tenant |
+| evidence.maximumBacklog | integer, 10,000 | 100–1,000,000; installation |
 
-**No further Product conceptual decision is identified in this review.** The source-of-truth model, native operation, public inputs/outputs, optional dependencies, lifecycle, provider uncertainty, security/privacy/compliance, standards, library candidates, GUI and conceptual acceptance are defined above. This is **conceptual completion**, not evidence of a built package or permission to merge.
+## 6. Presentation, help and internationalisation
 
-**Remaining implementation/evidence work:** establish and inspect a Product implementation repo; publish independently usable root `CONTRACT.md` with exact public exports, versioned command/query/event schemas and security/absence modes; verify sector standards and licence conditions; implement/validate store/outbox/units/variant/graph logic and UI if chosen; obtain tests/CI and operational acceptance. Reconciled with merged Order #113 and Quality #127. Order owns accepted seller-scoped obligations, separate seller orders for multi-seller checkout, amendments and returns; external UBL/Peppol/GS1 trading messages remain optional adapters and do not transfer Product catalogue authority. Quality owns inspections and dispositions, not engineering design approval. Pending Pricing #119 remains independently governed; reconcile later master changes before merge. Verify current branch protection, conflicts, CI, architecture and changed-file scope immediately before merge. **Separate explicit owner merge approval is required.** The draft PR remains open and unmerged. Evolution belongs in this canonical record and relevant reciprocal public-contract sections, not disconnected review notes.
+Presentation is optional and uses only the public operations; hiding a control never replaces server enforcement. Apply the Presentation Standard, its [shared visual language](../../standards/presentation-standard.md#22-shared-visual-language), UI primitives and Theme Manager tokens. The host owns shell, sign-in, group selection, navigation placement and public storefronts. Suggested base route `/products`, configurable.
 
-## Reciprocal conceptual interface — Pricing (22 November 2026, draft PR #119)
+| Screen and route | Content and actions | Permissions |
+|---|---|---|
+| Overview `/products` | Work needing attention: approvals, proposals, duplicates, holds, expiring claims, failed imports and stale sources; start guide when empty | items:view; each row its own |
+| Catalogue `/products/items` | Table or cards with image, name, SKU, kind, state, revision, warnings; §3.1 filters, sort, saved in the link; identifier or scan box; bulk edit; *New item* | items:view; items:edit |
+| New item `/products/items/new` | Kind, name and unit first; match check before saving; then template fields | items:edit |
+| Item `/products/items/:id` | Header with state, revision and holds. Tabs: Overview, Variants and configuration, Structure, Identifiers, Claims and documents, Translations, Where used, History | Per tab; engineering:view for eBOM |
+| Draft editor `…/:id/draft` | Grouped form, findings linked to fields, variant grid, configuration tester, structure table with keyboard reordering and component picker; *Send for approval* | items:edit; engineering:edit |
+| Review `/products/reviews[/:id]` | Queue; before-and-after differences, affected parents and links, scheduled date; approve or request changes | items:approve; engineering:approve |
+| Proposals and matches `/products/proposals[/:id]` | Candidates side by side with the deciding facts; accept, link, merge, request information, reject | proposals:decide; matching:resolve |
+| My proposals `/products/my-proposals` | Submit, amend, withdraw and track | proposals:submit |
+| Holds and claims `/products/assurance` | Place and release holds; verify claims; expiry list | holds:manage; claims:verify |
+| Sharing and links `/products/sharing` | Outgoing and incoming shares, linked items, available updates, overlays, transfer | sharing:manage; links:manage; catalogues:manage |
+| Exchange `/products/exchange` | Import mapping and row preview, progress, export selection and download, sources and authority | exchange:*; sources:manage |
+| Set-up `/products/setup` | Catalogues, categories, attributes, templates, public visibility; settings link to Configuration | catalogues:manage |
+| Operations `/products/operations` | Health, exceptions, jobs, data requests | operations:*; records:dispose |
 
-**Status: Pricing PRI-01–PRI-07 and five supplementary pricing solutions owner-approved conceptually on 22 November 2026; not implemented, and this does not approve the neighbouring capability review.** [Pricing](../pricing/capability-record.md) is the authority for versioned commercial tariffs, effective price lists, discounts, coupon rules, currency/rounding policy and attributable quote calculations; it does not own product identity, saleability, catalogue units or availability. The partner supplies its own scoped, effective, revisioned source facts where relevant; Pricing returns qualified price/quote, source revision, calculation evidence, currency, tax/FX certainty and expiry. Missing, stale, unauthorised or contradictory mandatory input prevents a definitive claim; a quote, order, assessed charge, payment and posted invoice are distinct facts. Integrate through public acyclic contracts/ports/events, not private schemas or an inferred package import. Preserve existing independently approved partner decisions; proposals in active parallel PRs require reconciliation before merge.
+Embeddable components are item picker, item summary, variant and configuration selector, structure view and hold notice. Each uses an authorised service binding, emits selection events and contains no Product rules.
 
-## Reciprocal standards interface — Pricing (22 November 2026)
+**Journeys.** First item: create a catalogue, add name, kind and unit, *Publish* (submit and approve in one confirmed step where self-approval applies). Variants: choose axes, preview, generate, review. Engineering change: open draft, edit structure, preview impact, submit, independent approval with date. Recall: place hold with notice, see affected parents, release with approval. Import: choose, map, preview, apply, review drafts. Multi-step work saves as a draft and resumes.
 
-**Pricing standards application (approved conceptual direction, 22 November 2026):** [Pricing](../pricing/capability-record.md#security-compliance-internationalisation-and-standards) consumes Product-owned units, category/eligibility data and optional GS1 trade-item identifiers, supplying effective selling/unit-price evidence where applicable. Product retains identity and units; public shop presentation, not Product's private model, combines authorised Pricing outputs with jurisdiction-specific display duties supplied by Legal Compliance. Do not infer a final total from missing mandatory charges.
+**States and feedback.** Show loading placeholders, *nothing yet* distinct from *no matches*, denied, unavailable and partial, with what still works. State badges use icon and words, never colour alone. Draft and effective content are visibly distinct. Validation appears beside fields with a linked summary. Conflicts show the newer values and keep the user's edits. Unknown outcomes offer *Check status*, never blind retry. Irreversible actions confirm the named item, effect and what will not change. Scope or access changes clear protected content.
 
+Meet WCAG 2.2 AA: every journey works by keyboard and screen reader, structures have an equivalent accessible table, reordering never requires dragging, results are announced without moving focus, targets are at least 44 × 44 CSS pixels where possible and layouts reflow to one column without horizontal page scrolling. Unsaved changes prompt before leaving. No design content or contact appears in page titles or URLs.
 
-## Reciprocal persistent Shopping Basket line reference — 23 November 2026
+**Help.** Product owns native help under ADR-0011, contextual to screens, fields and error codes and filtered by permission: getting started, kinds and forms, variants and configuration, units, identifiers and matching, revisions and approval, structures, claims and holds, sharing and links, proposals, import, export and sources, retention, recovery and errors. The root `CONTRACT.md` and developer documentation give independent examples for resolution, selection validation, proposals, events, idempotency and uncertainty. Essential instructions remain on screen without Help.
 
-**Status:** SB-01–SB-08 **owner-approved conceptually on 23 November 2026**; runtime Product/Shopping Basket integration remains unverified. [Shopping Basket](../shopping-basket/capability-record.md) persists selected Product/variant IDs, immutable source revisions, chosen permitted options, quantities and source observation time as **intent**. Product alone supplies identity, variant/configuration/unit validation, effective/retired or replaced revision and disclosure restrictions through its published read/validation contract. On stale/unknown/withdrawn Product, Basket flags retained intent and cannot claim sellability at checkout; version and qualification errors are explicit. Product does not import Basket or own its holder/line lifecycle. The future root contracts must align precise ID/revision shapes, visibility scopes, validation result and failure semantics. Existing PRO-01–13 approvals are unchanged.
+**Internationalisation.** The `product` message namespace supplies all labels, statuses, reasons, confirmations, errors and accessible announcements, initially `en-GB`, in families `screen.*`, `action.*`, `field.*`, `state.*`, `reason.*`, `unit.*`, `validation.*`, `feedback.*`, `error.*`, `help.*` and `a11y.*`, with typed bounded parameters and whole translatable patterns. Negotiate BCP 47 locales with language then `en-GB` fallback, host overrides and right-to-left layout. Format numbers, quantities and dates with CLDR without changing stored values or units. Catalogue content language and interface language are chosen independently; identifiers and codes are never translated.
 
+### 6.1 Standards and legal constraints
 
-## Reciprocal conceptual interface — Reviews (23 November 2026)
+Use [GS1 GTIN](../../../RESOURCES.md#gs1-global-trade-item-number) rules for trade identifiers where applicable, [UN/CEFACT Recommendation 20](../../../RESOURCES.md#uncefact-recommendation-20) unit codes for exchange, [Schema.org Product](../../../RESOURCES.md#schemaorg-product) and [ProductGroup](../../../RESOURCES.md#schemaorg-productgroup) for structured export, [BCP 47](../../../RESOURCES.md#bcp-47-2) locales and ISO 8601 time. ISO 80000 quantities, ISO/IEC 11179 attribute definitions, ISO 8000 data quality and ISO 10007 configuration management inform the design. Sector profiles (for example food, medical, chemical, construction or batteries) are activated by qualified configuration, never assumed. No conformance is claimed without evidence.
 
-**Status: Reviews REV-D01–REV-D08 owner-approved conceptually on 23 November 2026 in draft PR #130; not a published implementation contract or governing adoption.** [Reviews](../reviews/capability-record.md) may consume Product-owned product/variant identity, tenant/resource reference, allowed review scope, effective revision and lifecycle/visibility status. Reviews independently owns attributed ratings, review text, verification *assessment*, subject replies and derived reputation summaries, and supplies authorised revisioned review-list/aggregate queries and committed publication/withdrawal signals. Product does not inherit review state or assert that a rating validates a product or a purchase; Order/Booking/service owners separately establish verification evidence. Missing/stale Product facts block source-dependent publication or yield unknown, and public display must honour redaction and completeness rules. Contracts remain directional without cyclic package imports.
+Applicability depends on product, market and role and is determined by Legal Compliance and qualified advisers. Relevant examples are the [EU General Product Safety Regulation](../../../RESOURCES.md#eu-general-product-safety-regulation-eu-2023988) (identification, responsible operators, traceability and recall), the [EU Ecodesign for Sustainable Products Regulation](../../../RESOURCES.md#eu-ecodesign-for-sustainable-products-regulation-eu-20241781) (product-specific digital passports), the [EU Product Liability Directive 2024/2853](../../../RESOURCES.md#eu-product-liability-directive-20242853) (software is a product) and the [UK Product Regulation and Metrology Act 2025](../../../RESOURCES.md#uk-product-regulation-and-metrology-act-2025) with its secondary legislation; Great Britain and Northern Ireland may differ. Product supplies attributable identity, operator, claim, hold and history facts so that the responsible party can comply. Data protection duties apply as in §4.2.
 
-## Reciprocal Shop catalogue presentation — 23 November 2026
+## 7. Acceptance criteria
 
-**Status: Owner-approved Shop-side integration in draft PR #134, preserving approved PRO boundaries.** [Shop](../../compositions/shop/compositions-record.md) displays permissioned, source-revision-qualified Product definitions and routes canonical product matching/creation through Product. Shop does not own identifiers, variant truth, product approvals, shared catalogue overlays, stock or sale price. Marketplace seller submission is owner-routed to Marketplace/Product. An unavailable, superseded or ambiguous Product revision cannot be silently treated as sale-ready. No new Product runtime interface is asserted.
-
-
-## Warehouse reciprocal interface — 23 November 2026 (draft PR #149)
-
-**Status: proposed Warehouse-side conceptual contract; not independently approved or implemented.** [Warehouse](../warehouse/capability-record.md) owns physical receiving, inspection/count evidence, bin/staging work, put-away, picking, packing, occupancy and physical custody acknowledgements. Product owns item/packaging/BOM definitions and physical-versus-virtual bundle classification; Warehouse handles goods against versions, not catalogue changes. Consumers must use versioned authorised public contracts, distinguish observed/queued/physically completed from independently confirmed source-owner outcomes, and reconcile duplicate/unknown provider results. This note **does not approve or complete** the neighbouring capability's independent review; see Warehouse draft PR #149.
-
-## Checkout reciprocal conceptual interface — 24 November 2026
-
-**Checkout-side conceptual interface owner-approved (24 November 2026):** Checkout PR #151, [conceptual contract](../checkout/capability-record.md). Checkout consumes current saleable definition, options and version from Product; no checkout-owned product master. Product receives source-qualified item/offer requests, not order or stock authority. Existing approved decisions remain authoritative; host-bound public ports only.
+| ID | Gate | Outcome | Acceptance condition |
+|---|---|---|---|
+| A01 | G2 | Complete contract | Every operation, model, permission, error, event, evidence type, setting, screen, help topic and message family exists and agrees with the root contract; no placeholder or private dependency |
+| A02 | G3 | Independent use | A minimal consumer, from `CONTRACT.md` alone and without optional providers, creates a catalogue, approves a service, a material and a digital item and resolves them after restart |
+| A03 | G3 | Isolation | Cross-tenant, parent, child and sibling callers gain nothing through any operation, identifier conflict, match, where-used, cursor, cache, job, export, event replay or error; direct HTTP calls are refused identically |
+| A04 | G3 | Permissions | Every operation succeeds only with its declared permission and assurance; editors cannot approve their own work where independence applies; public reads expose only public fields of effective public items |
+| A05 | G3 | Revisions | Approved content cannot change; scheduled revisions take effect at the stated instant without a job; pinned references resolve after supersession, retirement, merge and upgrade |
+| A06 | G3 | Variants and configuration | Duplicate axis combinations and rule-breaking selections are refused; identical selections give the same key; a 2,000-variant family meets its limits |
+| A07 | G3 | Units and identifiers | Exact conversions, explicit rounding, refused cross-dimension conversion, GTIN check-digit and concurrent duplicate SKU cases behave as specified |
+| A08 | G3 | Structures | Direct, indirect, substitute and concurrent cycles are refused; expansion totals are exact; restricted lines are labelled |
+| A09 | G3 | Holds and claims | A component hold makes parents' validation refuse; release needs authority; expired and revoked claims are never shown as current |
+| A10 | G3 | Sharing and proposals | Links stay pinned until adoption; revocation breaks new use and keeps only the snapshot; a proposal never changes approved content |
+| A11 | G3 | Exchange | Repeated, stale, conflicting and interrupted imports and deliveries give truthful manifests without duplicate effect; a native export imports as unapproved drafts |
+| A12 | G3 | Failure and recovery | Each dependency absent or failing behaves as §5; lost responses yield one effect; restore keeps holds, withdrawals and erasures applied |
+| A13 | G3 | Performance | §2.12 targets and limits are measured at the design workload without truncation |
+| A14 | G3 | Accessible presentation | Every §6 journey passes keyboard, screen-reader, reflow, state and theme checks with visual approval; headless mode is unaffected when presentation is absent |
+| A15 | G4 | Real integration | With real IAM, store and Audit, and each selected provider, an engineering change and a catalogue-to-order journey complete; consumers hold pinned references and private access is absent |
+| A16 | G4 | Composition | One composition operation, at most 50 host lines, unchanged host source across a compatible upgrade |

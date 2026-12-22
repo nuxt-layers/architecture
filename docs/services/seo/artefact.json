@@ -11,59 +11,44 @@
   "designRecord": "docs/services/seo/services-record.md",
   "provides": [
     {
-      "id": "seo-assignment",
-      "type": "service",
-      "description": "seo assignment within the stated ownership boundary."
-    },
-    {
       "id": "head-projection",
       "type": "service",
-      "description": "head projection within the stated ownership boundary."
+      "description": "Safe public metadata and protected, inert search/social/effective preview with qualified provenance."
     },
     {
-      "id": "sitemap",
-      "type": "service",
-      "description": "sitemap within the stated ownership boundary."
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native contextual SEO help for editorial, batch, inspection, approval, operational and integration journeys."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Localisable SEO screen, action, status, preview, inspection, review and batch messages."
     },
     {
       "id": "robots-policy",
       "type": "service",
-      "description": "robots policy within the stated ownership boundary."
+      "description": "Validated crawler policy and public robots projection, separate from indexability and source access."
     },
     {
-      "id": "seo-policy",
-      "type": "configuration",
-      "description": "Effective site policy and Configuration validation"
+      "id": "seo-assignment",
+      "type": "service",
+      "description": "Versioned resource-specific SEO draft, validation, independent approval, activation and withdrawal."
     },
     {
-      "id": "seo-findings",
+      "id": "seo-assignment-batch",
+      "type": "command",
+      "description": "Non-mutating authorised batch preview and atomic digest-bound draft save, never bulk activation."
+    },
+    {
+      "id": "seo-composition",
+      "type": "service",
+      "description": "Single composition entry, task handlers and relay"
+    },
+    {
+      "id": "seo-discovery-inspection",
       "type": "query",
-      "description": "Authorised metadata and coverage findings"
-    },
-    {
-      "id": "seo-jobs",
-      "type": "service",
-      "description": "Rebuild, reconciliation, job lifecycle, receipts and health"
-    },
-    {
-      "id": "seo-submissions",
-      "type": "service",
-      "description": "Optional authorised external submission and status"
-    },
-    {
-      "id": "seo-portability",
-      "type": "service",
-      "description": "Scoped owned assignment import/export"
-    },
-    {
-      "id": "seo-report-source",
-      "type": "data",
-      "description": "Qualified SEO coverage and generation facts"
-    },
-    {
-      "id": "seo-events",
-      "type": "event",
-      "description": "Committed and replayable SEO event contributions"
+      "description": "Protected qualified flat or hierarchical public-resource discovery inspection with current authority, filters, reasons and manifest status."
     },
     {
       "id": "seo-errors",
@@ -71,29 +56,54 @@
       "description": "Stable error and finding definitions"
     },
     {
+      "id": "seo-events",
+      "type": "event",
+      "description": "Committed and replayable SEO event contributions"
+    },
+    {
+      "id": "seo-findings",
+      "type": "query",
+      "description": "Scope-qualified metadata, coverage and actionable diagnostic findings with explicit severity and current source revision."
+    },
+    {
       "id": "seo-http",
       "type": "http-api",
-      "description": "Protected operations and native crawler protocols"
+      "description": "Protected operations, scoped discovery inspection and reviewed atomic batch drafting; native crawler protocols."
+    },
+    {
+      "id": "seo-jobs",
+      "type": "service",
+      "description": "Rebuild, reconciliation, job lifecycle, receipts and health"
+    },
+    {
+      "id": "seo-policy",
+      "type": "configuration",
+      "description": "Effective site policy and Configuration validation"
+    },
+    {
+      "id": "seo-portability",
+      "type": "service",
+      "description": "Scoped owned assignment import/export"
     },
     {
       "id": "seo-presentation",
       "type": "presentation",
-      "description": "Optional SEO workspace and editor panel"
+      "description": "Optional accessible adaptive SEO workspace and editor panel: overview, findings, interactive previews, batch draft review, sitemap/crawl explorer, fact/language inspection, approval comparisons, settings, operations and portability."
     },
     {
-      "id": "help-resources",
+      "id": "seo-report-source",
       "type": "data",
-      "description": "Native SEO operational help"
+      "description": "Qualified SEO coverage and generation facts"
     },
     {
-      "id": "internationalisation-resources",
-      "type": "data",
-      "description": "Localisable SEO messages"
-    },
-    {
-      "id": "seo-composition",
+      "id": "seo-submissions",
       "type": "service",
-      "description": "Single composition entry, task handlers and relay"
+      "description": "Optional authorised external submission and status"
+    },
+    {
+      "id": "sitemap",
+      "type": "service",
+      "description": "Authoritative SEO sitemap generation and native crawler protocol publication, with safe current manifest inspection."
     }
   ],
   "requires": [
@@ -118,14 +128,14 @@
       "interface": "hostname-resolution",
       "optional": false,
       "scope": "Public site",
-      "rationale": "Resolve trusted active request host"
+      "rationale": "Resolve trusted active request host through resolveHost"
     },
     {
       "id": "site-hosting",
       "interface": "site-binding",
       "optional": false,
       "scope": "Public site",
-      "rationale": "Verify primary origin and binding revision"
+      "rationale": "Verify primary origin, aliases, withdrawn names and binding revision through readSiteOrigins"
     },
     {
       "id": "iam-integration",

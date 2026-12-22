@@ -174,7 +174,7 @@ HTTP: JSON schema/version, content type and request size checks (instruction met
 
 ### Errors
 
-The source catalogue maps existing `MAIL_*` input codes to stable public `mailer.<key>` and message key of the same name. The table defines the full conceptual families; distinct conditions remain distinct, including unknown submission. Use [Error Normalisation](../../libraries/error-normalisation/library-record.md)'s catalogue, categories, retry and outcome vocabulary. Safe public messages carry only approved field or numeric limit parameters; raw provider replies, stack, headers, addresses, paths and credentials are never returned. Unknown/malformed input code normalises to generic unclassified/unknown; source separately records certainty. No recursive diagnostic calls.
+The source catalogue maps existing `MAIL_*` input codes to stable public `mailer.<key>` and message key of the same name. The table defines the full conceptual families; distinct conditions remain distinct, including unknown submission. Use [Error Normalisation](../../libraries/error-normalisation/stateless-library-record.md)'s catalogue, categories, retry and outcome vocabulary. Safe public messages carry only approved field or numeric limit parameters; raw provider replies, stack, headers, addresses, paths and credentials are never returned. Unknown/malformed input code normalises to generic unclassified/unknown; source separately records certainty. No recursive diagnostic calls.
 
 | Code (prefix mailer.) | Meaning / category | Outcome and retry | Message reference / disclosure |
 |---|---|---|---|

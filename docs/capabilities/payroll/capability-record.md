@@ -261,7 +261,7 @@ Base path `/api/payroll/v1`. Permissions omit the `payroll.` prefix. `E` means `
 | listCalendars / saveCalendar | GET, POST E/calendars | employers:view / employers:manage | §2.2 |
 | listPeriods / movePayDate | GET E/periods; POST E/periods/:id/pay-date | employers:view / employers:manage | Calendar, range; date, reason |
 | listElements / saveElement / retireElement | GET, POST E/elements; POST E/elements/:id/retire | employers:view / employers:manage | §2.2 |
-| listPayees / getPayee | GET E/payees; GET E/payees/:id | payees:view | Name, number, status, calendar → permitted records; sensitive values need restricted-details:view |
+| listPayees / getPayee | GET E/payees; GET E/payees/:id | payees:view | Name, number, status, calendar, attention needed (including a destination awaiting verification) → permitted records; sensitive values need restricted-details:view |
 | enrolPayee / changePayee / endPayee | POST E/payees; PATCH E/payees/:id; POST E/payees/:id/end | payees:manage | §2.2 |
 | setParameters | POST E/payees/:id/parameters | payees:manage | Effective-dated values, evidence |
 | setRecurringElement / saveDeductionOrder | POST E/payees/:id/elements; POST E/payees/:id/orders | payees:manage | §2.2 |
@@ -287,7 +287,7 @@ Base path `/api/payroll/v1`. Permissions omit the `payroll.` prefix. `E` means `
 | submitRun / returnRun / cancelRun | POST E/runs/:id/submit, /return, /cancel | runs:prepare; return needs runs:approve | Digest or reason |
 | approveRun | POST E/runs/:id/approve | runs:approve | Exact digest → approval |
 | revokeApproval | POST E/runs/:id/revoke | runs:revoke | Reason |
-| listStatements / getStatement | GET E/statements; GET E/statements/:id | statements:view | Filters or ID → statement |
+| listStatements / getStatement | GET E/statements; GET E/statements/:id | statements:view | Filters or ID → statement with previous-period comparison |
 | renderStatement | GET E/statements/:id/document; GET /me/statements/:id/document | statements:view or own:view | Format → document |
 | listQueries / answerQuery | GET E/queries; POST E/queries/:id | statements:view / runs:prepare | Answer or close |
 | listLiabilities / disputeLiability | GET E/liabilities; POST E/liabilities/:id/dispute | payments:view / payments:reconcile | Filters; reason or resolution |
@@ -296,7 +296,7 @@ Base path `/api/payroll/v1`. Permissions omit the `payroll.` prefix. `E` means `
 | recordPaymentOutcome / listPayments / getPayment | POST E/payments/:id/outcomes; GET E/payments[/:id] | payments:reconcile / payments:view | Item outcomes and evidence |
 | listFilings / getFiling | GET E/filings[/:id] | filings:view | Due and submitted returns |
 | prepareFiling / releaseFiling / submitFiling / recordFilingOutcome | POST E/filings; POST E/filings/:id/release, /submit, /outcome | filings:prepare / filings:release / filings:release / filings:prepare | Scope → payload; digest; receipt |
-| listMyPay / getMyStatement | GET /me/pay; GET /me/statements/:id | own:view | Linked records and statements in this tenant |
+| listMyPay / getMyStatement | GET /me/pay; GET /me/statements/:id | own:view | Linked records and statements in this tenant, with previous-period comparison |
 | proposeMyDestination / proposeMyParameters | POST /me/payees/:id/destinations; POST /me/payees/:id/parameters | own:change | Proposal |
 | raiseQuery / replyQuery | POST /me/statements/:id/queries; POST /me/queries/:id | own:change | Message |
 | validateImport / commitImport / getImport / cancelImport | POST E/imports; POST E/imports/:id/commit; GET E/imports/:id; POST E/imports/:id/cancel | exchange:import | File and mapping → preview; digest → job; row outcomes |
@@ -474,13 +474,57 @@ Public contracts, pack and exchange formats are versioned. Additive fields are c
 
 ## 6. Presentation, help and internationalisation
 
-### 6.1 Presentation
+### 6.1 Experience and workspace
 
-The optional presentation uses the shared workspace, UI components and Theme Manager, is placed through the host sidebar and dashboard and may be disabled. It uses only §3 operations. Controls reflect permission; the server decides.
+The optional presentation uses the shared workspace, UI components and Theme Manager, is placed through the host sidebar and dashboard and may be disabled. It uses only §3 operations; controls reflect permission and the server decides. Colour values, type, spacing, corner shape, motion and component appearance come from those owners and the Presentation Standard. This section fixes what Payroll itself decides: structure, hierarchy, wording and behaviour.
+
+The design serves someone who runs payroll once a month as well as someone who does it all day:
+
+- **Lead with the next action.** Every screen says where things stand, what is wrong and what to do next, with one primary action at most.
+- **Explain in place.** Plain words, not codes: "Tax code missing" rather than an exception identifier. Each figure can be opened to show how it arose.
+- **Show change, not just totals.** Compare with the previous pay period wherever a person is asked to check or approve.
+- **Make safe work quick and risky work deliberate.** Routine review needs no confirmations; money, approval and irreversible actions state their consequence first.
+- **Never imply more than is known.** Calculated, approved, sent, paid and accepted are different words and different appearances.
+
+A persistent **employer bar** shows the employer name, pay regime, authority mode and, where the pack is synthetic or unqualified, a permanent "Not for real pay" warning. It holds the employer selector, hidden when only one is permitted. Below it, section navigation shows only permitted destinations: Home, Pay runs, People, Pay changes, Payments, Returns, Payslips, Reports and Settings (setup, rules, import and export). My pay sits in the account area, apart from the operator workspace, so people never confuse their own pay with others'.
+
+### 6.2 Visual language
+
+Use a calm, spacious layout in which money and status are easy to scan. A screen reads in this order: title and period; a status band with the next action; summary figures; the working list or form; history and evidence.
+
+- **Figures.** Right-align money and quantities in tables with tabular numerals, show the currency once in each column heading or total, and always show the sign. Make net pay the most prominent figure on a result or payslip.
+- **Summary cards.** At most four, each a label, one figure, its change from the previous period and a link to the detail. An unavailable figure says so and is never zero.
+- **Tables.** A name column that stays visible, sortable headings, filters as removable chips, comfortable and compact density and a row action reached without hover. On narrow screens each row becomes a card showing name, key amount, status and action.
+- **Detail.** Open a person or item in a side panel over its list on wide screens and as a full page on narrow ones, with previous and next so review keeps its place.
+- **Charts.** Only in Reports and the run comparison: pay cost by period as columns, and gross-to-net as a labelled horizontal breakdown. Each has units, period, an equivalent table and no colour-only meaning.
+
+Every status uses the same word, icon and semantic tone everywhere:
+
+| Tone | Statuses |
+|---|---|
+| Neutral | Draft, Held, Cancelled, Superseded, Left |
+| In progress | Calculating, Submitted, Sent, Pending |
+| Attention | Needs input, Warning, Out of date, Due soon, Part paid |
+| Problem | Blocked, Rejected, Returned, Overdue |
+| Confirmed | Approved, Accepted, Settled, Filed |
+| Uncertain | Outcome unknown: a distinct icon and pattern, never shown as success or failure |
+
+### 6.3 Journeys
+
+| Journey | Path and finish |
+|---|---|
+| Set up | A checklist: employer → pay schedule → rules or provider → pay items → paying account → people → opening balances → trial calculation → activate. Each step shows done, to do or blocked with the reason, can be left and resumed, and offers import beside manual entry. A trial calculation uses preview and creates no run |
+| Add a person | Person → job and pay → tax and contributions → payment details. Find an existing Party record before creating one in Party's own component. Show only fields the rules require. Save as pending and list what remains |
+| Run pay | People → Changes → Check → Submit → Approve → Pay and file. The expected monthly path with no problems takes four actions: start, calculate, submit, approve |
+| Approve | From a notice or Home to one page with totals, change since last time, people who joined, left, changed bank details or moved by more than the threshold, acknowledged warnings and any person’s result on request; approve or return with a reason |
+| Fix a mistake | From the payslip, "Correct this pay" → what changed → affected periods and difference → include in the next run or a separate one |
+| Read a payslip | Sign in → latest payslip, without further navigation |
+
+### 6.4 Screens
 
 | Screen and route | Content and actions | Operations |
 |---|---|---|
-| Overview `/payroll` | Employer selector, next cut-offs and pay dates, runs needing action, unpaid and overdue items, open queries | listEmployerPayrolls, listRuns, listLiabilities, listFilings, listQueries |
+| Home `/payroll` | Next pay day, work needing the caller, obligations and queries | listEmployerPayrolls, listRuns, listExceptions, listAdjustments, listPayees, listRecipients, listLiabilities, listFilings, listQueries |
 | Setup `/payroll/setup` | Guided employer, calendar, rules or provider, elements and paying account; readiness; authority change; transfer | createEmployerPayroll, changeEmployerPayroll, getEmployerPayroll, setPayingAccount, transferEmployerPayroll, previewAuthorityChange, changeAuthority, listCalendars, saveCalendar, listPeriods, movePayDate, listElements, saveElement, retireElement |
 | People `/payroll/payees` and `/:id` | Filterable list; profile, parameters, destinations, recurring pay, orders, balances, history, preview, end, rights actions | listPayees, getPayee, enrolPayee, changePayee, endPayee, setParameters, setRecurringElement, saveDeductionOrder, setOpeningBalances, proposeDestination, verifyDestination, listRecipients, saveRecipient, previewPay, exportSubjectData, applyDisposition, getDisposition |
 | Inputs `/payroll/inputs` | Inputs by source and state, add and correct, adjustments | submitPayInput, listPayInputs, getInputReceipt, changePayInput, withdrawPayInput, listAdjustments, decideAdjustment |
@@ -491,19 +535,50 @@ The optional presentation uses the shared workspace, UI components and Theme Man
 | Rules `/payroll/rules` | Packs, coverage, test results, qualification and publication | listRulePacks, getRulePack, importRulePack, validateRulePack, qualifyRulePack, publishRulePack, retireRulePack, withdrawRulePack |
 | Exchange `/payroll/exchange` | Upload, mapping, dry run, commit, export | validateImport, commitImport, getImport, cancelImport, exportPayroll, getExport |
 | My pay `/account/pay` | Payslips and summaries by employer, download, proposals, queries | listMyPay, getMyStatement, renderStatement, proposeMyDestination, proposeMyParameters, raiseQuery, replyQuery |
-| Operations `/admin/payroll` | Readiness, jobs, receipts, summaries | getReadiness, listJobs, retryJob, cancelJob, runDueWork, getOperation, getReportSource |
+| Reports `/payroll/reports` | Pay cost, headcount and obligations over time | getReportSource, listEmployerPayrolls |
+| Operations `/admin/payroll` | Readiness, jobs, receipts, summaries | getReadiness, listJobs, retryJob, cancelJob, runDueWork, getOperation |
 
 `getInputReceipt` also serves sources. `listChanges`, `acceptSourceChange` and source input submission are headless. Embeddable components are `PayStatementView` and `MyPaySummary`.
 
-Every screen has loading, empty, no-match, unavailable, denied, success and failure states. Distinguish estimate, calculated, approved, sent, settled and accepted in words. Preserve input after recoverable errors, show conflicts with current values, report bulk results per row and show pending or unknown outcomes with their receipt. Approval, revocation, release, submission, authority change, transfer, closure, destination verification, export and disposal require a confirmation naming the consequence and totals. Amounts are never shown in notifications, titles or URLs, and unmasking is a deliberate action.
+### 6.5 Screen composition
 
-Meet WCAG 2.2 AA: full keyboard and touch operation, visible focus, labelled fields and error summaries, tables with proper headers and a narrow-screen equivalent, status not by colour alone, announced progress and reflow to 320 CSS pixels. Payslips are readable on a phone and printable. Clear record state when employer, tenant or account changes and keep pay data out of client persistence.
+Zones appear in the order given and stack in that order on narrow screens.
 
-### 6.2 Help
+| Screen | Composition and interaction | Empty or first use |
+|---|---|---|
+| Home | [Next pay day with countdown, cut-off and run state] → [To do, ordered by deadline: blocked people, changes to check, bank details to verify, approval, payments, returns, queries] → [last run: net, employer cost, people paid, each with change]. Each task names its deadline and opens at the point of work | Set-up checklist with progress |
+| Pay runs | [Current run] → [history: period, pay date, type, people, net, status]. "Start run" offers the next due period already filled in | Explain the first period and offer to start it |
+| Run | [Stepper with current and completed steps] → [totals: gross, deductions, net, employer cost, change] → [problems panel grouped by cause with counts] → [people table: name, gross, deductions, net, change, status] → [sticky action bar]. A problem filters the table and links to the field that fixes it; on return the run offers recalculation. Selecting a person opens earnings and deductions side by side with previous pay and, per line, "How was this worked out?" showing source and steps. Calculation shows count done of total and may be left | "Calculate" with the number of people to be paid |
+| People | [Search by name or payroll number; status, schedule and "needs attention" filters] → [name, payroll number, schedule, start, status, what is missing] | "Add a person" and "Import" |
+| Person | [Name, status, next pay] → [missing items] → tabs Pay, Tax and contributions, Payment details, Deductions, History. Changes ask "from when?", default to the open period and show the effect on the next payslip before saving. Payment details show masked old and new values, who proposed them and when they become usable | Each tab says what it holds and whether it is required |
+| Pay changes | [Period and cut-off] → [adjustments awaiting decision] → [inputs: person, item, quantity, rate, amount, source, state]. Add one-off pay with person, item and amount or quantity; source-supplied rows are labelled and link to their source rather than offering edit | State that regular pay is included automatically |
+| Payments | [Owed, due soon and overdue] → [liabilities grouped by due date and recipient] → [batches with per-item outcomes]. A guided select → check → release → send or download. Returned and rejected items appear first with their reason and next step | "Nothing to pay" with the last completed batch |
+| Returns | [Due list with days remaining] → [selected return: period, totals, checks, history] → [prepare, release, submit or record] | State that the rules require none, or none yet |
+| Payslips | [Search by person and period] → [list] → [payslip] → [queries with a reply box and linked adjustment] | Explain when payslips are issued |
+| Reports | [Period range and grouping] → [cards] → [cost chart and table] → [obligations by status] | Say that figures appear after the first approved run |
+| Settings | [Readiness summary] → setup, pay schedules, pay items, rules, import and export as separate pages. Consequential changes show current and proposed side by side with the date they take effect | The set-up checklist |
+| My pay | [Latest net pay, pay date, employer] → [download] → [earnings, deductions, change from last payslip, each line with a plain explanation] → [this year so far] → [earlier payslips by tax year] → [payment details, ask a question]. With several employers in the tenant, choose by name; never add them together | "Your first payslip will appear here", or why this account is not linked |
+| Operations | [Readiness by function] → [jobs and unknown outcomes] → [receipt detail and permitted action] | "All functions ready" with the last check time |
+
+A **payslip** reads: employer and person; period and pay date; net pay and how it is paid; earnings; deductions; employer contributions where shown; year to date; required rule content; queries. It fits a phone without sideways scrolling and prints cleanly on A4 or US Letter. `getStatement` and `getMyStatement` supply the previous-period comparison; the screen calculates nothing.
+
+### 6.6 Interaction, wording and accessibility
+
+- **Forms.** Group related fields, label every one, mark optional ones, give an example for formats and validate on leaving a field and again on save. An error says what is wrong and how to put it right, beside the field and in a summary that links to it. Never clear entered values. Warn before discarding unsaved changes.
+- **Actions.** Name them by outcome ("Approve £42,310.55 for 18 people"), not "OK". A disabled action says why. Hide an action only when the person lacks permission.
+- **Confirmation.** Required for approval, revocation, release, submission, authority change, transfer, closure, destination verification, export and disposal. State the consequence, totals and whether it can be undone. Request step-up assurance at that moment and return to the same place.
+- **Feedback.** Show progress for jobs, keep the result on the screen rather than only in a passing message and give pending or unknown outcomes a receipt and the next step. Report bulk results per row. A change by someone else shows both values and offers to reload.
+- **States.** Every region has loading, empty, no-match, unavailable, denied, success and failure states. One failed region does not blank the page. Unavailable sources name what is affected.
+- **Privacy.** Amounts and unmasked values never appear in notices, titles or URLs; unmasking is deliberate and ends on leaving the page. Clear record state when employer, tenant or account changes and keep pay data out of client persistence.
+- **Language.** Use everyday words ("Pay day", "Take-home pay", and the recipient’s name as the rules give it), explain unavoidable terms on first use and never blame the reader.
+
+Meet WCAG 2.2 AA: full keyboard and touch operation, visible focus, logical order, table headers, announced progress and results, focus moved to the error summary or new panel and returned on close, reflow to 320 CSS pixels and reduced motion. Keyboard users can move to the next person or problem without losing their place. Verify the representative widths, light and dark modes and reference presentation in the Presentation Standard.
+
+### 6.7 Help
 
 Payroll owns versioned help contributed to Help, with topics `payroll.setup`, `payroll.authority`, `payroll.payees`, `payroll.destinations`, `payroll.rules`, `payroll.inputs`, `payroll.runs`, `payroll.exceptions`, `payroll.corrections`, `payroll.leavers`, `payroll.payments`, `payroll.filings`, `payroll.statements`, `payroll.my-pay`, `payroll.queries`, `payroll.exchange`, `payroll.rights` and `payroll.operations`. Screens, states and error families link to the relevant topic for their permitted audience and release. Help says plainly that calculation follows the qualified rules, that sent is not paid and that generated is not filed. The root `CONTRACT.md` and developer documentation cover composition, ports, operations, pack and exchange formats, events, errors, limits, storage and recovery; `STORAGE-REGISTER.md` lists every store.
 
-### 6.3 Internationalisation and localisation
+### 6.8 Internationalisation and localisation
 
 All interface, help, statement label, error, confirmation and accessibility text uses the `payroll` namespace with a complete `en-GB` source, validated BCP 47 variants, plurals and typed parameters (counts, dates, money and bounded authorised names). Fall back through approved locale matching to `en-GB`; never show raw keys. Format dates, numbers and money through Clock and host locale settings; formatting never changes a stored value. A rule pack supplies labels for its elements, parameters and statement fields in its declared languages, with a required default. Employer-entered names are not translated. A statement keeps its snapshotted content and offers interface labels in the reader's language. Jurisdictional variation belongs in packs and adapters, not in code or translation. Support bidirectional text. Localisation is not a runtime dependency.
 
@@ -522,6 +597,7 @@ All interface, help, statement label, error, confirmation and accessibility text
 | G3 | Payments and filings (PAY-09) | Destination change controls, partial, rejected, returned and unknown items, repeated export and lost responses never double-pay or claim settlement or filing; `pain.001` output validates against its schema |
 | G3 | Exchange and authority (PAY-10) | Dry run matches commit; hostile files are inert; mode changes and provider outage cause no gap, duplicate or fallback; export reconciles on import |
 | G3 | Rights and reliability (PAY-11, 12, §2.14) | Holds, retention, disposal and restore meet the rules; Audit and Logging failure and dependency loss are safe; workload meets the stated latency and recovery targets |
-| G3 | Presentation (§6) | All journeys, including failures, work by keyboard and assistive technology in supported layouts and modes; owner visual approval |
+| G3 | Presentation (§6) | All journeys, including failures, work by keyboard and assistive technology in supported layouts and modes; owner visual approval against these compositions and the reference presentation |
+| G3 | Usability (§6.1–6.6) | With at least five representative first-time users per role and no coaching: a payslip reader finds take-home pay and why it changed within 30 seconds; an officer adds a person and completes a problem-free monthly run without help; an approver identifies every exceptional change before approving. At least 80% complete each task unaided, no one mistakes sent for paid or an estimate for approved pay, and every failure found is resolved or accepted by the owner |
 | G4 | Integrated journeys | With real IAM, Party, Audit, Help and selected sources and providers: hire to first pay from Employment and approved time, late correction, leaver, accounting posting, payment reconciliation and a payee reading payslips after leaving |
 | G4 | Composition and content | Operation, route, permission, screen, responsibility and dependency mappings are verified both ways. Each live jurisdiction has a qualified pack or calculator and any required filing adapter or recorded manual procedure, with its own evidence; no jurisdiction is accepted by implication |

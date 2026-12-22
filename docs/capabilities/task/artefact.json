@@ -98,7 +98,7 @@
     {
       "id": "task-presentation",
       "type": "presentation",
-      "description": "Optional task workspace: My work, all work (list, board, calendar, tree), capture and requests, task detail, planning, templates, transfer and operations."
+      "description": "Optional themed, responsive task workspace: My work, all work (list, board, calendar, tree), capture and requests, My requests, task detail, planning, templates, transfer and operations."
     },
     {
       "id": "task-components",
@@ -419,6 +419,11 @@
       "target": "identity",
       "type": "information-exchange",
       "rationale": "Scoped principal and group references and lifecycle instructions."
+    },
+    {
+      "target": "authorisation",
+      "type": "information-exchange",
+      "rationale": "Host-composed IAM sharing component for task grants."
     },
     {
       "target": "profile",

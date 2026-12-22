@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "warehouse",
   "name": "Warehouse",
-  "description": "Owns physical receiving, put-away, picking, packing, staging, counting and handover work, observations and discrepancy evidence.",
+  "description": "Owns physical warehouse work: sites and bins, receiving, put-away, moves, picking, packing, handover, counting, handling packages, custody, occupancy and discrepancy evidence.",
   "kind": "capability",
   "subtype": "service",
   "classification": "domain",
@@ -13,85 +13,505 @@
     {
       "id": "warehouse-work",
       "type": "service",
-      "description": "warehouse work within the stated ownership boundary."
+      "description": "Work creation, assignment, batches, confirmations, completion, checks and movements."
     },
     {
       "id": "receiving",
       "type": "service",
-      "description": "receiving within the stated ownership boundary."
+      "description": "Arrival announcement, receipt, return and put-away work."
     },
     {
       "id": "picking-packing",
       "type": "service",
-      "description": "picking packing within the stated ownership boundary."
+      "description": "Pick, pack, kitting and handling packages with labels."
     },
     {
       "id": "physical-handover",
       "type": "service",
-      "description": "physical handover within the stated ownership boundary."
+      "description": "Attributable release, acceptance, acknowledgement and dispute of custody."
     },
     {
       "id": "count-and-discrepancy",
       "type": "service",
-      "description": "count and discrepancy within the stated ownership boundary."
+      "description": "Blind counts, handling inspection and discrepancy cases."
+    },
+    {
+      "id": "warehouse-layout",
+      "type": "service",
+      "description": "Sites, areas, bins, handling rules and custody clients."
+    },
+    {
+      "id": "warehouse-scanning",
+      "type": "service",
+      "description": "Scoped code resolution and offline confirmation intake."
+    },
+    {
+      "id": "warehouse-requests",
+      "type": "service",
+      "description": "Source-artefact and client work requests with qualified outcomes."
+    },
+    {
+      "id": "warehouse-stock-posting",
+      "type": "service",
+      "description": "Tracked stock effects of physical work, retry and settlement."
+    },
+    {
+      "id": "warehouse-evidence",
+      "type": "service",
+      "description": "Evidence associations with authorised delivery."
+    },
+    {
+      "id": "warehouse-query",
+      "type": "query",
+      "description": "Authorised queues, work, bins, packages, handovers, history, summaries, setup readiness and client projections."
+    },
+    {
+      "id": "warehouse-portability",
+      "type": "service",
+      "description": "Layout and demand import, record export and EPCIS export."
+    },
+    {
+      "id": "warehouse-events",
+      "type": "event",
+      "description": "Committed Warehouse changes."
+    },
+    {
+      "id": "warehouse-report-source",
+      "type": "data",
+      "description": "Authorised operational measures, occupancy and handling drivers."
+    },
+    {
+      "id": "warehouse-search-source",
+      "type": "data",
+      "description": "Authorised discovery projections."
+    },
+    {
+      "id": "warehouse-settings",
+      "type": "configuration",
+      "description": "Settings declaration."
+    },
+    {
+      "id": "warehouse-maintenance",
+      "type": "service",
+      "description": "Timed work, reconciliation, disposition, health and lifecycle."
+    },
+    {
+      "id": "warehouse-http",
+      "type": "http-api",
+      "description": "Versioned mapping of public operations."
+    },
+    {
+      "id": "warehouse-errors",
+      "type": "errors",
+      "description": "Stable error catalogue."
+    },
+    {
+      "id": "warehouse-presentation",
+      "type": "presentation",
+      "description": "Optional adaptive workspace, handheld work, first-time setup, client view and embeddable record, work and package views."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native contextual help contribution."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Native message contribution."
     }
   ],
   "requires": [
     {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "rationale": "Identity, decisions, permissions and delegated background work"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "rationale": "Identity, decisions, permissions and delegated background work"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "rights-manifest",
+      "optional": false,
+      "rationale": "Identity, decisions, permissions and delegated background work"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "background-task-registration",
+      "optional": false,
+      "rationale": "Identity, decisions, permissions and delegated background work"
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": false,
+      "rationale": "Eligibility of named people and authorised sites and clients"
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-scope-query",
+      "optional": false,
+      "rationale": "Eligibility of named people and authorised sites and clients"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "rationale": "Time, site days and expiry"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "rationale": "Time, site days and expiry"
+    },
+    {
+      "id": "clock",
+      "interface": "time-zone-interpretation",
+      "optional": false,
+      "rationale": "Time, site days and expiry"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "rationale": "Identifiers"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "rationale": "Effective scoped settings"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "rationale": "Effective scoped settings"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "rationale": "Safe error mapping"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "rationale": "Independent accountability evidence"
+    },
+    {
       "id": "inventory",
+      "interface": "stock-position",
       "optional": true,
-      "rationale": "Stock work needs authoritative positions and committed movement evidence.",
-      "scope": "Stock work",
-      "absenceMode": "Return pending/exception; no shadow stock write."
+      "rationale": "Stock positions, postings, counts, tags and conversion",
+      "absenceMode": "Physical work only; postings pend and stock-dependent steps refuse"
+    },
+    {
+      "id": "inventory",
+      "interface": "stock-reservation",
+      "optional": true,
+      "rationale": "Stock positions, postings, counts, tags and conversion",
+      "absenceMode": "Physical work only; postings pend and stock-dependent steps refuse"
+    },
+    {
+      "id": "inventory",
+      "interface": "stock-movement",
+      "optional": true,
+      "rationale": "Stock positions, postings, counts, tags and conversion",
+      "absenceMode": "Physical work only; postings pend and stock-dependent steps refuse"
+    },
+    {
+      "id": "inventory",
+      "interface": "stock-reconciliation",
+      "optional": true,
+      "rationale": "Stock positions, postings, counts, tags and conversion",
+      "absenceMode": "Physical work only; postings pend and stock-dependent steps refuse"
+    },
+    {
+      "id": "inventory",
+      "interface": "stock-operations",
+      "optional": true,
+      "rationale": "Stock positions, postings, counts, tags and conversion",
+      "absenceMode": "Physical work only; postings pend and stock-dependent steps refuse"
+    },
+    {
+      "id": "product",
+      "interface": "product-query",
+      "optional": true,
+      "rationale": "Item identity, units, packaging, tracking and kit definitions",
+      "absenceMode": "Manual lines; unverifiable product-bound work is held"
+    },
+    {
+      "id": "facility",
+      "interface": "passage-eligibility",
+      "optional": true,
+      "rationale": "Zone eligibility",
+      "absenceMode": "Linked work is held when eligibility is unknown"
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "rationale": "External operator sites",
+      "absenceMode": "External sites pause"
+    },
+    {
+      "id": "integrations",
+      "interface": "callback-intake",
+      "optional": true,
+      "rationale": "External operator sites",
+      "absenceMode": "External sites pause"
+    },
+    {
+      "id": "storage",
+      "interface": "staged-transfer",
+      "optional": true,
+      "rationale": "Photographs, signatures and documents",
+      "absenceMode": "Notes only; required file evidence blocks completion"
+    },
+    {
+      "id": "storage",
+      "interface": "file-delivery",
+      "optional": true,
+      "rationale": "Photographs, signatures and documents",
+      "absenceMode": "Notes only; required file evidence blocks completion"
+    },
+    {
+      "id": "storage",
+      "interface": "file-deletion",
+      "optional": true,
+      "rationale": "Photographs, signatures and documents",
+      "absenceMode": "Notes only; required file evidence blocks completion"
+    },
+    {
+      "id": "content-security",
+      "interface": "assessment-request",
+      "optional": true,
+      "rationale": "File safety",
+      "absenceMode": "File evidence unavailable"
+    },
+    {
+      "id": "content-security",
+      "interface": "eligibility",
+      "optional": true,
+      "rationale": "File safety",
+      "absenceMode": "File evidence unavailable"
+    },
+    {
+      "id": "policy",
+      "interface": "policy-evaluation",
+      "optional": true,
+      "rationale": "Binding organisational conditions",
+      "absenceMode": "No organisational condition applies; source-required conditions refuse"
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "rationale": "Approval required by policy",
+      "absenceMode": "Actions requiring approval are held"
+    },
+    {
+      "id": "workflow",
+      "interface": "procedure-requirement-evidence",
+      "optional": true,
+      "rationale": "Approval required by policy",
+      "absenceMode": "Actions requiring approval are held"
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "rationale": "Work, posting and client notices",
+      "absenceMode": "Screens show the same state"
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "rationale": "Timed dispatch",
+      "absenceMode": "Host worker"
+    },
+    {
+      "id": "scheduler",
+      "interface": "execution-reconciliation",
+      "optional": true,
+      "rationale": "Timed dispatch",
+      "absenceMode": "Host worker"
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "rationale": "Event delivery",
+      "absenceMode": "Outbox retained"
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": true,
+      "rationale": "Privacy conditions",
+      "absenceMode": "Unknown mandatory constraint holds disclosure or disposal"
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": true,
+      "rationale": "Privacy conditions",
+      "absenceMode": "Unknown mandatory constraint holds disclosure or disposal"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "rationale": "Legal constraints and holds",
+      "absenceMode": "Unknown mandatory constraint holds affected handling or disposal"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": true,
+      "rationale": "Legal constraints and holds",
+      "absenceMode": "Unknown mandatory constraint holds affected handling or disposal"
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "rationale": "Safe diagnostics",
+      "absenceMode": "Diagnostic loss reported; work continues"
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "rationale": "Operational metrics",
+      "absenceMode": "Health remains available"
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "rationale": "Optional workspace",
+      "absenceMode": "Headless only"
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "rationale": "Optional workspace",
+      "absenceMode": "Headless only"
     }
   ],
   "relationships": [
     {
-      "target": "inventory",
+      "target": "order",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
-    },
-    {
-      "target": "product",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
-    },
-    {
-      "target": "facility",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Fulfilment and return demand; qualified handling outcomes, never commercial completion."
     },
     {
       "target": "logistics",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Pick, pack and handover requests and evidence; transport custody and delivery remain with Logistics."
     },
     {
       "target": "manufacturing",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Material handling requests and outcomes; production decisions remain with Manufacturing."
     },
     {
       "target": "quality",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Quality dispositions received as observations; handling inspection is not a disposition."
+    },
+    {
+      "target": "location",
+      "type": "information-exchange",
+      "rationale": "Site place references."
+    },
+    {
+      "target": "asset",
+      "type": "information-exchange",
+      "rationale": "Equipment restrictions received as observations."
+    },
+    {
+      "target": "booking",
+      "type": "information-exchange",
+      "rationale": "Dock bookings received as observations."
+    },
+    {
+      "target": "party",
+      "type": "information-exchange",
+      "rationale": "Custody client references."
+    },
+    {
+      "target": "identity",
+      "type": "information-exchange",
+      "rationale": "Scoped principal and group references and lifecycle instructions."
+    },
+    {
+      "target": "billing",
+      "type": "information-exchange",
+      "rationale": "Occupancy and handling measures as charge drivers only."
     },
     {
       "target": "accounting",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Handling cost drivers; no valuation or posting by Warehouse."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Authorised discovery projections."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Authorised measures and source rows."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Native help contribution."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Native messages remain Warehouse-owned; no translation dependency."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0003",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0020",
+    "ADR-0021",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
-    }
-  ]
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ],
+  "presentation": "optional"
 }

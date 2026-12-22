@@ -43,7 +43,7 @@ A party reference or representation record does not prove legal existence, autho
 
 ## FAC-03 — Payroll
 
-**FAC-D02 / EMP-02:** [Payroll](../capabilities/payroll/capability-record.md) owns pay calculations and approval, pay statements, liabilities, adjustments, filing and disbursement instructions and their confirmed or outstanding results.
+**FAC-D02 / EMP-02:** [Payroll](../capabilities/payroll/capability-record.md) owns pay calculations and approval, pay statements, liabilities, adjustments, filing and disbursement instructions and their confirmed or outstanding results. It holds only the payee pay destinations and statutory pay particulars needed for those purposes, and its own qualified pay rules.
 
 Employment owns engagements, contractual pay and leave. Time & Attendance owns approved actual hours. Legal Compliance qualifies applicable jurisdictional rules. Accounting owns ledger and settlement recognition; external payment authorities retain their responsibility. Do not assume Payment Gateway supports generic bank transfers.
 

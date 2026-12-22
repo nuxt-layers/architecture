@@ -59,7 +59,7 @@
     {
       "id": "policy-presentation",
       "type": "presentation",
-      "description": "Optional authorised policy management workspace."
+      "description": "Optional authorised full Policy workspace and independently embeddable catalogue, detail, revision editor, comparison, simulation, reporting and operations screens; default routes reuse the screen components."
     },
     {
       "id": "help-resources",

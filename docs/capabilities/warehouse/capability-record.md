@@ -85,7 +85,7 @@ Installation operators have redacted health and recovery access only, never busi
 
 ### 2.2 Sites, areas, bins and rules
 
-A **site** has a name, IANA time zone, optional Location and Facility references, operator mode (`own` or `external`), stock mode (`none` or `inventory`, with the Inventory account references and default location it uses; a bin may name a more specific location) and status `active`, `closing` or `retired`. Retirement requires no open work, held package, open discrepancy or unresolved posting.
+A **site** has a name, IANA time zone, optional Location and Facility references, operator mode (`own` or `external`), stock mode (`none` or `inventory`, with the Inventory account references and default location it uses; a bin may name a more specific location) and status `active`, `closing` (no new work) or `retired`. Retirement requires no open work, held package, open discrepancy or unresolved posting.
 
 An **area** groups bins by purpose: receiving, storage, pick, packing, staging, dock, quarantine or returns. A **bin** is the smallest addressable handling place, with a code unique within its site.
 
@@ -178,7 +178,7 @@ A **handover** records direction (in or out), packages or lines, counterparty, c
 | acknowledged | The counterparty, or their owner's qualified evidence, confirms |
 | disputed | Quantity, identity or condition is contested; a discrepancy is open |
 
-Acknowledgement never proves delivery or title. A handover lists each package once; a package cannot be in two active handovers.
+A handover may perform handover work: committing it records that work's confirmations and completes it. Saving a prepared handover with no items cancels it. A release or acceptance is never edited; a return is a new handover. A disputed handover becomes acknowledged when its discrepancy is resolved and the counterparty's position recorded. Acknowledgement never proves delivery or title. A handover lists each package once; a package cannot be in two active handovers.
 
 ### 2.8 Counts and discrepancies
 
@@ -290,7 +290,7 @@ Names of people, items, groups and places, stock quantities and access decisions
 
 ### 3.1 Common semantics
 
-Operations are typed, asynchronous server operations using ADR-0012 caller and access shapes and the [Information architecture](../../architecture/information.md). Trusted caller context never comes from a request body. Inputs are validated strictly and unknown fields refused. Commands carry `commandId` and, for existing records, `expectedRevision`, and return a **Receipt**: command ID, outcome `committed`, `unchanged`, `refused`, `pending` or `uncertain`, resource and revision when known, stock status where relevant, safe error and correlation ID.
+Operations are typed, asynchronous server operations using ADR-0012 caller and access shapes and the [Information architecture](../../architecture/information.md). Trusted caller context never comes from a request body. Inputs are validated strictly and unknown fields refused. Commands carry `commandId` and, for existing records, `expectedRevision`. `confirmLine` is instead checked against the caller's claim and the line's current confirmations, so that successive scans, including queued ones, do not conflict with each other. Commands return a **Receipt**: command ID, outcome `committed`, `unchanged`, `refused`, `pending` or `uncertain`, resource and revision when known, stock status where relevant, safe error and correlation ID.
 
 Queries return authorised projections with `asOf`, coverage and an opaque cursor bound to caller, site, filters and sort, expiring after 15 minutes. Authorisation restricts candidates before selection, sorting and counting, and each page is reauthorised. Work filters: site, type, state, stock status, priority, client, claimant (me, unclaimed, person), bin, item, source reference, due and completed ranges, exact number. Sorts: queue order, due, updated, number; ties by ID.
 
@@ -418,7 +418,7 @@ Another owner's code is mapped to the Warehouse code for the step, keeping a per
 | export.requested; export.downloaded; evidence.disclosed (signature or photograph) | high; controlled |
 | data.disposed | critical; critical |
 
-The change and its evidence obligation commit together. Override, settlement, site transfer, export, sensitive disclosure and disposal take effect only after Audit accepts custody; other events are retried while work continues. Warehouse history is not Audit evidence, and Audit's permissions govern its retrieval.
+Each definition declares accountability as its purpose, confidential classification and a retention class under Audit's governing policy. The change and its evidence obligation commit together. Override, settlement, site transfer, export, sensitive disclosure and disposal take effect only after Audit accepts custody; other events are retried while work continues. Warehouse history is not Audit evidence, and Audit's permissions govern its retrieval.
 
 **Diagnostic** codes, version 1: `warehouse.lifecycle.ready`, `warehouse.lifecycle.stopped` (info); `warehouse.request.rejected` (info); `warehouse.access.refused`, `warehouse.revision.conflicted` (info); `warehouse.provider.unavailable`, `warehouse.posting.delayed`, `warehouse.external.delayed`, `warehouse.offline.refused`, `warehouse.outbox.delayed`, `warehouse.job.held`, `warehouse.capacity.limited`, `warehouse.evidence.pending` (warn); `warehouse.posting.uncertain`, `warehouse.integrity.failed`, `warehouse.recovery.required`, `warehouse.operation.failed` (error). Attributes are operation, work type, duration, outcome, attempt, count, dependency class and correlation: no codes scanned, names, descriptions, files or credentials. Logging failure reverses nothing and is not logged recursively.
 
@@ -509,7 +509,7 @@ Search, Reporting and Help receive contributions without a runtime dependency. O
 
 ### Configuration
 
-Settings resolve installation → tenant → group → site, within permitted scopes; hard limits, safety rules and policy prevail. Configuration owns values, revisions, authorised editing and its interface; `warehouse.layout:manage` and Configuration's permission govern site values. Changes apply prospectively to new work. No setting holds a secret; provider settings hold binding references. Invalid or unavailable settings refuse dependent changes and never fall back to a weaker rule.
+Settings resolve installation → tenant → group → site, the more specific permitted value applying; hard limits, safety rules and policy prevail. Configuration owns values, revisions, authorised editing and its interface; `warehouse.layout:manage` and Configuration's permission govern site values. Changes apply prospectively to new work. No setting holds a secret; provider settings hold binding references. Invalid or unavailable settings refuse dependent changes and never fall back to a weaker rule.
 
 | Setting `warehouse.` | Type / default | Constraints |
 |---|---|---|
@@ -532,7 +532,7 @@ Settings resolve installation → tenant → group → site, within permitted sc
 
 One documented composition call supplies ports, storage and selected contributions within ADR-0012's 50-line host budget, including the Nuxt adapter. Warehouse publishes operations, events, errors, permissions, settings, timed-work descriptors, help, messages and optional components, a root `CONTRACT.md` sufficient for independent use, infrastructure requirements under ADR-0012 and a `STORAGE-REGISTER.md`.
 
-Startup validates settings, providers, schema version and permission registration before admitting work. Readiness is reported per operation group and site mode as ready, degraded or unavailable, with backlog age for postings, external work and outbox. Shutdown stops admission, finishes or checkpoints claimed jobs and releases connections. Operators retry and reconcile through public operations, never by editing storage. Upgrades use additive contracts and checkpointed, verified migrations; open work survives upgrade, incompatible versions are refused, events and exchange formats are versioned and deprecated operations remain for one major version with a documented migration.
+The host supplies a scoped database with separate migration and runtime identities and the workers for timed jobs; files and message delivery come through their owners. Startup validates settings, providers, schema version and permission registration before admitting work. Readiness is reported per operation group and site mode as ready, degraded or unavailable, with backlog age for postings, external work and outbox. Shutdown stops admission, finishes or checkpoints claimed jobs and releases connections. Operators retry and reconcile through public operations, never by editing storage. Upgrades use additive contracts and checkpointed, verified migrations; open work survives upgrade, incompatible versions are refused, events and exchange formats are versioned and deprecated operations remain for one major version with a documented migration.
 
 **Technology policy (WLIB-01–05):** maintained, commercially permissive public-source dependencies, reviewed for each release and its transitive licences and security; platform facilities reused rather than duplicated; vendor detail behind replaceable ports; no open-core or proprietary mandatory component; no extra cache, search, graph or warehouse system as a required authority. Preferred, subject to that review: [PostgreSQL](../../../RESOURCES.md#postgresql) with [`pg`](../../../RESOURCES.md#node-postgres--pg) and, if needed, [Kysely](../../../RESOURCES.md#kysely); [Zod](../../../RESOURCES.md#zod); [bwip-js](../../../RESOURCES.md#bwip-js) for labels; [`@zxing/browser`](../../../RESOURCES.md#zxingbrowser) for camera decoding.
 

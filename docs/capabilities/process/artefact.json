@@ -3,40 +3,407 @@
   "profile": "conceptual",
   "id": "process",
   "name": "Process",
-  "description": "Owns versioned business process definitions, instances, stages, obligations, checkpoints, exceptions and process outcome evidence, not participating domain transactions.",
+  "description": "Owns versioned business process definitions, instances, stages, requirements, evidence, exceptions and process-level outcomes; source owners retain domain transactions and results.",
   "kind": "capability",
   "subtype": "service",
   "classification": "platform",
   "ownership": "domain",
+  "presentation": "optional",
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ],
   "designRecord": "docs/capabilities/process/capability-record.md",
   "provides": [
     {
       "id": "process-definition",
       "type": "service",
-      "description": "process definition within the stated ownership boundary."
+      "description": "Owned drafting, validation, immutable publication, offer, adoption and retirement of process definitions."
     },
     {
       "id": "process-instance",
       "type": "service",
-      "description": "process instance within the stated ownership boundary."
+      "description": "Start, ownership, role assignment, control, migration and query of process instances."
     },
     {
       "id": "stage-transition",
       "type": "service",
-      "description": "stage transition within the stated ownership boundary."
+      "description": "Evidence, verification, stage completion, waiver, return and reopening."
     },
     {
       "id": "process-exception",
       "type": "service",
-      "description": "process exception within the stated ownership boundary."
+      "description": "Process exceptions, blockers and their resolution."
     },
     {
       "id": "process-outcome",
       "type": "service",
-      "description": "process outcome within the stated ownership boundary."
+      "description": "Versioned process-level outcomes with current qualification; not domain results."
+    },
+    {
+      "id": "process-evidence-source",
+      "type": "port",
+      "description": "Port implemented by source owners to describe and verify qualified facts."
+    },
+    {
+      "id": "process-http",
+      "type": "http-api",
+      "description": "Protected HTTP mapping of the typed operations."
+    },
+    {
+      "id": "process-errors",
+      "type": "errors",
+      "description": "Stable source-owned error codes and safe results."
+    },
+    {
+      "id": "process-events",
+      "type": "event",
+      "description": "Committed versioned definition, instance, stage and exception events."
+    },
+    {
+      "id": "process-settings",
+      "type": "configuration",
+      "description": "Owned setting declarations."
+    },
+    {
+      "id": "process-jobs",
+      "type": "service",
+      "description": "Durable due work, provider request dispatch, migration, export and reconciliation handlers."
+    },
+    {
+      "id": "process-reports",
+      "type": "query",
+      "description": "Authorised measures and reporting source contribution."
+    },
+    {
+      "id": "process-discovery",
+      "type": "query",
+      "description": "Authorised minimal definition and instance projection for shared discovery."
+    },
+    {
+      "id": "process-portability",
+      "type": "service",
+      "description": "Versioned definition exchange and protected instance export."
+    },
+    {
+      "id": "process-operations",
+      "type": "query",
+      "description": "Readiness, work receipts and reconciliation."
+    },
+    {
+      "id": "process-disposition",
+      "type": "service",
+      "description": "Verified preservation, restriction and erasure of Process-owned records."
+    },
+    {
+      "id": "process-presentation",
+      "type": "presentation",
+      "description": "Optional Process workspace and embeddable components."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native source-scoped help."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Namespaced interface message catalogue."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "rationale": "Trusted caller and current access decision for protected operations.",
+      "scope": "Trusted caller and current access decision for protected operations"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "rationale": "Trusted caller and current access decision for protected operations.",
+      "scope": "Trusted caller and current access decision for protected operations"
+    },
+    {
+      "id": "identity",
+      "interface": "directory-query",
+      "optional": false,
+      "rationale": "Validate owners and role assignees.",
+      "scope": "Validate owners and role assignees"
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-scope-query",
+      "optional": false,
+      "rationale": "Constrain queries to authorised scopes.",
+      "scope": "Constrain queries to authorised scopes"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "rationale": "Qualified time, deadlines and validity.",
+      "scope": "Qualified time, deadlines and validity"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "rationale": "Qualified time, deadlines and validity.",
+      "scope": "Qualified time, deadlines and validity"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "rationale": "Qualified time, deadlines and validity.",
+      "scope": "Qualified time, deadlines and validity"
+    },
+    {
+      "id": "clock",
+      "interface": "time-zone-interpretation",
+      "optional": false,
+      "rationale": "Qualified time, deadlines and validity.",
+      "scope": "Qualified time, deadlines and validity"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "rationale": "Effective operational settings.",
+      "scope": "Effective operational settings"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "rationale": "Independent accountable evidence custody.",
+      "scope": "Independent accountable evidence custody"
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": false,
+      "rationale": "Current disclosure, retention and rights constraints.",
+      "scope": "Current disclosure, retention and rights constraints"
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": false,
+      "rationale": "Current disclosure, retention and rights constraints.",
+      "scope": "Current disclosure, retention and rights constraints"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "rationale": "Definition and approval binding digests and protected cursors.",
+      "scope": "Definition and approval binding digests and protected cursors"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "authenticated-encryption",
+      "optional": false,
+      "rationale": "Definition and approval binding digests and protected cursors.",
+      "scope": "Definition and approval binding digests and protected cursors"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "cryptographic-profiles",
+      "optional": false,
+      "rationale": "Definition and approval binding digests and protected cursors.",
+      "scope": "Definition and approval binding digests and protected cursors"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "rationale": "Stable owned identifiers.",
+      "scope": "Stable owned identifiers"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "rationale": "Safe error projection.",
+      "scope": "Safe error projection"
+    },
+    {
+      "id": "policy",
+      "interface": "policy-evaluation",
+      "optional": true,
+      "rationale": "Installation with a bound governing policy source.",
+      "scope": "Installation with a bound governing policy source",
+      "absenceMode": "The installation explicitly declares that no policy source applies; an unavailable bound source refuses governed operations."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-case",
+      "optional": true,
+      "rationale": "Approval requirements and governed procedures.",
+      "scope": "Approval requirements and governed procedures",
+      "absenceMode": "Definitions requiring approval cannot be published; open approval requirements and governed operations hold."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "rationale": "Approval requirements and governed procedures.",
+      "scope": "Approval requirements and governed procedures",
+      "absenceMode": "Definitions requiring approval cannot be published; open approval requirements and governed operations hold."
+    },
+    {
+      "id": "task",
+      "interface": "task-definition",
+      "optional": true,
+      "rationale": "Task requirements.",
+      "scope": "Task requirements",
+      "absenceMode": "Definitions requiring tasks cannot be published; open task requirements stay unmet."
+    },
+    {
+      "id": "task",
+      "interface": "task-completion",
+      "optional": true,
+      "rationale": "Task requirements.",
+      "scope": "Task requirements",
+      "absenceMode": "Definitions requiring tasks cannot be published; open task requirements stay unmet."
+    },
+    {
+      "id": "task",
+      "interface": "task-verification",
+      "optional": true,
+      "rationale": "Task requirements.",
+      "scope": "Task requirements",
+      "absenceMode": "Definitions requiring tasks cannot be published; open task requirements stay unmet."
+    },
+    {
+      "id": "storage",
+      "interface": "staged-transfer",
+      "optional": true,
+      "rationale": "Document upload.",
+      "scope": "Document upload",
+      "absenceMode": "Owner-qualified references remain usable; upload is unavailable."
+    },
+    {
+      "id": "storage",
+      "interface": "file-delivery",
+      "optional": true,
+      "rationale": "Document upload.",
+      "scope": "Document upload",
+      "absenceMode": "Owner-qualified references remain usable; upload is unavailable."
+    },
+    {
+      "id": "storage",
+      "interface": "file-deletion",
+      "optional": true,
+      "rationale": "Document upload.",
+      "scope": "Document upload",
+      "absenceMode": "Owner-qualified references remain usable; upload is unavailable."
+    },
+    {
+      "id": "content-security",
+      "interface": "assessment-request",
+      "optional": true,
+      "rationale": "Safety of uploaded files.",
+      "scope": "Safety of uploaded files",
+      "absenceMode": "Upload is unavailable and unassessed files are not accepted."
+    },
+    {
+      "id": "content-security",
+      "interface": "eligibility",
+      "optional": true,
+      "rationale": "Safety of uploaded files.",
+      "scope": "Safety of uploaded files",
+      "absenceMode": "Upload is unavailable and unassessed files are not accepted."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "rationale": "Applicable legal constraints.",
+      "scope": "Applicable legal constraints",
+      "absenceMode": "No constraint is assumed where one applies; affected operations hold when it is unknown."
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "rationale": "Scheduled due work.",
+      "scope": "Scheduled due work",
+      "absenceMode": "Process's own bounded maintenance processes due work."
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": true,
+      "rationale": "Scheduled due work.",
+      "scope": "Scheduled due work",
+      "absenceMode": "Process's own bounded maintenance processes due work."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "rationale": "Distribution of committed events.",
+      "scope": "Distribution of committed events",
+      "absenceMode": "The owner outbox is retained and queries remain authoritative."
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "rationale": "Assignment, deadline and outcome notices.",
+      "scope": "Assignment, deadline and outcome notices",
+      "absenceMode": "The work list remains available and no delivery is claimed."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "rationale": "Redacted diagnostics.",
+      "scope": "Redacted diagnostics",
+      "absenceMode": "Bounded local health counters only."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "rationale": "Operational signals.",
+      "scope": "Operational signals",
+      "absenceMode": "Core behaviour is unchanged."
+    },
+    {
+      "id": "search",
+      "interface": "source-registration",
+      "optional": true,
+      "rationale": "Shared discovery.",
+      "scope": "Shared discovery",
+      "absenceMode": "Native filtering remains available."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "rationale": "Optional workspace.",
+      "scope": "Optional workspace",
+      "absenceMode": "Headless operation is unaffected; the workspace is not mounted."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "rationale": "Optional workspace.",
+      "scope": "Optional workspace",
+      "absenceMode": "Headless operation is unaffected; the workspace is not mounted."
+    }
+  ],
   "relationships": [
     {
       "target": "workflow",
@@ -67,18 +434,57 @@
       "target": "reporting",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "checkout",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "booking",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "temporal-gateway",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "policy",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0006",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0021",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
-    }
-  ]
+  "unresolvedRelationships": []
 }

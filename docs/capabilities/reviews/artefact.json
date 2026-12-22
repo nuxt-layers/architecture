@@ -13,7 +13,7 @@
     {
       "id": "review-submission",
       "type": "command",
-      "description": "Eligibility, claim redemption and attributable submission."
+      "description": "Qualified eligibility, scoped claim redemption and attributable review submission with explicit rating, disclosures and actual receipt outcome."
     },
     {
       "id": "review-revision",
@@ -23,7 +23,7 @@
     {
       "id": "rating-aggregate",
       "type": "query",
-      "description": "Explainable source-qualified rating summaries."
+      "description": "Explainable source-qualified rating/distribution, period/profile, denominator, freshness and verified breakdown queries; suppression-safe compatible period presentation without new analytics authority."
     },
     {
       "id": "review-publication",
@@ -33,7 +33,7 @@
     {
       "id": "review-query",
       "type": "query",
-      "description": "Audience-specific native review, queue, history and receipt queries."
+      "description": "Audience-specific native resource and personal review lists, revision/visibility and reply detail, operational queues, history and scoped receipts supporting progressive disclosure."
     },
     {
       "id": "review-verification",
@@ -43,7 +43,7 @@
     {
       "id": "review-reply",
       "type": "service",
-      "description": "Revisioned independently screened merchant reply."
+      "description": "Revisioned independently screened merchant reply with distinct candidate and visible states and qualified submission, publication and withdrawal outcomes."
     },
     {
       "id": "review-disputes",
@@ -93,7 +93,7 @@
     {
       "id": "review-health",
       "type": "query",
-      "description": "Qualified redacted health and readiness."
+      "description": "Qualified redacted health and readiness observations for protected operational workspace, no inferred totals or false readiness."
     },
     {
       "id": "review-errors",
@@ -108,17 +108,17 @@
     {
       "id": "review-presentation",
       "type": "presentation",
-      "description": "Optional review workspace and customer embedding."
+      "description": "Optional independently mountable public resource review embedding, guided signed-in/guest submission, personal feedback, representative reply and protected operational workspaces; adaptive accessible layouts, explicit audience/qualification/state, scoped typed-operation controls and native help/messages (REV-G01–04)."
     },
     {
       "id": "help-resources",
       "type": "data",
-      "description": "Native help and contextual identifiers."
+      "description": "Native contextual help and headless integration guidance for reading, rating methods, claim redemption, guided submission, personal revisions, replies, screening, verification, disputes, analytics, exports, provider reconciliation, settings and operational recovery."
     },
     {
       "id": "internationalisation-resources",
       "type": "data",
-      "description": "Native interface/error messages."
+      "description": "Native interface, rating/distribution, source and verification labels, revision comparison, filtering, accessible control/status, validation, feedback and error message resources; locale-aware formatting and deterministic approved fallback."
     },
     {
       "id": "review-subject-port",
@@ -388,7 +388,7 @@
       "id": "ui",
       "interface": "component-library",
       "optional": true,
-      "rationale": "Selected GUI according to section 5.",
+      "rationale": "Selected Reviews GUI uses shared accessible components and semantic visual language for public embedding, author/representative and protected workspaces (REV-G01–04, §5/6).",
       "scope": "Selected GUI",
       "absenceMode": "Headless only"
     },
@@ -396,7 +396,7 @@
       "id": "ui",
       "interface": "interaction-primitives",
       "optional": true,
-      "rationale": "Selected GUI according to section 5.",
+      "rationale": "Selected Reviews GUI uses shared adaptive workspace, navigation and interaction patterns; identity, state, workflow and permission semantics remain Reviews-owned (REV-G01–04, §5/6).",
       "scope": "Selected GUI",
       "absenceMode": "Headless only"
     },
@@ -404,7 +404,7 @@
       "id": "theme-manager",
       "interface": "effective-theme",
       "optional": true,
-      "rationale": "Selected GUI according to section 5.",
+      "rationale": "Selected Reviews GUI consumes the authoritative effective semantic theme, including light/dark/high-contrast and accessibility-preserving presentation; no competing palette or unstyled fallback (REV-G01–04, §5/6).",
       "scope": "Selected GUI",
       "absenceMode": "Headless only"
     },

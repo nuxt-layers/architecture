@@ -13,7 +13,7 @@
     {
       "id": "quality-plan",
       "type": "service",
-      "description": "Versioned quality plans, standards profiles, methods and sampling."
+      "description": "Versioned quality plans, standards profiles, methods, sampling and controlled retirement."
     },
     {
       "id": "inspection",

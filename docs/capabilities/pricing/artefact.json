@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "pricing",
   "name": "Pricing",
-  "description": "Owns effective-dated price books, tariffs, adjustments, quotes, promotion budgets and price calculation evidence.",
+  "description": "Owns price books, adjustments, seller tax schedules, promotion budgets, price decisions, quotes and reconstructible price history.",
   "kind": "capability",
   "subtype": "service",
   "classification": "domain",
@@ -13,82 +13,394 @@
     {
       "id": "price-book",
       "type": "service",
-      "description": "price book within the stated ownership boundary."
+      "description": "Revisioned price books, tax schedules, promotions, sharing, approval and publication."
     },
     {
       "id": "price-decision",
       "type": "service",
-      "description": "price decision within the stated ownership boundary."
+      "description": "Deterministic calculation, effective price queries, simulation, durable rating decisions and amount allocation."
     },
     {
       "id": "quote",
       "type": "service",
-      "description": "quote within the stated ownership boundary."
+      "description": "Indicative, firm and bespoke quotes, verification and withdrawal."
     },
     {
       "id": "promotion-redemption",
       "type": "service",
-      "description": "promotion redemption within the stated ownership boundary."
+      "description": "Atomic holds, redemption and reversal against promotion budgets."
     },
     {
       "id": "price-history",
+      "type": "query",
+      "description": "Bitemporal price history, advertised prior-price evidence and calculation traces."
+    },
+    {
+      "id": "pricing-exchange",
       "type": "service",
-      "description": "price history within the stated ownership boundary."
+      "description": "Import, export, external tariff sources, supplied facts and disposition."
+    },
+    {
+      "id": "pricing-events",
+      "type": "event",
+      "description": "Committed price, quote and redemption facts."
+    },
+    {
+      "id": "pricing-report-source",
+      "type": "data",
+      "description": "Scoped, versioned pricing measures."
+    },
+    {
+      "id": "pricing-settings",
+      "type": "configuration",
+      "description": "Owned setting declarations."
+    },
+    {
+      "id": "pricing-operations",
+      "type": "service",
+      "description": "Receipts, jobs, exceptions, due work, health and readiness."
+    },
+    {
+      "id": "pricing-http",
+      "type": "http-api",
+      "description": "Authorised transport mapping of the typed operations."
+    },
+    {
+      "id": "pricing-errors",
+      "type": "errors",
+      "description": "Stable error definitions and qualified outcomes."
+    },
+    {
+      "id": "pricing-presentation",
+      "type": "presentation",
+      "description": "Optional seller, approver and operator screens and reusable components."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native Pricing help topics."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Pricing interface messages."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "authentication",
+      "interface": "authentication-assertion",
+      "optional": false,
+      "scope": "protected operations",
+      "rationale": "Trusted caller, service identity and assurance."
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": false,
+      "scope": "protected operations",
+      "rationale": "Current scoped permission decisions."
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "all modes",
+      "rationale": "Effective prices, expiry and timestamps."
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "scope": "all modes",
+      "rationale": "Qualified time."
+    },
+    {
+      "id": "clock",
+      "interface": "time-zone-interpretation",
+      "optional": false,
+      "scope": "all modes",
+      "rationale": "Civil price windows and local effective times."
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "scope": "all modes",
+      "rationale": "Declare owned settings."
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "scope": "all modes",
+      "rationale": "Validated limits and behaviour."
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "all modes",
+      "rationale": "Record identifiers."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "scope": "all modes",
+      "rationale": "Request, quote and code digests."
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "all modes",
+      "rationale": "Safe error representation."
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "scope": "all durable modes",
+      "rationale": "Accountable price and redemption evidence."
+    },
+    {
+      "id": "product",
+      "interface": "product-query",
+      "optional": true,
+      "scope": "catalogue-checked offers",
+      "rationale": "Validate item and unit references.",
+      "absenceMode": "Catalogue references cannot be newly verified; existing prices are unaffected."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "external approval procedures",
+      "rationale": "Procedural completion evidence.",
+      "absenceMode": "Native approval where permitted; otherwise publication is held."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "scope": "regulated price, tax or retention rules",
+      "rationale": "Qualified jurisdictional constraints.",
+      "absenceMode": "Affected claim, quote or disposal is held."
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": true,
+      "scope": "coordinated privacy handling",
+      "rationale": "Purpose and disclosure limits.",
+      "absenceMode": "Native authorised restrictions only."
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": true,
+      "scope": "coordinated privacy handling",
+      "rationale": "Rights and retention coordination.",
+      "absenceMode": "Native disposition; coordination reported pending."
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "external tariff, tax or rate sources",
+      "rationale": "Provider exchange.",
+      "absenceMode": "External mode unavailable; native pricing unaffected."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "scope": "event delivery",
+      "rationale": "Relay committed events.",
+      "absenceMode": "Outbox retained; consumers use queries."
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "scope": "unattended due work",
+      "rationale": "Trigger expiry, relay and retention.",
+      "absenceMode": "Host invokes due work; expiry remains correct."
+    },
+    {
+      "id": "export",
+      "interface": "generate-file",
+      "optional": true,
+      "scope": "price-list documents",
+      "rationale": "Render documents.",
+      "absenceMode": "Native JSON and CSV only."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-read",
+      "optional": true,
+      "scope": "acceleration",
+      "rationale": "Cache published revisions.",
+      "absenceMode": "Read the store."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-write",
+      "optional": true,
+      "scope": "acceleration",
+      "rationale": "Cache published revisions.",
+      "absenceMode": "Read the store."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-invalidation",
+      "optional": true,
+      "scope": "acceleration",
+      "rationale": "Invalidate selection caches.",
+      "absenceMode": "Do not cache selection."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "scope": "diagnostics",
+      "rationale": "Safe diagnostics.",
+      "absenceMode": "Pricing continues."
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "monitoring",
+      "rationale": "Operational signals.",
+      "absenceMode": "Pricing continues."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "presentation",
+      "rationale": "Shared components.",
+      "absenceMode": "Headless only."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "presentation",
+      "rationale": "Theme tokens.",
+      "absenceMode": "Headless only."
+    }
+  ],
   "relationships": [
     {
       "target": "product",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Item and unit references; price facts supplied to Product consumers."
     },
     {
       "target": "membership",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Eligibility facts in; scheme prices and quotes out."
     },
     {
       "target": "subscription",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Plan prices, quotes and pinned decisions; agreements stay with Subscription."
     },
     {
       "target": "marketplace",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Offer references and displayable prices."
     },
     {
-      "target": "order",
+      "target": "booking",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Time-based prices; capacity stays with Booking."
+    },
+    {
+      "target": "shopping-basket",
+      "type": "information-exchange",
+      "rationale": "Seller-scoped calculations and quote references."
     },
     {
       "target": "checkout",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Firm quotes and promotion holds."
+    },
+    {
+      "target": "order",
+      "type": "information-exchange",
+      "rationale": "Quote verification, allocation and redemption evidence."
     },
     {
       "target": "billing",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Rating decisions and pinned revisions."
     },
     {
-      "target": "clock",
+      "target": "shop",
       "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
+      "rationale": "Public and buyer price presentation facts."
+    },
+    {
+      "target": "invoice",
+      "type": "information-exchange",
+      "rationale": "Historical price evidence."
+    },
+    {
+      "target": "accounting",
+      "type": "information-exchange",
+      "rationale": "Historical price evidence."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Optional report source."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Contributes help resources."
+    },
+    {
+      "target": "message-queue",
+      "type": "event-publication",
+      "rationale": "Committed pricing facts.",
+      "interface": "pricing-events"
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0003",
+    "ADR-0004",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0007",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0010",
+    "ADR-0011",
     "ADR-0012",
+    "ADR-0013",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0020",
+    "ADR-0021",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
-    }
-  ]
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ],
+  "presentation": "optional"
 }

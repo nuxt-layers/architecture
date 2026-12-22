@@ -1,169 +1,549 @@
-# Pricing — Capability Record
+# Pricing — Conceptual design specification
 
-**Identity:** `pricing` · **Classification:** Domain capability **candidate** in the governing catalogue; owner-approved conceptual Domain design (22 November 2026). **Status:** conceptual specification complete, subject to cross-review reconciliation and separate PR/merge approval. No implementation repository or published root `CONTRACT.md` verified; no code, tests, deployment, certification or legal compliance claimed.
+Pricing answers what something costs, for whom, under which conditions, and why. It owns price books, commercial adjustments, seller tax schedules, promotions and their budgets, price decisions, quotes and price history. This specification preserves PRI-01–07 (approved 22 November 2026) and the reciprocal Order, Checkout, Shopping Basket, Shop and Subscription boundaries. It defines intended public contracts, not implemented exports or operational readiness.
 
-**Authority and evidence:** [Architecture Rules](../../../RESOURCES.md#architecture-rules-2), [Capability Standard](../../standards/capability-standard.md), [governing catalogue](../../catalogue.md), review protocol (former document: review protocol). Governing `master` checked at `d7f7c2ee051244b8c81325f5ff1267568d99aab1`; blueprint `master` at `361566988ac53c55f6135e8acfa46cd5b013d7a0`. This record is the current conceptual source; Git history retains earlier discussion and superseded drafts. Accepted ADRs and normative governance prevail.
+## 1. Purpose and ownership
 
-## Purpose and ownership
+Without one price authority, shops, baskets, bookings, subscriptions and billing each calculate differently, lose the reason for a past price and oversell limited offers. Pricing gives all of them one deterministic, explainable answer that can be reconstructed later, natively and without an external pricing engine.
 
-Pricing is the authoritative **commercial price decision** for a specified product/service, quantity, eligible audience or agreement, currency, territory/channel and effective time. It supports native, deterministic pricing without an external provider.
+| User | Outcome |
+|---|---|
+| Seller: an individual, a team or an organisation | Maintain list, member, trade and contract prices, fees and offers; publish safely on a date; quote accurately |
+| Approver | Review exact changes and their effect before prices reach anyone |
+| Buyer or visitor, usually through a consuming application | See a clear total, what it includes, how long it holds and whether an offer applies |
+| Consuming service | Obtain prices, firm quotes, limited-offer holds and rating evidence through one contract |
+| Operator | Find stale sources, stuck reservations and failed work without reading commercial data they have no right to |
 
-**Pricing owns:** merchant-scoped price books, tariffs and rates (including volume/usage tiers); their immutable approved revisions and effective periods; commercial adjustment and discount priority/stacking rules; Pricing-issued conditional firm and indicative quotes, calculation evidence and expiry; Pricing-owned promotion/coupon budgets and their reservation/redemption lifecycle; source reconciliation, price-history and committed change events.
+The headless service is mandatory and useful alone: one seller, one price book and a direct call are enough to publish and calculate a price. Presentation, promotions, tax schedules, restricted audiences, external tariff sources and events are used only when selected (PRI-06).
 
-**Pricing does not own:** Product identity, attributes or availability; Membership eligibility or scheme quotas; Subscription entitlements; Order acceptance and commercial commitment; Marketplace listings, seller commission or publication; Billing assessed period charges and proration; tax-law interpretation; externally published FX rates; Payment Gateway authorisation/capture/refund; Invoice documents; Accounting ledger entries; identity, access decisions, legal policy, Audit evidence custody or Reporting artefacts. A quote is not an order, payment, tax return or invoice. No other capability may independently recalculate an authoritative Pricing quote from private rule tables.
+| ID | Requirement |
+|---|---|
+| PRI-01 | Pricing is the independent Domain authority for commercial price decisions. No consumer recalculates them from private rule data |
+| PRI-02 | Native calculation is deterministic, exact and tied to immutable revisions |
+| PRI-03 | Pricing owns its promotion budgets. Membership owns membership benefit and quota facts |
+| PRI-04 | Quotes are indicative or conditionally firm. Order owns acceptance and commitment |
+| PRI-05 | A qualified external tariff source may be authoritative for an explicitly selected scope, with reconciliation |
+| PRI-06 | A headless core with optional presentation in the host |
+| PRI-07 | Public commands, queries and events, with reconstructible history |
 
-## Native lifecycle and commercial decisions
+| Responsibility outside the artefact | Owner |
+|---|---|
+| Item identity, variants, units, bundles and saleability | Product |
+| Stock, capacity, time slots and availability | Inventory, Booking and other capacity owners |
+| Membership eligibility and quotas; recurring agreements, entitlements and price-change notice or consent | Membership; Subscription |
+| Basket contents, checkout attempts, listings, commission | Shopping Basket, Checkout, Marketplace |
+| Acceptance of an offer and the commercial commitment | Order |
+| Period charges and proration; invoices; payments and refunds; ledgers and revenue | Billing; Invoice; Payment Gateway; Accounting |
+| Which delivery options exist and carrier rates | Logistics or the fulfilment owner; Pricing prices its own delivery tariffs and carries attributed external amounts |
+| Legal interpretation of tax, consumer-pricing and promotion rules | Legal Compliance and qualified advisers |
+| Publishing exchange rates | A qualified external source through Integrations |
+| Identity, sessions, roles and access decisions; approval routing | IAM suite; Workflow |
+| Evidence custody, logs, metrics, reports, message transport, shared discovery | Audit, Logging, Observability, Reporting, Message Queue, Search |
+| Storefront pages, advertising and the display of legally required wording | Shop, Marketplace or host |
 
-1. **Define and publish:** An authorised editor drafts price books/rules with owner, audience, product references, units, currency, effective dates and explicit priority. Overlapping ambiguous rules are rejected or held. Validated approval, with separation of duties and step-up assurance where required, publishes an immutable revision. Withdrawal prevents future use, not historic reconstruction.
-2. **Calculate:** Given validated source facts, Pricing chooses the applicable version and calculates **base tariff → contractual adjustments → eligible priority-ordered promotions (with explicit exclusions/stacking) → qualified tax calculation → documented decimal rounding boundaries**. Rate, quantity unit, precision, version and component breakdown remain reproducible. Tax classification comes from qualified legal/tax input; conversion requires a versioned trusted FX source. Unknown mandatory evidence forbids a definitive tax-inclusive or converted total.
-3. **Quote:** An **indicative** quote explains a provisional price without guarantee. A **firm** quote protects stated price and conditions until explicit expiry, only with verified eligibility, necessary source evidence and promotion reservations. It is not by itself proof of legal enforceability; Order owns offer acceptance/commitment. Quote states include indicative, held-for-evidence, firm-until-expiry, expired, withdrawn and superseded. Price-at-calculation, price-at-commitment and price-currently-displayed are distinct. A **simulation** evaluates pricing without consuming coupons or silently issuing a firm offer.
-4. **Limited promotions:** Pricing-owned limited offers progress **available → reserved → redeemed or released**. Reserve atomically within per-subject/aggregate caps using an idempotency key and expiry; redeem only after qualified, authoritative commercial completion evidence, otherwise retain uncertainty and reconcile. Expired/cancelled reservations release safely. Membership-owned limits remain with Membership. A payment retry or ambiguous provider acknowledgement never redeems twice.
-5. **Correct and recover:** Never overwrite a published revision. Corrections create attributable revisions with reason, effective date and risk-based independent approval; retrospective changes require affected-consumer reconciliation and must not silently alter committed Orders, Billing charges or Accounting entries. Stale, unauthorised, conflicting or unavailable data produces a stable rejected/held/stale/unknown result, not an invented zero price or silent fallback.
+Pricing does not provide cost or margin management, auctions or negotiation, loyalty points, stored value or gift cards, buyer-chosen (pay-what-you-want) amounts, or algorithmic prices personalised from behaviour or profile data.
 
-**Operating modes:** Native pricing is primary by default. A configured external tariff source may become authoritative for an explicitly selected scope through Integrations, but must be validated, versioned, imported/exported with provenance and reconciled on drift, outage, correction or withdrawal. Never change source of truth automatically during failure. Currency conversion and legally qualified tax inputs are conditional external facts, not mandatory third-party pricing engines. Host-provided persistence, Clock, policy, secrets and durable outbox adapters do not transfer Pricing authority.
+All price rules, arithmetic, budgets, history and their storage are private to Pricing. Consumers use only the public contract. Caller claims about eligibility, tax, exchange rates and completed purchases are untrusted unless they come from a source authorised under §2.5.
 
-## Conceptual public contract
+## 2. Functional design and lifecycle
 
-The following are **approved logical surfaces**, not claimed TypeScript exports, HTTP endpoints or a shipped root contract. All protected operations require a trusted caller, tenant/merchant/resource scope, effective time, version and server-side authorisation. Include source/provenance, policy revision and correlation/idempotency when relevant. Do not require a single universal DTO.
+### 2.1 Scope, visibility and sharing
 
-### Inputs — commands and evidence received
+Every commercial record belongs to exactly one installation, tenant and owning group. An individual seller uses their personal group; an organisation uses its own group. The host or trusted caller selects the scope and IAM verifies it. A supplied identifier is never proof of authority.
 
-| Public input | Supplier; required information | Validation / missing input |
+| Context | Rule |
+|---|---|
+| Public | Only the effective public fields of a published book with the `public` audience may be read without sign-in |
+| Personal | A buyer may read quotes bound to their own verified identity. A person selling uses their personal group under the same rules as any seller |
+| Organisation or group | Records are visible only with a permission in that exact group. Parent, child and sibling groups inherit nothing |
+| Tenant | Records never cross tenants. A buyer from another tenant is served only through the seller's authorised consumer and receives only their own result |
+| Platform | Installation safety limits and reference data shipped with the release (currencies, units, message keys) are shared and read-only. The operator's own offers are ordinary price books of a designated group. Installation administration grants no access to tenant prices |
+
+**Sharing (PRI-18).** An owner may share a price book with named groups in the same tenant for `use` (calculate and quote) or `view` (also read entries). A share is revocable, may expire and grants no permission by itself: the recipient's actor still needs the relevant permission in the recipient group. A quote issued through a share belongs to the issuing group and records the source book's owner. Seller identity, promotion budgets and price-book control remain the owner's; the owner sees aggregate use, not the recipient's buyers. Shares cannot be passed on. Revocation stops new use and leaves issued quotes intact.
+
+### 2.2 Price books and rates (PRI-08)
+
+A **price book** belongs to one seller and has a fixed currency and audience. Each of its revisions also states the tax basis (`inclusive`, `exclusive` or `not-chargeable`) and tax method, optional markets and channels, a selection priority and rounding rules, so none of these changes without approval. The audiences are:
+
+| Audience | Applies when |
+|---|---|
+| public | To anyone, including unauthenticated visitors |
+| general | To any authorised consumer of the seller's scope |
+| restricted | A trusted source attests a named eligibility kind, such as membership or trade status |
+| agreement | A named buyer and agreement reference match |
+
+Entries price an **offer**: a source-owned reference such as a Product item or variant, a bookable offering, a plan, a fee, a delivery service or a seller's own code, with its unit. An optional seller offer key separates different offers of the same item. A Product reference is checked through Product when that mode is selected; other references are recorded as supplied. Pricing never infers identity or availability from a reference.
+
+Each entry has one charge model:
+
+| Model | Amount for quantity q |
+|---|---|
+| flat | One fixed amount, whatever q is |
+| per-unit | q × unit rate |
+| package | Number of packages, rounded up, × package amount |
+| volume | q × the rate of the single tier containing q |
+| graduated | Sum over tiers of the quantity falling in each tier × its rate, with optional flat tier amounts |
+| stairstep | The flat amount of the tier containing q |
+
+Tiers start at zero, are contiguous and use lower-inclusive, upper-exclusive bounds; only the last may be open. A zero-rate tier expresses an included quantity. A quantity outside the tiers is refused.
+
+An entry may add a minimum or maximum amount, a price floor, a one-off set-up fee, and a billing basis: `one-off`, `recurring` (interval and count) or `usage` (unit of measure). Recurring entries may define up to four introductory phases, each with a length in intervals and its own amount, followed by the standard amount. Conditions are limited to quantity range, market, channel and weekly time windows or date ranges in a named IANA time zone, evaluated against the requested service time. Overlapping conditions for the same offer and unit must have different priorities. There are no free-form expressions or scripts.
+
+A free offer is an explicit zero entry. A missing price is never zero.
+
+### 2.3 Publication lifecycle (PRI-09)
+
+Price books, tax schedules and promotions are changed only through revisions.
+
+| From | Action and conditions | To |
 |---|---|---|
-| **Manage price books** | Authorised editor/approver and Configuration: scoped lists, rates, tier/discount rules, priorities, rounding, effective dates and approval evidence | Deny unauthorised changes, self-approval where prohibited, ambiguous rules or stale expected revisions. |
-| **Calculate or issue quote** | Order, Product/Shop, Marketplace, Booking or permitted caller: product/service references and source-owned units, quantity, market/channel, audience, currency, effective time, contract/eligibility context | Missing product facts or mandatory qualifying evidence holds or rejects; optional benefits simply do not apply without eligibility proof. |
-| **Manage promotions** | Authorised merchant, Order or onboarding: offer scope, limits, subject evidence, reservation/idempotency/expiry, confirmed redemption or cancellation evidence | Enforce caps atomically; unknown completion is held/reconciled, never guessed. |
-| **Commercial partner evidence** | Product facts/revision; Order commitment/cancellation; Membership benefit and term; Subscription plan/term; Marketplace seller/venue; Billing period/agreement feedback | Each partner retains authority for its facts; conditional facts must be current and attributable. |
-| **Qualified policy/time and providers** | Identity/Authentication/Authorisation, Legal Compliance/Privacy, Clock, Workflow, Configuration, Integrations: trusted permission/assurance, tax duty, FX rate, approval and provider tariff | Protected actions fail closed on missing permission; definitive regulated/conversion claims need valid evidence. External rates require chosen source, timestamp and revision. |
-| **Reconciliation requests** | Authorised operator/Integrations: source receipts, conflicts, revocations, previous attempts, corrective intention | Recheck source truth, idempotency, permissions and affected committed consumers. |
+| — | Create or copy a revision | draft |
+| draft | Edit with the expected revision number; discard | draft; discarded |
+| draft | Submit; the whole revision validates | submitted |
+| submitted | Approve, or reject with a reason, by an authorised actor | approved; rejected |
+| submitted, approved | Return to editing, which voids approval | draft |
+| approved | Publish from a stated instant | published |
 
-### Outputs — authoritative information supplied
+Where independent approval is required (§5.1), the approver is neither the submitter nor any editor of that revision. A configured external procedure may be required; its completion never publishes by itself.
 
-| Public output | Consumers and meaning | What it does **not** prove |
+Publication adds an entry to the book's timeline: from this instant, use this revision. The effective revision at time T is the publication with the latest start at or before T. Two publications cannot share a start. Published revisions never change. A future publication may be cancelled. **Stop pricing** publishes an explicit gap from a chosen instant; it never silently restores an older price. Scheduled changes take effect by time alone, without a job.
+
+A start earlier than now is a **correction**: it needs the separate backdating permission, a reason, elevated assurance and independent approval in every case. Pricing reports the quotes and decisions already issued for the affected period and publishes an event. It never alters them, nor any order, charge or ledger entry.
+
+A book is `active`, `suspended` (no new calculation or quote from it) or `archived` (terminal, history retained). A book with published history is never deleted.
+
+### 2.4 Price selection and calculation (PRI-02, PRI-10)
+
+One calculation has one seller scope, one currency and up to 200 lines.
+
+1. Establish context: one seller reference, currency, market, channel, buyer, evidence, the pricing instant and each line's service time. The instant is Clock's current time unless an authorised request names another. Only indicative results may name a future instant, within the configured horizon; only authorised services and price-book viewers may name a past one.
+2. For each line, select one entry from matching active books of that seller, owned by the calling group or shared with it. At equal priority an owned book beats a shared one. A matching agreement book wins. Otherwise the highest-priority matching book among public, general and eligible restricted books wins. A restricted book never charges more than the matching general price unless it says so. Publication refuses two books of equal priority that could both match the same context and offer. No match is `no-price`; remaining ambiguity is `price-ambiguous`.
+3. Calculate the base charge from the charge model.
+4. Apply adjustments in fixed phases: contract, then eligibility benefit, then promotion. Within a phase, apply by ascending priority, then identifier. Document-level discounts are allocated across eligible lines in proportion to their amounts. Percentages apply to the running amount. In each stacking group only the rule best for the buyer applies; an `exclusive` rule suppresses all other promotions on its lines.
+5. Apply price floors and line minimum or maximum amounts.
+6. Add fees, surcharges and delivery amounts as separate components.
+7. Determine tax (§2.5), then round.
+
+For public queries the host, not the visitor, resolves the seller's tenant and group. Buyer identity for agreement prices comes from verified context or an authorised consumer. Offers in a calculation or indicative quote apply without a hold and are marked subject to availability.
+
+An authorised service may pin a published revision, so that an agreement keeps its accepted rates. A withdrawn or superseded revision remains calculable when pinned; the result says so and Pricing does not judge whether the agreement still permits it.
+
+**Arithmetic.** Use exact decimals, never binary floating point. Quantities have up to 18 significant digits and six decimal places and must be whole for indivisible units. Unit rates allow twelve decimal places; money amounts at most 18 significant digits. Each book states its rounding mode (`half-up` by default, `half-even`, `up` or `down`) and whether tax rounds per line or per tax group on the document. Components round to the currency's ISO 4217 minor unit. Residuals go by largest remainder, then line identifier. Component amounts always sum exactly to line and document totals. No amount payable is negative; overflow and incompatible units are refused.
+
+Every result records each component, the revisions and rules used, rejected promotions with reasons, rounding, certainty and an engine version. The same inputs and revisions always reproduce the same amounts. A release that would change them keeps the earlier behaviour available for pinned revisions and recorded results.
+
+**Amount allocation (PRI-16).** For partial fulfilment, amendment, cancellation or return, Pricing splits a quoted or decided line into stated quantities. Parts sum exactly to the original components. It allocates the original price; it decides neither entitlement to a refund nor any new charge.
+
+### 2.5 Tax, currency and supplied facts (PRI-11, PRI-12)
+
+Tax is determined in one of three ways, chosen in each price book revision:
+
+- **not chargeable:** an attributed seller declaration with its reason;
+- **seller tax schedule:** an approved, effective revision mapping jurisdiction and tax category to a rate or to exempt or zero-rated treatment, with a source citation and review date. Pricing applies the seller's determination and does not interpret tax law;
+- **external determination:** a configured source returns treatment, rate or amount per line with reference, revision and validity.
+
+Inclusive tax is extracted from the gross amount; exclusive tax is added to the net. Zero-rated, exempt, out of scope and unknown are distinct. Unknown tax permits only an indicative result that omits the tax-inclusive total and says why.
+
+A calculation uses one currency. Native multi-currency trading uses a book per currency. Conversion happens only when the seller enables it, using an attributed rate from a configured source with pair, rate, observation time and expiry. Without a current rate there is no converted price.
+
+**Supplied facts.** Eligibility, tax, exchange-rate, external component and completion facts are accepted only from a service identity registered for that fact kind and scope (a source binding), or through a host-bound verification port. Each carries issuer, subject, scope, reference, revision and validity. A buyer cannot attest their own entitlement. Absent optional evidence means the benefit does not apply; absent required evidence holds the result.
+
+### 2.6 Promotions and limited offers (PRI-03, PRI-14)
+
+A promotion revision states scope (offers, books, markets, channels, audience), window, benefit, conditions, stacking, priority and limits. Benefits are limited to percentage off, amount off, fixed unit price, buy-N-get-M free or discounted, and waiving a named fee. Conditions are limited to minimum quantity, minimum subtotal, required offers, first use per subject and coupon code.
+
+Activation is automatic, by a public code, or by issued codes with a use limit each. Issued codes are random with at least 100 bits of entropy and are stored only as digests with a short hint. They are returned in the issuing response and nowhere else; repeating the request returns the receipt without them, so a lost batch is revoked and reissued. Published shared codes are not secrets and need usage limits.
+
+Limits may cap total redemptions, redemptions per subject and total discount value per currency. A per-subject limit needs a trusted subject reference; without one the promotion does not apply. A promotion is `scheduled`, `active`, `paused`, `ended` or `exhausted`. Pausing or ending stops new holds but honours existing ones.
+
+| Reservation transition | Trigger and conditions | Effect |
 |---|---|---|
-| **Effective tariff/offer query** | Product/Shop, Marketplace, Order, Subscription, Billing: scope, price book/revision, currency, unit, effective interval, eligibility restrictions, source/freshness | Product availability, Membership entitlement, final tax or accepted sale. |
-| **Calculate/issue/get quote** | Order, Booking, Shop/Marketplace and authorised customer: itemised base, adjustment/discount, eligible and rejected reasons, tax/FX certainty, rounding, effective time, expiry, revision trace, indicative/firm status | Order acceptance, captured payment or Billing assessment. |
-| **Promotion eligibility and lifecycle** | Order/onboarding: available, reserved, redeemed or released result; capacity/expiry, authoritative idempotency outcome and reason/status | Membership quota movement or payment success. |
-| **History and price comparison** | Authorised merchant, Billing, Audit, Reporting: original and corrected revisions, historical quote calculation, reasons, effective/observation times and **separate advertised-prior-price evidence** | Another capability's financial correction or legal determination. |
-| **Committed domain events** | Message Queue and permitted consumers: published/withdrawn tariff, revised rule, activated/ended promotion, issued/expired quote, reserved/redeemed/released coupon, with source event/revision IDs | Exactly-once cross-system delivery, consumer authorisation or completion of an unrelated transaction. |
-| **Reconciliation, diagnostic and reporting projections** | Operator, Integrations, Logging, Observability, Audit and Reporting as separately authorised: discrepancy/source health, qualified pricing facts, safe error references, freshness/completeness | A log, audit receipt, provider acknowledgement or derived report as business truth. |
+| → held | Firm quote, or explicit reservation lasting no longer than the maximum hold; all limits pass | Consumes capacity atomically until expiry |
+| held → committing | The consumer is about to commit the purchase | Capacity stays consumed beyond expiry until the outcome is known |
+| held, committing → redeemed | Authorised completion evidence naming the commitment | Final; recorded once |
+| held, committing → released | Consumer cancels, or an authorised operator confirms from evidence that no commitment exists | Capacity returns |
+| held → expired | Expiry without `committing` | Capacity returns |
+| redeemed → reversed | Authorised cancellation or return evidence | Capacity returns only if the promotion revision says so |
 
-**Interaction rules:** Commands validate actor, approval, expected revision, policy, state transitions and idempotency; return accepted/committed/held/rejected/uncertain distinctly. Queries are tenant-, purpose- and audience-scoped with completeness, cutoff, effective revision and freshness. Events leave Pricing's **capability-owned transactional outbox only after local commitment**; transport is at-least-once, so consumers deduplicate, tolerate reordering and requery Pricing before making their own decisions. Never grant permission based on an event. Backdating, withdrawal, correction and replay cannot rewrite previously accepted commitments.
+A consumer marks `committing` before an irreversible step and must report the outcome. A reservation committing for longer than the configured time raises an exception; it is never released automatically. Late evidence for an expired or released hold succeeds only if the commitment time is within the original hold and capacity can still be taken. Otherwise Pricing records an exception and reports `capacity-lost`; it neither exceeds the budget nor disputes the consumer's commitment. Competing reservations never exceed any limit.
 
-## Cooperating capability contracts
+### 2.7 Calculations, decisions and quotes (PRI-04, PRI-13, PRI-15)
 
-These are **logical public ports and events**, not private imports or universal runtime requirements.
-
-| Capability / link | Pricing needs from it | Pricing supplies; ownership boundary |
-|---|---|---|
-| [Product](../product/capability-record.md) | Identity, sellable facts, units, variants, bundles and revision | Effective prices and qualifying unit-price facts; Product owns goods and eligibility for sale. |
-| [Order](../order/capability-record.md) | Cart, commitment/cancellation, attribution and coupon-use evidence | Indicative/firm quote, expiry and promotion reservation; Order retains each accepted seller-scoped line/snapshot; multi-seller checkout has separate seller orders under shared correlation. |
-| [Billing](../billing/capability-record.md) | Billing period, contract reference and tariff-use reconciliation | Effective rate and original revision; Billing owns period-rated charge and proration (**BIL-01**). |
-| [Membership](../membership/capability-record.md) | Member benefit, valid period and scheme quota evidence | Eligibility-adjusted quote, not membership benefit entitlement or quota (**MEM-01–10**). |
-| [Subscription](../subscription/capability-record.md) | Plan, tier, entitlement and dates | Rates and quotations, never entitlement activation. |
-| [Marketplace](../marketplace/capability-record.md) | Seller/channel, listing restrictions and agreement | Displayable price/conditions; Marketplace owns listing and commission. |
-| [Payment Gateway](../../services/payment-gateway/services-record.md) | Verified outcome only where coupon settlement depends on it | Immutable quote/promotion reference, never instruction to infer completed payment. |
-| [Accounting](../accounting/capability-record.md), [Invoice](../invoice/capability-record.md) | Qualified agreement/tax context if relevant | Original rate/discount evidence, not accounting postings or fiscal documents. |
-| [Configuration](../configuration/capability-record.md), IAM, [Clock](../../services/clock/services-record.md), [Workflow](../workflow/capability-record.md) | Scoped approved configuration, trusted identities/permissions/assurance, time, applicable approval decisions | Pricing validation/approval outcomes; no transfer of those authorities. |
-| [Legal Compliance](../../capabilities/legal-compliance/capability-record.md), [Privacy](../privacy/capability-record.md), Integrations | Qualified tax/disclosure/retention policy and optional external tariffs/FX/source evidence | Price components, advertised-price history, reconciled source status; legally required display belongs to the channel/host. |
-| Message Queue, Observability, Search | Event transport, telemetry and discoverability where configured | Committed price-change facts, safe metrics and permitted price projections; no price authority transfer. |
-
-**Dependency strength:** Native calculation requires an authorised Pricing price book, valid scoped request, trusted Clock semantics and applicable security checks; Product is needed for a product-linked quote. Order, Membership, Subscription, Marketplace, Booking, Payment Gateway, Workflow, tax/FX and external tariff sources are **conditional** on the use case. Billing, Invoice and Accounting primarily consume Pricing's evidence and are not prerequisites for normal calculation. Optional provider failure degrades only affected functions; mandatory qualification cannot be bypassed. Source-owned records are accessed only through public contracts; composition must remain acyclic. Order PR #113 is merged into master and its seller-scoped commitment boundary has been reconciled here; Payment Gateway PR #116 has merged into master; its payment-operation and uncertain-outcome boundaries are reconciled here.
-
-### Errors, diagnostics, accountable evidence and analytics
-
-| Partner | Pricing sends → | Pricing receives ← | Boundary |
+| Result | Stored | Holds capacity | Use |
 |---|---|---|---|
-| [`error-normalisation`](../../libraries/error-normalisation/stateless-library-record.md#conceptual-public-contract-inputs-and-outputs) (pure library) | Domain code catalogue/mapping, raw error, **known** outcome, trusted correlation and approved disclosure rules | Stable, versioned safe code/category/message key, public/technical projections and **advisory** retry classification or bounded unknown | Normaliser does not store events, log, audit, retry or assert commercial completion. |
-| [Logging](../../services/logging/services-record.md) | Sanitised technical code, severity, attempt, correlation, performance/context | Diagnostic intake receipt, delivery/health and permitted troubleshooting views | Log receipt ≠ successful pricing action or accepted Audit evidence. Logging outage ordinarily does not block native pricing. |
-| [Audit](../audit/capability-record.md) | Accountable approvals, publication, backdating, sensitive override/denial, coupon outcomes and source checkpoints with actor/assurance, event/revision IDs | Accepted/pending/rejected/uncertain evidence receipt, identifier, integrity, coverage and gap status | Audit owns evidence custody, not commercial price. Required evidence capture uses configured risk-based hold/fail-closed rules. |
-| [Reporting](../reporting/capability-record.md) | Authorised revisioned tariffs/quotes/promotions, usage, corrections, effective/observation times and completeness | Derived report definitions, status, trends, cutoff, freshness, export/refresh evidence | A quote is not revenue: actual sales, payments, charges or ledger measures must come from their own source owners. Reporting outage does not block native Pricing. |
+| Calculation | No | No | Browsing, basket previews and comparisons |
+| Simulation | No | No | Staff testing, including a draft revision, with full trace; never a buyer offer |
+| Price decision | Yes, immutable | No | Durable rating evidence for Billing, Subscription and other services |
+| Indicative quote | Yes | No | A provisional offer that may change or lack evidence |
+| Firm quote | Yes | Yes, where limited | A price and its conditions protected until expiry |
 
-Errors distinguish denied, invalid, conflicted, expired, budget-exhausted, provider-unknown, failed and uncertain. A timeout or normaliser retry suggestion does not prove commitment or permit automatic retry. Apply independently authorised, minimal disclosure for diagnostics, Audit and Reporting; no raw credentials, private formulae or customer-specific rates by default. Recipients' acknowledgements have separate meanings.
+A quote binds seller, issuing scope, buyer subject (or an opaque consumer reference), lines, quantities, evidence, components, currency, tax certainty, conditions and expiry, with a digest over them. It is never edited: a changed request issues a new quote that may supersede it.
 
-## Security, compliance, internationalisation and standards
+| State | Meaning and transitions |
+|---|---|
+| held | Required evidence is missing; no total is promised. A new request may issue a priced quote |
+| indicative | Priced without guarantee. May expire, be superseded or withdrawn |
+| firm | All required facts are known and capacity is held. May expire, be superseded or withdrawn |
+| expired, superseded, withdrawn | Terminal; retained with reasons |
 
-- **Financial correctness:** exact decimal amounts, explicit ISO 4217 currency/unit/precision and recorded rounding boundaries; never binary floating-point money. Reconstruct historical prices from effective records, not today's price. Reject conflicting rules and prevent coupon races, enumeration, unauthorised stacking, stale writes and replay; preserve distinct event, operation and revision IDs.
-- **Security and privacy:** enforce tenant/merchant/subject/resource boundaries and server-side authorisation for every query, export and mutation; separated approvals, high-risk assurance, minimisation, retention/erasure subject to lawful holds and protected price disclosure. Meet governing **OWASP ASVS 5 L2**, applicable L3 for critical operations, and **WCAG 2.2 AA** for presentation.
-- **Legal scope:** Legal Compliance interprets applicable consumer-pricing, VAT/tax, promotional prior-price, fee-transparency, privacy and unit-price duties for jurisdiction, product, audience, channel and effective date. Pricing preserves the inputs/history for compliance and supplies itemised mandatory fees, tax certainty, discounts and unit-price facts to the authorised storefront; it does not independently interpret legislation or guarantee compliance. Never silently treat EU law as UK law.
-- **International formats:** Agreed external trade unit codes may use [UN/CEFACT Recommendation 20](../../../RESOURCES.md#uncefact-recommendation-20-2) where relevant; Product/Order retain their source units.  [ISO 4217](../../../RESOURCES.md#iso-4217) currency; [ISO 8601](../../../RESOURCES.md#iso-8601) date/time interchange; [ISO 3166](../../../RESOURCES.md#iso-3166) country codes; [IETF BCP 47](../../../RESOURCES.md#bcp-47-2), [Unicode CLDR](../../../RESOURCES.md#unicode-cldr) and [ECMA-402](../../../RESOURCES.md#ecma-402) for locale/currency display, never calculations.
-- **Specialist and web:** [GS1 GTIN](../../../RESOURCES.md#gs1) where Product uses trade identifiers; [W3C WCAG 2.2](../../../RESOURCES.md#w3c-wcag-22) and [WAI-ARIA](../../../RESOURCES.md#wai-aria) for accessible controls; [Schema.org Offer/PriceSpecification](../../../RESOURCES.md#schemaorg-offerpricespecification) as optional machine-readable public offers under Shop/Marketplace/SEO control.
-- **Assurance guidance:** [OWASP ASVS](../../../RESOURCES.md#owasp-asvs), [ISO/IEC 27001](../../../RESOURCES.md#isoiec-270012022), [ISO/IEC 27701](../../../RESOURCES.md#isoiec-277012025). These are controls and assessment frameworks, not claims of certification.
-- **National/regional obligations (conditional):** [UK Digital Markets, Competition and Consumers Act 2024](../../../RESOURCES.md#uk-digital-markets-competition-and-consumers-act-2024) and [CMA price transparency guidance](../../../RESOURCES.md#cma209-price-transparency-guidance); [Price Marking Order 2004](../../../RESOURCES.md#price-marking-order-2004) **as amended** and applicable official guidance; UK VAT/HMRC rules; [UK GDPR and ICO data protection by design](../../../RESOURCES.md#ico); and [EU Price Indication Directive 98/6/EC Article 6a](../../../RESOURCES.md#eu-price-indication-directive-986ec-article-6a), including qualified prior-price history (generally the lowest applicable advertised price in the preceding 30 days, subject to local exceptions). Rule versions and jurisdictional applicability require ongoing Legal Compliance review.
+A firm quote requires determined tax, current evidence and every reservation. It is issued completely or not at all. Its expiry is the earliest of the configured validity, evidence and rate expiry and reservation expiry. A later price publication does not change it. Superseding or withdrawing releases held capacity unless the reservation is committing. Withdrawing a firm quote needs a separate permission and reason; whether the seller may lawfully do so is not decided by Pricing.
 
-## Optional open-source libraries
+A quote whose limited-offer hold has been redeemed no longer verifies.
 
-**Fully public-source, commercially permissive candidates** checked 22 November 2026; adoption remains subject to current licence/transitive, security, compatibility and maintenance review. Libraries support Pricing; they never own price rules, approval, tax interpretation, persistent records or external services.
+For usage rating, the service supplies the total quantity for the rating period so that tiers apply once to the whole period; Billing owns the period and the charge.
 
-| Library | Licence; intended use | Selection |
+A **bespoke line** prices something with no published entry: an authorised seller records description, unit, amount and tax category on a quote. It is attributed, limited by the configured maximum and never creates a price-book entry.
+
+Before committing, Order, Checkout or another consumer calls **verify quote** with the quote, digest and context. Pricing answers `valid` or `not-valid` with reasons as at a stated time. Verification is not acceptance and consumes nothing.
+
+A sale of several sellers is several independent requests; no response reveals one seller's data to another. A quote does not establish an agreement, payment, stock or a lawful contract.
+
+### 2.8 Price history and advertised prior price (PRI-07, PRI-17)
+
+History answers both "what price applied at T" and "what did we record at K as applying at T". Corrections add records; nothing is overwritten.
+
+Published list prices are not proof of what was advertised. Channel owners record **advertisement observations**: offer, channel, market, amount shown, start and end. For public books Pricing also derives publication periods. A prior-price query returns the lowest observed price for a stated window (30 days by default), its sources and whether coverage is complete, partial or unavailable. Incomplete coverage must not be presented as a qualifying reference price. Legal Compliance and the display owner decide which rule applies and what claim may be made.
+
+### 2.9 External tariff sources and exchange (PRI-05, PRI-19)
+
+Native authority is the default. A source binding may make a named external source authoritative for named price books, using Integrations. Each delivery has a source revision, effective time and complete or incremental coverage. It is validated as a revision and published automatically only if the binding allows it and nothing exceeds its change thresholds; otherwise it waits for approval. Duplicate deliveries have no further effect; out-of-order, partial or conflicting ones are quarantined. An outage keeps the last published revision, shows its age and, beyond the configured staleness limit, stops new firm quotes. It never switches authority automatically. Changing authority is an approved operation with an explicit cut-over instant, an identifier mapping and reconciliation of outstanding quotes.
+
+**Import** accepts versioned JSON (complete model) and UTF-8 CSV (entries and tiers). A preview reports additions, changes, omissions and row errors. Applying it creates drafts only; it never publishes, and omission removes nothing unless the request says replace. The job manifest lists each row as applied, rejected or uncertain. **Export** produces authorised JSON with a manifest and digest, CSV protected against formula injection, or a price-list document through Export when selected. Secrets, codes and other sellers' data are never exported.
+
+### 2.10 Concurrency, repetition and failure
+
+- Each change states the expected revision number; a stale change is refused.
+- Operations with effects take an idempotency key, scoped to tenant, owning group, caller and operation. The same request returns the original receipt, subject to current access; a different request conflicts. Receipts are kept at least as long as the records they affected.
+- A command commits its state, budget counters, receipt and outbox entry in one transaction, or none of them.
+- If the outcome is uncertain, the caller reads the original operation before trying again. Pricing never reports success it cannot prove.
+- Publication is serialised per book and capacity changes per promotion.
+- Unavailable Clock, access decisions, storage or required evidence intake stops the affected command. Unavailable optional providers affect only their mode.
+
+### 2.11 Scheduled and long-running work
+
+Expiry and effective times are always evaluated from Clock when read, so correctness never depends on a job. Due work releases expired holds, emits effective and expiry events, raises overdue-commitment and stale-source exceptions, relays the outbox and applies retention. Scheduler triggers it when selected; otherwise the host invokes the due-work entry point. It is idempotent, bounded, safe to overlap and catches up after a missed run.
+
+Imports, exports and dispositions are jobs: `queued`, `running`, `cancel-requested`, then `completed`, `partial`, `failed`, `cancelled` or `uncertain`, with progress and a checkpoint. Cancellation stops further batches without undoing committed ones. Jobs resume after interruption and recheck authority before each batch and download.
+
+### 2.12 Retention, disposition and recovery
+
+Published revisions, issued quotes that were relied on, decisions, redemptions and corrections are commercial evidence, retained for the configured qualified period and any hold. Unreferenced indicative and held quotes expire from storage sooner. Archive precedes disposal where history is still required. An authorised disposition previews affected records, then removes or irreversibly pseudonymises buyer references where permitted, keeps amounts and revision evidence, and reports completed, blocked, partial or unknown. Disposition reaches derived copies and is reapplied after restore.
+
+Closing a group or tenant suspends its books and refuses new quotes; records remain until authorised disposition. Restore keeps writes disabled until counters are reconciled with reservations and redemptions, expired holds are settled from consumer evidence and the outbox is replayed. Unreconciled budgets stay closed.
+
+### 2.13 Capacity and performance
+
+Reference workload: 100 tenants, 1,000 selling groups, one million published entries, 100,000 quotes a day, 200 calculations and 20 firm quotes a second with 100 concurrent staff. On the reference environment with local required providers, excluding external sources:
+
+| Operation | Target (p95) |
+|---|---|
+| Calculation: 1 line; 200 lines | 150 ms; 750 ms |
+| Firm quote, 10 lines | 500 ms |
+| Reservation or redemption | 300 ms |
+| Management page or change | 1 s |
+| Publication of a 50,000-entry revision | 60 s, atomically effective |
+
+Limits: 200 lines per calculation; 50,000 entries per revision; 100 tiers per entry; 500 adjustment rules per revision; 20 codes applied to one calculation; 10,000 codes per issue; 500 changes per edit; page size 50 by default, 200 maximum; 256 KiB request body, except a 10 MiB import file. Export files expire after 24 hours. Excess is refused, never truncated. Apply per-caller and per-tenant quotas, with calculation capacity separated from jobs; shed load with `throttled` and retry advice. Instances scale horizontally without affinity.
+
+Published revisions are immutable and may be cached by identifier. Selection caches are keyed by tenant, group, book and publication version and invalidated on publication; public responses carry a maximum age no longer than the configured value or the next scheduled change. Quote validity, evidence, budgets, shares and access are never served from cache. Without Caching, Pricing reads its store.
+
+### 2.14 Logical information model
+
+The logical schema is `pricing`. It needs transactional relational storage with atomic conditional updates and tenant isolation enforced in every key and query. All records carry an opaque UUID, installation, tenant and owning group, a revision number, and created and updated time and actor; these are not repeated below. References never cross scopes except recorded shares. `?` marks optional fields.
+
+| Model | Fields and constraints |
+|---|---|
+| PriceBook | code (1–64, unique in group); name (1–200); description? (≤2,000); sellerRef (Party or host-qualified seller reference); currency (ISO 4217); audience; eligibilityKind? (restricted); buyerRef? and agreementRef? (agreement); state. Seller, currency and audience fields are fixed after first publication |
+| Price book revision settings | taxBasis; taxMode not-chargeable/schedule/external; taxRef? or declaration reason; markets (ISO 3166, 0..250); channels (0..20); priority (0–1,000); roundingMode; taxRounding line/document; mayExceedGeneral (default false) |
+| Revision | parentRef (book, schedule or promotion); number (unique, increasing); state (§2.3); basedOn?; changeNote (≤2,000); contentDigest; submittedBy?; approvals (0..10); procedureRef? |
+| PriceEntry | revisionRef; offerRef (ownerKind, id, offerKey?); description (1–300); unit; chargeModel; amount or tiers (1..100); minimum?, maximum?, floor?, setupFee?; billingBasis; interval?; phases (0..4); taxCategory?; conditions (0..20); priority. Unique by offer, unit, condition and priority within a revision |
+| AdjustmentRule | revisionRef; kind discount/surcharge/fee; phase; benefit; scope; conditions; stackingGroup?; exclusive; priority; label (1–200, buyer-safe) |
+| Publication | bookRef; revisionRef or explicit gap; effectiveFrom (Instant, unique per book); recordedAt; publisher; correctionReason?; cancelledAt? |
+| TaxSchedule and its revisions | name; jurisdiction; rows of category, treatment, rate (0–1,000 %) ≤1,000; sourceCitation; reviewDue |
+| Promotion and its revisions | name; scope; window [from, until); benefit; conditions; stacking; priority; activation; limits (total, perSubject, value per currency); restoreOnReversal; state |
+| PromotionCode | promotionRef; digest (unique in scope); hint; useLimit; used; expiresAt?; state; batchRef |
+| BudgetCounter | promotion and limit key; consumed; limit. Never negative or above limit |
+| Reservation | promotion revision and code?; quoteRef?; subjectRef?; consumerRef; quantity; discountValue; state (§2.6); expiresAt; commitmentRef?; evidence; restored |
+| Quote | kind; state; issuingGroup; sourceOwners; buyerSubject? or consumerRef; agreementRef?; context; lines (1..200); components; totals; taxCertainty; validUntil?; digest; supersedes?; reasons; engineVersion |
+| Line and Component | lineId; offerRef; description; quantity; unit; service time?; entry and revision refs or bespoke author. Components: type base/adjustment/fee/tax/rounding; signed exact amount; tax treatment and rate?; rule ref; safe label |
+| PriceDecision | context, lines, components and totals as for a quote; pricingInstant; pinnedRevision?; consumerRef; digest; never changes |
+| Share | bookRef; recipientGroup; level use/view; expiresAt?; revokedAt? |
+| SourceBinding and SourceFact | kind tariff/eligibility/tax/rate/component/completion; service identity or port; bound books or fact kinds; thresholds; authority epoch. Facts: issuer, subject, reference, revision, observedAt, validUntil, status, digest |
+| Advertisement | offerRef; channel; market; currency; amount; from, until?; recorder |
+| Exception, Operation, Job, OutboxEvent | type and safe references, status and resolution; idempotency key, request digest, outcome; job state, checkpoint and manifest; event envelope and delivery state |
+
+Money is an exact decimal string with currency; quantities are decimal strings with unit. Times are UTC instants at microsecond precision unless a civil window names its zone. Buyer and subject references and agreement prices are confidential; no names, addresses or contact details are stored. Product, Party, agreement and order references point to external authorities and keep the source revision seen. Migrations are versioned, preserve identifiers and history and never rewrite published amounts.
+
+## 3. Public interfaces
+
+Interfaces: `price-book`, `price-decision`, `quote`, `promotion-redemption`, `price-history`, `pricing-exchange`, `pricing-events`, `pricing-report-source`, `pricing-settings`, `pricing-operations`, `pricing-http`, `pricing-errors`, `pricing-presentation`, `help-resources`, `internationalisation-resources`. The root `CONTRACT.md` publishes versioned serialisable types, validation schemas, a framework-independent typed service and the HTTP mapping.
+
+### 3.1 Common rules
+
+Each protected call receives a server-established caller context (actor or service, installation, tenant, group, assurance, correlation); clients cannot supply it. Commands take an idempotency key (1–128 safe characters) and, when changing a record, an expected revision (`If-Match` over HTTP). Unknown fields are rejected.
+
+A command returns `Result<T>`: operation identifier; outcome `committed`, `not-committed`, `pending` or `unknown`; value or error; recorded time; retry advice. Calculations and queries return their value with `asOf`, certainty (`complete`, `partial` or `unavailable`, with reasons) and source freshness. Lists use an opaque cursor bound to filters, scope and access, valid for 15 minutes. Filters are allow-listed: code or name prefix, state, audience, currency, offer reference, buyer or consumer reference, dates and kind. Sorting is by name, code, updated, effective or expiry time, then identifier. There is no free-text search, arbitrary expression or count beyond what the caller may see.
+
+Status codes: 200 for reads and completed changes, 201 for creation, 202 for jobs and pending results, 400 invalid, 401, 403, 404 (also for hidden records), 409 conflict, 412 stale revision, 413 too large, 429 throttled and 503 unavailable. Errors use Problem Details from Error Normalisation.
+
+### 3.2 Typed operations and HTTP
+
+Paths are relative to `/api/pricing/v1`. Permissions omit the `pricing.` prefix. Each operation is one public typed operation with the same rules whether called directly, over HTTP or from the interface.
+
+| Operations | HTTP | Permission | Input → Output |
+|---|---|---|---|
+| listPriceBooks; getPriceBook | GET /price-books; GET /price-books/:id | price-books:view | filters → page; book, timeline, warnings |
+| createPriceBook; updatePriceBook | POST /price-books; PATCH /price-books/:id | price-books:edit | header (name and description only after publication) → book |
+| setPriceBookState | POST /price-books/:id/state | price-books:approve | suspend, resume or archive with reason → book |
+| listShares; setShare; revokeShare | GET /price-books/:id/shares; PUT …/shares/:group; POST …/shares/:group/revocation | price-books:share | recipient, level, expiry → share |
+| createRevision; editRevision; discardRevision | POST /price-books/:id/revisions; PATCH /revisions/:rid; POST /revisions/:rid/discard | price-books:edit | copy source or changes → revision with validation findings |
+| adjustRevision | POST /revisions/:rid/adjustments | price-books:edit | selection and percentage or amount change → draft with preview of changes |
+| getRevision; compareRevisions | GET /revisions/:rid; GET /revisions/:rid/comparison | price-books:view | paged entries; added, removed and changed prices |
+| submitRevision; returnRevision | POST /revisions/:rid/submission; POST …/return | price-books:edit | → state |
+| decideRevision | POST /revisions/:rid/decision | price-books:approve | approve or reject, reason → state |
+| publishRevision | POST /revisions/:rid/publication | price-books:approve; past start also price-books:backdate | start instant, reason → publication and impact |
+| stopPricing; cancelPublication | POST /price-books/:id/stop; POST /publications/:pid/cancel | price-books:approve | instant or publication, reason → timeline |
+| listTaxSchedules; getTaxSchedule | GET /tax-schedules; GET /tax-schedules/:id | tax-schedules:view | → schedule and revisions |
+| createTaxSchedule; reviseTaxSchedule; submitTaxSchedule | POST /tax-schedules; POST, PATCH /tax-schedules/:id/revisions; POST …/submission | tax-schedules:edit | rows and citation → revision |
+| decideTaxSchedule; publishTaxSchedule | POST /tax-schedules/:id/decision; …/publication | tax-schedules:approve | as for price revisions |
+| listPromotions; getPromotion; getPromotionUsage | GET /promotions; /promotions/:id; …/usage | promotions:view | → definition; consumed and remaining |
+| createPromotion; revisePromotion; submitPromotion | POST /promotions; POST, PATCH …/revisions; POST …/submission | promotions:edit | §2.6 definition → revision |
+| decidePromotion; publishPromotion | POST /promotions/:id/decision; …/publication | promotions:approve | → state |
+| controlPromotion | POST /promotions/:id/control | promotions:control | pause, resume or end, reason → state |
+| issueCodes; listCodes; revokeCodes | POST, GET /promotions/:id/codes; POST …/codes/revocation | promotion-codes:issue | count and limits → codes once; list of hints and states |
+| queryPrices | POST /price-queries | None for public books; otherwise prices:calculate | up to 200 offers and context → effective display prices, interval and phases, restrictions, freshness |
+| calculatePrice; calculatePrices | POST /calculations; POST /calculations/batch | prices:calculate | context and lines, or up to 20 seller requests → independent results |
+| simulatePrice | POST /simulations | prices:simulate | context, lines, optional draft and hypothetical facts → full trace |
+| recordPriceDecision; getPriceDecision | POST /price-decisions; GET /price-decisions/:id | prices:calculate | calculation request, optional pinned revision → immutable decision |
+| issueQuote | POST /quotes | quotes:issue; firm also quotes:issue_firm; bespoke also quotes:issue_bespoke | kind, context, lines, codes, supersedes? → quote |
+| getQuote; listQuotes | GET /quotes/:id; GET /quotes | quotes:view; own subject quotes:view_own | → quote filtered for audience; page |
+| verifyQuote | POST /quotes/:id/verification | quotes:view or quotes:view_own | digest, context → valid or reasons, asOf |
+| allocateAmounts | POST /allocations | quotes:view | quote or decision line and quantities → exact parts |
+| withdrawQuote | POST /quotes/:id/withdrawal | quotes:withdraw | reason → state |
+| reserveRedemption; getReservation; listReservations | POST /reservations; GET /reservations/:id; GET /reservations | reservations:manage; reads reservations:view | promotion or code, subject, quantity, value → hold |
+| markCommitting; releaseReservation | POST /reservations/:id/committing; …/release | reservations:manage | consumer and commitment references → state |
+| confirmRedemption; reverseRedemption | POST /reservations/:id/redemption; …/reversal | reservations:confirm | completion or cancellation evidence → state |
+| getPriceHistory; getPriorPrice | GET /history; GET /prior-prices | advertised-prices:view and price-books:view | offer, context, asAt, knownAt or window → evidence and coverage |
+| recordAdvertisement | POST /advertisements | advertised-prices:record | observation → record |
+| getEvidence | GET /evidence/:resultId | evidence:view | → full rule trace and source facts |
+| previewImport; applyImport | POST /imports; POST /imports/:id/application | exchange:import; apply also price-books:edit | file and mapping → report; drafts |
+| startExport; downloadExport | POST /exports; GET /exports/:id/content | exchange:export with view permission for each content type | selection and format → job; file |
+| getJob; cancelJob | GET /jobs/:id; POST /jobs/:id/cancellation | permission of the originating operation | → progress and manifest |
+| listSourceBindings; putSourceBinding | GET /source-bindings; PUT /source-bindings/:id | sources:manage | binding → validated binding |
+| changeSourceAuthority | POST /source-bindings/:id/authority | sources:manage and price-books:approve | cut-over and mapping → authority epoch |
+| submitSourceTariff; submitSourceFact | POST /source-bindings/:id/tariffs; …/facts | bound service identity | delivery or fact → accepted, duplicate or quarantined |
+| listExceptions; resolveException | GET /exceptions; POST /exceptions/:id/resolution | operations:view; operations:manage plus the underlying action's permission | evidence and chosen safe action → resolution |
+| getOperation | GET /operations/:id | permission of the original operation | → receipt |
+| getHealth | GET /health | operations:view | → readiness, backlog, source age without commercial data |
+| previewDisposition; executeDisposition | POST /dispositions/preview; POST /dispositions | records:dispose | subject or records and authority → impact; job |
+| queryReportSource | GET /report-source | reports:view | measures, dimensions, period, checkpoint → aggregates or changes |
+
+Server-only entry points, with no HTTP route: `runDueWork` and `relayOutbox` (host or Scheduler workload identity), `getReadiness` and `shutdown` (host). Settings are declared to Configuration and managed through it under `pricing.settings:view` and `pricing.settings:manage`; Pricing adds no settings endpoint.
+
+### 3.3 Events
+
+Events are named `pricing.<name>`, version 1: price-book-published, price-book-stopped, price-book-corrected, price-book-state-changed, share-changed, tax-schedule-published, promotion-changed, promotion-exhausted, quote-issued, quote-expired, quote-withdrawn, quote-superseded, reservation-held, reservation-released, redemption-confirmed, redemption-reversed, source-quarantined, exception-raised, disposition-completed.
+
+Each envelope has event identifier, type, version, tenant and owning group, aggregate identifier, revision and sequence, effective and recorded time, correlation and causation. Payloads carry references and states, never price rules, codes or buyer details. Events are written to Pricing's outbox with the change and relayed at least once through Message Queue. Order is per aggregate only. Consumers deduplicate and reread current state; an event grants no authority and does not prove another owner acted. Authorised replay is bounded by scope and retention and repeats no effect. Without Message Queue, events remain available for later relay and consumers use queries.
+
+Pricing consumes no event as authority. Product retirement, group closure and source changes arrive as source facts or are checked when used.
+
+### 3.4 Errors
+
+Codes are `pricing.<code>` with message key `pricing.error.<code>`, defined in a versioned Error Normalisation catalogue. Precondition failures are known not-committed and not retryable unless stated.
+
+| Codes | Meaning and category | Recovery and disclosure |
 |---|---|---|
-| [decimal.js](../../../RESOURCES.md#decimaljs) | MIT; exact decimal arithmetic, controlled rounding | **Preferred runtime calculation dependency** behind Pricing money types. |
-| [Zod](../../../RESOURCES.md#zod) | MIT; input/output and configuration schema validation | **Preferred public-boundary validation**; not a substitute for business checks/permission. |
-| [fast-check](../../../RESOURCES.md#fast-check) | MIT; property-based arithmetic, rounding, eligibility, replay and tenant-isolation scenarios | **Preferred CI/development-only** dependency. |
-| [Dinero.js v2](../../../RESOURCES.md#dinerojs-v2) | MIT; immutable monetary values and minor-unit representation | **Conditional**, assess first to avoid conflicting money models alongside decimal.js. |
-| [json-rules-engine](../../../RESOURCES.md#json-rules-engine) | ISC; declarative eligibility/rules | **Conditional**, only if native rule evaluation becomes too complex; last identified GitHub stable release was 2023. Public contract must not depend on its syntax. |
+| invalid-request, invalid-unit, invalid-amount, tier-invalid, rule-conflict, limit-exceeded | Invalid input or definition | Correct the named safe field |
+| unauthenticated; assurance-required | Sign-in or stronger sign-in needed | Reauthenticate; no account detail |
+| forbidden, not-found | Not permitted or not visible | Same response for hidden and absent records |
+| stale-revision, idempotency-conflict, invalid-transition, separation-required | Conflict | Reload, compare or use another approver |
+| no-price, price-ambiguous, book-unavailable, unit-mismatch, currency-mismatch | Price cannot be established | Seller corrects books; buyer sees no invented amount |
+| evidence-missing, evidence-invalid, tax-unknown, rate-unavailable, source-stale | Required fact absent, invalid or old | Obtain a current qualified fact; offer an indicative result |
+| quote-expired, quote-not-valid | Quote no longer applies | Request and confirm a new quote |
+| code-not-applicable | Code unknown, used, expired or ineligible | One response for all, to prevent guessing |
+| budget-exhausted, capacity-lost, subject-required | Limited offer unavailable | Continue without the offer |
+| dependency-unavailable, clock-unavailable, audit-required, storage-unavailable, mode-unavailable | Unavailable; no effect | Retry the same request after recovery |
+| outcome-unknown | Commit cannot be established | Read the operation; do not issue a new key |
+| throttled | Capacity limit | Wait as advised |
+| export-unavailable, import-invalid, hold-blocked | Exchange or disposition cannot proceed | Correct rows or seek custodian review; no hold detail without authority |
+| internal-error | Unexpected or malformed failure | Safe correlation reference only |
 
-Defer [json-logic-js](../../../RESOURCES.md#json-logic-js) because the original project had slower maintenance; do not duplicate the existing Clock capability with date-fns. Exclude open-core/hosted-paywall platforms and mandatory commercial pricing engines. The above is a library shortlist, not a pinned installation or CI result.
+Expected unpriced lines are returned per line, so one failure does not hide other results; a firm quote fails as a whole. Provider errors are mapped at the adapter; raw text, rules, amounts of others and stack traces are never disclosed.
 
-## Optional GUI and representative Nuxt host
+## 4. Roles, permissions and data protection
 
-The **headless service is mandatory; the GUI is optional**. A derived Pricing test application follows [`nuxt-layers-test/application-test-template`](../../../RESOURCES.md#application-test-template): homepage `/`, test dashboard `/admin`, responsive collapsible **Capabilities** sidebar already linking to `/theme-manager`, and Theme Manager-backed Appearance in the header. The **derived app**, not the shared template, adds a **Pricing** sidebar entry and optional dashboard tile. Illustrative host-owned routes are `/pricing`, `/pricing/price-books`, `/pricing/quotes`, `/pricing/promotions` and `/pricing/exceptions`; these are not shipped routes or mandated public API paths.
+Apply ADR-0003, ADR-0005, ADR-0017 and ADR-0018, the Identity and Access, Security and Privacy Standards and Installation Architecture. The IAM suite establishes identity, session, assurance, membership and decisions; Pricing enforces them on every operation, job, export and disclosure, and checks its own resource facts (owner, share, subject and audience). If identity or a decision cannot be established, refuse; only public price queries continue.
 
-| Screen | Main purpose and public contract |
+### 4.1 Permissions
+
+All are prefixed `pricing.`, scoped to the owning group unless stated, and declared to Authorisation.
+
+| Permission | Allows | Risk |
+|---|---|---|
+| price-books:view, :edit | Read books and revisions; draft and submit | low, medium |
+| price-books:approve | Decide, publish, stop, suspend and archive | high |
+| price-books:backdate, :share | Retrospective correction; share management | critical, high |
+| tax-schedules:view, :edit, :approve | Read, draft and approve tax schedules | low, medium, high |
+| promotions:view, :edit, :approve, :control | Read, draft, approve and pause or end | low, medium, high, high |
+| promotion-codes:issue | Generate, list and revoke codes | high |
+| prices:calculate, :simulate | Calculate and record decisions; test drafts with trace | low, medium |
+| quotes:issue, :issue_firm, :issue_bespoke | Issue the three kinds | medium, medium, high |
+| quotes:view, :view_own, :withdraw | Read scoped or own quotes; withdraw | medium, low, high |
+| reservations:view, :manage, :confirm | Read, hold and release; record redemption or reversal | low, medium, high |
+| advertised-prices:view, :record | Read history; record observations | medium, medium |
+| evidence:view | Read full traces and source facts | high |
+| exchange:import, :export | Import; export | high, high |
+| sources:manage | Manage source bindings and authority | critical |
+| operations:view, :manage | Health and exceptions; recovery | low, high |
+| records:dispose | Privacy and retention disposition | critical |
+| reports:view | Report source | medium |
+| settings:view, :manage | Pricing settings through Configuration | low, high |
+
+Permissions are not fixed roles; the organisation assigns them. Typical bundles are catalogue price editor, approver, sales quoter, promotions manager, finance reader, operator and consuming service. Only `quotes:view_own` is self-scoped; only public price queries are guest-eligible. Delegation follows Authorisation rules and never crosses tenants. Service identities receive only the operations and seller scopes they need and cannot approve prices or represent a buyer's consent.
+
+High-risk actions need the Authorisation assurance floor (AAL2 or stronger); critical actions need phishing-resistant authentication within 900 seconds. Authority is rechecked when a job runs and at download. Losing membership or a share ends access at the next decision.
+
+### 4.2 Disclosure, privacy and security
+
+- Results are filtered by audience. Buyers see their own components, safe labels and reasons; rule definitions, floors, other buyers' agreements, budgets and source detail need the matching permission.
+- Guests reach a quote only through an authorised consumer that holds the buyer's purpose-limited session. Pricing issues no guest tokens. Quote identifiers are unguessable and never sufficient for access.
+- Store minimal opaque buyer references. Eligibility is used for the stated calculation only; no profiling, protected characteristics, browsing history or device data may affect a price.
+- Privacy supplies purpose, disclosure and rights instructions; Legal Compliance supplies retention, holds and jurisdictional constraints. Pricing applies them to its own records and reports the actual result.
+- Treat requests, imports, source deliveries and supplied facts as hostile until validated: closed schemas, size and depth limits, safe CSV and XML handling, plain text only for labels, no executable content or caller-chosen URLs.
+- Protect against code guessing, scraping, budget exhaustion by abandoned holds, replay, forged completion and cross-scope inference with quotas, per-subject hold limits (20 by default), uniform refusals, expiry and anomaly signals.
+- Encrypt in transit and at rest. Digests use Cryptographic profiles. Connection secrets come from the host and never appear in settings, events, errors or logs.
+- Apply OWASP ASVS 5.0 Level 2 and relevant Level 3 controls to price publication, redemption and disposition. No certification is claimed.
+
+### 4.3 Audit, logging and measures
+
+**Audit** (required evidence): `pricing.` price-book-approved, published, stopped, corrected, state-changed, shared, unshared; tax-schedule-published; promotion-published, controlled; codes-issued, revoked; firm-quote-issued, quote-withdrawn, bespoke-price-entered; redemption-confirmed, reversed, resolved; source-bound, authority-changed; data-imported, exported, evidence-viewed; disposition-executed; access-denied; separation-refused. Each records producer, actor or service and assurance, tenant and group, action, target and revision, outcome, reason code, time and correlation, without rules or personal detail. Critical and high-risk changes are refused if evidence intake cannot accept them; routine firm quotes and redemptions commit an outbox assertion with the change and retry, refusing new ones if the configured backlog limit is reached. Successful calculations are not audited individually.
+
+**Logging** codes: `pricing.` request-refused, price-unresolved, evidence-rejected, dependency-failed, source-quarantined, reservation-overdue, budget-exhausted, job-failed, relay-delayed, settings-invalid, throttled, internal-error. Use info for expected refusals, warning for degradation and suspicious refusals, error for failed work. Context is operation, outcome, safe error code, duration, counts, opaque scope reference and correlation. Never log request bodies, amounts, rules, codes or buyer references. Logging failure does not stop pricing and is never reported through itself. Log access is Logging's.
+
+**Signals** for Observability: request rate, latency and errors by operation; unresolved prices; hold, redemption and expiry rates; overdue commitments; job and outbox backlog; source age; dependency state. No tenant commercial values.
+
+**Reporting source:** price changes and approval time; quotes by kind, state, currency and age; unpriced reasons; promotion holds, redemptions, reversals and discount value; exceptions. Dimensions are period, book, promotion, currency, market and channel within one owning group; money is never summed across currencies. Figures state cut-off and completeness and are refreshed within five minutes of commitment. Quoted value is not sales or revenue. Reporting owns report definitions, presentation and export.
+
+## 5. Dependencies and composition
+
+| Dependency | Public contract | Applicability | Behaviour when missing or failing |
+|---|---|---|---|
+| Authentication | authentication-assertion | Required for protected operations | Refuse; public queries continue |
+| Authorisation | access-decision | Required for protected operations | Refuse |
+| Clock | current-time, temporal-validation, time-zone-interpretation | Required | Refuse commands, calculations and expiry decisions |
+| Configuration | setting-declaration, effective-settings | Required | Affected features are not ready |
+| UUID Generator; Cryptographic | generate-uuid; content-digests | Required | Refuse new records |
+| Error Normalisation | normalise-error | Required | Safe internal fallback |
+| Audit | evidence-intake | Required | As §4.3 |
+| Product | product-query | Catalogue-checked offers | New catalogue references refused; existing published prices unaffected |
+| Workflow | approval-outcome | External approval procedures | Native approval only where permitted; otherwise hold |
+| Legal Compliance | qualified-constraint | Regulated tax, price or retention rules | Affected claim, quote or disposal held |
+| Privacy | disclosure-constraint, retention-coordination | Coordinated rights handling | Native authorised disposition; coordination reported pending |
+| Integrations | provider-operation | External tariff, tax or rate sources | That mode unavailable or stale; native pricing unaffected |
+| Message Queue | message-handoff | Event delivery | Outbox retained; no delivery promise |
+| Scheduler | schedule-registration | Unattended due work | Host invokes due work; lazy expiry remains correct |
+| Export | generate-file | Price-list documents | Native JSON and CSV remain |
+| Caching | cache-read, cache-write, cache-invalidation | Optional acceleration | Read the store |
+| Logging; Observability | diagnostic-intake; signal-intake | Optional diagnostics | Pricing continues |
+| UI; Theme Manager | component-library; effective-theme | Presentation only | Headless unaffected |
+| Host persistence | Transactional PostgreSQL-compatible store with separate migration, runtime and diagnostic roles | Required | Not ready; no temporary substitute |
+
+Membership, Subscription, Marketplace, Booking and other eligibility or offer owners supply facts through source bindings or in authorised requests; Pricing calls none of them. Party references are recorded as supplied by the authorised seller. Reporting, Help and Search-type consumers are not runtime dependencies. Pricing needs no search projection: native filtering is sufficient and confidential prices are not published to shared discovery.
+
+**Consumers** depend on Pricing and Pricing never calls them back:
+
+| Consumer | Uses |
 |---|---|
-| **Pricing dashboard** (essential with GUI) | Authorised summary of effective/future tariffs, approvals, expiring quotes, promotion budgets and issues; link to public detail queries. |
-| **Price books/tariffs** (essential) | Draft, compare, validate, approve, schedule, publish and withdraw immutable revisions; independently authorise high-risk actions. |
-| **Quote simulator/history** (essential) | Safe non-committing indicative calculations, conditional firm-quote issuance as a separate authorised action, discount trace, tax/FX uncertainty and historic reconstruction. |
-| **Promotions/coupons** (when enabled) | Eligibility, stacking, budgets, reservation/release/redemption and status; no manual cap bypass. |
-| **Exceptions/providers** (conditional) | Stale source data, conflicted imports, expired reservations and uncertain provider outcomes; safe reconciliation/retry, not assumed settlement. |
-| **Settings/access** (conditional) | Scoped Configuration and Pricing policy values, approved thresholds, provider source and permissions; mandatory legal/security floors immutable to ordinary operators. |
-| **Audit/history and Reporting links** (optional) | Authorised Pricing source history and links to Audit evidence and Reporting-owned analytics, without duplicating their records. |
+| Product, Shop, Marketplace | queryPrices, calculatePrice; Marketplace listings store an offer reference, not an amount |
+| Shopping Basket, Checkout | calculatePrices per seller, issueQuote, verifyQuote, reservations. Baskets keep quote references as observations, not rules or holds |
+| Order | issueQuote including bespoke lines, verifyQuote, allocateAmounts, markCommitting, redemption |
+| Subscription, Membership, Booking | Plan, fee and time-based prices, quotes and pinned decisions; they own agreements, eligibility and capacity |
+| Billing | recordPriceDecision with pinned revisions; Billing owns charges and proration |
+| Invoice, Accounting | Authorised historical evidence; no postings or documents from Pricing |
 
-Host retains layout, branding, top bar, navigation, route placement, responsive overlay, sign-in and Theme Manager. Pricing supplies optional screens/navigation metadata and reads/writes only its public contract; UI provides accessible reusable controls. Reader, editor, approver, promotions and reconciliation permissions are independently enforced **on the server**; hidden links are not access control. Use Theme Manager semantic tokens, WCAG 2.2 AA, BCP 47/CLDR formatting, accessible status/errors/focus, keyboard operation and explicit loading/empty/stale/held/uncertain states. Customer-facing prices are rendered by Shop/Product/Marketplace/Order/Booking from authorised Pricing projections, not a second storefront. The template's Theme Manager `test` mode is unauthenticated and must **never** be deployed publicly.
+A quote does not create a subscription or change accepted terms. Subscription pins accepted terms and quote revision and checks authorised changes. Material change to a price at checkout requires renewed confirmation by the owner of that step. Payment outcomes are never inferred.
 
-## Conceptual acceptance criteria (not executed tests)
+Composition follows ADR-0012 and the Composition Standard: one documented operation, no more than 50 host lines. The host supplies persistence, trusted context, provider ports, workload identities and route placement; the artefact supplies migrations, permissions, settings, errors, events, routes, components, help and messages declaratively. Initialisation validates the schema, migrations, providers and settings; readiness is reported per mode. Shutdown stops intake, finishes or checkpoints work and releases connections; incomplete work is recovered on restart. The core is framework-independent TypeScript; Nuxt integration is separable. A single money model is used; an exact decimal library, preferably [decimal.js](../../../RESOURCES.md#decimaljs), with [Zod](../../../RESOURCES.md#zod) validation and [fast-check](../../../RESOURCES.md#fast-check) for tests, is subject to current licence and security review.
 
-| Scenario / input | Expected response and authoritative owner |
+**Compatibility.** Contracts, events, exports and schemas are versioned. Additive optional fields are compatible; changed meaning needs a new major version with a documented transition and at least one minor release of deprecation. Upgrades preserve identifiers, history, outstanding quotes and holds, and tolerate the previous version during a rolling deployment. Maintenance may stop writes while reads continue; it never extends a quote silently.
+
+### 5.1 Configuration
+
+Pricing declares these settings under `pricing.` to Configuration. Precedence is mandatory legal and security floors, installation limits, tenant, then owning group; a narrower scope may only tighten a bound. Changes need `pricing.settings:manage`, are validated together, audited and versioned, and apply to new operations. Issued quotes, holds and published prices keep their recorded values. A missing or invalid setting disables the affected feature; it never loosens a limit. No setting contains a secret.
+
+| Setting | Type and default | Constraints and scope |
+|---|---|---|
+| approval.independent | boolean, true; false for personal groups | Tenant may require it for all groups; corrections always independent |
+| approval.procedureRef | reference, none | Group; requires Workflow |
+| publication.changeWarningPercent | decimal, 20 | 0–1,000; group |
+| calculation.futureHorizonDays | integer, 366 | 0–1,095; tenant, group |
+| quotes.indicativeValiditySeconds | integer, 86,400 | 60–7,776,000; group |
+| quotes.firmValiditySeconds | integer, 1,800 | 60–7,776,000; group |
+| quotes.bespokeMaximum | money per currency, none (bespoke disabled) | Group |
+| reservations.maximumHoldSeconds | integer, 3,600 | 60–86,400; installation maximum, group; limits firm quotes with offers |
+| reservations.committingAlertSeconds | integer, 900 | 60–86,400; group |
+| reservations.maximumPerSubject | integer, 20 | 1–100; installation, tenant |
+| sources.maximumStalenessSeconds | integer, 86,400 | 60–2,592,000; per binding |
+| sources.autoPublish | boolean, false | Per binding; still bounded by change thresholds |
+| priorPrice.windowDays | integer, 30 | 1–366; group, not below qualified rule |
+| public.maximumAgeSeconds | integer, 60 | 0–300; group |
+| retention.indicativeDays | integer, 30 | 1–365; tenant |
+| retention.evidenceDays | integer, 2,192 | 365–5,478; tenant; a design default that qualified rules must confirm before production |
+| evidence.maximumBacklog | integer, 10,000 | 100–1,000,000; installation |
+
+## 6. Presentation, help and internationalisation
+
+Presentation is optional. When selected it covers every staff journey below; operations marked for services or jobs have no control. The host owns shell, branding, sign-in, group selection and route placement. Buyer-facing price display belongs to Shop and other consumers, which may embed the price breakdown component.
+
+Use Theme Manager tokens and UI primitives, one responsive reading order, keyboard and touch operation and WCAG 2.2 AA. Every screen has loading, empty, denied, unavailable, stale, validation and success states, with text and icon rather than colour alone. Tables reflow to labelled cards on small screens. Show the seller, currency, tax basis and effective time wherever an amount appears. Irreversible actions use a confirmation naming the record, effect and time, then return focus. A conflict preserves the user's input and shows the current version. An unknown outcome is never shown as success. Actions the user cannot perform are absent or explained, and always enforced by the server. One host navigation entry leads to the overview; screens are deep-linkable, keep list filters and position on return, and clear protected content when the group or session changes.
+
+| Screen and route | Content and actions |
 |---|---|
-| Approved GBP tariff effective tomorrow | Immutable published revision, prior tariff remains effective until change; Pricing. |
-| Three units, tier discount and verified Membership benefit | Deterministic component price and source revisions; Pricing calculates, Membership determines eligibility. |
-| Guest with no Membership evidence versus mandatory restricted offer | General offer without member discount; restricted offer held without qualifying evidence. |
-| Quote just before tariff change, later accepted by Order | Order preserves attributable prior firm quote where valid; no silent repricing. |
-| Simulator requests firm offer or uses coupon | Simulation is non-committing; firm issue and reservation require separate authorised command. |
-| Concurrent/replayed coupon reservation and later cancellation | Idempotent one-time cap reservation, verified redemption or release; no double use. |
-| Tenant B requests tenant A's confidential rate; editor self-approves | Both denied with safe error and accountable evidence where required. |
-| Missing FX/tax evidence or conflicting source tariff | Indicative/held or quarantined with reason; never definitive converted/tax-inclusive total or silent provider fallback. |
-| Retroactive correction after an invoice | New attributable revision; no mutation of prior commitment, Billing or Accounting record. |
-| Price reduction is advertised in a relevant EU market | Sufficient attributable advertised-prior-price history and qualified legal rule; display owner determines lawful claim. |
-| Outbox duplicate/reordering; unavailable Logging/Reporting | Consumers deduplicate/requery; native Pricing continues, mandatory Audit policy remains enforced. |
-| Failed/uncertain provider redemption or audit evidence | Hold/reconcile, explicit outcome, never infer commit or bypass mandatory evidence. |
-| Pricing screens enabled/disabled in derived test host | Sidebar/dashboard, theme and mobile navigation work with server permissions; headless contract works without GUI. |
-| Caller asks Pricing to take a payment, issue invoice or post ledger entries | Explicit unsupported operation; respective domain owner retains authority. |
+| Overview `/pricing` | Items needing attention: approvals, imminent changes, stale sources, expiring quotes, exhausted offers and exceptions |
+| Price books `/pricing/price-books` | Filtered list, create; detail with timeline, suspend or archive, sharing, history, import and export |
+| Revision editor `/pricing/price-books/:id/revisions/:rid` | Entry grid, tier editor with worked example, rules, bulk adjustment, findings, comparison, simulate, submit |
+| Review and publish (same route, approval view) | Changes and large movements, affected period, approve or reject, publish now or later, stop, cancel, correction with impact |
+| Tax schedules `/pricing/tax-schedules` | List, rows, citation, review date, approval and publication |
+| Promotions `/pricing/promotions` | Definition wizard with plain-language summary and example, approval, pause or end, budget use, codes (shown and saved only from the issuing response) |
+| Quotes `/pricing/quotes` | Calculator and simulator, clearly labelled; issue indicative, firm or bespoke quote; list, breakdown, verify, supersede, withdraw, evidence |
+| Reservations `/pricing/reservations` | State, age and expiry; release, record redemption or reversal with evidence |
+| Price history `/pricing/history` | As-at and known-at view, advertisements, prior price with coverage |
+| Operations `/pricing/operations` | Health, jobs, exceptions and guided resolution, source bindings and authority change, disposition preview and execution |
 
-## Decisions, completion and implementation gap
+Settings are edited through Configuration's interface. Reports and audit records are linked, not duplicated. Reusable components are the price breakdown (lines, discounts, fees, tax certainty, total, validity), price-book editor, promotion editor, quote panel and exception list; each works with an authorised public service binding and has no calculation of its own.
 
-**Owner-approved (22 November 2026):** `PRI-01` independent Domain price authority; `PRI-02` native deterministic revisioned arithmetic; `PRI-03` Pricing-owned promotions, Membership-owned benefit limits; `PRI-04` conditional firm/indicative quotes with Order-owned commitment; `PRI-05` optional qualified external tariff authority and reconciliation; `PRI-06` headless core and optional host-sidebar dashboard; `PRI-07` public commands/queries/events and reconstructible history. Supplementary approvals are fully incorporated above: expiring idempotent reservations, qualified tax/FX, fixed pricing/rounding sequence, immutable corrective revisions with risk-based approval, standards, libraries, diagnostics/Audit/Reporting and GUI. Related accepted conceptual decisions: Billing `BIL-01`, Membership `MEM-01–10`, organisation governance `ORG-01–08` as relevant. **The governing catalogue still says candidate**; conceptual owner approval does not itself change it.
+**Help.** Pricing supplies native help under ADR-0011, contextual to screens, fields and error codes and filtered by permission: getting started, price books and charge models, tax basis and schedules, publishing and corrections, how a price is chosen and stacked, promotions and codes, quote kinds and expiry, reservations, sharing, prior-price evidence, import and export, external sources, privacy and retention, operator recovery and error guidance. The root `CONTRACT.md` and developer documentation give independent integration examples for each consumer journey, idempotency, uncertainty and events. Pricing maintains them with each release.
 
-**No remaining owner-level conceptual Pricing decision is identified.** Implementation choices still to validate: published root `CONTRACT.md` and exact exported types, selected providers and regional legal rules, numeric caps/expiry/rounding thresholds, store/outbox/Clock and IAM/approval adapters, provider/source reconciliation, package licences/versions, minimal Nuxt host composition (one operation, at most 50 host-specific lines), security/financial/permission/race/accessibility/contract CI and real production authorisation. Recheck the merged Order contract and the now-merged Payment Gateway conceptual contract, updating reciprocal interfaces if they change. No implementation, tests or compliance are asserted.
+**Internationalisation.** The `pricing` message namespace supplies all labels, instructions, statuses, reasons, confirmations, errors and accessible announcements, initially `en-GB`, with key families `screen.*`, `action.*`, `field.*`, `state.*`, `reason.*`, `validation.*`, `feedback.*`, `error.*`, `help.*` and `a11y.*`. Parameters are typed, bounded values. Negotiate BCP 47 locales with fallback to language then `en-GB`, with validated host overrides and right-to-left layout. Format money, numbers, dates and zones with CLDR; formatting never alters amounts or currency. Book, entry, rule and promotion names are seller content stored as plain text, optionally with variants by locale supplied by the seller; translation workflows belong to Localisation.
 
-**Review outcome:** Conceptual specification complete; implementation unverified. The owner authorised the protected squash merge on 23 November 2026; verify its final state on GitHub. Before any merge, recheck current governing and blueprint `master`, competing reviews, catalogue/register, docs/links, protected-branch checks, CI, mergeability and policy; apply the separately granted owner merge approval under repository policy. No assistant-run tests or implementation changes.
+<a id="security-compliance-internationalisation-and-standards"></a>
 
+### 6.1 Standards and legal constraints
 
-## Reciprocal persistent Shopping Basket pricing — 23 November 2026
+Use [ISO 4217](../../../RESOURCES.md#iso-4217) currencies, [ISO 8601](../../../RESOURCES.md#iso-8601) time interchange, ISO 3166 markets, [BCP 47](../../../RESOURCES.md#bcp-47-2) locales, [UN/CEFACT Recommendation 20](../../../RESOURCES.md#uncefact-recommendation-20-2) unit codes where exchanged, and [Schema.org PriceSpecification](../../../RESOURCES.md#schemaorg-offerpricespecification) as an optional public mapping by display owners.
 
-**Status:** SB-01–SB-08 **owner-approved conceptually on 23 November 2026**; runtime integration remains unverified. [Shopping Basket](../shopping-basket/capability-record.md) stores selected quantity/offer and optional quote ID, revision, observed amount/currency and freshness, **not** Pricing rules, legally committed price, coupon budgets or promotion reservations. Pricing alone returns qualified indicative/firm quote, exact decimal amount, tax/fee breakdown, eligibility, expiry and promotion state for seller/channel/buyer context. Basket may save without an available quote; on checkout stale/changed/contradictory evidence demands new Pricing calculation and explicit buyer acceptance, with final acceptance owned by Order. Future published contracts must align quote scope, version, expiry and fail/unknown result. Pricing need not import Basket; existing Pricing approvals remain intact.
+For UK trade, relevant duties include the [Digital Markets, Competition and Consumers Act 2024](../../../RESOURCES.md#uk-digital-markets-competition-and-consumers-act-2024) (including total price and mandatory charges), [CMA209](../../../RESOURCES.md#cma209-price-transparency-guidance), the [Price Marking Order 2004](../../../RESOURCES.md#price-marking-order-2004) as amended (including unit prices) and VAT rules. In the EU, [Directive 98/6/EC Article 6a](../../../RESOURCES.md#eu-price-indication-directive-986ec-article-6a) governs prior prices, subject to national variations. UK and EU rules are not interchangeable. Pricing provides total and unit prices, itemised mandatory charges, tax certainty and attributable history so that the responsible owner can comply. Applicability, wording and lawfulness are determined by qualified authorities for the market and date; Pricing makes no compliance claim.
 
+## 7. Acceptance criteria
 
-## Reciprocal Shop price/checkout presentation — 23 November 2026
+| ID | Gate | Outcome and references | Acceptance condition |
+|---|---|---|---|
+| A01 | G2 | Complete contract (§§2–6) | Every operation, model, permission, error, event, setting, screen, help topic and message family exists and agrees with the root contract; no placeholder or private dependency |
+| A02 | G3 | Independent use (PRI-01, PRI-06) | A consumer using only `CONTRACT.md` creates, approves and publishes a book and obtains a calculation and firm quote headlessly within the composition limit |
+| A03 | G3 | Exact arithmetic (§§2.2, 2.4) | Property tests show reproducible results, component sums equal totals, no negative payable amounts, correct tier boundaries, rounding modes, inclusive and exclusive tax and residual allocation, including zero-, two- and three-decimal currencies |
+| A04 | G3 | Selection (§2.4) | Agreement, restricted, general and public precedence, pinned revisions, time windows across daylight-saving changes and ambiguous definitions behave as specified; missing prices never become zero |
+| A05 | G3 | Publication (§2.3) | Self-approval where separated, edits after approval, same-start races and unauthorised backdating are refused; scheduled changes apply at the instant without jobs; corrections leave earlier results intact |
+| A06 | G3 | Limited offers (§2.6) | Under 100 competing requests no limit is exceeded; replay redeems once; committing holds survive expiry; late evidence, reversal and restore behave as specified |
+| A07 | G3 | Quotes (§2.7) | Firm quotes are all-or-nothing, survive later publication, expire on time and fail verification after any material change; bespoke limits apply |
+| A08 | G3 | Facts and sources (§§2.5, 2.9) | Self-attested, expired or unbound facts are rejected; duplicate, stale and conflicting tariff deliveries do not publish; outage never changes authority |
+| A09 | G3 | Isolation (§§2.1, 4) | Direct typed and HTTP calls across tenant, group, buyer and share boundaries are denied without revealing existence; hierarchy grants nothing; revocation applies to lists, jobs, downloads and caches |
+| A10 | G3 | Traceability (§§3–6) | Every route maps to one operation and its permission; every screen control calls an authorised operation; every permission protects a listed operation or Configuration setting; every dependency has a tested absent or failing mode |
+| A11 | G3 | Failure and recovery (§§2.10–2.12) | Interrupted commands, jobs and relay resume without duplicate effects; unknown outcomes are reconcilable; required audit failure blocks high-risk change |
+| A12 | G3 | Privacy and security (§4) | No rules, codes, personal data or secrets in errors, logs or events; code guessing and oversized input are limited; disposition honours holds |
+| A13 | G3 | Performance (§2.13) | Reference workload meets targets with limits enforced and no loss of correctness |
+| A14 | G3 | History and exchange (§§2.8, 2.9) | As-at and known-at answers are reproducible; incomplete prior-price coverage is labelled; export and import round-trip into drafts with identical prices |
+| A15 | G3 | Presentation, help and messages (§6) | Representative seller, approver and operator complete each journey by keyboard and on a 320 px screen in light, dark and high-contrast themes; automated and manual accessibility checks and owner visual review pass |
+| A16 | G4 | Real composition (§5) | Real IAM, Clock, Configuration, Audit and persistence, plus selected providers, complete basket-to-order pricing with holds, partial return allocation and billing rating, including provider outages and restart |
 
-**Status: Owner-approved Shop-side direction in Shop draft PR #134; Pricing's approved decisions remain unchanged.** [Shop](../../compositions/shop/compositions-record.md) consumes source-qualified display prices, effective tax/currency and Pricing-owned indicative/firm quotes through public contracts. Basket amounts are non-binding previews; only Pricing establishes authoritative amounts/expiry/promotion eligibility, and only Order accepts the commercial commitment. Stale, invalid or unknown mandatory price evidence blocks a definitive checkout. Shop must not reimplement Pricing calculation rules or invent zero-price fallbacks. No runtime API asserted.
-
-### Subscription reciprocal contract — conceptual review PR #137 (23 November 2026)
-
-**Owner-approved Subscription conceptual direction; not an implemented interface:** [Subscription](../subscription/capability-record.md) owns effective versioned recurring agreements, lifecycle and scoped commercial entitlements; it does not own charges, tariffs, payment execution, scheme membership, financial postings, analytics or security access decisions. Partner consumption must use the Subscription public plan/term/status/entitlement snapshots with scope, revision, effective time, provenance and explicit pending/unknown results, and must recheck authoritative current state after delayed or duplicate events. Partners supply their own independently authoritative facts; no direct cyclic package dependency or private schema access is approved. Preserve each partner's existing approved decisions; the complete interfaces and unresolved boundaries are in Subscription's draft record.
-
-**SUB-10/SUB-14/SUB-16 owner-approved conceptual decisions (23 November 2026):** Pricing owns effective/versioned tariffs and qualified quotes, not subscription acceptance, recurring contract terms or lifecycle. Subscription must pin accepted agreement terms/quote revision, independently verify authorised price/term changes and follow applicable advance-notice/consent policies. Provider-led imports preserve original accepted tariff/terms provenance and reconcile effective price before any renewal/change; a quote does not establish contract agreement.
-
-## Checkout reciprocal conceptual interface — 24 November 2026
-
-**Checkout-side conceptual interface owner-approved (24 November 2026):** Checkout PR #151, [conceptual contract](../checkout/capability-record.md). Checkout requests firm quotes, expiry and promotion holds; Pricing owns calculation, rounding and quote authority; material changes require reconfirmation. Existing approved decisions remain authoritative; host-bound public ports only, no circular imports.
+No conceptual Pricing decision remains open. Qualified tax, legal and retention facts for each market are deployment inputs, and affected modes remain unavailable without them.

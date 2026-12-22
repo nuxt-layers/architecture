@@ -23,7 +23,7 @@
     {
       "id": "coverage-validation",
       "type": "service",
-      "description": "Demand coverage, hard/advisory/conditional findings, permissible exceptions, risk reconciliation and bounded optional suggestions."
+      "description": "Demand coverage, hard/advisory/conditional findings, qualified role-specific evidence, governed exceptions, risk reconciliation and bounded optional suggestions."
     },
     {
       "id": "roster-publication",
@@ -504,6 +504,28 @@
       "scope": "Selected content translation",
       "rationale": "Explicit authorised content and approved translation review.",
       "absenceMode": "Native interface locale contribution and authored content remain; no translation workflow."
+    },
+    {
+      "id": "policy",
+      "interface": "policy-definition-intake",
+      "optional": false,
+      "scope": "Governed roster definition registration",
+      "rationale": "Register immutable versioned domain-specific policy definitions through trusted composition."
+    },
+    {
+      "id": "policy",
+      "interface": "policy-evaluation",
+      "optional": false,
+      "scope": "Governed assignment, publication, change, exception and disclosure decisions",
+      "rationale": "Resolve and evaluate current applicable rules and procedure conditions; hold governed effects when unavailable."
+    },
+    {
+      "id": "training",
+      "interface": "competency-finding",
+      "optional": true,
+      "scope": "Role-specific demonstrated-learning requirement",
+      "rationale": "Purpose-limited qualified competency finding for exact engagement, standard and validity; Training owns educational evidence.",
+      "absenceMode": "Roles without a Training competency rule continue; mandatory competency evidence unknown blocks affected slot."
     }
   ],
   "relationships": [
@@ -950,6 +972,29 @@
       "target": "message-queue",
       "type": "information-exchange",
       "rationale": "Source-owned, scoped public cooperation with Message Queue; see canonical specification."
+    },
+    {
+      "target": "policy",
+      "type": "interface-consumption",
+      "interface": "policy-definition-intake",
+      "rationale": "Register immutable versioned domain-specific policy definitions through trusted composition."
+    },
+    {
+      "target": "policy",
+      "type": "interface-consumption",
+      "interface": "policy-evaluation",
+      "rationale": "Resolve and evaluate current applicable rules and procedure conditions; hold governed effects when unavailable."
+    },
+    {
+      "target": "training",
+      "type": "interface-consumption",
+      "interface": "competency-finding",
+      "rationale": "Purpose-limited qualified competency finding for exact engagement, standard and validity; Training owns educational evidence."
+    },
+    {
+      "target": "training",
+      "type": "information-exchange",
+      "rationale": "Training owns demonstrated learning; Workforce Scheduling owns planned work and consumes authorised competency findings only when required."
     }
   ],
   "governingDecisions": [
@@ -969,12 +1014,7 @@
     "ADR-0021",
     "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Registered Policy capability interface identifier",
-      "reason": "ADR-0018 approves Policy authority but the canonical catalogue lists it awaiting accepted design and registration. Section 5 specifies the required qualified decision port and fail-closed semantics; reconcile the registered interface at provider delivery. No new Policy capability design or local substitute is authorised here."
-    }
-  ],
+  "unresolvedRelationships": [],
   "implementation": [
     "typescript",
     "nuxt-layer"

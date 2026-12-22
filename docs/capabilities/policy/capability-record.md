@@ -111,9 +111,7 @@ The HTTP adapter exposes the same validation, permissions, preconditions and out
 | cancelScheduled | POST /policies/{policyId}/cancel-scheduled | policy:activate | commandId, expectedRevision, scheduled revision and reason, required qualified procedure → cancellation receipt; current policy unchanged. |
 | discardDraft | DELETE /policies/{policyId}/revisions/{revision} | policy:amend | commandId, expectedRevision and reason, applicable procedure → disposition receipt for unreferenced inactive draft only. |
 | createPolicy | POST /policies | policy:create | commandId, definitionId/version, governing scope, title/description, binding set, first rule set/effective interval, reason code → created draft and revision reference. |
-| listPolicies | GET /policies | policy.definition:view | Discover permitted definition schemas. |
-| policy.command:view | Read own or delegated command receipt. |
-| policy.metadata:view | permitted definition/scope/status/time filters, cursor, limit → authorised metadata page and next cursor. |
+| listPolicies | GET /policies | policy.metadata:view | permitted definition/scope/status/time filters, search, sort, cursor, limit → authorised metadata page and next cursor. |
 | getPolicy | GET /policies/{policyId} | policy.content:view | policyId and exact scope → permitted record and current rule revision. |
 | listRevisions | GET /policies/{policyId}/revisions | policy.history:view | policyId, scope and cursor → immutable revision metadata and audit evidence references. |
 | revisePolicy | POST /policies/{policyId}/revisions | policy:amend | commandId, expectedRevision, base revision ID, full replacement title/description, rule/binding set, definition version, effective interval, optional reviewDueAt and reason code → new inactive draft revision. |
@@ -145,6 +143,8 @@ Authorisation is resource- and scope-specific. Each decision checks installation
 | Permission | Permitted operation |
 |---|---|
 | policy.definition:register | Register a domain definition during trusted composition only. |
+| policy.definition:view | Discover permitted definition schemas. |
+| policy.command:view | Read own or delegated command receipt. |
 | policy.metadata:view | List permitted policy metadata. |
 | policy.content:view | Read permitted rule content. |
 | policy.history:view | Read revision and evidence references. |

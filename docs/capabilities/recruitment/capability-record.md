@@ -1,216 +1,503 @@
-# Capability Record — Recruitment
+# Recruitment — conceptual design
 
-**Capability:** `recruitment` — independent **Domain candidate**, owner-approved conceptual specification (REC-01–REC-15, STD-A–STD-F; 20 November 2026). **Implementation status:** No verified separate `nuxt-layers/recruitment` repository, root `CONTRACT.md`, installation, configuration, operational runtime, deployment or CI acceptance. Conceptual acceptance is not certification or release approval.
+Recruitment helps an organisation fill roles fairly. It takes a request to hire from approval, through advertising, applications and selection, to an accepted offer handed to whoever creates the engagement. Candidates can apply, follow progress and exercise their rights without seeing anyone else's information.
 
-**Authority:** Governing `architecture-rules/master@d7f7c2ee051244b8c81325f5ff1267568d99aab1` (includes canonical capability documentation requirement, accepted in #40). Blueprint opening/current checked `master@d39df23e087cd0510c82ba2cea78996c7624850f`. Opening governing revision was `b920ce0d8b361de000a6739a16123dbdc56df7a7`; the new governing requirement was reconciled on 21 November 2026. Standards assessment (former review: recruitment standards assessment), control-to-contract traceability (former review: recruitment control traceability), acceptance and consistency review (former review: recruitment acceptance and consistency review), review PR #99.
+## 1. Purpose and ownership
 
-**Approved boundary:** Recruitment owns approved **recruitment-specific** requisitions/openings, campaigns, application cases, selection and appeal, pre-engagement offer negotiation/acceptance evidence and Employment handover/reconciliation. Job owns position definitions; Finance/establishment authorities own budget and staffing capacity; Employment owns definitive agreement, engagement and occupancy. Native/manual operation, optional external ATS authority explicitly scoped per fact, restricted cross-employer disclosure and governed assistive automation are required conceptual modes. No mandatory new capability/package, universal personnel dossier or unapproved vacancy is inferred.
+Recruitment is a domain capability with a framework-independent core, a complete headless interface and optional Nuxt presentation. A club may recruit a volunteer treasurer, a household a carer, a business a team of engineers or a public body an office holder. It replaces scattered email, spreadsheets and private shortlists with one controlled, explainable record of who was considered, against what, by whom and with what result.
 
-**Status vocabulary:** Available/Installed/Configured/Operational/Enabled/Authorised are **not established**. The word **approved** refers only to the conceptual decisions and their business meaning. Regulatory applicability, certification and provider contract conformity remain unverified.
-
-## Purpose and scope
-
-Provide a coherent, employer- and jurisdiction-scoped recruitment function from authorised demand or lawful speculative intake to evidence-backed selection, conditional offers and independent Employment handover. Preserve distinct source authorities and records for each candidate, vacancy, campaign and decision. Support a host-composed headless core and optional accessible Nuxt presentation. A native implementation must not require Job, Publisher, external ATS, boards, AI/ML, Workflow or Notifications merely to record a legitimate application and selection.
-
-## Classification, interfaces and edition
-
-**Classification:** Domain candidate, concept approved. **Intended contract:** provider-neutral, versioned commands, scoped queries and committed Recruitment-owned events (`R-IN-01`–`R-IN-10`, `R-OUT-01`–`R-OUT-09`). These are business semantic identifiers, not deployed endpoints or a published wire protocol. Actual implementation version unassigned; a root `CONTRACT.md` must independently document ports and host composition under ADR-0012 before release.
-
-## Conceptual acceptance and approval register
-
-**Approved 20 November 2026:** REC-01–REC-15 (with REC-11 recruitment opening only, REC-12 Recruitment offer/Employment agreement, REC-13 scoped external ATS authority, REC-14 purpose-limited sharing, REC-15 jurisdiction-gated assistive automation), plus STD-A–STD-F. Their full normative-for-this-blueprint conceptual meaning is recorded in the sections below. Conditional external law, voluntary design guides and provider formats do not become blanket mandatory law or certified compliance.
-
-**Conceptual completion:** core ownership, interfaces, effective normative governing revisions and cross-capability relationships/acceptance scenarios checked. See the companion 38-control traceability and 25-scenario acceptance documents. **Do not interpret conceptual completion as implementation completion or merge approval.**
-
-### Independently meaningful responsibility, records and exclusions
-
-**Owner-approved classification: Domain capability.** Recruitment is the employer/authorised recruiting organisation's bounded, policy-governed selection and vacancy management domain; it is not a generic job-definition editor, a workforce establishment ledger or a general-purpose workflow engine.
-
-Recruitment **owns**: requisition case and explicit approved opening allocation (authority source and capacity only to extent approved); recruiting campaign and per-channel publication intent/status evidence; sourcing lead and applicant submissions; recruitment-specific candidate dossier and purpose-restricted evidence references; candidacy/application relationship, stage history and evaluation decisions; interview/assessment requests and recorded recruitment evaluations; conflicts, recusals, review and appeals; selection and pre-engagement offer/acceptance negotiation record as an **approved conceptual boundary**; handover request/acknowledgement and reconciliation; recruitment-specific withdrawal, retention holds and defensible history. Records carry employer/tenant, jurisdiction/purpose, revision, source, actor/decision mandate, effective/recorded times and disclosure classification.
-
-**Not owned:** Job position definition; authorised finance budget, payroll, establishment-wide workforce capacity, Employment's actual contracts/engagements/assignments; Identity principals, Profile's canonical personal data; Qualification awards or Verification attestations; assessment instrument's source grades; provider job-board listing as a remote fact; Publisher document artefacts; delivery of messages; workflow/task/scheduler engines; Audit evidence ledger; Reporting aggregates. A candidate record must not silently become a global person/profile identity; an application must never produce an Identity membership or Employment engagement automatically.
-
-**Distinct objects.** A position describes reusable work; an approved requisition represents permission to recruit for a stated purpose, employer and bounded number of openings; an opening allocation is one authorised recruitment capacity unit (not necessarily a formal establishment seat); a campaign can market several openings and a single opening can have several channel adverts. A candidate may submit multiple separately governed applications. A selection decision is not an offer; an offered arrangement is not accepted; acceptance is not an active contract or actual occupancy. Retain independent states and identifiers.
-
-**Operating modes.** Native/manual mode supports authorised internal requisitions, direct applications, manually recorded interviews, private selection, correspondence records and manual Employment handover without Job, Publisher, external ATS, boards or automated workflow. Applications without a vacancy/position are expressly designated speculative or pooled, with separate lawful purpose, expiry and no promise of an opening. An unauthorised requisition cannot be published or represented as approved. Optional delegated/agency, internal-only and external-ATS modes must preserve the owner of each fact, source status and migration/reconciliation history; withdrawal of a provider must not erase legally retained decisions.
-
-### Native state machine and recovery
-
-- **Requisition:** draft → awaiting delegated approval → approved/rejected/cancelled; approved → open/suspended/expired/closed, optionally reopened by a fresh documented authorisation. An expired or revoked authorisation prevents new allocations/publication, without erasing past applications.
-- **Opening:** authorised available → reserved for proposed selection → committed to handover → independently confirmed engagement or released/reopened/expired. Reservation does not imply paid headcount, budget approval or employment.
-- **Campaign/adverts:** draft → approved disclosure → publication requested → acknowledged/confirmed/rejected/unknown; confirmed → revision requested/withdrawal requested → confirmed withdrawn/unknown. Track each channel separately; no optimistic public visibility assertion on ACK.
-- **Application:** received → eligibility/completeness triage → under review → interview/assessment/selection → selected or rejected/withdrawn/closed. Correction, challenge/appeal, restricted hold and re-evaluation are attributable transitions, not erasures.
-- **Offer:** drafted → authorised → presented → candidate accepted/declined/expired/withdrawn; contingencies pending/satisfied/failed/unknown; handover requested → Employment acknowledged/rejected/unknown → engagement confirmed, where independently evidenced. Do not infer right-to-work or joining from acceptance.
-- **Failures:** duplicate submissions return the original result when key and intent match; contradictory replay rejects; concurrent revisions conflict; source truth disagreement records a disputed state and reconciliation action; timeouts mark unknown/pending, never success; privileged overrides retain reason, approval and audit reference.
-
-### Owner-approved idealised inbound public contract
-
-| Surface and sources | Business input, owner and validation | Absence/failure semantics |
-|---|---|---|
-| **R-IN-01** Requisition/approval: delegated employer actor, Finance/Accounting and applicable policy owners | Employer, purpose, scope, opening count, funding/capacity authorisation reference, issuer, amount/period if allowed, conditions, revision, actor's valid delegation and policy version. Finance retains budget truth; Recruitment authorises only its own requisition transition | Missing/expired/unverified authorisation prevents *approved* openings; a draft may remain. Never infer approval from Job or Workflow task completion |
-| **R-IN-02** Position: Job public contract | Optional position ID, immutable revision/requirements, category, location/pay disclosure attributes and effective validity; verify allowed employer access and refresh/change policy | Job unavailable: manual vacancy specification or speculative intake where policy permits; linked position stale/retired: hold or re-evaluate affected adverts |
-| **R-IN-03** Applications: authorised applicant, agent or external ATS through Integrations | Candidate submission, selected opening/campaign, documents/references, source, received time, declarations, consent where genuinely required, privacy notice and duplicate/idempotency signal. Validate provenance, purpose, malware/safety and file permission | Unsupported/malformed submission rejected with safe errors; uncertain provider ingress queued for reconciliation; duplicate candidate matching is advisory, not identity proof |
-| **R-IN-04** IAM and policy: Identity, Authentication, Authorisation, Configuration, Legal Compliance, Privacy | Tenant/employer, caller and scope/delegation, session assurance/recency, applicable jurisdiction, lawful purpose, employment/recruitment constraints, approved retention/disclosure rules | Unknown authority/policy/assurance denies sensitive actions; no event or role label grants access by itself |
-| **R-IN-05** Evaluation: permitted interviewers, Assessment, Qualification, Verification | Structured evaluation and recommendation, independently owned test result or qualification/claim status with issuer, scope, validity, freshness and limited evidence pointer; accommodations and conflicts screened separately | Absent, revoked or disputed external evidence cannot be marked verified; evaluation can continue in explicitly pending/manual path where permitted |
-| **R-IN-06** Interview coordination: candidate, interviewers, Calendar/Events/Task/Scheduler | Availability, requests, time zone, accessibility arrangements and scheduling receipts; distinguish appointment confirmation from assessment decision | Calendar/notification failure never changes selection; flag pending or reschedule |
-| **R-IN-07** Publishing/providers: Publisher, Integrations, authorised ATS/board | Approved disclosure payload, document revision, provider/channel acceptance, remote listing ID, URL and evidence of actually published/removed state | Transport ACK is not publication; expired/stale/contradictory statuses are unknown, subject to bounded retry, withdrawal and reconciliation |
-| **R-IN-08** Offers and Employment: applicant, delegated employer, Employment public port | Offer acceptance/decline evidence and conditions; restricted approved handover containing candidate reference, agreed terms **only within lawful disclosure**, contingencies and idempotent receipt; Employment alone reports engagement/assignment outcomes | Unknown/rejected handover preserves offer case and allows safe retry; no auto-activation or default bulk dossier transfer |
-| **R-IN-09** Lifecycle oversight: Privacy/Legal Compliance, authorised candidate, appeals officer | Access/correction/withdrawal/erasure/retention requests, challenge evidence, legal holds and appeal determinations with jurisdiction/effective policy | Hold may block erasure; record scoped disposition and rationale, avoid exporting restricted material |
-| **R-IN-10** External policy/operator updates: Integrations, host/Configuration | Provider selection/mappings, consented channels, jurisdiction-specific templates, revocation and migration evidence; validate trust/configuration before transition | No external dependency required in native mode; loss of sync yields unknown/provider-degraded rather than fabricated outcomes |
-
-All inbound operations distinguish submitted facts from verified source evidence and actual delegated decisions. Data from another tenant, employer or agency require separately authorised inter-party scope; an employer-specific recruiting mandate is not universal agency authority.
-
-### Owner-approved idealised outbound public contract
-
-| Surface and authorised consumers | Recruitment-owned output; permitted interpretation and limits |
+| User | Outcome |
 |---|---|
-| **R-OUT-01 Requisitions/openings:** employer, Job, Workforce Scheduling, Reporting | Approved/denied/open/suspended/closed status, capacity allocation, authorisation source, effective period, revision and exceptions. Recruitment owns permission to recruit **within approved scope**, not finance's funding fact or Employment occupancy |
-| **R-OUT-02 Campaign/publication:** Publisher, Integrations, Search, public viewers | Approved advert disclosure, canonical campaign/opening reference, permitted public fields, channel status, verification timestamp/provenance. Public listing is only shown when policy and channel evidence permit; remote publication claims are qualified |
-| **R-OUT-03 Applications/pipeline:** applicant, hiring team, authorised agency | Application ID, purpose-specific status, candidate-visible progress, stage and decision metadata, scoped dossier evidence pointers. Applicants do not receive confidential panel commentary or other applicants' information |
-| **R-OUT-04 Selection/appeal:** hiring authority, legal reviewer, Audit, Reporting | Attributable decision, assessment basis references, decision mandate/policy version, outcome, conflict and appeal state. Selection is not Verification attestation, statutory eligibility or Employment engagement |
-| **R-OUT-05 Offer/handover:** applicant, Employment, authorised HR | Versioned offer, acceptance/contingency state, purpose-limited handover request, receipt, retry/reconciliation and independently confirmed Employment outcome. Accepted offer ≠ signed/active engagement |
-| **R-OUT-06 Communication intent:** Notifications/Mailer, authorised candidate portal | Consent-/lawful-basis-checked, redacted candidate notice intent and template data, delivery correlation; channel delivery status belongs to the messaging owner |
-| **R-OUT-07 Owner queries/history/export:** authorised applicant/HR, Privacy, Reporting | Scope-filtered histories, correction provenance, export and erasure/hold dispositions, explicit last-updated, completeness and redaction; privacy requests routed to actual custodians |
-| **R-OUT-08 Committed events/outbox:** Message Queue, Audit, downstream authorised subscribers | `requisitionApproved/Revoked`, `openingChanged`, `campaignPublicationChanged`, `applicationReceived/StatusChanged`, `selectionRecorded/Corrected`, `offerStatusChanged`, `handoverStatusChanged`, `appealResolved`, `retentionDispositionChanged`. Names are illustrative, not an existing wire API. Only committed Recruitment facts, scoped identifiers, source revision and effective/recorded timestamps; no dossier/PII in general event payload |
-| **R-OUT-09 Provider reconciliation:** employer operator, Integrations, Observability | Remote channel, evidence timestamp, stale/ambiguous/failed/withdrawn status, outstanding action and retry outcome; not a guarantee of provider delivery |
+| Hiring manager | Request openings, assess candidates and see what needs attention |
+| Recruiter | Run vacancies, applications, interviews, communication and offers |
+| Approver | Authorise openings and offers with the exact terms in view |
+| Panel member | Assess assigned candidates against agreed criteria |
+| Candidate | Find a vacancy, apply, arrange interviews, answer an offer and manage their data |
+| Recruitment agency | Submit represented candidates to vacancies it has been invited to |
+| Privacy or appeals officer | Handle challenges, rights requests, holds and disposal |
+| Operator | Keep intake, publication and delivery healthy without reading candidate files |
 
-**Commands**, conceptually: initiate/revise/approve/cancel requisition; allocate/release/reopen an opening; draft/approve/publish/withdraw a campaign; receive/correct/withdraw application; record evidence, evaluation, conflicts or human selection; issue/revise/withdraw/accept an offer; request/reconcile Employment handover; request/resolve appeal; perform retention/disclosure actions. Server validates actor, employer, mandate, policy, revision, permitted transitions and idempotency. Asynchronous completion has explicit accepted/pending/completed/failed/indeterminate results.
+Essential functions are requisitions and openings, campaigns and public or internal vacancies, application intake, screening and structured evaluation, interviews, selection, offers, Employment handover, candidate self-service, appeals, rights and retention. Each works manually with no optional provider. Optional modes add external channels, an external applicant tracking system (ATS), agencies, attachments, a talent pool, equality monitoring, governed assistive suggestions and the standard presentation.
 
-**Queries:** position-linked openings; vacancy/campaign status by channel; authorised applicant/case/pipeline/history; permissible evidence completeness and provenance; offer/appeal/handover state; policy/retention exposure. All reads are tenant- and role-filtered, explicit about stale or incomplete external evidence, with as-of/effective/recorded time and version. Search indexes are derived projections, not recruitment authority.
+Recruitment owns requisitions and recruitment openings, campaigns, adverts and publication intent, application forms and selection plans, candidate records and applications, recruitment evidence references, evaluations, interviews, conflicts, selection, appeals, pre-engagement offers and assent evidence, handover, talent pool permissions, and the history, events and retention state of these records.
 
-**Events:** emitted only after durable domain transaction via Recruitment-owned outbox (ADR-0012). Message Queue transports, replays and may duplicate; consumers de-duplicate and independently authorise any subsequent command. A received Recruitment event cannot create an Employment contract, publish a Publisher document, grant access, verify qualification or authorise payment. No distributed exactly-once claim.
+| Responsibility outside Recruitment | Owner |
+|---|---|
+| Reusable position definitions and requirements | Job |
+| Employment agreement, engagement, establishment capacity, reservation and occupancy | Employment |
+| Budgets and financial mandates | Accounting |
+| Accounts, groups, memberships, sign-in, guest sessions, roles, grants and delegation | IAM suite |
+| Canonical personal data of account holders | Profile |
+| Employer and counterparty records | Party |
+| Awards, verification findings and assessment instruments with their results | Qualification, Verification and Assessment |
+| File bytes; malware and content assessment | Storage; Content Security |
+| Message delivery and inboxes | Notifications and Mailer |
+| Published documents, external transport, search, head metadata and site maps | Publisher, Integrations, Search and SEO |
+| Procedure definitions and approval cases; policy evaluation | Workflow; Policy |
+| Legal interpretation, privacy coordination, evidence custody, diagnostics and cross-domain reporting | Legal Compliance, Privacy, Audit, Logging, Observability and Reporting |
+| Onboarding, pay, equipment and access after hiring | Employment, Payroll, Asset and IAM |
+| Host routes, navigation, branding, abuse protection at the edge and composition | Host |
 
-**Shared context and invariants:** per-operation employer/tenant and scoped candidate/application/opening reference, actor/agency delegation and session assurance where material, access decision, source/evidence revision, legal/policy/retention version, reason and decision mandate, effective/observed/committed time via Clock, correlation and idempotency where appropriate. These fields are proportionate per operation; **no universal request object**. Stronger controls govern bulk export, protected characteristics, disciplinary data, exceptional overrides and selection decisions. Never overwrite historical decisions on later policy change; recompute eligibility as a new attributable determination. A missing upstream fact remains unknown, not false or approved.
+A candidate record never becomes a universal profile. Applying creates no account, membership or engagement, and no recruitment state grants access, reserves money or proves a right to work or practise. Candidate-specific comparison and selection belong to Recruitment (QUAL-16); position requirements belong to Job.
 
-### Cross-capability boundaries and reciprocal interface requirements
+The design preserves these approved decisions: REC-01 separate ownership; REC-02 distinct requisition, opening, campaign and application; REC-03 native, manual and speculative intake; REC-04 candidate isolation; REC-05 selection, offer and engagement are separate; REC-06 provider-neutral publication with uncertain receipts; REC-07 public contract with explicit incomplete and unknown results; REC-08 privacy, appeal and fairness; REC-09 reciprocal boundaries; REC-10 dashboard, candidate portal and headless parity; REC-11 recruitment openings only; REC-12 Recruitment offer, Employment agreement; REC-13 scoped external authority; REC-14 purpose-limited sharing; REC-15 jurisdiction-gated assistive automation.
 
-| Capability / necessity | Received by Recruitment | Supplied by Recruitment; boundary and unavailability |
+## 2. Functional design and lifecycle
+
+### 2.1 Contexts, ownership and isolation
+
+| Context | What exists in it | Access rule |
 |---|---|---|
-| **Job** — optional | Authorised immutable position revision and requirements | Recruitment opening/campaign and observed hiring activity; never mutates Job definition. No Job leaves manually described roles/speculative intake |
-| **Employment** — conditional on handover | Signed/active engagement and actual assignment/occupancy outcome, rejection/correction | Minimal accepted offer/handover reference and prerequisites; Employment owns contracts and occupancy. No Employment leaves recorded pending/manual handover |
-| **Accounting/Finance, Authorisation/Workflow** — essential approvals in governed hiring | Funding/capacity mandate and delegated authority; Workflow routes decisions only | Requisition approval result and evidence reference; no automatic money reservation or authority transfer. Missing required authorisation blocks approval |
-| **Identity, Authentication, Authorisation, Profile** — essential security decisions; Profile optional for canonical contact data | Tenant/principal, session/assurance, access decision and permissioned profile fields | Purpose-bound candidate references and restricted case access. Applicant email alone is not a verified Identity account; never writes Identity membership |
-| **Legal Compliance, Privacy, Configuration, Clock** — mandatory applicable policy services | Jurisdictional floors, purpose/retention/consent rules, per-employer settings, reliable time semantics | Purpose-scoped disclosure/retention status and cases; unknown applicable law or required policy blocks unsafe processing |
-| **Verification, Qualification, Assessment** — conditional | Qualified, scoped attestation/award/result, source revision, freshness and revocation | Requests or permitted evidence references and decision receipts; Recruitment judges recruitment suitability, never awards or verifies source facts |
-| **Publisher, Search, Integrations** — optional | Published document/derived discovery; remote board receipts/provider health | Approved publication intent and redacted listing facts; publication is not established from provider ACK; without providers native hiring continues |
-| **Events/Calendar, Scheduler, Workflow, Process, Task** — optional | Scheduling outcomes, staged approvals, reminder/completion receipts | Appointment requests, process/task triggers, manual decision receipts; no transfer of recruitment case authority |
-| **Notifications/Mailer** — optional | Delivery acknowledgement/failed/unknown | Permissioned notice intent, recipient and template parameters; sending is not receipt or acceptance |
-| **Audit, Logging, Observability, Reporting** — distinct cross-cutting receivers | Audit evidence acknowledgement where needed, technical correlation/health, reporting definition | Audit receives security and consequential decision evidence with immutable attribution and minimised identifiers; Logging receives redacted diagnostic signals, not candidate dossiers; Observability receives latency/failure/reconciliation metrics; Reporting receives filtered, attributable vacancy/funnel/decision facts and corrections. None owns recruitment business states |
-| **Storage/Media/Content Security** — conditional | Secure file references, screening and safe preview status | Purpose-labelled evidence attachment references, deletion requests and read grants; no opaque unsafe upload made available before screening |
-| **Federation/Marketplace** — optional | Authorised inter-organisation/agency source assertions | Restricted case or listing disclosure with provenance and destination boundaries; remote claims are not local hiring permission |
+| Public | Open public campaigns and their adverts | Anyone; only published advert fields |
+| Candidate (personal) | Own applications, offers, interviews and requests | Verified relationship to that application |
+| Organisation | All staff-side recruitment records, owned by one tenant and group | Current explicit permission, narrowed by assignment where stated |
+| Agency | Submissions made by that agency | IAM permission narrowed by an expiring invitation to named campaigns |
+| Tenant | Settings, templates and tenant-scoped reports | Explicit tenant-scoped permission |
+| Installation | Readiness, delivery and capacity | Operator authority; no candidate or vacancy content |
 
-Required collaboration is defined by **public contracts/host composition**, not mandatory import edges. Maintain acyclic dependencies and independent failure semantics. Recipients record corrections or revocations instead of treating old events as eternal truth.
+Every record belongs to one installation, tenant and owner group, fixed at creation. A personal group may own recruitment where tenant policy permits, as for a household employer. Group hierarchy, membership, creation, tenant administration, payment and job title give no access by themselves. Staff with several contexts select one; records, lists, counts, cursors, files, caches and events never cross it.
 
-### Legal, security, privacy and provider neutrality
+There is no cross-tenant staff query, shared candidate pool or duplicate matching across employers. A signed-in candidate may list their own applications across organisations in the installation; each is resolved in its own context and no organisation learns of the others. Sharing a candidate with another organisation requires a new application or submission made with the candidate's recorded permission. Internal-only campaigns are visible to principals with current eligibility decided through IAM; internal applications are not disclosed to line managers or the applicant's colleagues unless those people hold an authorised hiring role.
 
-Apply governing OWASP ASVS 5.0 Level 2 with Level 3 safeguards where heightened risk warrants, WCAG 2.2 AA, BCP 47/CLDR, tenant isolation and least privilege. Recruitment handles unusually sensitive candidate information; use purpose-limited collection, encryption/access segregation, retention and deletion schedules, evidence provenance, incident response and restricted bulk exports. Treat special-category and protected-characteristic information as separately controlled; do not make irrelevant protected data visible to assessors or use it in ranking. Accessible alternate application routes, reasonable adjustments and human review/appeal are required where relevant; automated scoring cannot silently deliver solely automated consequential decisions without applicable lawful assessment. Bias monitoring uses lawful minimised measures, not an uncontrolled global candidate profile.
+Nobody may assess, decide, approve or administer their own application, whatever other permissions they hold. A declared or recorded conflict removes the person's access to the affected candidate until an authorised person resolves it.
 
-Legal Compliance must identify country/service-specific employment, equality, anti-discrimination, right-to-work, background-check, agency, record-retention, immigration and automated decision requirements; **this proposal is not legal advice or compliance certification**. Candidate notices, withdrawal, correction, subject-access and appeals must identify actual owner and lawful basis; consent is not the default lawful basis for all recruiting processing. Cross-border transfers and agency sharing demand independent permissions and documented purpose. A later legal hold can suspend erasure without making old evidence generally readable.
+### 2.2 Information model
 
-Native mode uses internal case records and manual publication/communication. Optional provider connectors disclose configured mappings, credential ownership, webhook authenticity, delivery limits, costs, retention/access and cross-border implications. With an external ATS as preferred operational system, explicitly designate local authoritative decisions versus mirrored external facts; import/replay, reconciliation, exit and portability cannot convert provider acknowledgements into local approvals. Preserve limited readable export when a provider is lost, subject to legal restrictions.
+Recruitment owns the logical schema `recruitment`. Identifiers are opaque UUIDs. Every entity below carries `id`, `tenantId`, `ownerGroupId`, `version`, `createdAt` and `createdBy` unless it is append-only, in which case it carries its recording actor and instant. External references record source, identifier, revision, observed time and qualification status. Instants are UTC with millisecond precision. Text is Unicode-normalised, trimmed, length-bounded and rendered as text; rich advert text uses the Rich Text safe profile. Money is an exact decimal amount, ISO 4217 currency and pay period.
 
-### Conceptual GUI, administrator and headless requirements
+In the table, `?` marks an optional field; other fields are required and plural names are lists that may be empty. Classification is **P** public once published, **I** internal, **C** candidate confidential, or **R** restricted: special category, protected characteristic, criminal record, health, adjustment or right-to-work information.
 
-Host-owned navigation follows **sidebar → Recruitment dashboard**, with role-aware workspaces: requisitions/opening authorisation and funding reference, campaigns and channel publication reconciliation, candidate intake and privacy notices, redacted application pipeline, interview/assessment scheduling, evaluator conflict declarations, guarded selection/offer action with explicit authority, Employment handover and unknown/retry queue, appeals/correction/retention oversight, and restricted operator diagnostics. An optional candidate portal shows submitted applications, document requests, candidate-visible stages and lawful rights; **never** internal evaluation or other candidate data. Administrative controls include stage templates, delegated approvers, country/purpose rules, provider mappings and retention policy with statutory floors non-overridable.
-
-Support **headless only** host integration: every screen calls the conceptual published public contract, not private tables; independent manual case execution remains available if no optional presentation package is installed. Responsive keyboard/screen-reader operation, accessible alternatives to CV parsing and timed assessment, multilingual BCP 47 text, locale-aware dates/times, Theme Manager semantic tokens, error/status/uncertainty explanations and privacy-safe notification content are design requirements. The representative test host is `nuxt-layers-test/application-test-template`; no actual screen or tests have been verified.
-
-### Conceptual acceptance examples (not executable tests)
-
-| Input and context | Expected behaviour/output | Deciding authority |
-|---|---|---|
-| Authorised local recruiter, approved mandate, no external board | Open requisition and receive immutable reference/status; accept direct applicant in native workflow | Recruitment, with mandate evidence from Finance/Authorisation |
-| Position revision changes during open advert | Preserve linked frozen revision; flag stale requirements and require explicit review before revised advert | Job for revision; Recruitment for advert |
-| Two adverts for one opening; board ACK but no published proof | Separate per-channel `acknowledged/unknown`; no public confirmed claim | Recruitment tracks; board/Publisher prove remote/document state |
-| Speculative application without Job/opening | Record as separately designated purpose/time-bounded intake if permitted; no implied vacancy | Recruitment / applicable policy |
-| Candidate without Identity account submits application | Accept only validated lawful intake with scope-limited reference; do not create or link principal automatically | Recruitment, Identity where enrolment occurs |
-| Applicant attempts another employer's case read | Deny without disclosing existence; record security evidence | Authorisation + Recruitment |
-| Duplicate application retry, same idempotency key | Return original receipt; mismatched replay conflicts | Recruitment |
-| Revoked qualification evidence before selection | Mark evidence stale/disputed, re-evaluate; no automatic rejection or qualification revocation | Qualification/Verification source; Recruitment selection |
-| Candidate accepts conditional offer; Employment unreachable | Persist accepted-offer and unknown handover; retry idempotently; do not mark engagement active | Recruitment for offer; Employment for engagement |
-| Candidate correction/appeal and retention hold | Attributable revised decision and restricted history; honour lawful hold and allowed export | Recruitment, Privacy/Legal Compliance floor |
-| ATS reports success after timeout without verifiable remote ID | Reconcile source evidence before confirming remote publication or handover | External provider for remote fact; Recruitment local status |
-| Applicant tries to authorise funds or edit signed Employment contract | Unsupported/denied; no surrogate action through recruitment | Finance/Employment |
-
-### Approved decisions, challenge and next gate
-
-- **Established:** accepted governing ADR/public-contract and security principles; verified merged Job JOB-01–09 conceptual direction, including Job position-only boundary. This does **not** establish a Recruitment implementation.
-- **Owner-approved 20 November 2026:** **REC-01** separate Recruitment Domain owning recruitment cases, approved openings and selection; **REC-02** requisition/opening/campaign/application distinct objects; **REC-03** native/manual and speculative intake with lawful controls; **REC-04** candidate-specific evidence and case isolation; **REC-05** selection versus offer versus Employment engagement separation; **REC-06** provider-neutral multichannel publication and uncertain receipts; **REC-07** public command/query/outbox contract and explicit incomplete/unknown semantics; **REC-08** restricted privacy/legal/appeal and hiring fairness; **REC-09** reciprocal cross-capability boundaries including Logging/Audit/Reporting; **REC-10** dashboard/candidate portal/headless presentation contract.
-- **Owner-approved resolutions (implementation/legal details deferred):** **REC-11** whether Recruitment controls only *recruitment-related approved openings* or all establishment/seat allocation (recommend first; establishment-wide capacity remains outside); **REC-12** who owns final pre-engagement offer terms and contractual acceptance boundary when Employment creates definitive terms (recommend Recruitment records negotiating offer and acceptance evidence, Employment owns canonical agreement); **REC-13** whether external ATS may become primary authority for individual application decisions rather than mere provider evidence (recommend explicit tenant-/workflow-scoped designation and bounded reconciliation); **REC-14** applicant pool retention and transferable candidate dossiers across employers/agencies (recommend separate purpose-specific grants, never automatic universal profile); **REC-15** legal-jurisdiction-specific automation/scoring and human oversight requirements (must defer binding floor to Legal Compliance and owner policy).
-- **Technical investigation:** discover any independent `recruitment` implementation/contract in future, actual workforce-establishment authority, external ATS SDK limits, data minimisation threat model, and alignment with active adjacent PRs; do not invent APIs or accepted commitments.
-- **Implementation alignment and acceptance:** a future independent, self-contained root `CONTRACT.md`, published versioned ports, declared directed dependencies, capability-owned persistence/outbox, one-call host composition budget, storage register, accessibility/security/privacy evidence, native/optional-provider demonstrations and CI must be assessed independently. No implementation edits or local tests in this PR.
-
-
-## Standards-driven operational design — STD-A through STD-F (approved 20 November 2026)
-
-**Scope:** These six requirements operationalise the approved Recruitment contract. Applicable legislation is evaluated by Legal Compliance for jurisdiction, activity and effective date; voluntary design standards are not certifications. See the standards assessment (former review: recruitment standards assessment) for supporting source mapping.
-
-### STD-A — Jurisdiction-aware policy resolution (approved)
-
-**Purpose:** Determine the lawful and authorised operating conditions for each recruitment command without hard-coding a UK rule set or bypassing another capability's authority.
-
-- **Inputs and owners:** Authentication supplies session/assurance context; Identity supplies tenant/employer/principal relations; Authorisation supplies resource/action/delegation decisions; Legal Compliance supplies applicable jurisdiction-, employer-, role-, activity- and effective-date-specific statutory constraints; Privacy supplies lawful-purpose, disclosure, retention and rights constraints; Configuration supplies validated employer preferences, approval routes and allowed provider modes; Clock supplies reliable effective/recorded-time semantics; Finance/workforce establishment owners supply mandatory hiring mandate or allocation evidence where applicable.
-- **Resolution sequence:** (1) authenticate caller or validate authorised applicant intake; (2) resolve employer/tenant, resource, role and cross-organisation delegation; (3) classify operation, candidate-data purpose, country/sector and effective date; (4) retrieve applicable legal and privacy policy version, source, validity window and mandatory floors; (5) resolve permitted organisation configuration and precedence without weakening floors; (6) obtain server-side access decision; (7) validate requisition/application/offer state, evidence freshness and actor mandate; (8) record approved or rejected decision with relevant policy identifiers, effective time, reasons and evidence references; (9) atomically commit Recruitment-owned state and outbox when applicable.
-- **Output contract:** `evaluateRecruitmentAction` is a *conceptual* capability-local decision step, not an independent legal compliance verdict. Commands expose allowed, denied, requires-evidence or indeterminate/temporarily-blocked status, permissible next actions, source-qualified reasons, policy/decision revision and secure correlation; external consumers receive redacted details appropriate to their permissions.
-- **Non-negotiable:** Unknown or stale **mandatory** permission, finance mandate, safeguarding/check eligibility, or statutory precondition must not be treated as approval. Optional provider failure must not stop unrelated native actions. No single `allowed` flag substitutes for the provenance of legal, privacy, access and business authority. Policy changes require attributable re-evaluation of affected pending cases, not retroactive rewriting of committed history.
-
-### STD-B — Structured, validated selection methods (approved)
-
-- **Selection plan:** For each opening/role and selection campaign, retain a versioned, employer-approved set of essential and desirable job-related criteria, evidence requirements, assessment methods, structured interview rubrics, scoring weights where permitted, interpretation and review/recusal rules, and publishing/disclosure boundaries. Job owns the underlying position specification; Assessment owns its assessment instruments and source results where used; Recruitment owns admission and relevance of those facts to its hiring decision.
-- **Method assurance:** Link each scored method to validation/reliability and appropriateness evidence, assessment population/limitations, source and revision, qualified evaluator requirements and any risk/fairness review. Unsupported or stale evidence yields review-required/indeterminate status; no fabricated verified outcome or universal machine score.
-- **Execution:** Interviewers and selection panels receive the minimum allowed facts; conflicts of interest, recusals, overrides and evaluation revisions are attributable. Accessibility adjustments are handled in restricted coordination records, not copied into assessor scoring by default. Reasons for recommendation, selection, rejection, appeal and correction remain reviewable to authorised persons.
-- **Optional automation:** AI/ML scoring is not a native prerequisite; activate only via explicit configured and legally evaluated workflow, retaining model/rule version, validation evidence, source provenance, appropriate human intervention, subgroup fairness and challenge arrangements. Human-controlled decisions are the default, not a claim of universal legal prohibition on automated significant decisions.
-
-### STD-C — Candidate experience and rights (approved)
-
-- **Public/candidate interfaces:** Accessible vacancy discovery, clear eligibility and pay disclosures when applicable, application and document-submission alternatives, understandable privacy notices, confirmation receipts, progress and outstanding-action queries, request-for-adjustment channels, communication preferences, correction/withdrawal requests, legally applicable challenge/appeal and rights-management status. Candidate-visible status must not expose confidential panel notes, other applicants or restricted protected-characteristic evidence.
-- **Service qualities:** WCAG 2.2 AA as governing baseline; keyboard/screen-reader operation, error recovery, reasonable alternatives to CV parsing or timed assessments, localisation via BCP 47/CLDR/ECMA-402, accessible time-zone-aware interview scheduling, and transparent pending/unknown messaging.
-- **Case semantics:** Candidate submission acknowledgement is not acceptance to an opening; request to withdraw or erase is not automatically completed; an appealed decision remains historically attributable and may be corrected by a new recorded revision. The accountable controller and relevant data custodian determine lawful rights dispositions. Record notice revision, delivery intent/acknowledgement distinctly and a secure rights-response outcome.
-
-### STD-D — Evidence, retention and records governance (approved)
-
-- **Evidence metadata:** Purpose, owner/controller and authorised recipients, candidate/application and employer context, source/issuer and evidence revision, lawful basis and applicable special-category condition where required, sensitivity/classification, region/transfer restrictions, collected/effective dates, permitted use, retention trigger and expiry, legal holds, correction/supersession and disposition evidence.
-- **Lifecycle:** Collect the minimum necessary → validate provenance and access → restricted use and attributable changes → periodic retention/recheck review → lawful archive, return, deletion, anonymisation or hold → recorded disposition and downstream deletion/export notifications as appropriate. Holds suspend incompatible deletion but do not imply unrestricted reading. Legal Compliance/Privacy determine applicable constraints; Recruitment owns its domain case and attachment references; Storage/other custodians own their bytes and independent legal obligations.
-- **Contract impacts:** Extend restricted `R-IN-03`/`R-IN-05`/`R-IN-09` evidence and rights intake; `R-OUT-03`/`R-OUT-07` permitted case history, export and disposition; `R-OUT-08` minimised correction/retention events. Record unknown downstream deletion outcomes and reconciliation. No permanent shared cross-employer dossier or automatic transfer of raw credentials into Employment.
-
-### STD-E — Standardised external interchange (approved)
-
-- **Adapter profiles:** Evaluate approved HR Open Standards interchange specifications, schema.org/JobPosting for eligible public vacancies, machine-readable OpenAPI/JSON Schema when HTTP is the chosen public protocol, and Verification/Qualification's appropriate W3C VC/OpenID protocols where qualified claims are exchanged. These are mapping or disclosure formats, **not** Recruitment's canonical persistent state or compulsory transports.
-- **Inbound/outbound contracts:** Provider-specific ATS/board identifiers and field mappings are translated to versioned `R-IN-03`/`R-IN-07` and `R-OUT-02`/`R-OUT-09` semantics with schema validation, consent/purpose checks, tenant/agency mapping, timestamp/source provenance, deduplication, revocation and corrections. Respect the REC-13 explicit single authority per fact/operation; remote `accepted`, `published`, `selected`, `delivered` and `confirmed` have separate business meanings.
-- **Lifecycle and outages:** Include provider onboarding and scope approval, credentials and signed webhook validation, rate/size limits, backoff, dead-letter or reconciliation queue, version compatibility, export/portability and decommissioning. Unknown or contradictory remote state is an explicit state and cannot silently mutate approved openings or Employment contracts. Native operation remains available without adapters.
-
-### STD-F — Standards traceability and conceptual acceptance (approved)
-
-- **Traceability requirement:** Maintain a per-requirement matrix with: stable requirement identifier; source/edition and legal applicability; normative/voluntary status; effective date and jurisdiction; relevant REC/STD decision; authoritative owner and external data source; inbound/outbound conceptual surface; policy input and validation guard; privacy/disclosure class; required evidence; failure/unknown behaviour; representative acceptance scenario; verification owner and evidence state.
-- **Versioning:** Track change of standards, national law and policy separately; Legal Compliance determines applicability, Configuration holds permissible preferences, Recruitment stores applicable decision reference. Revocation, newly applicable requirements and migration create attributable rechecks and amended acceptance evidence, not unlogged mass mutation.
-- **Core acceptance scenarios:** (A) stale/missing statutory policy blocks consequential action while valid native work continues; (B) unsupported assessment method requires human review with source-qualified evidence; (C) accessible alternative application and correction/appeal without disclosure leak; (D) expired retention meets valid legal hold and produces attributable delayed disposition; (E) external board ACK is pending until publication proven and duplicate webhook is harmless; (F) an updated regulatory profile changes future decisions but historical cases preserve effective version and lawful review path.
-- **Delivery gate:** Future `CONTRACT.md` and host acceptance must demonstrate these obligations with provider-neutral, independently consumable contracts, bounded host composition and capability-owned outbox. A reviewed blueprint is not evidence of released implementation, legal compliance or an ISO certificate.
-
-### Priority traceability starter (illustrative, not exhaustive)
-
-| Approved requirement | Reference framework(s) | Owner / contract surface | Minimum conceptual evidence |
+| Entity | Fields beyond the common ones | Rules | Class |
 |---|---|---|---|
-| STD-A scoped policy resolution | UK GDPR/DPA as applicable; Equality Act; ISO 37301; accepted IAM ADRs | Legal Compliance/Privacy/Authorisation → Recruitment commands R-IN-01, R-IN-04, R-IN-09 | Effective policy and authority source, guarded decision, blocked unknown result |
-| STD-B validated methods | ISO 30405, ISO 10667-1/-2, ISO 30415; relevant EEOC or local law | Job/Assessment/Verification evidence → Recruitment R-IN-05, R-OUT-04 | Versioned rubric, validation reference, evaluator mandate, selection rationale |
-| STD-C candidate experience | WCAG 2.2 AA, ISO 30405, applicable candidate rights law | Candidate portal R-IN-03/R-IN-09 and R-OUT-03/R-OUT-07 | Accessible scenario, notice revision, candidate-visible receipt and rights outcome |
-| STD-D evidence lifecycle | UK/EU GDPR as applicable, ISO 15489-1, ISO/IEC 27701 | Privacy/Legal Compliance/Storage → R-IN-09, R-OUT-07/R-OUT-08 | Purpose, classification, expiry, hold, immutable disposition chronology |
-| STD-E interoperability | HR Open Standards, schema.org/JobPosting, OpenAPI/JSON Schema as selected | Integrations/Publisher ↔ R-IN-07, R-OUT-02/R-OUT-09 | Validated mapping version, channel receipt provenance, explicit unknown/replay |
-| STD-F control-to-evidence mapping | Capability Standard, ADR-0012, ISO 37301, ISO/IEC 25010 | Recruitment owner and affected reciprocal capability owners | Recorded requirement/authority/version/evidence/acceptance linkage |
+| Requisition | code, title, employerRef?, positionRef? with revision or role summary, openingCount, category, location, payRange?, justification, hiringManagerRef, targetStart?, validUntil?, authority evidence, state | code unique per owner; title 1–160; openings 1–500 | I |
+| Opening | requisitionId, number, state, applicationId?, capacityRef? | one unit of permission to recruit | I |
+| AuthorityEvidence | kind (funding, capacity, approval, legal), sourceRef, scope, quantity or amount, validFrom, validUntil?, confirmation (source-confirmed, manually-attested), status | never edited; superseded by a newer revision | I |
+| Campaign | requisitionId?, purpose (vacancy, speculative), visibility (public, internal, invited), opensAt, closesAt?, maxApplications?, advertRevisionId, formRevisionId?, planRevisionId?, teamAssignments, agencyInvitations (agencyRef, expiresAt), state | vacancy requires an approved requisition; speculative requires a pool purpose and expiry and promises no opening | I |
+| AdvertRevision | number, title, summary, description, requirements, pay disclosure, location and work mode, category, language, translations, closing statement, adjustment contact, content digest | immutable once approved; translations approved with it | P |
+| FormRevision | questions (≤50): id, type (text, long text, single or multiple choice, boolean, number, date, file), label, required, stage, screening rule?, classification; declarations; candidateNoticeRef | immutable once used; question purpose recorded | I |
+| PlanRevision | stages (≤20), criteria (≤50): id, description, essential or desirable, weight 0–100, rating scale, evidence expected, method, sourceRef?; panel minimum, anonymised stages, scoring policy | immutable once used | I |
+| Candidate | displayName, contact points with verification status, preferredLocale, preferredChannel?, principalRef?, guestRef? | scoped to one owner; no cross-owner matching | C |
+| Application | candidateId, campaignId, source (direct, internal, agency, staff-entered, provider, pool), agencyRef?, representation evidence?, pinned advert, form and plan revisions, answers, documents, stageId, status, submittedAt?, receiptRef, flags | at most one active application per verified candidate and campaign | C |
+| Document | applicationId, purpose, storageObjectRef, name, media type, size, digest, assessment status, uploadedBy | usable only after a passing assessment | C or R |
+| Evaluation | applicationId, stageId, evaluatorRef, ratings and evidence notes per criterion, recommendation, submittedAt?, supersedesId? | append-only after submission | C |
+| ConflictDeclaration | actorRef, campaignId, applicationId?, nature, resolution | recusal effective on recording | C |
+| Interview | applicationId, stageId, mode, locationOrLinkRef, timeZone, slots, chosenSlot?, participants, state | times carry IANA zone | C |
+| AdjustmentRequest | applicationId, need, agreed arrangement, state | visible to coordinators only; panel sees the arrangement only where necessary | R |
+| Decision | applicationId, kind (screen-out, progress, select, reserve, reject, reopen, correct), reasonCode, reasonText, evidence refs, planRevision, policyRevision, actor | append-only; corrections link earlier decisions | C |
+| Offer | applicationId, openingId, revision, terms (title, pay, hours, location, start, contract type, probation, documentRef?), conditions, respondBy, state, response evidence | terms immutable once presented | C |
+| Condition | offerId, type, description, state (pending, satisfied, failed, waived, unknown), evidence refs, decidedBy | right-to-work and check evidence restricted | C or R |
+| Handover | offerId, payloadDigest, state, engagementRef?, rejection code, attempts | one per accepted offer revision | C |
+| Request | applicationId, kind (appeal, feedback, correction, rights), decisionId?, privacyCaseRef?, grounds, assigneeRef?, dueAt?, state, outcome?, linked decision or amendment | an appeal assignee must not have made the decision | C |
+| Message | applicationId, authorRef, direction, text (≤5,000), documentRefs, sentAt | append-only; visible to the candidate and permitted staff | C |
+| PoolConsent | candidateId, purpose, grantedAt, expiresAt, withdrawnAt?, evidence | specific, separate and withdrawable | C |
+| MonitoringResponse | campaignId, unlinkable response token, chosen categories | optional; no staff read of individual responses | R |
+| Publication | campaignId, advertRevisionId, channelRef, requested action, state, remoteRef?, evidence, observedAt | one current record per channel | I |
+| ProviderBinding | connectionRef, channel or ATS, authority per fact class, mapping version, state | credentials held by Integrations | I |
+| Template | kind (advert, form, plan, message, offer), content, locale, version | copied, never linked | I |
+| Notice | applicationId, kind, channel, content revision, intent time, delivery status | delivery is not reading or assent | C |
+| Hold and Disposition | targets, instruction ref, reason, state, outcome per custodian | append-only history | I |
+| Receipt and Outbox | request key, actor scope, input digest, result; event envelope and delivery state | committed with the change | I |
 
-**Boundary:** The five-tier external-standards classification is supporting guidance, not a governing platform amendment. This document does not claim implementation, legal certification or merge approval.
+One requisition has `openingCount` openings and any number of campaigns. A campaign has many applications; an application has one candidate, many documents, evaluations, interviews, decisions and offer revisions, and at most one live offer. All children share the parent's scope. There are no cross-schema keys. Pipeline positions, counts, scores and search entries are derived.
 
+### 2.3 Requisitions and openings
 
-## Consolidated handover, completeness and evidence status — 21 November 2026
+| Transition | Preconditions | Behaviour | Result |
+|---|---|---|---|
+| Draft → pending approval | Complete fields; required evidence present | Freeze content digest | Awaiting decision |
+| Pending → approved or rejected | Current authority, approver is not the requester, procedure evidence where required | Approval creates the openings | Permission to recruit only |
+| Pending → draft | Requester recalls or approver returns | Approval evidence lapses | Editable |
+| Approved ↔ suspended | Reason | Stops new campaigns, publication, submissions, offers | Existing records unchanged |
+| Approved → expired | `validUntil` passed or mandatory evidence expired or revoked | Same effect as suspension until reapproved | Derived from time |
+| Approved → closed | All openings filled or cancelled, or closure reason; no live offer | Closes campaigns | Terminal unless reapproved as a new revision |
+| Draft, pending or approved → cancelled | Reason; no accepted offer awaiting handover | Cancels campaigns, withdraws adverts, closes applications with notice | Terminal |
 
-The canonical design above is read together with 38-row standards/control traceability (former review: recruitment control traceability) and 25-scenario conceptual acceptance and architectural challenge (former review: recruitment acceptance and consistency review). All REC-01–15 and STD-A–F principles are owner-approved, with jurisdiction/sector applicability delegated to actual Legal Compliance policy and host deployment context. No remaining *core conceptual ownership* decision is identified. Voluntary standards have been assessed for design relevance without falsely declaring certification or universal adoption. The proposed five-tier standards policy in the research note is not an additional owner-approved governance rule.
+Changing opening count, pay range, category, position revision or employer after approval requires reapproval; other edits are versioned. Counts cannot fall below reserved, committed and filled openings.
 
-The **next stage** is an independently scoped permissive-licence OSS assessment and later implementation planning, including real root `CONTRACT.md`, package exports and dependencies, security/privacy assessment, release licences, provider verification and CI-run acceptance. These are **deferred implementation/evidence tasks**, not proof that native capability already exists. The reviewing branch/PR requires current-master and protected-branch/CI verification and separate explicit approval before squash merge.
+An opening moves **available → reserved** when a candidate is selected, **→ committed** when the offer is accepted, and **→ filled** when the engagement is confirmed. Decline, expiry, withdrawal, failed condition or rejected handover returns it to available by an attributable release. Cancelled openings cannot be reused. Reservation and state change are atomic: live claims never exceed openings. An opening reservation is not an Employment capacity reservation or a budget commitment.
 
+**Authority evidence (FAC-D01, FAC-D04).** Settings and policy state which evidence a requisition needs. Accounting mandates are read from Accounting where selected. Capacity evidence is recorded by the owning source or an authorised person against the exact Employment reference, revision, quantity and expiry. Manual attestation is labelled as such and accepted only where policy allows. When an opening no longer needs reserved capacity, Recruitment raises a release request event and task; it remains outstanding until evidence of release, expiry or reassignment is recorded. Missing or unknown mandatory evidence blocks approval, never approves it.
 
-## Qualification canonical reciprocal alignment — 22 November 2026 (draft PR #126)
+### 2.4 Campaigns, adverts and publication
 
-**Status: QUAL-16 reciprocal boundary owner-approved 22 November 2026; no published implementation contract or change to Recruitment's previously agreed ownership.** [Qualification's canonical conceptual contract](../qualification/capability-record.md) preserves COURSE-12 ownership. Job owns versioned role requirements; Recruitment owns application-specific evaluation and hiring case decisions. Qualification supplies privacy-scoped authoritative award/recognition and appropriately qualified comparability evidence. **Approved QUAL-16:** Recruitment owns applicant-specific requirements comparison and candidate selection against Job's frozen requirements; Qualification exposes only purpose-scoped award/recognition and evidence/comparability primitives. A previously proposed broad Qualification `evaluateQualificationRequirements` is not an approved hiring or applicant-suitability decision. Missing evidence is inconclusive rather than a failure; no right-to-practise is inferred.  Public contracts, purpose-specific authorisation, provenance/effective time, explicit unknown states, idempotent downstream reconciliation and acyclic composition apply. Concurrent PR edits must be reconciled before merge.
+A campaign moves **draft → approved → open → closed**, or cancelled. Approval requires an approved advert, form and plan (where used), candidate privacy notice, closing rule and permitted disclosure. Open and closed follow `opensAt` and `closesAt` without a background job. An authorised user may close early or extend with a reason; extension updates adverts. A closed vacancy campaign may reopen only while its requisition permits.
 
-## FAC-D01/D04 — Approved party and establishment handoff
+Content checks before approval: essential criteria are job-related and recorded; pay disclosure meets applicable constraints; prohibited or discriminatory wording identified by qualified constraints blocks approval; an accessible alternative way to apply is given. A linked Job revision is pinned. A newer or withdrawn revision flags the campaign for review and never rewrites it. A revised advert is a new approved revision; substantive requirement changes after submissions require a reason, notice to affected candidates and re-evaluation on the same basis.
 
-[Party](../party/capability-record.md) supplies qualified employer/counterparty references. Accounting owns financial mandate/approved budget reservation; Employment owns establishment capacity, reservation and actual occupancy. Recruitment consumes exact authority references, revision, expiry and qualified available/reserved status, owns requisition/opening/selection and requests release or reconciliation of reservations through their owners. No recruitment status creates money reservation or employment; unknown results require read-back.
+Publication is tracked per channel: **requested → acknowledged → confirmed**, or rejected or unknown; then **update or withdrawal requested → confirmed**, or unknown. Acknowledgement is not publication. Only evidence that the listing exists or is gone confirms it. The native public listing is confirmed by commit. Closure, suspension and cancellation stop native intake immediately and request external withdrawal; late external submissions are held for review, neither silently accepted nor discarded.
+
+### 2.5 Applying
+
+1. A visitor or signed-in principal starts a draft against an open campaign. Drafts may be saved and resumed.
+2. A visitor proves control of a contact point through Authentication's guest flow before saving personal data beyond that contact. A signed-in principal uses their session; Profile may prefill fields the person confirms.
+3. Submission validates the form, declarations, notice revision, documents and closing time, then commits the application, receipt and event together.
+4. The candidate receives a reference and can follow it in the portal.
+
+Submitted answers are not edited in place: a correction is requested and recorded as an attributable amendment, while contacts and preferences can be updated and are reverified where needed. Submission succeeds only if committed before `closesAt`; authorised late entry records actor, reason and receipt time. A second active application from the same verified contact returns the existing reference to that candidate. Public responses never reveal whether an address is already known. Possible duplicates from unverified or agency sources are flagged for human review and never merged automatically. Linking a guest application to an account requires both proofs; a matching email address is not proof.
+
+Staff may enter paper, telephone or accessible-format applications, recording source and how the notice was given; the candidate is offered verification to gain access. Agency submissions require a current campaign invitation and recorded candidate permission. The first valid application holds the active slot; a later direct or agency submission is flagged for an attributable decision and reveals nothing to the other party. Applications without a vacancy are speculative or pooled, with their own purpose and expiry.
+
+A candidate may withdraw at any time. Withdrawal closes the application, cancels interviews and pending invitations, releases any reserved opening and is not an erasure request. Unsubmitted drafts are deleted after the configured inactivity period, with one prior reminder where contact is verified.
+
+Documents default to five per application, 10 MiB each and 25 MiB in total: PDF, DOCX, ODT, RTF, TXT, PNG and JPEG. Active content and archives are refused. A document is unavailable until Content Security passes it; unknown or failed assessment is shown to the candidate with a replacement route. Without Storage and Content Security, attachments are disabled and text answers remain.
+
+### 2.6 Screening, evaluation and interviews (STD-B)
+
+Status is **draft → submitted → active → selected**, ending **unsuccessful**, **withdrawn** or **closed**; reopening needs a reason. A selected application returns to active if its reservation is released without ending the candidacy. Stage records progress within active status and is independent of status. Stage moves follow the pinned plan; skipping or returning needs a reason.
+
+Criteria may be seeded from the pinned Job requirements, preserving essential and desirable groups; any one listed alternative satisfies its group. Screening rules compare an answer with a stated value and only raise a flag. A person confirms every rejection, individually or as a reviewed bulk action of at most 200 named applications sharing one reason. Missing evidence is *not evidenced*, never failure.
+
+Panel members see only assigned campaigns, applications and stage-relevant fields. Anonymised stages hide name, contact, photograph, dates of birth and education dates in structured fields and withhold attachments; free text is flagged as potentially identifying, and anonymity is not guaranteed. Each evaluator rates criteria with evidence notes and submits before seeing others' ratings. Submitted evaluations are corrected only by a linked new version.
+
+Where the plan scores, a criterion score is the mean of current submitted ratings; the total is `Σ(weight × mean) ÷ Σ(weight × scale maximum)` as a percentage to one decimal place, half-up. It is calculated only when every weighted criterion has the panel minimum. Recused evaluations are excluded. Ties stay tied. Scores inform a person and never select or reject.
+
+Methods may record validation evidence, limitations and source revision. A method the applicable policy requires to be validated, whose evidence is missing or stale, marks results review-required. Assessment results and Qualification or Verification findings are referenced with issuer, scope, freshness and revocation; a revoked or disputed finding flags affected decisions for human re-evaluation.
+
+Interviews move **proposed → scheduled → completed**, or cancelled or no-show. A recruiter offers slots; the candidate chooses one or asks for alternatives. Concurrent choices of an exclusive slot admit one. Overlaps with participants' Recruitment interviews are warned; external calendars are not consulted. Rescheduling keeps history. Delivery failure never changes selection. Adjustment requests can be made at any stage and are answered before the affected activity, or the activity is rescheduled.
+
+### 2.7 Selection, offers and handover
+
+Selection requires an available opening, current requisition and authority, completed mandatory stages, the panel minimum, resolved conflicts and no essential criterion rated not met. An essential criterion not yet evidenced may only become an explicit offer condition. The decision-maker records reasons and reserves the opening. Ranked reserve candidates may be recorded; promotion is a new decision. Unsuccessful candidates are told when the decision-maker releases notices, not automatically.
+
+An offer moves **draft → approved → presented → accepted**, or declined, expired or withdrawn. Approval by someone other than the preparer is required by default. Terms must fall within the approved requisition; anything outside needs reapproval. `respondBy` defaults to 7 days, at most 90. Any change to presented terms withdraws that revision and creates a new one needing approval and assent. Acceptance is evidence bound to the exact revision by the verified candidate, or recorded by staff with signed or witnessed evidence. Expiry follows time without a job. Negotiation messages are recorded against the offer but change nothing.
+
+Conditions remain visible until satisfied, failed or waived by an authorised person; legal conditions that cannot be waived are marked by qualified constraints. Withdrawal of an accepted offer requires a reason and elevated authority, and makes no claim about its legal effect.
+
+A handover is ready once the offer is accepted and conditions required before engagement are met. It contains only the candidate's confirmed identity fields and contact, agreed terms, position and capacity references, condition outcomes with evidence references, and source revisions. It never includes evaluations, other candidates, monitoring or adjustment notes. Employment, or an authorised person in manual mode, reads it and returns **acknowledged**, **rejected** or **engagement confirmed**. Each response binds the handover digest. No response is pending; a lost or contradictory response is unknown and is reconciled by handover identifier before any retry. A withdrawn or changed offer revokes the handover; a confirmed engagement is not undone by Recruitment. Accepted is not engaged.
+
+### 2.8 Communication, appeals, rights and talent pool (STD-C, STD-D)
+
+Candidate notices cover verification, receipt, invitations, changes, outcomes, offers, requests and rights. Each has a source definition, locale, content revision and intent, then independently reported delivery. Panel notes and reasons are never inserted automatically. Staff can message one candidate or a reviewed selection; a portal message thread keeps replies with the application. Without a delivery provider, notices appear in the portal and staff can record manual correspondence.
+
+A candidate may request feedback, correction, review of a decision, access, export, restriction, objection or erasure. Appeals move **received → under review → upheld, rejected or withdrawn**. Upholding creates a new decision; history is not rewritten. Privacy coordinates data rights; Recruitment reports each action as completed, partial, held, refused or failed.
+
+Keeping a candidate for future vacancies requires a separate PoolConsent. Pool members can be searched only within the same owner for the stated purpose, and invited to apply; nothing is submitted for them. Expiry or withdrawal removes them from search at once.
+
+Equality monitoring, when enabled, is voluntary, separated at submission and reported only in aggregate with cohorts of at least 10 and complementary suppression. It never appears in a candidate file, export of an application or event.
+
+### 2.9 External authority and interchange (STD-E)
+
+Native authority is the default. A provider binding designates one authority for each fact class (advert status, applications, stages, interviews, offers) per campaign. Externally authoritative facts are read-only mirrors, visibly labelled; local selection and offer decisions remain Recruitment's unless the binding explicitly names the provider. Imports validate schema, scope, permission, source identity and revision, deduplicate, and never confer approval. Stale, duplicate or out-of-order updates cannot regress a newer fact; contradictions open a reconciliation task. Authority changes are staged, compared, approved and recorded, with no dual writing. Losing a provider keeps mirrored history readable as stale and leaves native operation available.
+
+Bulk import accepts versioned JSON: up to 500 applications per request for migration, with validate-only, per-entry results and source mapping. Export offers permitted JSON or CSV with formula-leading cells neutralised, snapshot time, filters, completeness and redactions. A candidate export contains their own supplied data, notices, interviews, offers and the decision information Privacy permits. Mappings to HR Open Standards and schema.org `JobPosting` are optional adapters, not the stored model.
+
+### 2.10 Policy resolution and assistive automation (STD-A)
+
+For each consequential operation Recruitment: establishes the caller or candidate; resolves scope and resource; identifies purpose, jurisdiction and effective date; obtains applicable legal and privacy constraints; applies settings without weakening mandatory floors; obtains the access decision and any procedure evidence; validates state, evidence freshness and mandate; then commits state, decision basis, evidence intent and events together. Results are allowed, denied, evidence required or indeterminate, with safe reasons and permitted next actions. Unknown mandatory authority or law holds only the affected operation. Policy changes apply forward; affected pending cases are flagged and re-evaluated by attributable decisions.
+
+Assistive suggestions are off by default. Enabling requires a recorded purpose, jurisdiction assessment, provider and model version, validation and bias evidence, candidate notice and review date. Only job-related fields are sent; monitoring, adjustment and protected data never are. Output is labelled, explainable enough to challenge, shown after or alongside the evaluator's own inputs as policy directs, and never changes status, order of record or score. Candidates can ask for human review. If any condition lapses, suggestions stop.
+
+### 2.11 Concurrency, scheduled work, recovery and limits
+
+Commands carry a request key and, except creation, the expected version. A repeat with the same input returns the original receipt after current authorisation; different input conflicts. Competing decisions, slot choices, reservations and closures are serialised. Bulk operations report each item and overall completeness. A lost response is uncertain until the receipt or record is read.
+
+Time decides truth: opening, closing, expiry and validity apply at the instant of use even if nothing has run. Bounded task handlers deliver outbox entries, send reminders (closing drafts, interviews, offers, overdue appeals), request advert withdrawal, reconcile providers, and identify or execute due disposal. They may be run by Scheduler or an authorised control, run one at a time per resource, resume after interruption, catch up missed work in order and recheck authority, state and holds before acting. Retries use capped exponential delay with jitter; after 10 attempts work is quarantined for review. Cancelling a bulk job stops unstarted items only.
+
+All state, receipts and outbox are transactional in the owner store. Restore verifies scope, references, opening counts, file references and outbox, reapplies later erasures, and keeps affected writes closed until possible lost commitments are reconciled.
+
+| Concern | Requirement |
+|---|---|
+| Representative load | Per tenant: 200 open campaigns, 100,000 retained applications, 5,000 per campaign, 200 staff; installation burst 50 submissions per second |
+| Responsiveness | With 500 concurrent public readers: p95 public list or advert ≤500 ms; staff page ≤750 ms; command or submission ≤2 s excluding upload and remote authority calls; dependency calls time out at 3 s, synchronous requests at 10 s |
+| Bounds | Request 256 KiB excluding files; page 100 (default 25); bulk 200; import 500 entries or 4 MiB; export 5,000 records per job |
+| Overload | Protect submission and candidate access ahead of reports and exports; refuse excess with retry advice before commit |
+| Scaling | Stateless request handling; per-tenant quotas so one tenant cannot exhaust intake |
+| Durability | No acknowledged write lost on restart; 99% of events handed off within 60 s under healthy providers; recovery targets RPO ≤1 h and RTO ≤4 h, subject to the selected infrastructure |
+
+## 3. Public interfaces
+
+### 3.1 Contract rules
+
+Conceptual interfaces: `vacancy-lifecycle`, `candidate-application`, `selection-decision`, `conditional-offer`, `employment-handover`, `recruitment-query`, `recruitment-public-vacancies`, events, HTTP, errors, portability, search and report sources, privacy custodian, settings, task handlers, diagnostics, presentation, help and messages. Typed operations are authoritative; HTTP under `/api/recruitment/v1` is an equivalent adapter. Both, and workers and imports, enforce the same checks.
+
+The server derives actor, scope and candidate relationship. Supplied tenant, group or candidate identifiers only select a target. **Write** means `requestId` (1–128 characters) and `expectedVersion`, carried over HTTP as `Idempotency-Key` and `If-Match`. A **Receipt** holds request and resource references, version, time, outcome (committed, accepted-pending, rejected, uncertain), safe code and correlation. A **Page** holds items, next cursor, `asOf`, completeness and redaction notes. Cursors bind scope, filters and sort and expire after 15 minutes; authority is rechecked for every page. Filters are exact identifiers, state, stage, source, dates and bounded text on codes, titles and candidate names; sorts are date, title, stage and score where visible, with identifier tie-break. Successful creation returns 201, pending work 202, otherwise 200; errors map in §3.3. Responses containing personal data are `no-store`.
+
+### 3.2 Typed operations and HTTP mapping
+
+Permission names omit the `recruitment.` prefix. **Public** needs no sign-in. **Self** means the verified candidate of that record.
+
+| Typed operation | HTTP method and path | Permission | Input → Output |
+|---|---|---|---|
+| listPublicVacancies | GET /public/vacancies | Public | owner or host scope, filters, locale → Page of adverts |
+| getPublicVacancy | GET /public/vacancies/{id} | Public | campaign, locale → advert, form outline, notice, closing time |
+| listInternalVacancies / getInternalVacancy | GET /vacancies, /vacancies/{id} | eligible principal | same, internal campaigns |
+| startApplication | POST /public/applications | Public; eligible principal for internal | campaign, contact or session → draft reference and any guest challenge |
+| saveApplication | PUT /candidate/applications/{id} | Self | answers, Write → draft, validation |
+| addDocument / removeDocument | POST, DELETE /candidate/applications/{id}/documents[/{docId}] | Self, or application.manage | file or reference, Write → Receipt, assessment status |
+| getDocument | GET /applications/{id}/documents/{docId} | Self, application.read, or assigned evaluate | authorised stream or short-lived grant |
+| submitApplication | POST /candidate/applications/{id}/submit | Self | declarations, notice revision, Write → Receipt |
+| claimApplication | POST /candidate/applications/{id}/claim | Self and signed-in | both proofs → Receipt |
+| updateMyDetails | PUT /candidate/applications/{id}/details | Self | contacts, locale, channel preference, Write → Receipt, verification where changed |
+| withdrawApplication | POST /candidate/applications/{id}/withdraw | Self, or application.manage with evidence | reason?, Write → Receipt |
+| listMyApplications / getMyApplication | GET /candidate/applications[/{id}] | Self | → own candidate view |
+| sendMessage | POST /applications/{id}/messages | Self or application.manage | text, documents, Write → Receipt |
+| chooseInterviewSlot / requestOtherSlot | POST /candidate/interviews/{id}/response | Self | slot or request, Write → Receipt |
+| requestAdjustment | POST /candidate/applications/{id}/adjustments | Self | need → Receipt |
+| respondToOffer | POST /candidate/offers/{id}/response | Self | accept or decline, offer revision, assent, Write → Receipt |
+| submitRequest | POST /candidate/applications/{id}/requests | Self | appeal, feedback or rights request → Receipt |
+| setPoolConsent | PUT /candidate/pool-consent/{ownerRef} | Self | purpose, expiry or withdrawal, Write → Receipt |
+| submitMonitoring | POST /candidate/applications/{id}/monitoring | Self | optional categories → accepted |
+| listRequisitions / getRequisition | GET /requisitions[/{id}] | read | scope, filters → Page or detail with openings and evidence |
+| saveRequisition | POST /requisitions, PUT /requisitions/{id} | requisition.manage | fields, Write → Receipt |
+| transitionRequisition | POST /requisitions/{id}/transitions | requisition.manage; approve and reject need requisition.approve | submit, recall, approve, reject, suspend, resume, close or cancel; reason, evidence, Write → Receipt |
+| recordAuthorityEvidence | POST /requisitions/{id}/evidence | authority.record | evidence revision → Receipt |
+| releaseOpening | POST /openings/{id}/release | requisition.manage | reason, Write → Receipt |
+| listCampaigns / getCampaign | GET /campaigns[/{id}] | read | → Page or detail with revisions and publication |
+| saveCampaign | POST /campaigns, PUT /campaigns/{id} | campaign.manage | advert, form, plan, dates, visibility, Write → Receipt |
+| validateCampaign | POST /campaigns/{id}/validate | campaign.manage | → issues and reference status; no change |
+| transitionCampaign | POST /campaigns/{id}/transitions | campaign.manage; approve needs campaign.publish | approve, close, extend, reopen, cancel; Write → Receipt |
+| setCampaignTeam | PUT /campaigns/{id}/team | campaign.manage | principals and duties, Write → Receipt |
+| setAgencyAccess | PUT /campaigns/{id}/agencies | campaign.publish | agency invitation, expiry, Write → Receipt |
+| publishAdvert / withdrawAdvert | POST, DELETE /campaigns/{id}/publications/{channel} | campaign.publish | Write → pending Receipt |
+| copyRecord | POST /copies | manage permission for the source and destination | requisition or campaign → new draft |
+| listTemplates / saveTemplate | GET, POST /templates | campaign.manage | → templates or Receipt |
+| enterApplication | POST /applications | application.manage | candidate, campaign, source, answers, notice evidence → Receipt |
+| submitAgencyApplication | POST /agency/applications | agency.submit | candidate, permission evidence, answers → Receipt |
+| listAgencyApplications | GET /agency/applications | agency.submit | own submissions → permitted status only |
+| listApplications / getApplication | GET /applications[/{id}] | application.read, or assigned application.evaluate | → Page or stage-permitted detail |
+| getRestrictedDetail | GET /applications/{id}/restricted | application.restricted | stated purpose → adjustments, restricted evidence |
+| changeStage | POST /applications/stage-changes | application.manage | 1–200 items, stage, reason, Write → per-item Receipt |
+| rejectApplications | POST /applications/rejections | selection.decide | 1–200 named items, reason, notice choice → per-item Receipt |
+| reopenApplication | POST /applications/{id}/reopen | selection.decide | reason, Write → Receipt |
+| saveEvaluation / submitEvaluation | PUT /applications/{id}/evaluations/mine[, POST …/submit] | application.evaluate | ratings, notes, Write → Receipt |
+| getEvaluations | GET /applications/{id}/evaluations | selection.decide, or own after submission | → evaluations, score, coverage |
+| declareConflict / resolveConflict | POST /conflicts, /conflicts/{id}/resolve | self-declaration for any team member; resolve needs selection.decide | Write → Receipt |
+| saveInterview | POST /applications/{id}/interviews, PUT /interviews/{id} | application.manage | slots, participants, outcome, Write → Receipt |
+| answerAdjustment | POST /adjustments/{id}/answer | application.restricted | arrangement, Write → Receipt |
+| recordSelection | POST /applications/{id}/selection | selection.decide | select or reserve rank, reasons, opening, Write → Receipt |
+| releaseNotices | POST /campaigns/{id}/notices | selection.decide | named outcomes → per-item intent |
+| saveOffer | POST /applications/{id}/offers | offer.manage | terms, conditions, respondBy, Write → Receipt |
+| transitionOffer | POST /offers/{id}/transitions | offer.manage; approve needs offer.approve; withdrawing accepted also offer.approve | approve, present, withdraw, record offline response; Write → Receipt |
+| decideCondition | POST /offers/{id}/conditions/{conditionId} | offer.manage; restricted types also application.restricted | state, evidence, Write → Receipt |
+| listHandovers / getHandover | GET /handovers[/{id}] | handover.manage or handover.receive | → permitted handover payload |
+| recordHandoverOutcome | POST /handovers/{id}/outcomes | handover.receive or handover.manage | digest, outcome, engagementRef?, Write → Receipt |
+| listRequests / decideRequest | GET /requests, POST /requests/{id}/decision | appeal.decide | assignee, state, outcome, reasons, Write → Receipt |
+| searchPool / inviteFromPool | GET /pool, POST /pool/invitations | pool.manage | purpose, filters or members → Page or per-item intent |
+| getHistory | GET /{recordType}/{id}/history | history.read plus record read | → Page of attributable changes |
+| getOperation | GET /operations/{requestId} | original permission or Self | → original Receipt or unknown |
+| importApplications | POST /imports | data.import + application.manage | versioned JSON, validate or commit → per-entry results |
+| requestExport / getExport | POST /exports, GET /exports/{id} | data.export plus read of fields | scope, filters, format → job, then authorised file |
+| requestMyExport / getMyExport | POST /candidate/exports, GET /candidate/exports/{id} | Self | → job, then own data |
+| getReport | GET /reports/{reportId} | report.read | period, grouping, filters → qualified measures |
+| placeHold / releaseHold | POST /holds, /holds/{id}/release | data.dispose | instruction, targets → Receipt |
+| listDisposals / executeDisposal | GET /disposals, POST /disposals | data.dispose | approved targets → per-target, per-custodian outcome |
+| executePrivacyAction | POST /privacy/actions | privacy.execute | authorised case action → custodian outcome |
+| configureProvider / previewSync / applySync | PUT /providers/{id}, POST /providers/{id}/preview, /apply | integration.manage | mapping, authority, records → comparison or Receipt |
+| receiveProviderUpdate | POST /providers/{id}/updates | verified provider identity | normalised callback from Integrations → accepted or duplicate |
+| getSearchSource / getReportSource | GET /sources/search, /sources/report | search.ingest / report.ingest | checkpoint → permitted projections and withdrawals |
+| getHealth / reconcileWork | GET /health, POST /work/reconcile | operate | → redacted status; inspect or replay ≤100 items |
+
+Task handlers are host-registered typed entry points without public routes. Settings are changed through Configuration.
+
+The approved business surfaces map as follows: R-IN-01 requisitions and evidence; R-IN-02 position pinning; R-IN-03 applications and documents; R-IN-04 IAM and policy resolution; R-IN-05 evaluation; R-IN-06 interviews; R-IN-07 publication and providers; R-IN-08 offers and handover outcomes; R-IN-09 requests, holds and disposal; R-IN-10 provider configuration. R-OUT-01 requisitions; R-OUT-02 public vacancies and publication; R-OUT-03 application views; R-OUT-04 decisions and appeals; R-OUT-05 offers and handover; R-OUT-06 notices; R-OUT-07 history and export; R-OUT-08 events; R-OUT-09 reconciliation status.
+
+### 3.3 Errors
+
+Use Error Normalisation catalogue schema 1, prefix `recruitment.` and message keys `recruitment.error.<suffix>`. Outcome is rejected and not committed unless stated. Public and candidate projections give no hidden existence, state, staff identity, internal reason or provider detail. Unknown failures map to `internal` with unknown outcome unless the source can qualify it.
+
+| Suffix | Meaning / category | HTTP and retry |
+|---|---|---|
+| invalid | Malformed or failed field validation / invalid | 400; after correction |
+| limit | Size, count or quota exceeded / invalid | 413; reduce |
+| unsupported-file | Type or content refused / invalid | 400; replace file |
+| file-unassessed | Assessment pending, failed or unknown / conflict | 409; wait or replace |
+| unauthenticated | No trusted caller or guest session / unauthenticated | 401; sign in or verify |
+| forbidden | Permission, assignment or relationship missing / forbidden | 403; no |
+| assurance-required | Recent or stronger authentication needed / forbidden | 403; reauthenticate |
+| self-action | Acting on own application or required independence missing / forbidden | 403; another actor |
+| conflicted | Actor is recused / forbidden | 403; after resolution |
+| not-found | Absent or undisclosable / not_found | 404; no |
+| stale-version | Expected version differs / conflict | 409; reread |
+| idempotency-conflict | Key reused with different input / conflict | 409; no |
+| invalid-state | Transition not allowed / conflict | 409; after legitimate change |
+| closed | Campaign not open for this action / conflict | 409; no unless extended |
+| duplicate | Active application or identifier exists / conflict | 409; use existing |
+| no-opening | No opening available / conflict | 409; after release |
+| slot-taken | Interview slot no longer available / conflict | 409; choose another |
+| offer-changed | Revision superseded, withdrawn or expired / conflict | 409; review current |
+| authority-required | Funding, capacity, procedure or approval evidence missing or stale / forbidden | 403; obtain it |
+| policy-blocked | Applicable constraint refuses the action / forbidden | 403; no without change |
+| held | Hold or retention prevents disposal / conflict | 409; after release |
+| cursor-expired | Query snapshot expired / conflict | 409; new query |
+| source-conflict | External facts disagree / conflict | 409; reconcile |
+| throttled | Rate or concurrency limit / throttled | 429; back off |
+| unavailable | Required dependency unavailable or incompatible; nothing committed / unavailable | 503; later |
+| uncertain | Commit or external effect unknown / unavailable | 503; read with same key |
+| internal | Unexpected failure / internal | 500; reconcile before repeating |
+
+Validation errors return allowlisted field paths and safe parameters, never submitted values.
+
+### 3.4 Events, evidence, diagnostics and reporting
+
+Events use envelope version 1: event ID, source `recruitment`, type, schema version, tenant, owner, resource reference and version, recorded and effective times, correlation and state. No names, contact, answers, ratings, reasons, pay or file references. Types: `requisition.changed`, `opening.changed`, `capacity.releaseRequested`, `campaign.changed`, `publication.changed`, `application.submitted`, `application.changed`, `interview.changed`, `selection.recorded`, `selection.corrected`, `offer.changed`, `handover.changed`, `appeal.resolved`, `authority.changed`, `disposition.changed`. Emit only committed facts through the outbox; delivery is at least once without global order. Consumers deduplicate, detect version gaps, re-read with their own authority and treat no event as a command. Recruitment revalidates source changes it receives (position, qualification, verification, mandate, capacity, standing, delivery) by source revision; duplicates are harmless and older revisions ignored.
+
+Audit definitions, all prefixed `recruitment.`, are: `requisition.changed`, `requisition.decided`, `opening.changed`, `evidence.recorded`, `campaign.changed`, `campaign.approved`, `publication.requested`, `team.changed`, `application.entered`, `application.submitted`, `application.changed`, `candidate-file.read`, `restricted.read`, `document.accessed`, `evaluation.submitted`, `conflict.changed`, `interview.changed`, `selection.decided`, `offer.changed`, `offer.responded`, `condition.decided`, `handover.changed`, `request.decided`, `pool.accessed`, `data.exported`, `data.imported`, `hold.changed`, `disposal.executed`, `provider.changed`, `settings.changed`, `suggestion.used`, `access.denied` and `work.reconciled`. Each records actor or service, scope, opaque target, action, outcome, reason code, policy and source revisions, times and correlation. Evidence intent commits with the change. Exports, restricted reads and irreversible disposal require Audit custody first; otherwise delivery failure keeps intent pending without reversing committed facts. Candidate reads of their own data are diagnostic, not audit, unless policy says otherwise.
+
+Diagnostic codes, all prefixed `recruitment`: `.operation.rejected` (warning), `.dependency.unavailable` (error), `.commit.uncertain` (error), `.work.retry` (warning), `.work.quarantined` (error), `.publication.unconfirmed` (warning), `.document.assessmentStalled` (warning), `.capacity.exceeded` (warning), `.abuse.throttled` (warning), `.integrity.failure` (critical), `.lifecycle.ready` and `.stopped` (info). Include code, operation, correlation, duration, dependency class and outcome. Exclude personal data, content, contacts, tokens, file names and raw provider errors. Metrics cover latency, outcomes, intake rate, backlog age, quarantine, assessment delay and provider status, without identifiers as labels. Diagnostic failure changes no business outcome.
+
+Native reports: openings by state; campaigns closing; pipeline counts and conversion by stage and source; time to fill (approval to acceptance) and time to hire (submission to acceptance) as median and 90th percentile; offer acceptance rate; interview and adjustment turnaround; overdue candidate actions and appeals; publication status; and optional monitoring aggregates. Dimensions are owner, campaign, category, source, location and period. Each result states definition, period, time zone, `asOf`, coverage and missing data; zero denominators are unavailable, not zero. Reports suppress small cohorts wherever they could reveal a person, and offer JSON and CSV. Reporting may consume the report source for cross-domain views.
+
+The search source offers public advert projections with withdrawal markers, and optionally opaque internal vacancy entries. Candidate files are never indexed externally. The host or SEO may derive `JobPosting` metadata and site map entries only from currently public adverts and must remove them on closure. Only public adverts may be cached, keyed by campaign, revision and locale for at most 60 seconds, invalidated on change and checked against closing time. Staff and candidate data, access decisions and availability are never cached. Cache failure reads the source.
+
+## 4. Roles, permissions and data protection
+
+Staff access uses trusted caller resolution and a current IAM access decision for the exact operation, scope and resource. Candidate access uses a verified relationship to the record. Agency and service access use their own purpose-scoped identities. Recruitment keeps no accounts, roles, grants or membership cache. Team assignment narrows an IAM grant and never creates one. Revocation, departure, recusal or grant expiry takes effect on the next protected action, including downloads, cursors and queued jobs.
+
+| Permission (`recruitment.`) | Purpose | Scope and constraints |
+|---|---|---|
+| read | Requisitions, campaigns, publication status | Owner; no candidate data |
+| requisition.manage / requisition.approve | Prepare / authorise permission to recruit | Owner; approval independent and recently authenticated |
+| authority.record | Record source or attested evidence | Requisition; source identity or attested reason |
+| campaign.manage / campaign.publish | Prepare / approve, publish and invite agencies | Owner or campaign; publish is external disclosure |
+| application.read | Candidate files without restricted data | Owner or campaign; audited |
+| application.manage | Enter, progress, schedule, correspond | Owner or campaign |
+| application.evaluate | Assess assigned candidates | Assigned campaign and stage only |
+| application.restricted | Adjustments and restricted checks | Named purpose; recent authentication |
+| selection.decide | Decide, reject, reopen, resolve conflicts | Campaign; not own application |
+| offer.manage / offer.approve | Prepare and present / approve and withdraw accepted | Campaign; separate people by default; approval recently authenticated |
+| handover.manage / handover.receive | Manage handover / receive and report outcome | Owner; receive suits a scoped service identity |
+| appeal.decide | Appeals and requests | Independent of the original decision |
+| pool.manage | Search consented pool and invite | Owner and purpose |
+| agency.submit | Submit and follow own candidates | Named campaigns, expiring |
+| history.read | Attributable change history | Also requires record access |
+| report.read | Aggregate reports | Granted owner or tenant |
+| data.export / data.import | Bulk transfer | Recent authentication; field permissions also required |
+| data.dispose | Holds and irreversible disposal | Recent phishing-resistant authentication; independent approval |
+| privacy.execute | Execute authorised Privacy action | Scoped service or privacy role |
+| integration.manage | Provider mapping and authority | Connection; recent authentication |
+| report.ingest / search.ingest | Source projections | Named service identity; no user query rights |
+| operate | Health and work reconciliation | Operational scope; no business content |
+
+Roles are illustrative and assignable by the organisation. A service identity never impersonates a person or makes a human decision. Recent authentication means within five minutes with phishing-resistant assurance or a stricter policy. Candidates use guest or account assurance; accepting an offer, exporting or erasing needs fresh verification. When identity, permission, relationship or assurance cannot be established, the operation is refused without disclosing whether the record exists. Organisational procedures follow ADR-0018: Recruitment verifies decision evidence, target, content digest and expiry, and never treats access permission as approval.
+
+**Threats and controls.** Public intake and uploads are hostile. Apply per-source, per-contact, per-campaign and per-tenant rate limits, application caps, accessible abuse challenges through the host, strict validation, safe rendering, assessment before use and isolated file delivery with attachment disposition. Prevent identifier guessing, address enumeration, count and filter inference, mass export, CSV injection, forged approvals and callbacks, request forgery, and server-side fetch of candidate links. Guest links are single-purpose, expiring, revocable and never logged. Encrypt in transit and at rest, using field encryption for restricted data under host-managed keys. Use separate migration and runtime roles with database tenant isolation. No secrets are stored in Recruitment records. Apply the Security Standard and ASVS 5.0 Level 2, with Level 3 controls for restricted data, export and disposal.
+
+**Privacy and law.** Collect only what each stage needs; restricted questions appear only at a lawful stage with a recorded condition. Consent is used for the talent pool and optional monitoring, not assumed as the basis for recruitment. Notices are versioned and recorded. Cross-border transfer and agency sharing need their own permission. Legal Compliance determines applicability by jurisdiction and date, including equality and anti-discrimination, disability adjustments, data protection and automated decisions, employment agency rules, right-to-work and background checks, criminal record disclosure, pay transparency and AI regulation. For example, UK automated decision safeguards (UK GDPR Articles 22A–22D), EU AI Act duties for recruitment systems from 2 December 2027, and national implementations of Directive (EU) 2023/970 on pay disclosure and pay history all arrive as qualified constraints. Questions about pay history are refused unless a qualified constraint expressly permits them. This design asserts no compliance or certification.
+
+**Retention.** Settings give review periods, which qualified floors, ceilings and holds override: unsubmitted drafts 30 days of inactivity; unsuccessful, withdrawn and closed applications 6 months after campaign closure; hired candidates' files 12 months after confirmed engagement; pool consent 12 months, at most 24; monitoring responses anonymised 6 months after closure; decision and requisition records without candidate identity 6 years; receipts 30 days; delivered outbox 90 days. Disposal removes files, answers, notes and derived copies, keeps only lawful minimal evidence, records each custodian's outcome and suppresses restored copies. Holds suspend disposal without widening access. Departure of staff changes no ownership. Closing a candidate's account does not erase application history; a rights request does, where lawful. Tenant closure exports permitted records, then follows the same hold and disposal rules.
+
+**Standards (STD-F).** Design guidance: ISO 30405 and ISO 30415, ISO 10667 for assessments, ISO 15489-1, ISO/IEC 27701, ISO 37301, ISO/IEC 25010 and WCAG 2.2 AA. They are not certification claims. Implementation keeps a traceability record linking each obligation to source and edition, applicability, owner, operation, guard, data class, failure behaviour, acceptance scenario and evidence state.
+
+## 5. Dependencies and composition
+
+Apply ADR-0001, ADR-0002, ADR-0008, ADR-0009, ADR-0011, ADR-0012 DEP-01–08, ADR-0016–0019 and ADR-0022, and the Architecture, Capability, Security, Privacy, IAM, Engineering, Composition and Presentation Standards.
+
+Recruitment never requires Employment: Employment consumes `employment-handover` and reports outcomes to it. Capacity release is announced by event and evidenced inward. This keeps the dependency graph acyclic.
+
+| Dependency | Public contracts | Required when | If unavailable or failing |
+|---|---|---|---|
+| IAM integration; Identity | caller-resolution, access-decision-port; standing-query | Always | Refuse protected operations |
+| Authentication | authentication-assertion, reauthentication; guest-authentication | Sign-in always; guest for accountless candidates | Refuse affected action; signed-in intake continues without guest |
+| Clock | current-time, temporal-validation, time-zone-interpretation | Always | Refuse time-dependent actions; no local fallback |
+| Configuration | effective-settings, setting-declaration, setting-change | Always | Refuse affected actions |
+| Legal Compliance; Privacy | qualified-constraint, hold-instruction; disclosure-constraint, retention-coordination | Always | Hold consequential, disclosure or disposal actions; drafts continue |
+| Error Normalisation; Cryptographic; UUID Generator | normalise-error; content-digests; generate-uuid | Always | Safe minimal failure; refuse writes |
+| Audit; Logging | evidence-intake; diagnostic-intake | Always bound | Keep intent; gate protected disclosure; diagnostics degrade |
+| Storage; Content Security | staged-transfer, file-delivery, file-deletion; assessment-request, eligibility | Attachments | Disable upload or access; text application continues |
+| Notifications; Mailer | notice-intake; mail-dispatch for recipients without a supported account | External notices | Portal and recorded manual correspondence; delivery pending |
+| Policy; Workflow | policy-evaluation; approval-outcome, procedure-requirement-evidence | Configured governed decisions | Refuse the governed action |
+| Job | position-query, position-revision | Linked positions | Manual role description; hold actions needing the source |
+| Party; Accounting | party-reference; budgets-and-allocations | Linked employer; funded approval | Owner group named; hold approval needing mandate |
+| Qualification; Verification; Assessment | award-history; qualified-finding, verification-status; assessment-results | Selected evidence | Not evidenced or pending; manual assessment where permitted |
+| Profile | profile-query | Prefill for account holders | Candidate types details |
+| Publisher | publication-query | Offer documents | Terms shown natively |
+| Integrations | provider-operation, synchronisation, callback-intake | External channels, ATS or suggestions | Native operation; external state unknown |
+| Message Queue | message-handoff | Event distribution | Outbox retained |
+| Scheduler | schedule-registration, occurrence-dispatch | Unattended tasks | Authorised manual run |
+| Caching | cache-read, cache-write, cache-invalidation | Optional public caching | Direct read |
+| Theme Manager; UI | effective-theme; component-library | Standard presentation | Headless unaffected |
+| Help; Localisation | contextual-help; translation-request | Selected | Native resources and manual translation remain |
+
+Employment, Reporting, Search, SEO, Observability and hosts consume Recruitment's public sources; none is a runtime prerequisite.
+
+The host supplies a transactional application database (the approved PostgreSQL profile) with separate migration and runtime roles and backup, plus bound ports. Recruitment declares its schema, migrations, permissions, routes, events, handlers, settings, sources, privacy custodian, help and messages through public composition, with one composition operation and no private imports, host business logic or mandatory Nuxt inheritance. It maintains a root storage register and `CONTRACT.md` sufficient for independent use.
+
+Startup verifies schema compatibility, required contracts, time and settings, and recovers receipts and outbox before admitting writes. Readiness is reported per mode. Shutdown refuses new work, finishes or records in-flight outcomes and releases resources. Upgrades preserve pinned revisions, history, permissions, event identities and published operations; changes are additive within a version, breaking changes use a new version with notice and migration, and incompatible mixed-version writers are refused.
+
+| Setting (`recruitment.`) | Type and default | Constraint |
+|---|---|---|
+| requiredEvidence | list; `approval` | funding, capacity, approval, legal; policy floors cannot be removed |
+| independentApproval | boolean; true | requisitions and offers |
+| publicIntakeEnabled | boolean; false | requires guest authentication and abuse limits |
+| defaultOpenDays | integer; 28 | 1–365 |
+| offerResponseDays | integer; 7 | 1–90 |
+| panelMinimum | integer; 1 | 1–10; plan may only raise |
+| documents | count 5, fileMiB 10, totalMiB 25 | installation ceilings apply |
+| retention | §4 periods | positive; qualified limits take precedence |
+| disposalMode | review | review or automatic; automatic needs approved policy |
+| talentPoolEnabled | boolean; false | consent notice required |
+| monitoringEnabled, monitoringMinimumCohort | false; 10 | cohort 5–100 |
+| assistiveEnabled | boolean; false | §2.10 conditions |
+| channels, providerBindings | empty | approved connections only |
+| defaultLocale | BCP 47; `en-GB` | supported tag |
+
+Precedence is installation floor, tenant, then owner; narrower levels may only tighten security, privacy and limit settings. Configuration stores values and controls change; Recruitment validates meaning and records the effective revision with decisions. Changes apply to new actions and never rewrite presented offers or pinned revisions. Changing a setting needs Configuration's own authority. There are no secret-valued settings.
+
+## 6. Presentation, help and internationalisation
+
+The standard presentation is optional and uses only §3 operations. Apply the Presentation Standard and effective theme. The host owns the shell, sidebar, branding and placement; default staff root `/recruitment`, candidate root `/recruitment/my`, public root `/careers`. Every screen and main panel is embeddable.
+
+| Screen | Content and actions | Help context |
+|---|---|---|
+| Vacancies `/careers[/{id}]` | Search, location and category filters, advert, pay, closing time and zone, notice, accessible alternative, Apply | vacancies |
+| Apply `/careers/{id}/apply` | Verify contact, short labelled steps, saved progress, uploads with status, review, declarations, Submit and receipt | apply |
+| My applications `/recruitment/my[/{id}]` | Status, next action, messages, interview slots, adjustments, offer, withdrawal, pool consent, requests and export | my-applications |
+| Overview `/recruitment` | Work due first: approvals, new applications, evaluations, interviews, expiring offers, handovers, appeals, unconfirmed publications | overview |
+| Requisitions | List; editor with position and evidence; openings; approve or return with consequences | requisitions |
+| Campaigns | Advert, form, plan and team editors, preview as candidate, validation, per-channel status, close or extend | campaigns |
+| Pipeline | Stage columns and equivalent sortable table, filters, flags, keyboard stage moves, reviewed bulk actions | pipeline |
+| Application | Stage-permitted answers and documents, evidence against criteria, interviews, messages, decisions and history | application |
+| Evaluation | One criterion at a time or full list, evidence notes, autosave, conflict declaration, Submit | evaluation |
+| Selection and offer | Coverage and scores side by side, reasons, opening, offer terms, approval, conditions | offers |
+| Handover | Exact payload preview, status, rejection reason, reconcile | handover |
+| Requests and retention | Appeals, rights requests, holds, disposal preview with custodians and result | rights |
+| Talent pool, Reports, Administration | Consented search and invite; defined measures with coverage and export; templates, settings, providers | pool, reports, admin |
+| Agency | Invited campaigns, submission, own candidates' permitted status | agency |
+| Operations `/recruitment/operations` | Readiness, backlog, quarantine, provider and assessment status; no candidate content | operations |
+
+Staff navigation shows only permitted destinations and the selected organisation; changing context clears previous data, selections and filters. Lists distinguish nothing yet, no matches, restricted and unavailable. Every action shows loading, success, refusal, conflict, partial and uncertain states. Conflicts keep the user's permitted input for comparison. Rejection, offer presentation, withdrawal, export and disposal name the target and consequence before confirmation. Never show pending publication, delivery or handover as complete. The candidate view uses plain status wording and always says what happens next without exposing internal stages the campaign marks private.
+
+Journeys: a manager requests and an approver authorises openings; a recruiter prepares, previews and publishes; a candidate finds, applies, is interviewed and answers an offer; a panel evaluates independently; a decision-maker selects; a recruiter completes conditions and handover; an officer resolves a challenge and disposes of expired files.
+
+Meet WCAG 2.2 AA, including keyboard operation, visible focus, labelled controls, error summaries linked to fields, status announcements, non-drag alternatives, table alternatives to columns and charts, 44 px targets, reflow from 320 px, text resizing and reduced motion. Do not impose unnecessary timeouts; warn before guest session expiry and preserve the draft. No candidate data in titles, URLs, referrers or browser storage.
+
+**Help.** Recruitment owns versioned `help/` resources for every context above and `recovery`, `permissions` and `errors`. Each explains purpose, fields, actions, states and what to do next, filtered by audience: public, candidate, staff by permission, agency and operator. Guidance covers fair criteria, structured evaluation, adjustments, offers, uncertainty and retention. Essential instructions stay on screen when Help is absent. Developer documentation covers composition, operations, models, errors, events, handover, ports and recovery, with worked native and headless journeys.
+
+**Internationalisation.** Recruitment owns `i18n/` keys under `recruitment.screen.<context>.*`, `recruitment.state.*`, `recruitment.notice.*`, `recruitment.report.*`, `recruitment.permission.*` and `recruitment.error.*`, with complete `en-GB` covering every label, field, action, state, validation message, confirmation, notice and announcement in each context. Use typed parameters, plural rules, right-to-left support and BCP 47 negotiation: chosen locale, its language, campaign default, then `en-GB`. Format dates, numbers and money through platform locale contracts; show deadlines with time zone and never convert currency. Adverts, forms and offer text are content: translations are reviewed and approved with the revision, fallback language is labelled and machine translation is never published unreviewed. Candidate answers stay in their original language.
+
+## 7. Acceptance criteria
+
+| Gate | Outcome | Acceptance condition |
+|---|---|---|
+| G2 | Native journey (§2.3–2.7) | With no optional provider: approve two openings, publish internally, enter and submit applications, evaluate, interview, select, offer, accept and record a manual engagement; states and history remain distinct |
+| G2 | Lifecycles | Every allowed and forbidden transition, closing boundary, expiry, reapproval, cancellation, reopen and release behaves as specified without a scheduler |
+| G2 | Concurrency | Competing selections never exceed openings; one exclusive slot and one active application win; same-key replay returns the receipt; changed input conflicts; lost responses reconcile |
+| G2 | Fair selection (STD-B) | Independent evaluation hidden until submission; score formula, coverage, ties and recusal verified; rules and suggestions never reject; missing and revoked evidence stay qualified |
+| G2 | Isolation and authority | Cross-tenant, cross-owner, cross-candidate, agency, unassigned panel, conflicted and self-application attempts fail without disclosure through typed, HTTP, file, cursor, count, export, event and worker paths; revocation takes effect |
+| G2 | Public intake | Guest verification, enumeration resistance, limits, hostile files and unavailable assessment verified; no account or membership created |
+| G2 | Offers and handover (REC-05, REC-12) | Superseded or expired revision cannot be accepted; unreachable Employment leaves accepted offer pending; duplicate and contradictory outcomes are safe; payload excludes restricted data |
+| G2 | Authority evidence (FAC-D01/D04) | Missing, expired or unknown mandatory evidence blocks approval; attestation is labelled; release stays outstanding until evidenced |
+| G2 | Publication and providers | Acknowledgement never shows confirmed; withdrawal tracked; duplicate callback harmless; external mirrors cannot overwrite native authority |
+| G2 | Policy (STD-A) | Unknown mandatory law or authority holds only affected actions; new policy changes future decisions while history keeps its basis |
+| G2 | Rights and retention (STD-C, STD-D) | Appeal, correction, export, erasure, hold, pool expiry, monitoring suppression and per-custodian disposal outcomes verified; restore does not resurrect erased data |
+| G2 | Contract completeness | Every operation, route, permission, screen action, error, event and setting reconciles in both directions |
+| G2 | Performance and recovery | §2.11 load, latency, limits, throttling, delivery and recovery targets met on a representative conforming deployment |
+| G3 | Independent consumption | A consumer using only `CONTRACT.md` and real required providers completes the headless journey, rejection, appeal, disposal and restart |
+| G3 | Presentation | Every screen and journey passes keyboard, screen-reader, responsive, theme, locale and state review; a first-time candidate applies and a first-time manager evaluates without outside instruction; owner visual approval; disabled presentation leaves headless complete |
+| G4 | Composition | Real IAM, policy, files, delivery, Audit and events across two tenants prove isolation and recovery within the composition budget; optional Job, Employment, Accounting, Integrations, Reporting and Search journeys use public contracts only |
+
+Representative scenarios:
+
+| Scenario | Required behaviour |
+|---|---|
+| Stale mandatory policy | Consequential action held; unrelated drafting continues |
+| Unsupported assessment method | Human review required with qualified evidence |
+| Candidate cannot use the online form | Accessible alternative entry; same criteria and rights |
+| Expired retention under legal hold | Disposal deferred with recorded reason; access not widened |
+| Channel acknowledges but sends no proof | Pending or unknown; repeated callback has one effect |
+| Position revised while advertising | Pinned revision kept; campaign flagged for review |
+| Candidate applies to two employers | Two isolated records; neither employer learns of the other |
+| Hiring manager applies for their own team's role | No access to panel, peers' files or own assessment |
+| Qualification revoked before selection | Decision flagged; no automatic rejection |
+
+No unresolved conceptual decision remains. Jurisdiction-specific rules are supplied by Legal Compliance and organisational policy rather than fixed here. Implementation, verification, legal assurance and release remain separate gates.

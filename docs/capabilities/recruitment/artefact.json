@@ -3,7 +3,7 @@
   "profile": "conceptual",
   "id": "recruitment",
   "name": "Recruitment",
-  "description": "Owns vacancies, campaigns, applications, evidence-backed selection, offers and independent Employment handover.",
+  "description": "Owns requisitions and openings, campaigns, applications, evidence-based selection, offers and Employment handover.",
   "kind": "capability",
   "subtype": "service",
   "classification": "domain",
@@ -13,33 +13,561 @@
     {
       "id": "vacancy-lifecycle",
       "type": "service",
-      "description": "vacancy lifecycle within the stated ownership boundary."
+      "description": "Requisitions, openings, campaigns, adverts and publication intent."
     },
     {
       "id": "candidate-application",
       "type": "service",
-      "description": "candidate application within the stated ownership boundary."
+      "description": "Guest, account, staff and agency applications and candidate self-service."
     },
     {
       "id": "selection-decision",
       "type": "service",
-      "description": "selection decision within the stated ownership boundary."
+      "description": "Structured evaluation, interviews, selection and appeals."
     },
     {
       "id": "conditional-offer",
       "type": "service",
-      "description": "conditional offer within the stated ownership boundary."
+      "description": "Pre-engagement offers, assent and conditions."
     },
     {
       "id": "employment-handover",
       "type": "service",
-      "description": "employment handover within the stated ownership boundary."
+      "description": "Minimal accepted-offer handover and outcome receipts."
+    },
+    {
+      "id": "recruitment-query",
+      "type": "service",
+      "description": "Authorised scoped queries and history."
+    },
+    {
+      "id": "recruitment-public-vacancies",
+      "type": "data",
+      "description": "Published vacancy adverts."
+    },
+    {
+      "id": "recruitment-events",
+      "type": "event",
+      "description": "Committed minimised recruitment facts."
+    },
+    {
+      "id": "recruitment-http",
+      "type": "http-api",
+      "description": "Protected and public HTTP mappings of typed operations."
+    },
+    {
+      "id": "recruitment-errors",
+      "type": "errors",
+      "description": "Source-owned error definitions and safe projections."
+    },
+    {
+      "id": "recruitment-portability",
+      "type": "service",
+      "description": "Bounded import, export and provider reconciliation."
+    },
+    {
+      "id": "recruitment-search-source",
+      "type": "data",
+      "description": "Authorised vacancy discovery projections and withdrawals."
+    },
+    {
+      "id": "recruitment-report-source",
+      "type": "data",
+      "description": "Qualified recruitment measures and source snapshots."
+    },
+    {
+      "id": "recruitment-privacy-custodian",
+      "type": "service",
+      "description": "Rights, hold and disposal actions with custodian outcomes."
+    },
+    {
+      "id": "recruitment-settings",
+      "type": "configuration",
+      "description": "Recruitment-owned setting declarations and validation."
+    },
+    {
+      "id": "recruitment-work",
+      "type": "service",
+      "description": "Bounded delivery, reminder, reconciliation and retention handlers."
+    },
+    {
+      "id": "recruitment-diagnostics",
+      "type": "service",
+      "description": "Redacted readiness and work reconciliation."
+    },
+    {
+      "id": "recruitment-presentation",
+      "type": "presentation",
+      "description": "Optional public, candidate, staff and operator views."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Source-owned native help and contextual references."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Source-owned interface messages."
     }
   ],
-  "requires": [],
+  "requires": [
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "scope": "Trusted caller, scope and current decision",
+      "rationale": "Trusted caller, scope and current decision"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "scope": "Trusted caller, scope and current decision",
+      "rationale": "Trusted caller, scope and current decision"
+    },
+    {
+      "id": "identity",
+      "interface": "standing-query",
+      "optional": false,
+      "scope": "Current principal standing",
+      "rationale": "Current principal standing"
+    },
+    {
+      "id": "authentication",
+      "interface": "authentication-assertion",
+      "optional": false,
+      "scope": "Sign-in assurance",
+      "rationale": "Sign-in assurance"
+    },
+    {
+      "id": "authentication",
+      "interface": "reauthentication",
+      "optional": false,
+      "scope": "Sign-in assurance",
+      "rationale": "Sign-in assurance"
+    },
+    {
+      "id": "authentication",
+      "interface": "guest-authentication",
+      "optional": true,
+      "scope": "Accountless candidate access",
+      "rationale": "Accountless candidate access",
+      "absenceMode": "Public guest intake unavailable; signed-in and staff-entered applications continue."
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Authoritative time, deadlines and zones",
+      "rationale": "Authoritative time, deadlines and zones"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "scope": "Authoritative time, deadlines and zones",
+      "rationale": "Authoritative time, deadlines and zones"
+    },
+    {
+      "id": "clock",
+      "interface": "time-zone-interpretation",
+      "optional": false,
+      "scope": "Authoritative time, deadlines and zones",
+      "rationale": "Authoritative time, deadlines and zones"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "scope": "Scoped settings and authorised change",
+      "rationale": "Scoped settings and authorised change"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "scope": "Scoped settings and authorised change",
+      "rationale": "Scoped settings and authorised change"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-change",
+      "optional": false,
+      "scope": "Scoped settings and authorised change",
+      "rationale": "Scoped settings and authorised change"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": false,
+      "scope": "Applicable legal constraints and holds",
+      "rationale": "Applicable legal constraints and holds"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": false,
+      "scope": "Applicable legal constraints and holds",
+      "rationale": "Applicable legal constraints and holds"
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": false,
+      "scope": "Lawful disclosure, rights and retention",
+      "rationale": "Lawful disclosure, rights and retention"
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": false,
+      "scope": "Lawful disclosure, rights and retention",
+      "rationale": "Lawful disclosure, rights and retention"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "Safe error projection",
+      "rationale": "Safe error projection"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "scope": "Approval, offer, handover and idempotency digests",
+      "rationale": "Approval, offer, handover and idempotency digests"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "Owned opaque identifiers",
+      "rationale": "Owned opaque identifiers"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "scope": "Accountable evidence",
+      "rationale": "Accountable evidence"
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": false,
+      "scope": "Structured diagnostics",
+      "rationale": "Structured diagnostics"
+    },
+    {
+      "id": "storage",
+      "interface": "staged-transfer",
+      "optional": true,
+      "scope": "Candidate attachments",
+      "rationale": "Candidate attachments",
+      "absenceMode": "Attachments disabled; text applications continue."
+    },
+    {
+      "id": "storage",
+      "interface": "file-delivery",
+      "optional": true,
+      "scope": "Candidate attachments",
+      "rationale": "Candidate attachments",
+      "absenceMode": "Attachments disabled; text applications continue."
+    },
+    {
+      "id": "storage",
+      "interface": "file-deletion",
+      "optional": true,
+      "scope": "Candidate attachments",
+      "rationale": "Candidate attachments",
+      "absenceMode": "Attachments disabled; text applications continue."
+    },
+    {
+      "id": "content-security",
+      "interface": "assessment-request",
+      "optional": true,
+      "scope": "Attachment assessment",
+      "rationale": "Attachment assessment",
+      "absenceMode": "Attachments disabled; text applications continue."
+    },
+    {
+      "id": "content-security",
+      "interface": "eligibility",
+      "optional": true,
+      "scope": "Attachment assessment",
+      "rationale": "Attachment assessment",
+      "absenceMode": "Attachments disabled; text applications continue."
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "scope": "External notices",
+      "rationale": "External notices",
+      "absenceMode": "Portal and recorded manual correspondence."
+    },
+    {
+      "id": "mailer",
+      "interface": "mail-dispatch",
+      "optional": true,
+      "scope": "Notices to recipients without a supported account",
+      "rationale": "Notices to recipients without a supported account",
+      "absenceMode": "Portal and recorded manual correspondence."
+    },
+    {
+      "id": "policy",
+      "interface": "policy-evaluation",
+      "optional": true,
+      "scope": "Configured governed decisions",
+      "rationale": "Configured governed decisions",
+      "absenceMode": "Refuse the governed action."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "Configured approval procedures",
+      "rationale": "Configured approval procedures",
+      "absenceMode": "Refuse the governed action."
+    },
+    {
+      "id": "workflow",
+      "interface": "procedure-requirement-evidence",
+      "optional": true,
+      "scope": "Configured approval procedures",
+      "rationale": "Configured approval procedures",
+      "absenceMode": "Refuse the governed action."
+    },
+    {
+      "id": "job",
+      "interface": "position-query",
+      "optional": true,
+      "scope": "Linked positions",
+      "rationale": "Linked positions",
+      "absenceMode": "Manual role description."
+    },
+    {
+      "id": "job",
+      "interface": "position-revision",
+      "optional": true,
+      "scope": "Linked positions",
+      "rationale": "Linked positions",
+      "absenceMode": "Manual role description."
+    },
+    {
+      "id": "party",
+      "interface": "party-reference",
+      "optional": true,
+      "scope": "Linked employer reference",
+      "rationale": "Linked employer reference",
+      "absenceMode": "Owner group identifies the recruiting organisation."
+    },
+    {
+      "id": "accounting",
+      "interface": "budgets-and-allocations",
+      "optional": true,
+      "scope": "Funded requisition approval",
+      "rationale": "Funded requisition approval",
+      "absenceMode": "Hold approvals that require a mandate."
+    },
+    {
+      "id": "qualification",
+      "interface": "award-history",
+      "optional": true,
+      "scope": "Selected award evidence",
+      "rationale": "Selected award evidence",
+      "absenceMode": "Criterion remains not evidenced or manually assessed."
+    },
+    {
+      "id": "verification",
+      "interface": "qualified-finding",
+      "optional": true,
+      "scope": "Selected verification evidence",
+      "rationale": "Selected verification evidence",
+      "absenceMode": "Evidence remains pending or manually assessed."
+    },
+    {
+      "id": "verification",
+      "interface": "verification-status",
+      "optional": true,
+      "scope": "Selected verification evidence",
+      "rationale": "Selected verification evidence",
+      "absenceMode": "Evidence remains pending or manually assessed."
+    },
+    {
+      "id": "assessment",
+      "interface": "assessment-results",
+      "optional": true,
+      "scope": "Selected assessment results",
+      "rationale": "Selected assessment results",
+      "absenceMode": "Manual evaluation."
+    },
+    {
+      "id": "profile",
+      "interface": "profile-query",
+      "optional": true,
+      "scope": "Prefill for account holders",
+      "rationale": "Prefill for account holders",
+      "absenceMode": "Candidate enters details."
+    },
+    {
+      "id": "publisher",
+      "interface": "publication-query",
+      "optional": true,
+      "scope": "Offer documents",
+      "rationale": "Offer documents",
+      "absenceMode": "Terms shown natively."
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "External channels, ATS or suggestions",
+      "rationale": "External channels, ATS or suggestions",
+      "absenceMode": "Native operation; external state unknown."
+    },
+    {
+      "id": "integrations",
+      "interface": "synchronisation",
+      "optional": true,
+      "scope": "External channels, ATS or suggestions",
+      "rationale": "External channels, ATS or suggestions",
+      "absenceMode": "Native operation; external state unknown."
+    },
+    {
+      "id": "integrations",
+      "interface": "callback-intake",
+      "optional": true,
+      "scope": "External channels, ATS or suggestions",
+      "rationale": "External channels, ATS or suggestions",
+      "absenceMode": "Native operation; external state unknown."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "scope": "Event distribution",
+      "rationale": "Event distribution",
+      "absenceMode": "Outbox retained."
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "scope": "Unattended tasks",
+      "rationale": "Unattended tasks",
+      "absenceMode": "Authorised manual run."
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": true,
+      "scope": "Unattended tasks",
+      "rationale": "Unattended tasks",
+      "absenceMode": "Authorised manual run."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-read",
+      "optional": true,
+      "scope": "Optional public advert caching",
+      "rationale": "Optional public advert caching",
+      "absenceMode": "Direct read."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-write",
+      "optional": true,
+      "scope": "Optional public advert caching",
+      "rationale": "Optional public advert caching",
+      "absenceMode": "Direct read."
+    },
+    {
+      "id": "caching",
+      "interface": "cache-invalidation",
+      "optional": true,
+      "scope": "Optional public advert caching",
+      "rationale": "Optional public advert caching",
+      "absenceMode": "Direct read."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Standard presentation",
+      "rationale": "Standard presentation",
+      "absenceMode": "Headless unaffected."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Standard presentation",
+      "rationale": "Standard presentation",
+      "absenceMode": "Headless unaffected."
+    },
+    {
+      "id": "help",
+      "interface": "contextual-help",
+      "optional": true,
+      "scope": "Contextual help resolution",
+      "rationale": "Contextual help resolution",
+      "absenceMode": "Native help resources remain."
+    },
+    {
+      "id": "localisation",
+      "interface": "translation-request",
+      "optional": true,
+      "scope": "Assisted content translation",
+      "rationale": "Assisted content translation",
+      "absenceMode": "Manual translation."
+    }
+  ],
   "relationships": [
     {
-      "target": "job",
+      "target": "accounting",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "assessment",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "authentication",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "caching",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "clock",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "content-security",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "cryptographic",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
     },
@@ -49,7 +577,82 @@
       "rationale": "Source-owned public cooperation; see canonical record."
     },
     {
+      "target": "error-normalisation",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "iam-integration",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "identity",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "job",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "mailer",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
       "target": "party",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "policy",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "privacy",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
     },
@@ -59,7 +662,52 @@
       "rationale": "Source-owned public cooperation; see canonical record."
     },
     {
+      "target": "publisher",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
       "target": "qualification",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "seo",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "storage",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "theme-manager",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "ui",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "uuid-generator",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
     },
@@ -69,31 +717,23 @@
       "rationale": "Source-owned public cooperation; see canonical record."
     },
     {
-      "target": "publisher",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
-    },
-    {
       "target": "workflow",
-      "type": "information-exchange",
-      "rationale": "Source-owned public cooperation; see canonical record."
-    },
-    {
-      "target": "notifications",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
     }
   ],
   "governingDecisions": [
     "ADR-0001",
+    "ADR-0002",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0011",
     "ADR-0012",
     "ADR-0016",
-    "ADR-0019"
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Exact interface and dependency bindings",
-      "reason": "Selected-host contract and reciprocal relationship reconciliation required; no package dependency inferred."
-    }
-  ]
+  "unresolvedRelationships": []
 }

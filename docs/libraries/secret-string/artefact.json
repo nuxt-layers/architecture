@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "profile": "conceptual",
+  "id": "secret-string",
+  "name": "Secret String",
+  "description": "Generates secure random passwords, passphrases, tokens, identifiers and exportable key material locally without retained secrets, credential issuance or key custody.",
+  "kind": "library",
+  "classification": "technical",
+  "ownership": "none",
+  "designRecord": "docs/libraries/secret-string/stateless-library-record.md",
+  "provides": [
+    {
+      "id": "generation-catalogue",
+      "type": "data",
+      "description": "Discover immutable generation profiles and actual local availability."
+    },
+    {
+      "id": "generation-assessment",
+      "type": "service",
+      "description": "Validate requests and assess the specified generation distribution without generation."
+    },
+    {
+      "id": "generate-secret-material",
+      "type": "service",
+      "description": "Generate complete random strings, identifiers, tokens, key material and bounded bundles locally."
+    },
+    {
+      "id": "format-generated-material",
+      "type": "service",
+      "description": "Format generated values for deliberate local transfer without network or persistence."
+    },
+    {
+      "id": "secret-string-errors",
+      "type": "errors",
+      "description": "Source-owned schema-1 error catalogue and safe outcomes."
+    },
+    {
+      "id": "secret-string-presentation",
+      "type": "presentation",
+      "description": "Optional browser-only generator workspace and embeddable generator field."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native source-owned help resources."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Source-owned message and translation resources."
+    }
+  ],
+  "requires": [
+    {
+      "id": "error-normalisation",
+      "optional": false,
+      "rationale": "Conform to the schema-1 source error catalogue contract for headless generation; no service or initialisation.",
+      "scope": "Error catalogue semantics and types"
+    },
+    {
+      "id": "error-normalisation",
+      "optional": true,
+      "interface": "normalise-error",
+      "rationale": "Optional browser workspace uses safe source-owned error projection.",
+      "scope": "Optional presentation",
+      "absenceMode": "Disable presentation; core returns safe codes."
+    },
+    {
+      "id": "uuid-generator",
+      "optional": true,
+      "interface": "generate-uuid",
+      "rationale": "Delegate UUIDv4/v7 generation to the canonical owner.",
+      "scope": "UUID profiles",
+      "absenceMode": "Mark UUID profiles unavailable and refuse; no duplicate generator."
+    },
+    {
+      "id": "theme-manager",
+      "optional": true,
+      "interface": "effective-theme",
+      "rationale": "Host-supplied semantic presentation theme for optional components.",
+      "scope": "Optional presentation",
+      "absenceMode": "Disable presentation; no unstyled fallback."
+    }
+  ],
+  "relationships": [
+    {
+      "target": "uuid-generator",
+      "type": "interface-consumption",
+      "interface": "generate-uuid",
+      "rationale": "Required owner of UUID generation for selected UUID profiles."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "rationale": "Source error catalogue contract and optional safe error projection."
+    },
+    {
+      "target": "theme-manager",
+      "type": "interface-consumption",
+      "interface": "effective-theme",
+      "rationale": "Host supplies the effective theme to optional presentation."
+    }
+  ],
+  "governingDecisions": [
+    "ADR-0001",
+    "ADR-0004",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0010",
+    "ADR-0011",
+    "ADR-0012",
+    "ADR-0016",
+    "ADR-0019",
+    "ADR-0020",
+    "ADR-0022"
+  ],
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript"
+  ],
+  "deployment": [
+    "in-process"
+  ],
+  "presentation": "optional"
+}

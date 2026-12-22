@@ -13,22 +13,22 @@
     {
       "id": "storefront",
       "type": "service",
-      "description": "Trusted context and scoped storefront, product and account projections."
+      "description": "Trusted context and scoped storefront, merchandising, catalogue discovery, bounded source-qualified product comparison and customer account projections with attributed chronology."
     },
     {
       "id": "checkout-presentation",
       "type": "presentation",
-      "description": "Basket, checkout and qualified attempt projections and owner-directed interactions."
+      "description": "Holder-scoped basket preview and full basket, guest claim, Checkout steps, exact confirmation, qualified per-seller attempt/recovery projections and owner-directed interactions."
     },
     {
       "id": "seller-views",
       "type": "presentation",
-      "description": "Scoped seller and operator views and owner navigation."
+      "description": "Scope-qualified seller and operator overview, source-owned exception triage, management navigation and reporting destinations."
     },
     {
       "id": "shop-presentation",
       "type": "presentation",
-      "description": "Optional embeddable storefront and protected workspace contributions."
+      "description": "Optional independently embeddable, adaptive themed storefront, discovery and comparison, product detail, basket and checkout, account and protected management workspace contributions with validated host merchandising configuration."
     },
     {
       "id": "shop-errors",
@@ -38,12 +38,12 @@
     {
       "id": "help-resources",
       "type": "data",
-      "description": "Versioned native Shop help contribution."
+      "description": "Versioned native Shop help contribution covering browsing, comparison, selection, basket preview and claim, checkout/recovery, customer service and protected exception triage and management."
     },
     {
       "id": "internationalisation-resources",
       "type": "data",
-      "description": "Versioned namespaced Shop interface messages."
+      "description": "Versioned namespaced Shop interface messages including merchandising, comparison, gallery, filters, basket preview, checkout steps, chronology, exception and accessible status feedback."
     }
   ],
   "requires": [
@@ -51,7 +51,7 @@
       "id": "product",
       "interface": "product-query",
       "optional": false,
-      "rationale": "SHOP-F01–02 catalogue and selection",
+      "rationale": "SHOP-F01–02 — released catalogue, merchandising, discovery and bounded comparison of qualified product facts.",
       "scope": "SHOP-F01–02 catalogue and selection"
     },
     {
@@ -65,7 +65,7 @@
       "id": "publisher",
       "interface": "publication-query",
       "optional": true,
-      "rationale": "SHOP-F01 released editorial and protected preview",
+      "rationale": "SHOP-F01 — optional released editorial merchandising sections and protected publication preview.",
       "scope": "SHOP-F01 released editorial and protected preview",
       "absenceMode": "Omit editorial sections or display unavailable."
     },
@@ -89,7 +89,7 @@
       "id": "shopping-basket",
       "interface": "basket-lifecycle",
       "optional": true,
-      "rationale": "SHOP-F03 persistent intent in transactional mode",
+      "rationale": "SHOP-F03 — persistent holder-scoped intent, current basket preview and full basket in transactional mode.",
       "scope": "SHOP-F03 persistent intent in transactional mode",
       "absenceMode": "Disable baskets; no substitute."
     },
@@ -97,7 +97,7 @@
       "id": "shopping-basket",
       "interface": "basket-line",
       "optional": true,
-      "rationale": "SHOP-F03 edit and refresh",
+      "rationale": "SHOP-F03 — owner-qualified line editing, refresh, preview and full basket.",
       "scope": "SHOP-F03 edit and refresh",
       "absenceMode": "Disable affected basket action."
     },
@@ -129,7 +129,7 @@
       "id": "checkout",
       "interface": "checkout-session",
       "optional": true,
-      "rationale": "SHOP-F04–06 session",
+      "rationale": "SHOP-F04–06 — owner-qualified progressive session and permitted checkout route.",
       "scope": "SHOP-F04–06 session",
       "absenceMode": "Browse only; no checkout."
     },
@@ -145,7 +145,7 @@
       "id": "checkout",
       "interface": "purchase-confirmation",
       "optional": true,
-      "rationale": "SHOP-F05 exact assent",
+      "rationale": "SHOP-F05 — exact review, acknowledgement, changed-terms and binding confirmation.",
       "scope": "SHOP-F05 exact assent",
       "absenceMode": "No commitment."
     },
@@ -161,7 +161,7 @@
       "id": "checkout",
       "interface": "checkout-result",
       "optional": true,
-      "rationale": "SHOP-F05–06 outcome",
+      "rationale": "SHOP-F05–06 — qualified seller-specific result, pending/unknown recovery presentation.",
       "scope": "SHOP-F05–06 outcome",
       "absenceMode": "Unknown or unavailable; never infer success."
     },
@@ -185,7 +185,7 @@
       "id": "order",
       "interface": "order-queries",
       "optional": true,
-      "rationale": "SHOP-F07–08 order account and overview",
+      "rationale": "SHOP-F07–08 — authorised order account, status, case and operational overview.",
       "scope": "SHOP-F07–08 order account and overview",
       "absenceMode": "No order view or false outcome."
     },
@@ -217,7 +217,7 @@
       "id": "order",
       "interface": "order-history",
       "optional": true,
-      "rationale": "SHOP-F07 history",
+      "rationale": "SHOP-F07 — source-attributed order chronology and history, never synthetic milestones.",
       "scope": "SHOP-F07 history",
       "absenceMode": "Omit history or display unavailable."
     },
@@ -249,7 +249,7 @@
       "id": "marketplace",
       "interface": "marketplace-source",
       "optional": true,
-      "rationale": "SHOP-F01 listing queries",
+      "rationale": "SHOP-F01 — venue listing discovery, seller-qualified merchandising and comparison.",
       "scope": "SHOP-F01 listing queries",
       "absenceMode": "No venue storefront."
     },
@@ -297,7 +297,7 @@
       "id": "configuration",
       "interface": "effective-settings",
       "optional": true,
-      "rationale": "SHOP-F09 effective host settings if governed by Configuration",
+      "rationale": "SHOP-F09 — governed effective host settings including bounded merchandising placements and presentation defaults.",
       "scope": "SHOP-F09 effective host settings if governed by Configuration",
       "absenceMode": "Required bindings unavailable: refuse affected mode; static host defaults only where permitted."
     },
@@ -328,7 +328,7 @@
       "id": "theme-manager",
       "interface": "effective-theme",
       "optional": true,
-      "rationale": "SHOP-F09 enabled GUI",
+      "rationale": "SHOP-F09 — enabled GUI semantic theme, responsive visual hierarchy, density and accessibility.",
       "scope": "SHOP-F09 enabled GUI",
       "absenceMode": "Do not mount unstyled GUI; headless only."
     },
@@ -336,7 +336,7 @@
       "id": "ui",
       "interface": "component-library",
       "optional": true,
-      "rationale": "SHOP-F09 reusable GUI",
+      "rationale": "SHOP-F09 — enabled shared UI components for accessible adaptive navigation, grids, panels, forms, feedback and workspace.",
       "scope": "SHOP-F09 reusable GUI",
       "absenceMode": "Do not mount enabled GUI absent shared components."
     },
@@ -384,7 +384,7 @@
       "id": "reporting",
       "interface": "report-query",
       "optional": true,
-      "rationale": "SHOP-F08 source-qualified insights",
+      "rationale": "SHOP-F08 — source-qualified insights and authorised chart/data destinations.",
       "scope": "SHOP-F08 source-qualified insights",
       "absenceMode": "Hide analytics; preserve independent operations."
     }

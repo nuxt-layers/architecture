@@ -8,7 +8,7 @@
     "schemaVersion": { "const": "1" },
     "name": { "type": "string", "pattern": "^@[a-z0-9-]+/[a-z0-9][a-z0-9.-]*$" },
     "version": { "type": "string", "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$" },
-    "classification": { "enum": ["foundation", "platform", "domain"] },
+    "classification": { "enum": ["foundation", "platform", "domain", "presentation", "technical", "governance"] },
     "status": { "const": "target-contract", "description": "Present only while CONTRACT.md is a target contract with no accepted implementation." },
     "provides": {
       "type": "array",

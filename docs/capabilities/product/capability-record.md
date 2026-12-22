@@ -503,7 +503,17 @@ Presentation is optional and uses only the public operations; hiding a control n
 - **One obvious next step.** Each view has at most one primary action, chosen by state and permission: *Publish*, *Send for approval*, *Review* or *Edit*.
 - **Say what will happen.** Publishing, merging, holding and sharing state their effect in a sentence before confirmation.
 - **Never lose work.** Drafts save as the user types, show *Saved* or *Not saved*, and resume where left.
-- **Familiar words.** The interface says *version* for revision, *parts list* for eBOM, *block* for hold and *suggestion* for proposal. Specialist terms appear as secondary text where the trade uses them.
+- **Familiar words.** Screens, messages and Help use the same everyday terms, with specialist terms as secondary text where the trade uses them:
+
+  | Design term | On screen |
+  |---|---|
+  | revision; effective instant | version; *goes live on* |
+  | eBOM; structure | parts list; *contents* for bundles and kits |
+  | hold | block |
+  | proposal | suggestion |
+  | match case | possible duplicate |
+  | overlay | your local details |
+  | external-source authority | *managed by* (source name) |
 - **Explain in place.** Unfamiliar fields carry one line of guidance and an example; a disabled action says why.
 
 ### 6.2 Visual design
@@ -513,7 +523,7 @@ Apply UX-01–12 and the [shared visual language](../../standards/presentation-s
 ```text
 Products › Catalogue › Trail jacket                      [host group switcher]
 Trail jacket   SKU TJ-100 · Good · family          (Active) (Draft: 3 changes)
-Overview | Variants | Parts | Identifiers | Claims | Languages | Used in | History
+Overview | Variants | Parts | Identifiers | Claims | Languages | Used in | Versions
 [section tools: search, filter]                              [Primary action]
 ------------------------------------------------------------------------------
 main content (form, table or tree)        | context panel: image, warnings,
@@ -525,7 +535,7 @@ Saved just now                                        [Discard]  [Send for appro
 | Element | Treatment |
 |---|---|
 | Hierarchy | One page title, one metadata line, plain section headings; cards only group related content and are never nested |
-| Navigation | Section list: Overview, Catalogue, Reviews, Suggestions, Assurance, Sharing, Exchange, Set-up, Operations; only permitted sections; icon and label with a current-page indicator |
+| Navigation | Section list: Overview, Items, Reviews, Suggestions, Blocks and claims, Sharing, Import and export, Set-up, Operations; only permitted sections; icon and label with a current-page indicator |
 | Density | Comfortable for forms; compact for catalogue, parts and import tables, following the user's preference |
 | Images | A fixed square thumbnail that never crops content; a neutral kind icon when there is none, so rows do not move |
 | Numbers | Tabular figures aligned on the decimal point, each with its unit |
@@ -544,6 +554,32 @@ Saved just now                                        [Discard]  [Send for appro
 | Retired, Merged, Superseded, Expired | muted, archive |
 | Unknown outcome | warning, question mark, with *Check status* |
 
+The catalogue, and a single item in a narrow container:
+
+```text
+Items                                                              [New item]
+[Find by name, code or scan        ] [Filters (2)] [Saved views] [Columns]
+Kind: Good ×   State: Draft ×                                      Clear all
+[ ] image  Name              SKU      Kind   State            Updated
+[ ] ▢      Trail jacket      TJ-100   Good   Active · Draft   today
+[ ] ▢      Jacket zip 60 cm  ZIP-60   Part   Blocked          2 days ago
+2 selected: [Edit fields] [Export]                               [Load more]
+```
+
+```text
+‹ Items                    ⋯
+▢  Trail jacket
+   TJ-100 · Active · Draft
+[Section: Overview      ▾]
+Needs: 1 translation        ›
+Name  ______________________
+Description  _______________
+Saved just now
+[Send for approval]
+```
+
+Forms are a single readable column in labelled groups: labels above fields, optional fields marked *(optional)*, units shown inside quantity fields, guidance below the label and errors below the field. Long names and codes wrap or are shown in full on focus, never cut without access to the whole value.
+
 Badges are passive. Light, dark and high-contrast modes come from the theme. Layout follows container width: wide has the context panel beside the content; medium moves it below the header; narrow has one column, tables become cards led by image, name and state, filters open in a drawer, section navigation becomes a labelled menu and the save bar stays reachable without covering the focused field.
 
 ### 6.3 Screens
@@ -551,26 +587,26 @@ Badges are passive. Light, dark and high-contrast modes come from the theme. Lay
 | Screen and route | Content and actions | Permissions |
 |---|---|---|
 | Overview `/products` | Work needing attention: approvals, proposals, duplicates, holds, expiring claims, failed imports and stale sources; start guide when empty | items:view; each row its own |
-| Catalogue `/products/items` | Table or cards with image, name, SKU, kind, state, revision, warnings; §3.1 filters, sort, saved in the link; identifier or scan box; bulk edit; *New item* | items:view; items:edit |
+| Items `/products/items` | Table or cards with image, name, SKU, kind, state, revision, warnings; §3.1 filters, sort, saved in the link; identifier or scan box; bulk edit; *New item* | items:view; items:edit |
 | New item `/products/items/new` | Kind, name and unit first; match check before saving; then template fields | items:edit |
-| Item `/products/items/:id` | Header with state, revision and holds. Tabs: Overview, Variants and configuration, Structure, Identifiers, Claims and documents, Translations, Where used, History | Per tab; engineering:view for eBOM |
-| Draft editor `…/:id/draft` | Grouped form, findings linked to fields, variant grid, configuration tester, structure table with keyboard reordering and component picker; *Send for approval* | items:edit; engineering:edit |
+| Item `/products/items/:id` | Header with state, revision and holds. Tabs: Overview (description, attributes, images, packaging), Variants, Parts, Identifiers, Claims, Languages, Used in, Versions (timeline and comparison) | Per tab; engineering:view for eBOM |
+| Draft editor `…/:id/draft` | Grouped form, findings linked to fields, variant grid, configuration tester, parts editor with keyboard reordering and item finder; *Send for approval* | items:edit; engineering:edit |
 | Review `/products/reviews[/:id]` | Queue; before-and-after differences, affected parents and links, scheduled date; approve or request changes | items:approve; engineering:approve |
-| Proposals and matches `/products/proposals[/:id]` | Candidates side by side with the deciding facts; accept, link, merge, request information, reject | proposals:decide; matching:resolve |
-| My proposals `/products/my-proposals` | Submit, amend, withdraw and track | proposals:submit |
-| Holds and claims `/products/assurance` | Place and release holds; verify claims; expiry list | holds:manage; claims:verify |
+| Suggestions and duplicates `/products/proposals[/:id]` | Candidates side by side with the deciding facts; accept, link, merge, request information, reject | proposals:decide; matching:resolve |
+| My suggestions `/products/my-proposals` | Submit, amend, withdraw and track | proposals:submit |
+| Blocks and claims `/products/assurance` | Place and release blocks; verify claims; expiry list | holds:manage; claims:verify |
 | Sharing and links `/products/sharing` | Outgoing and incoming shares, linked items, available updates, overlays, transfer | sharing:manage; links:manage; catalogues:manage |
-| Exchange `/products/exchange` | Import mapping and row preview, progress, export selection and download, sources and authority | exchange:*; sources:manage |
+| Import and export `/products/exchange` | Import mapping and row preview, progress, export selection and download, sources and authority | exchange:*; sources:manage |
 | Set-up `/products/setup` | Catalogues, categories, attributes, templates, public visibility; settings link to Configuration | catalogues:manage |
 | Operations `/products/operations` | Health, exceptions, jobs, data requests | operations:*; records:dispose |
 
-Embeddable components are item picker, item summary, variant and configuration selector, structure view and hold notice. Each uses an authorised service binding, emits selection events and contains no Product rules.
+Tabs that do not apply to an item's kind or form, or that the user may not see, are omitted. Someone who may only read sees the same layout with plain values, not disabled fields.
 
 ### 6.4 Key components
 
 | Component | Behaviour |
 |---|---|
-| Item finder | One box that accepts a name, code or scanned identifier; results show thumbnail, name, SKU, kind and state; an exact identifier opens the item |
+| Item finder | One box that accepts a name, code or typed or scanner-entered identifier; results show thumbnail, name, SKU, kind and state; an exact identifier opens the item; no result offers *New item* with the text carried over. Camera scanning appears only where the host supplies it |
 | New item | Three fields, then live *Possible duplicates* beside the form; choosing to continue asks why it is different |
 | Variant grid | Pick axes and values, see the count before generating; a two-axis matrix or a list for more; bulk fill down and paste, with each rejected cell explained |
 | Configuration tester | Choices in order; impossible values stay visible, disabled, with the rule that excludes them |
@@ -578,6 +614,10 @@ Embeddable components are item picker, item summary, variant and configuration s
 | Readiness checklist | In the context panel: missing fields, translations and approvals, each linking to its field; publishing is available when complete |
 | Review view | Plain summary of changes, then differences; affected parents, variants, links and holds; *Approve* or *Request changes* with a comment |
 | Block notice | A persistent banner giving reason, date, public wording and who can release it |
+| Images and documents | On Overview: choose or drag files where Media is composed, using its upload experience, otherwise add an HTTPS link; set the main image and order with buttons or dragging; prompt for alternative text beside each image |
+| Bulk edit | Select items, choose fields, see current and new values and which items will be skipped and why, then create drafts; results link to each draft |
+| Saved views | Named filter, sort and column choices held in the link; kept as a user preference only where the host supplies one |
+| Help panel | Opens beside the task at the current screen or field without losing entries |
 | Import mapper | Column-to-field matching with suggestions and sample values; row results filterable by create, change, ambiguous and rejected, with a downloadable error file |
 
 Embeddable components are item finder, item summary, variant and configuration selector, parts view and block notice. Each uses an authorised service binding, emits selection events and contains no Product rules.
@@ -594,11 +634,13 @@ Embeddable components are item finder, item summary, variant and configuration s
 | Share and adopt | Choose items, recipient and level; recipient links and later reviews updates (setShare, createLink, previewUpdate, adoptUpdate) |
 | Import | Choose file, map, preview, apply, review drafts (previewImport, applyImport, getJob) |
 
+**Efficient repeat work.** *Copy as new item* opens the new-item form prefilled, without identifiers, SKU, claims or approvals. *Save and add another* keeps kind, unit and category. After review or duplicate decisions the next queued entry opens. Typing changes can be undone before sending, and *Discard draft* names what will be lost. Keyboard shortcuts cover find, new item, save and next or previous queue entry; they are listed in Help, can be turned off and never override browser or assistive-technology keys.
+
 Journeys longer than one step show progress, keep entries on moving back and resume from the draft. Lists keep search, filters, sort and position on return.
 
-**States and feedback.** Loading shows placeholders in the final layout. Distinguish *nothing yet* from *no matches* (with *Clear filters*), denied, unavailable and partial, and say what still works; never present old figures as current. Validation appears on leaving a field and on submit, beside the field, with how to fix it and a linked summary. Saving and publishing show progress and cannot be repeated; success says what changed and when it takes effect. Conflicts show the newer values and keep the user's edits. Unknown outcomes offer *Check status*, never blind retry. Irreversible actions confirm the named item, effect and what will not change, with focus on the safe choice. Draft and live content are visibly distinct. Scope or access changes clear protected content and explain why.
+**States and feedback.** An action acknowledges input within 100 ms; loading longer than 300 ms shows placeholders in the final layout. Distinguish *nothing yet* from *no matches* (with *Clear filters*), denied, unavailable and partial, and say what still works; never present old figures as current. Validation appears on leaving a field and on submit, beside the field, with how to fix it and a linked summary. Saving and publishing show progress and cannot be repeated; success says what changed and when it takes effect. Conflicts show the newer values and keep the user's edits. Unknown outcomes offer *Check status*, never blind retry. Irreversible actions confirm the named item, effect and what will not change, with focus on the safe choice. Draft and live content are visibly distinct. If the connection drops, entries stay on the open page marked *Not saved* and are saved against the expected revision when it returns; if sign-in expires, they are kept on the page, hidden until the same person signs in again. Nothing is stored in the browser beyond the open page. Scope or access changes clear protected content and explain why.
 
-Meet WCAG 2.2 AA: every journey works by keyboard and screen reader, structures have an equivalent accessible table, reordering never requires dragging, results are announced without moving focus, targets are at least 44 × 44 CSS pixels where possible and layouts reflow to one column without horizontal page scrolling. Unsaved changes prompt before leaving. No design content or contact appears in page titles or URLs.
+Meet WCAG 2.2 AA: every journey works by keyboard and screen reader, structures have an equivalent accessible table, reordering never requires dragging, results are announced without moving focus, targets are at least 44 × 44 CSS pixels where possible and layouts reflow to one column without horizontal page scrolling. Unsaved changes prompt before leaving. Layouts accommodate text a third longer than English and right-to-left direction. No design content or contact appears in page titles or URLs.
 
 ### 6.6 Help and internationalisation
 
@@ -632,4 +674,4 @@ Applicability depends on product, market and role and is determined by Legal Com
 | A14 | G3 | Accessible presentation | Every §6 journey passes keyboard, screen-reader, reflow, state and theme checks with visual approval; headless mode is unaffected when presentation is absent |
 | A15 | G4 | Real integration | With real IAM, store and Audit, and each selected provider, an engineering change and a catalogue-to-order journey complete; consumers hold pinned references and private access is absent |
 | A16 | G4 | Composition | One composition operation, at most 50 host lines, unchanged host source across a compatible upgrade |
-| A17 | G3 | Usability and visual quality | In moderated tasks with at least five people new to the product, at least four complete *first item*, *find and change an item* and *approve a change* without Help or prompting, the first within 5 minutes; every screen passes recorded owner visual review against the §6.2 references at 320, 768 and 1440 CSS pixels in light and dark modes. Failures are corrected and retested |
+| A17 | G3 | Usability and visual quality | In moderated tasks with at least five people new to the product, at least four complete *first item*, *find and change an item*, *approve a change* and *block an item* without Help or prompting, the first within 5 minutes; *find and change an item* also succeeds by touch at 390 CSS pixels. Screens use the §6.1 terms throughout and pass recorded owner visual review against the §6.2 references at 320, 768 and 1440 CSS pixels in light and dark modes. Failures are corrected and retested |

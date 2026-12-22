@@ -8,6 +8,8 @@ API Gateway enables browsers, trusted machine clients and approved external inte
 
 **API-01 (owner-approved, 24 November 2026):** retain the optional application composition classification. Use ordinary host routes and existing ingress; no independent gateway service, mandatory network hop, business API or database. Internal consumers use source public typed interfaces directly. If independent reusable wiring is not justified, consolidation into Application Composition requires a reviewed reuse decision. A separate technical service, independently managed gateway package or central quota authority requires separate approval.
 
+**API-02 (22 December 2026; approved by the owner accepting this record):** the reusable wiring is independently justified and is owned by `nuxt-layers/api-gateway`, distributed as the package `@nuxt-layers/api-gateway`. This is the separate approval API-01 requires for that package only. The package remains a host-composed application composition: no service, store, business authority or central quota authority, and no change of kind or classification.
+
 | Responsibility outside the artefact | Owner |
 |---|---|
 | Public operation semantics, schemas, resource access, validation, idempotency, transaction, evidence consumption, committed events and reconciliation | Source operation owner |

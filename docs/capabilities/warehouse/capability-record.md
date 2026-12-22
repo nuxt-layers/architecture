@@ -119,7 +119,7 @@ Completion states an **outcome** (`asRequested`, `short`, `over` or `withExcepti
 - **Release** checks that the site, bins and required references are usable. Draft work with a release time is released then, or when an operator releases it.
 - **Claim** gives one eligible person the work; concurrent claims have one winner. Claiming is permitted only where the person may perform that work. A claim is released by its holder or a supervisor, leaving the work's state and confirmations unchanged; an idle claim with no confirmation expires after `warehouse.claimIdleMinutes`.
 - **Assignment** reserves released work for one person, who alone may claim it until reassigned or unassigned. It gives no authority: that person must already qualify.
-- **Cancel** needs a reason. Confirmed quantities remain fact. Goods already picked or removed from a bin get linked put-back work in the same commit; a receipt with goods already counted cannot be cancelled and is completed short.
+- **Cancel** needs a reason, and may carry a separate message for the client. Confirmed quantities remain fact. Goods already picked or removed from a bin get linked put-back work in the same commit; a receipt with goods already counted cannot be cancelled and is completed short.
 - **Hold** records who, why and when to review. Unsafe conditions, unknown mandatory clearance, source change and failed checks hold work automatically.
 
 ### 2.4 Confirming work
@@ -206,7 +206,7 @@ A trusted source workload calls `requestWork` with its owner identity, subject r
 
 Qualified facts from other owners arrive through `ingestObservation`: closures, quality dispositions, transport evidence, stock results, equipment restrictions and dock bookings. An observation may hold work, block a bin or record a result. It never grants access or confirms physical work.
 
-A client submits an arrival announcement or a dispatch request, which stays `draft` until a site user releases or declines it with a reason. The client may withdraw it before work starts.
+A client submits an arrival announcement or a dispatch request, which stays `draft` until a site user releases or declines it with a reason and, optionally, a message for the client. The client may withdraw it before work starts. A client reference and note are stored as untrusted text.
 
 ### 2.11 External operators
 
@@ -268,7 +268,7 @@ Warehouse owns the logical schema `warehouse` in host-supplied PostgreSQL-compat
 | Bin | areaId, code 1–32, status, classes, maxWeightGrams?, maxVolumeMillilitres?, maxPackages?, pickSequence, fixedItemRefs, stockLocationRef? | Unique code per site |
 | HandlingRule; ReplenishmentRule | class code, incompatible classes; binId, itemRef, minimum, maximum, unit | Symmetric incompatibility; minimum ≤ maximum |
 | Client | label, groupRef? or partyRef?, status | Unique label per site |
-| Work | §2.3 fields, number, type, state, priorState?, outcome?, basis?, stockStatus, checkRequired, assigneeRef?, claimantRef?, holdReason?, parentWorkId?, batchId? | Number unique per site; one claimant |
+| Work | §2.3 fields, number, type, state, priorState?, clientReference?, clientNote?, clientMessage?, outcome?, basis?, stockStatus, checkRequired, assigneeRef?, claimantRef?, holdReason?, parentWorkId?, batchId? | Number unique per site; one claimant |
 | WorkLine | itemRef? or description, expected?, unit?, sourceRef?, destinationRef?, captureRequired, handlingClass?, reservationRef?, closeReason? | 1–1,000 per released work; receive and count may start empty |
 | Confirmation | lineId, §2.4 fields, supersedesId?, reason? | Immutable; one current leaf per chain |
 | SourceBinding | owner, subjectType, subjectId, revision, requestKey, requirements | At most one per work; unique owner, site and key |
@@ -300,7 +300,7 @@ HTTP base is `/api/warehouse/v1`; S is `/sites/{siteId}`, W is `/work/{id}`. Per
 
 | Typed operation | HTTP method and path | Permission | Input → Output |
 |---|---|---|---|
-| listSites; getSite | GET /sites; GET S | layout:view | Filters → sites, readiness |
+| listSites; getSite | GET /sites; GET S | layout:view | Filters → sites, readiness and setup counts |
 | createSite; updateSite; setSiteStatus | POST /sites; PATCH S; POST S/status | layout:manage | Definition, status → Receipt |
 | transferSite | POST S/transfer | layout:manage at both | Target scope, confirmation → Receipt |
 | saveArea; deleteArea | PUT, DELETE S/areas/{id} | layout:manage | Area → Receipt |
@@ -309,9 +309,10 @@ HTTP base is `/api/warehouse/v1`; S is `/sites/{siteId}`, W is `/work/{id}`. Per
 | setHandlingRules; setReplenishmentRules | PUT S/handling-rules; PUT S/replenishment-rules | layout:manage | Rules → Receipt |
 | getLabels | POST S/labels | layout:view or work:view per subject | Up to 200 bin or package IDs → label documents and data |
 | listClients; saveClient | GET S/clients; PUT S/clients/{id} | clients:manage | Client → page or Receipt |
+| listMyClients | GET /clients | client:view | → clients granted to the caller in the current tenant context, with site names |
 | listWork; getWork | GET S/work; GET W | work:view | Filters → page; detail, instructions, permitted actions |
 | createWork; updateWork; deleteWork | POST S/work; PATCH, DELETE W | work:create for create; work:manage | Definition → Receipt |
-| releaseWork; holdWork; resumeWork; cancelWork | POST W/release, /hold, /resume, /cancel | work:manage; hold also claim with work:perform | Reason → Receipt |
+| releaseWork; holdWork; resumeWork; cancelWork | POST W/release, /hold, /resume, /cancel | work:manage; hold also claim with work:perform | Reason; on cancel, optional client message → Receipt |
 | claimWork; releaseClaim | POST W/claim; DELETE W/claim | work:perform; work:assign for another's claim | → Receipt |
 | assignWork | PUT W/assignment | work:assign | Person or none → Receipt |
 | startWork | POST W/start | work:perform, claim | → Receipt |
@@ -341,6 +342,7 @@ HTTP base is `/api/warehouse/v1`; S is `/sites/{siteId}`, W is `/work/{id}`. Per
 | getMeasures | GET S/measures | report:view | Client, period → measures, coverage |
 | createClientRequest; withdrawClientRequest | POST /clients/{id}/requests; POST /clients/{id}/requests/{requestId}/withdraw | client:request | Arrival or dispatch → Receipt |
 | listClientWork; listClientPackages; listClientMeasures | GET /clients/{id}/work, /packages, /measures | client:view | → client projections |
+| getClientWork | GET /clients/{id}/work/{workId} | client:view | → one request with progress, quantities, packages, handovers and client message |
 | previewImport; commitImport | POST S/imports/preview; POST S/imports | data:import | Kind, content → findings; previewed digest → Operation |
 | requestExport; getExport | POST S/exports; GET S/exports/{id}/content | data:export | Dataset, filters, format → Operation; download |
 | getCommand | GET /commands/{commandId} | Own command | → Receipt |
@@ -544,25 +546,77 @@ The workspace is optional, reusable and built only on §3, following the [Presen
 
 | Screen / route | Content and interaction | Operations |
 |---|---|---|
-| Overview `/warehouse` | Site selector; due, unclaimed, held and exception counts; pending and rejected postings; next actions | listSites, getSummary |
+| Overview `/warehouse` | Site selector; first-time setup; due, unclaimed, held and exception counts; pending and rejected postings | listSites, getSite, getSummary |
 | My work `/warehouse/me` | Claimed and assigned work, scan to start, one step at a time, waiting-to-sync list | listWork, resolveScan, claimWork, startWork, confirmLine, completeWork |
 | Queue `/warehouse/work` | Filters by type including receiving, picking and counting; new work; assign, batch, release, hold | listWork, createWork, moveNow, work and batch operations |
-| Work `/warehouse/work/{id}` | Header with type, number, state, outcome and stock status; lines with expected and confirmed; suggestions; evidence; history; check | getWork, getSuggestions and work operations |
+| Work `/warehouse/work/{id}` | Header with type, number, state, outcome and stock status; lines with expected and confirmed; suggestions; evidence; history; check | getWork, getSuggestions, listHistory and work operations |
 | Packages and handover `/warehouse/dispatch` | Staged packages, contents, labels, handover with evidence and acknowledgement or dispute | package, label and handover operations |
 | Locations `/warehouse/locations` | Site setup, status and transfer; area and bin tree and table, status, rules, known use, bulk create, labels | site, layout and label operations |
 | Exceptions `/warehouse/exceptions` | Discrepancies and postings with observed facts, owner result and permitted next step | discrepancy and posting operations |
-| Clients `/warehouse/clients` | Client records and incoming requests to accept or decline | listClients, saveClient, releaseWork, cancelWork |
-| My goods `/warehouse/client` | For clients: request arrival or dispatch, follow status, packages and measures | client operations |
+| Clients `/warehouse/clients` | Client records and incoming requests to accept or decline | listClients, saveClient, listWork, releaseWork, cancelWork |
+| My goods `/warehouse/client` | For clients: request arrival or dispatch, follow status, packages, handovers and measures | listMyClients, getClientWork and other client operations |
 | Data `/warehouse/data` | Import preview and results, export, measures | import, export, operation and measure operations |
 | Operations `/warehouse/operations` | Readiness, held jobs and backlog; no business content | getHealth, getOperation, cancelOperation |
 
-Embeddable components are "work for this record", work detail, package status and the client view, each independently authorised. A representative host adds **Capabilities → Warehouse**; its unauthenticated test mode is never a production configuration.
+Embeddable components are "work for this record", work detail, package status and the client view, each independently authorised. "Work for this record" is a compact list of number, type, state and stock status that opens the work detail. A representative host adds **Capabilities → Warehouse**; its unauthenticated test mode is never a production configuration.
 
-### Layout and interaction
+### Navigation and adaptation
 
-Use the [shared visual language](../../standards/presentation-standard.md#22-shared-visual-language): rounded workspace, heading with site and primary action, labelled icon-led section navigation, toolbar and records. Each screen offers one primary action. Words and icons accompany every status tone; physical state and stock status are always separate labels, for example "Picked" beside "Stock not yet confirmed". "Waiting to sync — not recorded", "Reported by operator" and "Not yet confirmed" are never styled as success.
+Layout follows the width of the workspace's container, not the device: **narrow** below 768 CSS pixels, **medium** 768–1,199 and **wide** 1,200 or more. Every authorised function is available at every width.
 
-**Handheld work** shows where to go, what to handle, how much and the single next action in thumb reach, with 48 × 48 CSS pixel targets, a persistent site and connection indicator and scan focus that does not take over manual entry. A correct scan gives immediate recognition; a wrong one says what was expected and allows retry, manual entry or raising a problem without losing the step. Quantities are entered, never silently repeated from the previous line. "Short" and "Problem" are always reachable. Sound or vibration only supplements visible feedback.
+- Medium and wide: the heading (screen name, site selector, primary action) sits above one row of labelled, icon-led section links with the current one marked. **Scan** sits beside the site selector.
+- Narrow: a bottom bar holds **My work**, **Queue**, **Scan** and **More**; More lists the remaining sections. While a work step is open the bar gives way to the step's actions, with a visible Back.
+- Only permitted sections appear. A person with only client access sees only My goods. A person opens on My work if they may perform work, otherwise Overview. The chosen site, filters and sort are remembered for the signed-in session and discarded on sign-out or a change of account or tenant.
+- **Scan** resolves any code for the site and opens what it identifies; it changes nothing by itself.
+
+| Section (icon meaning) | Primary action | Narrow | Medium | Wide |
+|---|---|---|---|---|
+| Overview (dashboard) | Continue setup, then Open queue | Stacked counts | Two columns | Four counts, then two panels |
+| My work (ticked clipboard) | Resume, or Claim next | One card per work | Cards beside the open step | List, open step beside it |
+| Queue (list) | New work | Cards | Table with fewer columns | Full table, detail panel on selection |
+| Packages and handover (box) | Start handover | Cards, scan-led | List beside the handover | Three columns: staged, handover, evidence |
+| Locations (grid) | Add bins | Area list, then bins, then bin | Tree beside table | Tree, table and bin panel |
+| Exceptions (warning triangle) | Resolve, on an open case | Cards, then case | List beside case | Table beside case |
+| Clients (building) | Add client; Accept on a request | Requests, then clients | List beside record | Requests and clients side by side |
+| My goods (box with person) | New request | Cards | List beside request | Table beside request |
+| Data (arrows in and out) | Import | Stacked | Stacked | Import and export beside measures |
+| Operations (pulse line) | Refresh | Stacked | Stacked | Table |
+
+Work has no section of its own: it opens from the list that led to it and Back returns there with filters and position kept. Its primary action follows its state: Release, Claim, Start, Confirm, Complete or Accept. Narrow shows lines first, with details, evidence and history below; medium and wide put lines on the left and facts, suggestions, evidence and history in a side panel.
+
+### Lists and defaults
+
+| List | Columns, in order | Default filter and order | Other controls |
+|---|---|---|---|
+| Queue | Number, type, state, stock, priority, due, lines done of total, claimant, client | Released, in progress, held and awaiting check; queue order (§2.6) | Drafts and Finished views; filters of §3.1; sort by due, updated or number; select to assign, batch, release or hold |
+| My work | Number, type, next place, lines done, due | Held by me, then assigned to me; queue order | Claim next takes the first permitted released work |
+| Bins | Code, area, status, classes, known use, contents count | Not retired; code | Filter by area, status, class |
+| Staged packages | Code, client, destination, weight, place | Not handed over; oldest first | Filter by client, place |
+| Exceptions | Type, subject, raised, age, assignee, status | Open and investigating, rejected and unknown postings; oldest first | Filter by type, assignee |
+| Client requests | Number, kind, their reference, wanted date, status | Not finished; wanted date | Finished view; search by number or reference |
+
+A card shows the first four columns as title and labels, then the rest as label and value. Column headings and filters use the same words as the detail view. The Client column and filter appear only where the site has clients. Lists load more on request and keep position.
+
+### Visual design
+
+Warehouse uses the [shared visual language](../../standards/presentation-standard.md#22-shared-visual-language) and only Theme Manager's published colour, type, spacing and radius roles; it defines no palette or font. Within them:
+
+- Hierarchy is screen heading, then record title, then values, then labels. On a work step the bin code and quantity are the largest text on screen, in tabular figures, with the unit beside the quantity.
+- Records sit in a rounded workspace with even spacing; comfortable density is the default, with compact tables available at wide widths. Passive badges are pills; actions are buttons.
+- Empty states show the section icon, one sentence and the action that fills it. Loading keeps the layout's shape. No decorative imagery or motion that delays input.
+
+| Tone | Used for, always with words and an icon |
+|---|---|
+| Neutral | Draft, cancelled, prepared, retired, settled elsewhere, active bin |
+| Info | Released, in progress, pending owner, released or accepted custody, investigating |
+| Success | Completed as requested, stock confirmed, acknowledged, resolved, correct scan |
+| Warning | Held, short, over, with exceptions, partial or unknown stock, restricted bin, urgent, open discrepancy, waiting to sync |
+| Error | Rejected posting, blocked bin, disputed handover, refused scan or command |
+| Notification | Awaiting check, client request awaiting acceptance |
+
+### Handheld work and journeys
+
+Handheld work shows where to go, what to handle, how much and the single next action in thumb reach, with 48 × 48 CSS pixel targets, a persistent site and connection indicator and scan focus that does not take over manual entry. A correct scan gives immediate recognition; a wrong one says what was expected and allows retry, manual entry or raising a problem without losing the step. Quantities are entered, never silently repeated from the previous line. "Short" and "Problem" are always reachable. Sound or vibration only supplements visible feedback.
 
 | Journey | What the user does |
 |---|---|
@@ -573,11 +627,216 @@ Use the [shared visual language](../../standards/presentation-standard.md#22-sha
 | Count | Walk the bins, scan and enter what is there, submit |
 | Resolve | Open the exception, compare instruction, observation and owner result, act with a reason |
 
+After completing work the next permitted step is offered: follow-on work, the next claimed work, or My work. Each step says what to do in one line ("Go to A-03-2, then scan the bin"), so no training is needed to find the next action.
+
 Lists become single columns on narrow widths; tables scroll only inside labelled regions. Every view distinguishes loading, empty (saying why and what next), filtered-empty, partial, stale, offline, denied, unavailable, pending, uncertain, conflict and success. Validation appears beside fields with a focused summary; a conflict shows current values and keeps input for deliberate reapplication. Cancel, override, settle, retire, transfer and import show their effect and ask for confirmation; routine confirmations do not. Show only permitted actions, with safe reasons for an expected unavailable one; the server decides regardless. Changing account, tenant or site discards cached content, selections and late responses. Meet WCAG 2.2 AA in light, dark and high-contrast modes with keyboard, touch and screen reader, announced scan results, reduced motion, right-to-left and reflow at 320 CSS pixels.
+
+### First-time setup
+
+With no site, a person with `warehouse.layout:manage` sees **Set up your warehouse**; others see "No warehouse is shared with you yet" and who to ask in general terms. The checklist is derived from records, so it can be left and resumed, and can be hidden:
+
+1. Create a site: name, time zone, ownership scope. Own operation and no stock posting are preselected.
+2. Add areas; receiving and storage are suggested.
+3. Add bins from aisle, bay and level ranges, with a preview of the codes.
+4. Print bin labels (optional).
+5. Share the site with people, in IAM's workspace (optional).
+6. Connect Inventory accounts, where Inventory is composed (optional).
+7. Create the first arrival.
+
+`getSite` supplies the area, bin and work counts and stock mode that readiness needs.
+
+### Client view
+
+A client chooses one of their clients at a site (the choice is hidden when there is only one) and sees their requests. **New request** asks for arrival or dispatch, items with description, quantity and unit, wanted date, their reference and a note; a review step shows what will be sent. A request shows a dated progress line, expected and confirmed quantities, packages and handovers, and nothing about bins or workers. Clients can withdraw a request until work starts and cannot acknowledge handovers.
+
+| Work state | Client wording |
+|---|---|
+| draft | Requested — awaiting acceptance |
+| released | Accepted |
+| inProgress, awaitingCheck | In progress |
+| held | On hold |
+| completed | Completed, with "short", "over" or "with exceptions" where applicable |
+| cancelled | Declined (never accepted), withdrawn or cancelled, with any message written for the client |
+
+### Wireframes
+
+The wireframes fix content, order and grouping, not pixel sizes, colours or wording. `[ ]` is a button, `( )` a choice and `< >` an input. Section links and Scan appear on every wide screen as in the Overview and are not redrawn.
+
+My work and a pick step, narrow:
+
+```text
++--------------------------------+  +--------------------------------+
+| My work          North site v  |  | < Back   Pick W-1042     2 of 5|
+| Online                         |  | North site · Online            |
+|                                |  |                                |
+| [ Resume W-1042              ] |  | Go to                          |
+|                                |  |   A-03-2                       |
+| W-1042  Pick      Due 14:00    |  | Blue widget 40 mm              |
+| Next: A-03-2      1 of 5 lines |  |   6  each                      |
+|                                |  |                                |
+| W-1050  Put away               |  | < Scan or type bin           > |
+| Next: REC-01      0 of 2 lines |  | < Quantity picked            > |
+|                                |  |                                |
+| [ Claim next ]                 |  | [ Confirm                    ] |
+|--------------------------------|  | [ Short ]          [ Problem ] |
+| My work  Queue  Scan  More     |  +--------------------------------+
++--------------------------------+
+```
+
+A wrong scan, a blind count and a queued confirmation, narrow:
+
+```text
++--------------------------------+  +--------------------------------+
+| (!) That is bin A-03-1.        |  | Count W-1077 · bin B-01-1      |
+|     Expected A-03-2.           |  | Offline — 2 waiting to sync    |
+|                                |  |                                |
+| < Scan or type bin           > |  | < Scan or type item          > |
+| [ Problem ]                    |  | < How many are there?        > |
+|                                |  | Condition (good)( )( )         |
+| Step and entries are kept.     |  |                                |
+|                                |  | [ Add ]                        |
+|                                |  | Added: Blue widget  12         |
+|                                |  |   Waiting — not recorded       |
+|                                |  | [ Submit count: needs signal ] |
++--------------------------------+  +--------------------------------+
+```
+
+Overview before and after setup, wide:
+
+```text
++----------------------------------------------------------------------+
+| Set up your warehouse                              [ Continue setup ]|
+| (done) Create site   (done) Add areas   (next) Add bins              |
+| Print labels · Share · Connect stock · First arrival       [ Hide ]  |
++----------------------------------------------------------------------+
++----------------------------------------------------------------------+
+| Overview          North site v   [ Scan ]             [ Open queue ] |
+| Overview  My work  Queue  Packages  Locations  Exceptions  More      |
+|----------------------------------------------------------------------|
+| [ Due today 14 ] [ Unclaimed 6 ] [ Held 2 ] [ Exceptions 3 ]         |
+|                                                                      |
+| Needs attention                   | Stock postings                   |
+| W-1031 held: bin blocked          | 4 pending                        |
+| Shortage on W-1038                | 1 rejected  [ View ]             |
++----------------------------------------------------------------------+
+```
+
+Queue, wide, with a selected row:
+
+```text
++----------------------------------------------------------------------+
+| Queue             North site v   [ Scan ]               [ New work ] |
+| (Active) Drafts  Finished   < Type > < State > < Claimant > < More > |
+|--------------------------------------------------+-------------------|
+|   Number  Type   State       Stock     Pri  Due  | W-1042  Pick      |
+| x W-1042  Pick   In progress Pending   High 14:00| In progress       |
+| x W-1043  Pick   Released    Pending   High 15:00| 1 of 5 lines      |
+|   W-1050  Put    Released    Pending   Norm  --  | Lines, history    |
+|   W-1031  Move   Held        Pending   Norm  --  | [ Open ]          |
+|--------------------------------------------------+-------------------|
+| 2 selected   [ Assign ] [ Batch ] [ Release ] [ Hold ]               |
++----------------------------------------------------------------------+
+```
+
+Work detail, wide:
+
+```text
++----------------------------------------------------------------------+
+| < Queue   Receive W-1060                                  [ Accept ] |
+| Awaiting check · Short · Stock not yet confirmed        [ Reject ]   |
+|----------------------------------------------+-----------------------|
+| Item           Expected  Confirmed  Place    | Client  Acme          |
+| Blue widget    22 each   20 each    REC-01   | Due     22 Dec 14:00  |
+|   Short 2: not found          [ Exception ]  | Evidence  1 photo     |
+| Red widget      5 each    5 each    REC-01   | History               |
+|                                              | 13:40 counted         |
++----------------------------------------------+-----------------------+
+```
+
+Packages and handover, and locations, wide:
+
+```text
++----------------------------------------------------------------------+
+| Packages and handover   North site v               [ Start handover ]|
+|----------------------+---------------------------+-------------------|
+| Staged               | Out to: <counterparty>    | Evidence          |
+| P-0007  Acme  12 kg  | < Scan package          > | < Name          > |
+| P-0008  Acme   4 kg  | (ok) P-0007               | [ Add photo ]     |
+|                      | (--) P-0008 not yet       | [ Release 1 ]     |
++----------------------+---------------------------+-------------------+
++----------------------------------------------------------------------+
+| Locations               North site v   [ Print labels ] [ Add bins ] |
+|------------------+-------------------------------+-------------------|
+| v Storage        | Code    Status   Use          | A-03-2            |
+|     Aisle A      | A-03-1  Active   40% weight   | Active            |
+|     Aisle B      | A-03-2  Active   Unknown      | Rules, contents   |
+| > Receiving      | A-03-3  Blocked  --           | [ Change status ] |
++------------------+-------------------------------+-------------------+
+```
+
+Exceptions and clients, wide:
+
+```text
++----------------------------------------------------------------------+
+| Exceptions              North site v   < Type > < Assignee >         |
+|----------------------------------+-----------------------------------|
+| Shortage   W-1060   1 h   Open   | Instructed  22 each               |
+| Rejected   W-1038   2 d   Open   | Observed    20 each               |
+| Damage     P-0004   3 d   Invest.| Stock owner: not yet confirmed    |
+|                                  | < Resolution v >  < Reason      > |
+|                                  | [ Resolve ]                       |
++----------------------------------+-----------------------------------+
++----------------------------------------------------------------------+
+| Clients                 North site v                   [ Add client ]|
+|------------------------------------+---------------------------------|
+| Requests awaiting acceptance       | Clients                         |
+| W-1090  Acme  Dispatch  23 Dec     | Acme      3 open                |
+| [ Accept ]  [ Decline ]            | Borough   0 open                |
++------------------------------------+---------------------------------+
+```
+
+My goods, narrow:
+
+```text
++--------------------------------+  +--------------------------------+
+| My goods           Acme v      |  | < Back   New request           |
+|                                |  | (Arrival)  ( ) Dispatch        |
+| [ New request                ] |  | < Item                       > |
+|                                |  | < Quantity >  < Unit         > |
+| W-1090 Dispatch   23 Dec       |  | [ Add another item ]           |
+| Requested — awaiting           |  | < Wanted date                > |
+| acceptance        [ Withdraw ] |  | < Your reference             > |
+|                                |  | < Note                       > |
+| W-1071 Arrival    20 Dec       |  |                                |
+| Completed, short               |  | [ Review request             ] |
++--------------------------------+  +--------------------------------+
+```
+
+Data and operations, wide:
+
+```text
++----------------------------------------------------------------------+
+| Data                    North site v                       [ Import ]|
+|------------------------------------+---------------------------------|
+| < Kind v >  < Choose file >        | Measures  < Period v >          |
+| Preview: 48 ready, 2 with errors   | Completed on time   92%         |
+| Row 7: unknown bin  [ Import 48 ]  | Short lines          3          |
+| Export < Dataset v > < Format v >  | Coverage: 1 bin unknown         |
+|                       [ Export ]   |                                 |
++------------------------------------+---------------------------------+
++----------------------------------------------------------------------+
+| Operations                                                [ Refresh ]|
+| Stock posting    Degraded   oldest 12 min   4 waiting                |
+| Outbox           Ready      --              0 waiting                |
+| Import job 31    Running    40 of 200                     [ Cancel ] |
++----------------------------------------------------------------------+
+```
+
+Once a file is previewed, **Import N** is the screen's primary action. Widths not drawn follow the adaptation table.
 
 ### Help
 
-Warehouse supplies native en-GB help under ADR-0011 through the host's single help entry, filtered by access. Context IDs are `warehouse.overview`, `.myWork`, `.queue`, `.work`, `.dispatch`, `.locations`, `.exceptions`, `.clients`, `.clientGoods`, `.data` and `.operations` for screens, and `.scanning`, `.receiving`, `.picking`, `.counting`, `.handover`, `.stockStatus`, `.offline`, `.safety`, `.external` and `.errors` for topics. Cover each journey, state and stock status, short and damaged goods, blind counting, offline and uncertain results, handling rules, client access, retention and recovery. Client topics exclude internal procedures. Essential instructions remain without Help. Developer documentation in `CONTRACT.md` covers modes, operations, idempotency, source requests, posting arrangements, events, composition and failure behaviour.
+Warehouse supplies native en-GB help under ADR-0011 through the host's single help entry, filtered by access. Context IDs are `warehouse.overview`, `.setup`, `.myWork`, `.queue`, `.work`, `.dispatch`, `.locations`, `.exceptions`, `.clients`, `.clientGoods`, `.data` and `.operations` for screens, and `.scanning`, `.receiving`, `.picking`, `.counting`, `.handover`, `.stockStatus`, `.offline`, `.safety`, `.external` and `.errors` for topics. Cover each journey, state and stock status, short and damaged goods, blind counting, offline and uncertain results, handling rules, client access, retention and recovery. Client topics exclude internal procedures. Essential instructions remain without Help. Developer documentation in `CONTRACT.md` covers modes, operations, idempotency, source requests, posting arrangements, events, composition and failure behaviour.
 
 ### Internationalisation
 
@@ -595,6 +854,7 @@ Warehouse owns message families `warehouse.screen.*`, `.action.*`, `.field.*`, `
 | G2 | §§2.10–2.13 | Request keys are idempotent; a source and a client see only their own; late and contradictory external reports and stale offline entries are not silently applied; measures reconcile with placement history and corrections |
 | G2 | §2.15 | Departure, erasure, holds, closure and disposal produce the stated results without losing retained evidence or enabling repeats |
 | G2 | §§3–4 | Every operation and route maps to its permission and behaves identically when called directly; each error and uncertain outcome is reachable; import and export round-trip supported fields and report losses |
+| G2 | §6 | Screens match the wireframes' content, order and grouping and the list defaults at narrow, medium and wide widths; setup can be completed from an empty installation without Help; client wording and tones match their tables |
 | G2 | §6 | Every screen and journey works by keyboard, touch, pointer and scanner with all states; messages and help are complete; the core runs without GUI packages |
 | G3 | Independent consumption | A consumer integrates from `CONTRACT.md` alone within the composition budget against real PostgreSQL and required providers, with each optional provider present and absent |
 | G3 | §§2.16–2.17 | Targets met at the reference workload; limits refuse safely; crash before and after commit, provider and Audit outages, lost responses and restore leave no lost or duplicated work or postings |

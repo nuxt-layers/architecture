@@ -63,7 +63,7 @@
     {
       "id": "warehouse-query",
       "type": "query",
-      "description": "Authorised queues, work, bins, packages, handovers, history and summaries."
+      "description": "Authorised queues, work, bins, packages, handovers, history, summaries, setup readiness and client projections."
     },
     {
       "id": "warehouse-portability",
@@ -108,7 +108,7 @@
     {
       "id": "warehouse-presentation",
       "type": "presentation",
-      "description": "Optional workspace, handheld work and client view."
+      "description": "Optional adaptive workspace, handheld work, first-time setup, client view and embeddable record, work and package views."
     },
     {
       "id": "help-resources",

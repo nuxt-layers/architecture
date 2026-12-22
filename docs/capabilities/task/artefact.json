@@ -83,7 +83,7 @@
     {
       "id": "task-maintenance",
       "type": "service",
-      "description": "Timed work, reconciliation, disposition, health and lifecycle."
+      "description": "Timed work, reconciliation, disposition, health, held-operation listing and retry, and lifecycle."
     },
     {
       "id": "task-http",
@@ -98,7 +98,12 @@
     {
       "id": "task-presentation",
       "type": "presentation",
-      "description": "Optional reusable task workspace and embeddable components."
+      "description": "Optional task workspace: My work, all work (list, board, calendar, tree), capture and requests, task detail, planning, templates, transfer and operations."
+    },
+    {
+      "id": "task-components",
+      "type": "presentation",
+      "description": "Embeddable quick add, task list, task detail, task picker and work-for-record components."
     },
     {
       "id": "help-resources",

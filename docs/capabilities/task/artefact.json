@@ -98,7 +98,7 @@
     {
       "id": "task-presentation",
       "type": "presentation",
-      "description": "Optional reusable task workspace and embeddable components."
+      "description": "Optional themed, responsive workspace (My work, All work, task detail, new task or request, My requests, plan, templates, import and export, operations) and embeddable quick add, task list, task detail, task picker and work-for-record components."
     },
     {
       "id": "help-resources",
@@ -414,6 +414,11 @@
       "target": "identity",
       "type": "information-exchange",
       "rationale": "Scoped principal and group references and lifecycle instructions."
+    },
+    {
+      "target": "authorisation",
+      "type": "information-exchange",
+      "rationale": "Host-composed IAM sharing component for task grants."
     },
     {
       "target": "profile",

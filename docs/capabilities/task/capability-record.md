@@ -607,6 +607,99 @@ Settings are edited in Configuration's workspace, sharing in IAM's and reports i
 
 The workspace follows the Presentation Standard's [shared visual language](../../standards/presentation-standard.md#22-shared-visual-language) and takes the accepted Logging interface as its [primary reference](../../standards/presentation-standard.md#reference-presentation-evidence): a rounded workspace, a page heading with the current scope and primary action, labelled icon-led section navigation (My work, All work and My requests, with Templates, Import and export and Operations under More, each only where permitted), then a toolbar and results. Colour, type, spacing, density and radius come only from the effective theme. Titles carry the strongest emphasis in a row; supporting facts are quieter. Lists are the default layout; rows align their facts in consistent positions, long titles wrap and whitespace separates groups in preference to borders.
 
+#### Visual character
+
+The workspace looks calm, open and orderly: the work is the most prominent thing on the screen and controls stay close to what they change. It uses few surfaces, one primary button, generous space between groups and tight space within them. It uses no decorative imagery, gradients of its own, nested cards or ornamental motion.
+
+| Element | Treatment, using only the effective theme's roles and scales |
+|---|---|
+| Surfaces | Page on `floor`; one rounded workspace on `base`; side panel and board columns on `muted`. Cards only for board items, offers and narrow-width records. Shadow only on overlays and a dragged item |
+| Type | Four levels: page heading (largest); section or group heading; task title and body; supporting facts, one step smaller in the quieter pen. Weight, not colour, separates levels. Numbers and dates use tabular figures; prose measures at most 80 characters |
+| Space | Theme spacing scale only: smallest steps within a row or field group, medium between rows and fields, largest between sections. Content aligns to one left edge; row facts align in columns |
+| Actions | One `primary` filled button per view; other actions are `secondary` or text buttons with words; destructive actions use `error` only in the menu entry and confirmation |
+| State colour | Neutral badges use `muted`; other tones use the `info`, `notification`, `success`, `warning` and `error` roles. Selection is a neutral fill with an indicator bar, never colour alone |
+| Icons | One consistent line set from shared UI, beside words: circle (not done), tick (self-certified), tick in shield (verified), clock (overdue), pause (blocked), eye (verification), lock (restricted), person or group (accountable), link (source). Icon-only controls are limited to the completion circle, menu and close, each with an accessible name and tooltip |
+| Motion | Theme duration and easing for menus, sheets, disclosure and a completed row leaving its group; nothing moves otherwise, and reduced motion removes it |
+| Interaction states | Hover, active, selected, visited, disabled, loading, error and visible focus from the theme. Targets are at least 44 by 44 CSS pixels |
+
+Loading shows quiet placeholders in the shape of the rows or fields to come, without shifting the layout. Empty states are a short sentence and one action, centred in the space they fill. Success is shown by the changed item itself, with a brief message only when it has moved out of view. Errors sit beside what failed. Light and dark modes, increased-contrast preferences and forced colours keep the same hierarchy, edges and state words.
+
+#### Page anatomy
+
+The wireframes fix arrangement and order; the theme fixes appearance. Widths are those of the workspace container, not the device: narrow below 640, medium 640 to 1023 and wide from 1024 CSS pixels. Wide content stops growing at a comfortable reading width; Plan and board layouts may use it all.
+
+My work, wide:
+
+```text
+My work · Personal and Acme tenant                              [+ New task]
+[My work]  All work  My requests  More ▾
+┌───────────────────────────────────────────────────────────────────────────┐
+│ + Add a task…                                      Personal ▾   Due ▾     │
+└───────────────────────────────────────────────────────────────────────────┘
+Offers (1)
+  Review supplier list        from Operations · due Fri      [Accept] Decline
+Overdue (1)
+  ○ Renew fire certificate    12 Dec    You        ⏱ Overdue             ⋯
+Today (2)
+  ○ Send board pack           Today     You        ↑ High    3 of 5      ⋯
+  ○ Order badges              Today     Events     ⏸ Blocked +1          ⋯
+This week ▸   Later ▸   No date ▸   To verify (2) ▸
+```
+
+Offers, Overdue and Today open expanded; later groups open collapsed with their counts and keep the person's choice for the session.
+
+Task, wide (main column about two thirds):
+
+```text
+‹ My work
+Send board pack                                                   [Mark done]  ⋯
+TASK-142 · In progress · Due today · You · 🔒 Restricted
+┌─ Main ─────────────────────────────────────┐ ┌─ Details ──────────────────┐
+│ Instructions                               │ │ Accountable   You          │
+│ Checklist  3 of 5  ▓▓▓▓▓▓░░░░              │ │ Due           Today        │
+│   ☑ Agenda   ☑ Minutes   ☐ Accounts        │ │ Priority      High         │
+│ Attachments and evidence        [Add]      │ │ People        AB, CD  Share│
+│ Subtasks                        [Add]      │ │ Waiting on    TASK-139     │
+│ ▸ Effort   ▸ Resource needs   ▸ Activity   │ │ Reminders     Add          │
+└────────────────────────────────────────────┘ └────────────────────────────┘
+```
+
+Narrow (task shown; My work keeps the same order in one column):
+
+```text
+‹ My work                                  ⋯
+Send board pack
+In progress · Due today · You
+Instructions
+Checklist  3 of 5
+  ☑ Agenda
+  ☐ Accounts
+Attachments and evidence                [Add]
+▸ Subtasks  ▸ Details  ▸ People  ▸ Activity
+────────────────────────────────────────────
+[              Mark done                   ]
+```
+
+Other screens share the heading, navigation and toolbar:
+
+| View | Arrangement |
+|---|---|
+| All work, list | Toolbar: scope, filters as removable chips, sort, saved view, layout switch. Rows as on My work, with a header naming the columns; selecting rows replaces the toolbar with the bulk actions and the count |
+| All work, board | Equal columns headed by state and count; cards show title, due, accountable party and one marker |
+| All work, calendar and tree | Month or week grid showing titles on due dates, an agenda list when narrow; an indented outline with disclosure controls |
+| New task or request | One column: a "New task / Ask a team" choice, large title field, description, then Due, Priority and Assign; remaining fields under More details; actions at the foot, primary first |
+| My requests | Rows of title, team, state badge and due date, expanding to the outcome note and Withdraw |
+| Plan | Outline on the left, timeline aligned row by row on the right; a switch shows the dependency graph; either has a table equivalent |
+| Templates; Import and export; Operations | A simple list with New; a numbered stepper (Choose file, Map, Check, Run) with findings in a table; labelled status tiles above the held and pending list |
+
+Embeddable components use the same rows, badges and states, without page heading or navigation, and adapt to the container the host gives them.
+
+#### Self-explanation
+
+Every screen names where the person is, whose work is shown and what to do next. Fields keep visible labels; a hint appears beside a choice whose consequence is not obvious (visibility, verification, moving to a team, repeat). Dates read relatively ("Today", "Fri") with the full date and zone available. No action needs a keyboard shortcut, gesture, hover or prior training.
+
+#### State and priority
+
 | Shown | Words and badge tone |
 |---|---|
 | open | Unmarked in lists; "Open" (neutral) on the task |
@@ -722,7 +815,8 @@ Task owns message key families `task.screen.*`, `task.action.*`, `task.state.*`,
 | G2 | §§3.5–3.6, §4, §5 | Error, audit, diagnostic, permission, notice and setting declarations are accepted by their owners' contracts; critical events cannot take effect without custody; no service holds a critical permission |
 | G3 | Independent consumption | A consumer integrates from `CONTRACT.md` alone within the composition budget, against real PostgreSQL and required providers, exercising each optional provider present and absent |
 | G3 | §§2.14–2.15 | Targets met at the reference workload with real Authorisation and one tenant saturating its quota; limits refuse safely; interrupted jobs, lost responses, provider outages and restore reconcile without duplicate or lost committed work |
-| G3 | Usability and visual quality | At least five representative users for each of individual, worker, requester and verifier complete their core journeys without help, with 90% of attempts successful. A titled personal task takes one field and Enter; completing an ungated task or claiming one takes one action from a list; accepting a verification takes at most three from My work. Participants who may repeat work make a task repeat without help. Every participant tells self-certified from verified work. Recorded owner visual approval covers desktop, tablet and mobile in light and dark modes |
+| G3 | Usability and visual quality | At least five representative users for each of individual, worker, requester and verifier complete their core journeys without help, with 90% of attempts successful. A titled personal task takes one field and Enter; completing an ungated task or claiming one takes one action from a list; accepting a verification takes at most three from My work. Participants who may repeat work make a task repeat without help. Every participant tells self-certified from verified work. Shown My work for ten seconds, at least 80% of participants name what needs attention first. At least 80% rate ease of use and visual clarity 4 or 5 out of 5; lower ratings are investigated and material defects corrected and retested. Recorded owner visual approval covers desktop, tablet and mobile in light and dark modes |
+| G3 | §6 visual design | Screenshots of every screen and embeddable component, with empty, loading, error, denied and busy examples, at 320, 390, 768, 1024, 1440 and 1920 CSS pixels in light and dark modes, with increased contrast and forced colours, match the §6 arrangement, order, hierarchy and state roles; only effective-theme values are used; one primary action per view; no clipping, overlap or page-level sideways scrolling |
 | G3 | Security and accessibility | Negative-path, direct-invocation and ASVS evidence; WCAG 2.2 AA with manual assistive-technology and visual review at 320–1920 pixels |
 | G3 | Traceability | Requirement↔operation, route↔operation, operation↔permission, GUI action↔operation and dependency↔contract mappings verified in both directions |
 | G4 | Composed journeys | In a multi-tenant host: request between teams, offer and verify; Process or Project requests work and reads a qualified outcome without treating it as its own decision; Todo promotes an item once; one person working in two tenants sees neither from the other; membership pause, removal and tenant closure behave as §2.13 states; policy, audit and source outages behave as specified |

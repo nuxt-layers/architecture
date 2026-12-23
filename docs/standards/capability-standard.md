@@ -210,7 +210,7 @@ Nuxt capability layers retain `examples/minimal-host` and CI smoke testing under
 
 Check the [Capability Catalogue](../catalogue.md) before building overlapping functionality. Read a dependency's root `CONTRACT.md`; do not inspect or copy its private implementation to integrate it.
 
-During active development and acceptance, use the recorded compatible accepted dependency baseline under ADR-0008. Workspaces may help locally; acceptance records exact resolved revisions and compatibility. Review affected consumers and adopt compatible updates without forced immediate propagation.
+During active development and acceptance, use the latest accepted revision of each project dependency under ADR-0008. Workspaces may help locally; acceptance records exact resolved revisions and compatibility. Review affected consumers and adopt compatible updates without forced immediate propagation.
 
 Apply ADR-0008 for owner-approved releases, versioning, compatibility, migration and recovery. Contract changes are documented and verified, including breaking changes. Completed capabilities are not repackaged or migrated solely because another implementation form is now permitted.
 

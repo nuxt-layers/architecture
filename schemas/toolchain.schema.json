@@ -15,10 +15,10 @@
     "profile": { "enum": ["nuxt-host", "nuxt-layer-development", "typescript"] },
     "source": {
       "type": "object",
-      "required": ["repository", "revision", "path"],
+      "required": ["repository", "path"],
       "properties": {
         "repository": { "type": "string", "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$" },
-        "revision": { "type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$" },
+        "revision": { "type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$", "description": "Optional. Omit it: the latest accepted catalogue applies." },
         "path": { "type": "string", "minLength": 1 }
       },
       "additionalProperties": false

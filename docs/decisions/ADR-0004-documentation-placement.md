@@ -25,7 +25,7 @@ A document lives with whoever is responsible for keeping it true.
    Express general requirements independently of named artefacts wherever possible. Name an artefact only when necessary to establish an accepted ownership allocation, architectural boundary, platform-wide integration requirement or indispensable reference. Architectural models own cross-cutting relationships; the responsible conceptual specification owns artefact-specific functionality, dependencies, interfaces and operating behaviour. Link rather than duplicate.
 
    If an existing binding requirement cannot yet be relocated to its conceptual specification, retain it in the appropriate architectural model, explicitly identifying its scope, until the affected design is reconciled. Preserve the authority of accepted decisions and explicit unresolved choices; check that relocated requirements and affected references remain correct in the same PR. Follow [ADR-0010](ADR-0010-documentation-style.md).
-5. Reviewed external architectural documents are recorded in `RESOURCES.md` at verified immutable revisions. Each implementation repository identifies applicable governing ADRs there. Live software dependencies follow the selected compatible accepted baseline under ADR-0008.
+5. Reviewed external architectural documents are recorded in `RESOURCES.md`, identifying the verified revision or edition. Documents of project artefacts are linked at their default branch and never pinned. Each implementation repository identifies applicable governing ADRs there. Live software dependencies follow the latest accepted revision under ADR-0008.
 6. Structured discovery may identify repositories, design paths, contract paths and artefact relationships without claiming their availability or recording volatile implementation state. These identifiers are not reviewed external reference pins.
 7. Ecosystem rules are not restated in implementation repositories. Moved or removed detail leaves no pointer files; update affected references and retain only accessible reviewed external references.
 8. Retrieve the compact architecture index and complete target design record first, then the governing rules and relevant public contracts. For conceptual acceptance, use the design and descriptor at one revision. Inspect private implementation only for the target task or a separately justified investigation.
@@ -36,7 +36,7 @@ The conceptual schema applies to this repository. Conceptual records are not imp
 
 ## Guardrails
 
-- External Markdown references remain restricted to `RESOURCES.md` and reviewed references must be revision-specific.
+- External Markdown references remain restricted to `RESOURCES.md` and reviewed references identify their revision or edition, except project artefacts, which are followed at their latest accepted revision.
 - The [group model](../standards/identity-and-access-standard.md) remains central under ADR-0003.
 - Do not store `CONTRACT.md` files, duplicate implemented public contracts or import implementation evidence into the architecture repository. Implemented public contracts remain in their owning implementation repositories.
 - The catalogue and generated architecture index are discovery views, not competing specifications.

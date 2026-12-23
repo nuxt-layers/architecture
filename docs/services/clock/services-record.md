@@ -158,7 +158,7 @@ Each call validates, transforms and returns, or fails without a partial result. 
 
 <a id="idealised-public-input-interfaces-conceptual-contract"></a>
 
-The root `CONTRACT.md` of `nuxt-layers/clock` publishes these interfaces with exact exports and signatures, and it must not narrow them.
+The root `CONTRACT.md` of `nuxt-layers/clock` publishes these interfaces with exact exports and signatures, and it must not narrow them. This design and that contract are the canonical records from which the implementation is built; existing source code is not a reference. The `en-GB` message catalogue, help topics and setting declarations are source resources kept with them.
 
 | Model | Fields and constraints |
 |---|---|
@@ -217,7 +217,7 @@ Parameters and raw messages are never projected. An exception that is not a Cloc
 | `CLOCK_INVALID_CONFIG` | Invalid settings or options, a missing required provider, or a route enabled without its ports / invalid | Rejected; no | Generic by default |
 | `CLOCK_INVALID_PATTERN` | Malformed, contradictory or oversized pattern / invalid | Rejected; no | As above |
 | `CLOCK_INVALID_INPUT` | Text or value that does not match the requested kind, duration, interval or format, is oversized, or has supplied values outside the year range / invalid | Rejected; no | Input never disclosed |
-| `CLOCK_INVALID_TIME_ZONE` | Name not accepted as an IANA zone / invalid | Rejected; no | As above |
+| `CLOCK_INVALID_TIME_ZONE` | Zone name passed to an operation and not accepted as an IANA zone / invalid | Rejected; no | As above |
 | `CLOCK_AMBIGUOUS_LOCAL_TIME` | Local time occurs twice and the policy is `reject` / conflict | Rejected; no, unless the caller chooses a policy | As above |
 | `CLOCK_NONEXISTENT_LOCAL_TIME` | Local time falls in a gap and the policy is `reject` / invalid | Rejected; no, unless the caller chooses a policy | As above |
 | `CLOCK_INCOMPATIBLE_TYPES` | Operands the operation does not combine, including totalling or comparing calendar durations / invalid | Rejected; no | As above |
@@ -228,7 +228,7 @@ Parameters and raw messages are never projected. An exception that is not a Cloc
 | `CLOCK_FORBIDDEN` | The access decision denies `clock.diagnostics.read` / forbidden | Rejected; no | As above |
 | `CLOCK_AUTHORISATION_UNAVAILABLE` | The caller or decision port failed / unavailable | Failed closed; retry when the port recovers | As above |
 
-An unrecognised disambiguation option fails with `CLOCK_INVALID_CONFIG`; a kind outside the explicit pattern API fails with `CLOCK_INVALID_PATTERN`. An explicitly supplied but absent or non-callable diagnostic provider fails with `CLOCK_PROVIDER_UNAVAILABLE` (HTTP 503); an omitted optional diagnostic provider permits an ordinary system-clock reading. A required clock factory without a callable provider fails with `CLOCK_INVALID_CONFIG`. An invalid zone passed to an instance factory fails with `CLOCK_INVALID_TIME_ZONE`; the settings validators report every invalid setting, including a zone, as `CLOCK_INVALID_CONFIG`. A provider failure is distinct from invalid caller input. Clock reports it as `CLOCK_PROVIDER_UNAVAILABLE` itself rather than relying on the caller to classify it. The code establishes only that no reading was obtained; it never qualifies assurance.
+An unrecognised disambiguation option fails with `CLOCK_INVALID_CONFIG`; a kind outside the explicit pattern API fails with `CLOCK_INVALID_PATTERN`. An explicitly supplied but absent or non-callable diagnostic provider fails with `CLOCK_PROVIDER_UNAVAILABLE` (HTTP 503); an omitted optional diagnostic provider permits an ordinary system-clock reading. A required clock factory without a callable provider fails with `CLOCK_INVALID_CONFIG`. An invalid setting, including a zone, fails with `CLOCK_INVALID_CONFIG`, whether given to an instance factory, a composable, the Nuxt application or a settings validator; `CLOCK_INVALID_TIME_ZONE` is only for a zone name passed to an operation. A provider failure is distinct from invalid caller input. Clock reports it as `CLOCK_PROVIDER_UNAVAILABLE` itself rather than relying on the caller to classify it. The code establishes only that no reading was obtained; it never qualifies assurance.
 
 ## 4. Roles, permissions and data protection
 

@@ -163,7 +163,7 @@ Common query input: requested active context and scoped reference (validated aga
 | getSettings | GET /settings | report.settings.view | scope → effective non-secret values/provenance and Configuration link |
 | runMaintenance | POST /maintenance | report.reconcile + applicable disposition authority | bounded cutoff/task kind/confirmation → qualified durable maintenance operation and progress |
 
-Use authenticated server-side caller resolution, origin/CSRF protection for cookie-based mutations, bounded typed bodies, allowlisted query encoding and no credentials or private data in URLs. HTTP 200 known results, 201 established creation, 202 durable accepted/held work with status reference, 204 deletion only if no qualified result required, 400 malformed/invalid, 401 unauthenticated, 403 denied/insufficient assurance, 404 concealed/absent, 409 revision/state/idempotency conflict, 413 body too large, 429 quota, 503 unavailable required provider, 504 confirmed deadline without established result. Unknown effect remains qualified with operation identity when known, never a generic retry instruction. RFC 9457 safe problem details contain public code, message key, status and advisory retry, no diagnostic projection. Protected responses no-store; permitted downloads use approved media type and safe filename. No browser route for trusted source intake, workers or relay. Publish version-compatible typed schemas, mappings and validation in the eventual root contract.
+Use authenticated server-side caller resolution, origin/CSRF protection for cookie-based mutations, bounded typed bodies, allowlisted query encoding and no credentials or private data in URLs. HTTP 200 known results, 201 established creation, 202 durable accepted/held work with status reference, 204 deletion only if no qualified result required, 400 malformed/invalid, 401 unauthenticated, 403 denied/insufficient assurance, 404 concealed/absent, 409 revision/state/idempotency conflict, 413 body too large, 429 quota, 500 known internal failure, 503 unavailable required provider, 504 confirmed deadline without established result. Unknown effect remains qualified with operation identity when known, never a generic retry instruction. RFC 9457 safe problem details contain public code, message key, status and advisory retry, no diagnostic projection. Protected responses no-store; permitted downloads use approved media type and safe filename. No browser route for trusted source intake, workers or relay. Publish version-compatible typed schemas, mappings and validation in the eventual root contract.
 
 ### Source exchange, portability and events
 
@@ -204,6 +204,7 @@ Use canonical Error Normalisation catalogue schema 1, source `reporting`, revisi
 | unauthenticated | unauthenticated | Missing/invalid trusted identity; conditional authenticate |
 | insufficient-assurance | forbidden | Recency, phishing resistance or service authority insufficient; conditional step-up |
 | not-authorised | forbidden | Scope/action/resource denied |
+| authority-unavailable | unavailable | Authentication, Identity or Authorisation could not answer; conditional recovery |
 | source-denied | forbidden | Source access/disclosure denied |
 | recipient-denied | forbidden | Recipient standing/access/entitlement denied |
 | policy-required | forbidden | Required policy missing, invalid or contradictory; conditional valid policy |
@@ -239,7 +240,7 @@ Use §3 safe HTTP mappings; 409 state/idempotency/cancellation, 503 evidence/tim
 
 <a id="6-other-approved-policies"></a>
 
-Authentication establishes principal/session/service identity and assurance; Identity supplies current standing and group/tenant relationships; Authorisation decides declared actions on scoped resources. Reporting validates trusted context, current access, source permissions and its own domain restrictions for every operation, row/group, drill-down, saved result, export and recipient. Tenant parentage, administrator status, a template, a signed URL and past approval confer no blanket access. Background work uses an authorised service identity and explicit delegated authority; do not invent a human caller.
+Only verified people and services are admitted; guest and anonymous principals are refused. Authentication establishes principal/session/service identity and assurance; Identity supplies current standing and group/tenant relationships; Authorisation decides declared actions on scoped resources. Reporting validates trusted context, current access, source permissions and its own domain restrictions for every operation, row/group, drill-down, saved result, export and recipient. Tenant parentage, administrator status, a template, a signed URL and past approval confer no blanket access. Background work uses an authorised service identity and explicit delegated authority; do not invent a human caller.
 
 | Permission | Exact resource/action (role assignment remains with IAM) |
 |---|---|
@@ -260,6 +261,8 @@ Authentication establishes principal/session/service identity and assurance; Ide
 | report.operations.view | Scoped operational metrics |
 | report.settings.view | Non-secret effective settings/provenance; changes through Configuration's permissions |
 | report.source.contribute / report.task.execute / report.event.relay | Verified source registration/change, designated workers/maintenance, relay; service-only, no browser route |
+
+Permissions register with Authorisation in its `resource:action` form, where the resource is the decision's resource type. Item and collection operations use type `reporting.report` (runs, results, exports and plans use their governing definition): `report.view`, `run`, `define`, `publish`, `drill-down`, `cancel`, `export`, `schedule`, `distribute`, `approve-distribution` and `revoke` become `reporting.report:<action>`, with hyphens in the action written as underscores. `report.admin`, `reconcile`, `disposition`, `operations.view` and `settings.view` become `reporting.workspace:admin`, `:reconcile`, `:disposition`, `:view_operations` and `:view_settings`. The service-only permissions become `reporting.source:contribute`, `reporting.task:execute` and `reporting.event:relay`.
 
 ### Operating environment, ownership and sharing
 

@@ -185,14 +185,6 @@
       "rationale": "Bounded canonical content commitments, not password verifiers."
     },
     {
-      "id": "attendance",
-      "interface": "participation-eligibility",
-      "optional": true,
-      "scope": "Selected accountless Attendance mode",
-      "rationale": "Independent current scope and revision-qualified eligibility facts.",
-      "absenceMode": "Disable Attendance guest issuance and protected use when eligibility is unavailable."
-    },
-    {
       "id": "integrations",
       "interface": "connection-management",
       "optional": true,
@@ -282,7 +274,7 @@
     {
       "target": "attendance",
       "type": "information-exchange",
-      "rationale": "Exchange independently established guest eligibility, revocation and lineage."
+      "rationale": "Receive guest eligibility, revocation and lineage supplied by the source."
     },
     {
       "target": "integrations",
@@ -378,7 +370,8 @@
     "ADR-0019",
     "ADR-0020",
     "ADR-0021",
-    "ADR-0022"
+    "ADR-0022",
+    "ADR-0023"
   ],
   "unresolvedRelationships": [],
   "presentation": "optional",

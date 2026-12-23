@@ -60,7 +60,7 @@ The compiler and engine own their private processing and use public contracts on
 
 No Help-owned authoritative article database, business records, publishing workflow, durable mapping commands, outbox, scheduled work, generic import/export, consent store or independent provider lifecycle is required. Help owns derived and transient information; its model and cleanup still apply. Printing and links are permitted article presentation, not unrestricted data export. Source owners retain authoritative correction, retention, preservation and erasure. Optional provider change notices are not a mandatory event or scheduler dependency.
 
-There is no outstanding choice of core framework or mandatory hosted provider. Tool selection and exact implemented signatures belong to implementation. Logging's help contribution is information exchange, not a reverse dependency on Help. Help's optional diagnostic submission uses the independent binding and invocation order in [Composition](#design-composition-dependency-direction-and-cycle-prevention); the design does not authorise a recursive call or a change to Logging's accepted scope.
+There is no outstanding choice of core framework or mandatory hosted provider. Tool selection belongs to implementation. This record sets the design; the owning package's root `CONTRACT.md`, first published as a target contract, records the exact signatures, schemas and names. Code is built from both. Logging's help contribution is information exchange, not a reverse dependency on Help. Help's optional diagnostic submission uses the independent binding and invocation order in [Composition](#design-composition-dependency-direction-and-cycle-prevention); the design does not authorise a recursive call or a change to Logging's accepted scope.
 
 ## 2. Functional design and lifecycle
 
@@ -252,7 +252,7 @@ Guides may be not started, active, paused, completed or exited; a source state t
 
 A source ships its help with its release. Put user help in root `help/`, developer notes in `docs/` and screen messages in `i18n/`. Never use developer notes as live help. Keep Markdown topics in `help/<locale>/`. A manifest lists the source and its contexts. The source owns all reviews and fixes.
 
-The file declaration gives the source name, release, schema version, default language, supported languages, context list and file location. It uses the public contract. The exact file schema and export names belong to the build specification.
+The file declaration gives the source name, release, schema version, default language, supported languages, context list and file location. It uses the public contract. The owning package's `CONTRACT.md` defines the exact file schema and export names.
 
 Keys have a source prefix (namespace). A source states which topic goes with each context. It lists approved backup links in order. One topic can serve many contexts. Each context has at most one main topic for a given release and scope. An alias can keep an old key working, but cannot widen access. Do not reuse retired keys for a new purpose. Do not guess keys from routes or selectors.
 
@@ -481,13 +481,13 @@ Prevent recursive diagnostic submission or normalisation through a failed depend
 
 ## 3. Public interfaces
 
-The implemented root `CONTRACT.md` belongs in the owning package.
+The root `CONTRACT.md` belongs in the owning package and states separately what is implemented.
 
 <a id="design-public-interfaces"></a>
 
 ### Public interfaces
 
-**Summary:** Defines the intended transport-independent operations. Exact exported signatures belong in the implemented root CONTRACT.md.
+**Summary:** Defines the intended transport-independent operations. Exact exported signatures belong in the root CONTRACT.md.
 
 <a id="design-public-interfaces-primary-typed-service"></a>
 
@@ -554,7 +554,7 @@ Encode stable IDs as single path segments; reject ambiguous encodings, traversal
 | Method and path / protocol operation | Public operation | Transport input / response | Security and failure mapping |
 |---|---|---|---|
 | GET /context | `resolveContext` | context key, optional locale in query; typed JSON result | Topic access; shared status and error rules below |
-| GET /topics | `listTopics` | filters, locale, page size and cursor in query; JSON page | Topic access for each result; compatible selected Search query provider required; shared status and error rules below |
+| GET /topics | `listTopics` | filters, locale, page size and cursor in query; JSON page | Topic access for each result; no Search provider needed; shared status and error rules below |
 | GET /topics/:id | `getTopic` | source-scoped ID as encoded path segment; optional section and locale in query; JSON topic | Topic access; shared status and error rules below |
 | GET /categories | `listCategories` | parent, source, locale, page size and cursor in query; JSON page | Topic access for each result; shared status and error rules below |
 | GET /search | `searchHelp` | bounded text, filters, locale, page size and cursor in query; JSON search page | Topic access for each result; shared status and error rules below |
@@ -648,6 +648,8 @@ For each protected topic, ask for the source-declared permission against the tru
 | `help.coverage.read` | Inspect coverage and quality | Permitted source, scope and fields | Authorisation; check required Audit evidence and source scope |
 | `help.status.read` | Inspect readiness and provider state | Permitted operational scope | Authorisation; check source scope and mandatory evidence as applicable |
 
+These are the Help identifiers. Authorisation's permission grammar is `resource:action`, so Help registers and checks them as `help.coverage:read` and `help.status:read`. The mapping is one-to-one and published in Help's contract; neither name widens the other.
+
 Topic access means the source's public audience rule or its declared IAM permission for that topic and scope. It is not a new blanket read grant. Check guide steps and assets against their own rules as well. A list, count or search must not expose a topic the caller cannot read. Filter before ranking, counting and paging. Apply the same rules to direct calls and HTTP calls.
 
 Help declares `help.coverage.read` for coverage and `help.status.read` for operational status. These grants do not give access to all sources or private topics. Check the relevant source scope and any mandatory Audit evidence before disclosure. Developer and operator topics still need their own source-declared IAM grants. The access view gives only the allowed Help surfaces and actions, not hidden topic IDs, raw policy or a copy of the user's roles. It does not grant rights to later reads.
@@ -718,7 +720,7 @@ Use clear, bounded extension points for new providers and views. Test each on it
 
 Nuxt Content is a choice, not a rule. It may process files or adapt them to the corpus. It must pass the safe tree and private content checks. It must not set the engine's contract, data model or runtime needs. A different tool or a small custom tool is also valid. Nuxt i18n is a choice for app message assembly, not the Help core. Use TypeScript, the agreed toolchain and licence and supply chain checks. Do not add a second rich text renderer or require a hosted service.
 
-Publish a complete root CONTRACT.md at implementation. Provide one composition operation and public TypeScript entry points. The core runs without Nuxt, browser APIs or Theme Manager. Use standard `app/`, `server/` and `shared/` source directories according to runtime responsibility, including the independent compiler and engine. Keep server-only readers and protected delivery in `server/`, browser-safe independent contracts and utilities in `shared/`, and client-specific state and views in `app/`. Follow the Capability Standard §3 without imposing Nuxt on the core. Meet the 50-line full composition ceiling in ADR-0012. Normal public calls count as use, not composition. The host chooses routes and may turn off the views. Help owns all reusable bindings, query code and controls. The host must not write Help adapters, maps or screens.
+Publish a complete root CONTRACT.md as the target contract before implementation and keep it current. Provide one composition operation and public TypeScript entry points. The core runs without Nuxt, browser APIs or Theme Manager. Use standard `app/`, `server/` and `shared/` source directories according to runtime responsibility, including the independent compiler and engine. Keep server-only readers and protected delivery in `server/`, browser-safe independent contracts and utilities in `shared/`, and client-specific state and views in `app/`. Follow the Capability Standard §3 without imposing Nuxt on the core. Meet the 50-line full composition ceiling in ADR-0012. Normal public calls count as use, not composition. The host chooses routes and may turn off the views. Help owns all reusable bindings, query code and controls. The host must not write Help adapters, maps or screens.
 
 <a id="design-composition-contracts-and-contributions"></a>
 
@@ -1087,7 +1089,7 @@ Publish a complete initial `en-GB` message catalogue in root `i18n/`; support ad
 | `help.coverage.*` | Scoped findings, filters, readiness, status and provider state | Permitted counts, locale, safe release/source labels | Scope and completeness clear |
 | Exact error keys in [error catalogue](#design-error-catalogue) | Safe error wording and applicable approved correction references | Only parameters approved in that catalogue | Do not infer retry or permission from wording |
 
-Each family covers all applicable labels, headings, instructions, actions, placeholders, controls, loading/empty/partial/stale/unavailable/error states, hints and accessible names or announcements in its screen definition. Publish a stable, complete key inventory in the implemented public contract; reject missing or ambiguous keys in development. Use only declared named typed parameters, escape text, validate values and preserve plural and parameter semantics. Do not join translated sentence fragments or pass hidden resource facts. Host overrides may change wording, not source instruction authority, access or parameter contracts. Validate overrides and namespace uniqueness during public resource composition. Native topic translation and interface messages are separate; use [help](#design-help) for native content.
+Each family covers all applicable labels, headings, instructions, actions, placeholders, controls, loading/empty/partial/stale/unavailable/error states, hints and accessible names or announcements in its screen definition. Publish a stable, complete key inventory in the public contract with the first implemented release; reject missing or ambiguous keys in development. Use only declared named typed parameters, escape text, validate values and preserve plural and parameter semantics. Do not join translated sentence fragments or pass hidden resource facts. Host overrides may change wording, not source instruction authority, access or parameter contracts. Validate overrides and namespace uniqueness during public resource composition. Native topic translation and interface messages are separate; use [help](#design-help) for native content.
 
 ## 7. Acceptance criteria
 

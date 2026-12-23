@@ -390,14 +390,6 @@
       "scope": "Selected stock conversion",
       "rationale": "Selected stock conversion",
       "absenceMode": "Refuse dependent conversion."
-    },
-    {
-      "id": "booking",
-      "interface": "reservation-confirmation",
-      "optional": true,
-      "scope": "Booking-managed allocation",
-      "rationale": "Booking-managed allocation",
-      "absenceMode": "Refuse dependent firm use."
     }
   ],
   "relationships": [
@@ -464,7 +456,7 @@
     {
       "target": "booking",
       "type": "information-exchange",
-      "rationale": "Reservation eligibility, place, operational site and transport evidence do not transfer custody or title."
+      "rationale": "Booking owns reservation and priority; Asset owns allocation and custody. A configured Booking-managed operation requires verified source evidence via Asset's host-bound independent ownerEvidence port, not a reciprocal package or bootstrap dependency. No dependent firm use without qualification."
     },
     {
       "target": "location",

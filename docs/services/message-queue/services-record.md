@@ -151,6 +151,20 @@ Trusted workload calls and operator calls use separate scoped authority. A comma
 | health / workerHeartbeat | message-queue.status.read / message-queue.dispatch | scope or trusted workload observation → qualified readiness/heartbeat receipt |
 | relayEvidence | message-queue.evidence.relay | authorised bounded outbox claim → independent Audit receipt/checkpoint or pending/unknown |
 
+<a id="control-evidence-relay"></a>
+
+#### Control evidence relay
+
+Protected controls and release-intent exports commit source-owned evidence that an authorised relay offers to an independent evidence intake. The host supplies the intake; Message Queue does not depend on Audit.
+
+| Record | Fields |
+|---|---|
+| ControlEvidence | controlId (stable UUID), tenantId, actorId, action, targetId, reason (bounded text, classified), policyRevision, occurredAt (instant with offset), clockEvidence (Clock evidence identifier) |
+| AuditReceipt | state `accepted` with receiptId (1–512 characters), or state `pending`, `unknown` or `refused` |
+| AuditIntake | `accept(evidence)` returns an AuditReceipt |
+
+Delivery is at least once with controlId unchanged. Only `accepted` checkpoints the evidence; every other state, and a failed call, keeps it recoverable. These fields are the version 1 record: later additions are optional fields, and removal, renaming or changed meaning requires a new version.
+
 Commands are idempotent by partition and request ID with immutable content and originating actor/context, revision-checked at commit. An independently authorised successor may reconcile a prior command through protected history, not impersonate its actor or reuse its request identity. Concurrent conflicting controls return a revision conflict; no last-writer-wins across accounts. Every protected command uses the common authority, procedural and evidence gate in section 4; no direct endpoint bypass. No general public publish, lease token browser endpoint, SQL interface or payload export. Host supplies consumer resolver; MQ provides reusable invocation and receipt validation. Administrative HTTP is optional and enabled only with authorised operator presentation or explicit API composition; headless typed interfaces suffice otherwise. For an enabled HTTP surface MQ supplies mappings, request validation and guards; host binds namespace and credentials.
 
 | Method and path / protocol operation | Public operation | Transport input / response | Security and failure mapping |

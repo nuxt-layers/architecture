@@ -241,12 +241,12 @@
       "absenceMode": "Do not assume evidence accepted; hold affected operation."
     },
     {
-      "id": "notifications",
-      "interface": "notice-intake",
+      "id": "mailer",
+      "interface": "mail-dispatch",
       "optional": true,
-      "scope": "Enabled contact verification, independent explicit-destination delivery",
-      "rationale": "Bounded verification delivery receipt without reverse Profile lookup.",
-      "absenceMode": "Verification unavailable; own unverified contact remains editable."
+      "scope": "Enabled email verification, through a host-selected Mailer public contract or conforming mail port",
+      "rationale": "Bounded verification delivery receipt with an explicit destination and no reverse Profile lookup.",
+      "absenceMode": "Email verification unavailable; own unverified contact remains editable."
     },
     {
       "id": "message-queue",
@@ -356,6 +356,11 @@
       "target": "notifications",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "mailer",
+      "type": "information-exchange",
+      "rationale": "Host-selected independent transport delivers verification codes and returns a receipt; no reverse dependency."
     },
     {
       "target": "audit",

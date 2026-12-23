@@ -61,7 +61,7 @@
     {
       "id": "rule-provenance",
       "type": "query",
-      "description": "Server runtime-reported time-zone rule versions and provenanced local resolution."
+      "description": "Node server runtime-reported time-zone rule versions and provenanced local resolution, available to independent workers without a request; existing request-bound interface retained."
     },
     {
       "id": "diagnostic-sample",

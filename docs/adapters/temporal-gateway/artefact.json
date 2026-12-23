@@ -109,17 +109,7 @@
     {
       "target": "scheduler",
       "type": "information-exchange",
-      "rationale": "Consumer of technical execution, client and worker ports in selected Temporal mode."
-    },
-    {
-      "target": "workflow",
-      "type": "information-exchange",
-      "rationale": "Optional eligible technical execution and observations, never human approval."
-    },
-    {
-      "target": "process",
-      "type": "information-exchange",
-      "rationale": "Optional technical execution observations, never stage advancement."
+      "rationale": "Sole scheduling consumer of technical execution, client and worker ports in selected Temporal mode; Workflow and Process interact indirectly through Scheduler."
     },
     {
       "target": "configuration",

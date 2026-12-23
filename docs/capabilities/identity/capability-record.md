@@ -367,6 +367,7 @@ Settings are technical controls, not organisational policy. Identity contributes
 | identity.reservationLifetime | duration, 24 hours | installation, 15 minutes–24 hours; activation proof has its own separate expiry | authorised technical setting; new reservations only |
 | identity.invitationLifetime | duration, 14 days | installation, 5 minutes–14 days; stricter effective limit permitted | authorised technical setting; new invitations |
 | identity.joinRequestLifetime | duration, 7 days | installation, 1–30 days | authorised technical setting; newly issued |
+| identity.changeRequestLifetime | duration, 7 days | installation, 1–14 days | authorised technical setting; newly recorded |
 | identity.closureGrace | duration, 30 days | installation, 7–30 days subject to lawful constraint; does not delay immediate restriction or lawful erasure | authorised technical setting; record effective deadline |
 | identity.exportLifetime | duration, 24 hours | installation, 1–24 hours | authorised technical setting; new export, current revocation applies |
 | identity.pageSize / identity.batchLimit | integer, 25 / 100 | installation, 1–100 | authorised technical setting |
@@ -384,16 +385,15 @@ Declare selected public interfaces, resource/setting contributions, event/diagno
 
 <a id="published-contract-compatibility"></a>
 
-### Compatibility with published behaviour
+### Compatibility with the previous contract
 
-This design is adopted by installations that already run the published Identity contract. Adoption adds to that contract and breaks none of it:
+Identity is rebuilt from this design and its public contract, which are the canonical records. The rebuilt contract is a new major version:
 
-- Published exports, operations, routes, permissions, error codes, event names and record shapes keep their meaning. The names and vocabularies above are reached by additions and documented mappings, not by renaming.
-- Narrowed limits and changed defaults apply to new installations and new amendments. An upgrade keeps each effective setting; a retained value outside a limit above is reported as degraded until amended, so no upgrade shortens retention or invalidates a configuration by itself.
-- A published bound that consumers rely on, such as the number of subjects in one disclosure query, remains for the published operation even where a new operation applies a smaller one.
-- Behaviour this design retires, including Identity-internal approval stages and waiting periods, stays available and marked deprecated until a new major contract version removes it with an owner-approved migration. An installation that supplies current rule disposition and completion evidence uses the evidence boundary instead.
-
-Tightening a security floor, such as the maximum age of authentication for high and critical changes, is not a compatibility guarantee to weaken; publish it as a behaviour change.
+- Identity-internal approval stages, safety periods, published delays and recovery holds, their settings and the legacy `identity.group-approvals:manage` permission are removed. Waiting and approval belong to the external procedure.
+- Reverse access-decision and approver-qualification calls are replaced by composition-supplied authority, rule disposition and completion evidence.
+- Names that other artefacts consume are retained where this design allows: provisioning, directory and disclosure reads, service custody facts, committed event names and coarse error codes, with documented mappings to the vocabularies above.
+- The public contract lists every break and what a host or consumer must change. Affected consumers are reconciled before integrated acceptance.
+- Data migration preserves identifiers, provenance, memberships and both trees. Pending legacy changes are cancelled, never applied, and settings outside the limits above are corrected before the rebuilt artefact composes.
 
 <a id="conceptual-gui-and-host-navigation"></a>
 

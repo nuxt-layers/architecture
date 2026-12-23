@@ -44,7 +44,7 @@
     {
       "id": "policy-portability",
       "type": "service",
-      "description": "Bounded versioned import and export of inactive policy records."
+      "description": "Bounded versioned JSON portability and inactive-draft import; independently authorised native CSV and JSON metadata export."
     },
     {
       "id": "policy-report-source",
@@ -54,7 +54,7 @@
     {
       "id": "policy-privacy-custodian",
       "type": "service",
-      "description": "Scoped custody operations for qualified restriction, retention, export, correction and erasure instructions."
+      "description": "Scoped custody operations for qualified restriction, retention, export, correction and erasure instructions. Preserve qualified holds and enforce the existing fenced admission protocol before irreversible disposal."
     },
     {
       "id": "policy-presentation",
@@ -199,6 +199,14 @@
       "absenceMode": "Refuse procedure-gated amendments; independent queries and ungated operations continue.",
       "rationale": "Current operation-bound qualified completion for Policy's own governed changes via host-bound read-only port.",
       "scope": "Procedure-gated policy amendments"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": true,
+      "scope": "Irreversible archive or erasure and retention disposal",
+      "rationale": "Current fenced preservation/disposition reservation and admission; Policy retains its local custody and receipt.",
+      "absenceMode": "Refuse affected irreversible disposal; independent non-destructive operations continue."
     }
   ],
   "relationships": [
@@ -309,6 +317,12 @@
       "type": "interface-consumption",
       "interface": "approval-outcome",
       "rationale": "Host-bound read-only outcome qualification, not a package or reciprocal management dependency."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "interface-consumption",
+      "interface": "hold-instruction",
+      "rationale": "Independently available fenced admission; no reciprocal mutation or package dependency."
     }
   ],
   "governingDecisions": [

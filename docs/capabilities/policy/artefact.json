@@ -44,7 +44,7 @@
     {
       "id": "policy-portability",
       "type": "service",
-      "description": "Bounded versioned import and export of inactive policy records."
+      "description": "Bounded versioned JSON portability and inactive-draft import; independently authorised native CSV and JSON metadata export."
     },
     {
       "id": "policy-report-source",

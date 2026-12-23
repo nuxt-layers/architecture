@@ -206,7 +206,8 @@ Host composition resolves the accepted environment catalogue and consumer requir
 | Public cooperation | Exchange |
 |---|---|
 | Persistence / Search | Scoped pool and compatible facilities; owner migration/workload requirements and logical evidence |
-| Temporal Gateway / Workflow / Scheduler / Message Queue | Scoped execution, worker/transport connections; owner handlers, operation ledger, schedules and delivery |
+| Temporal Gateway / Scheduler | Secured scoped Temporal execution through Gateway; owner handlers, Scheduler operation ledger and schedules; Workflow and Process interact indirectly through Scheduler. |
+| Message Queue | Independent selected message-transport resource; no Temporal dependency. |
 | Storage | Four role-bound scoped S3 allocations (§3); Storage selects the correct role connection and verifies object semantics, lifecycle and logical recovery |
 | Site Hosting | Authorised exact-host plan/withdrawal; revision-matched route/TLS observations |
 | Clock / Configuration | Host instant and UTC evidence; Clock interpretation, permitted application settings only |

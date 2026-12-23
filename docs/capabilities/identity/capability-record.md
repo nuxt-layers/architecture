@@ -382,6 +382,19 @@ Initialise owner schema and migrations with separate credentials, check compatib
 
 Declare selected public interfaces, resource/setting contributions, event/diagnostic/audit definitions, scheduler-neutral tasks, permissions, optional Nuxt components/routes, help and i18n via canonical discovery and composition contracts. The host selects and binds once, supplies scoped resources and authority context, and integrates shared presentation; no duplication of source logic or hand-written per-operation registration. Independent consumer uses root CONTRACT.md and declared prerequisites only, within applicable 50-line integration ceiling (including adapters); source mode needs no protected IAM callback. Maintain compatible versions, preserve published stable IDs, allow explicitly negotiated compatible schemas and coordinated migration, reject incompatible input safely. No mixed-version operation that weakens scope/standing. Policy, approval and callback migration is implementation work; this design does not legitimise legacy reverse authority.
 
+<a id="published-contract-compatibility"></a>
+
+### Compatibility with published behaviour
+
+This design is adopted by installations that already run the published Identity contract. Adoption adds to that contract and breaks none of it:
+
+- Published exports, operations, routes, permissions, error codes, event names and record shapes keep their meaning. The names and vocabularies above are reached by additions and documented mappings, not by renaming.
+- Narrowed limits and changed defaults apply to new installations and new amendments. An upgrade keeps each effective setting; a retained value outside a limit above is reported as degraded until amended, so no upgrade shortens retention or invalidates a configuration by itself.
+- A published bound that consumers rely on, such as the number of subjects in one disclosure query, remains for the published operation even where a new operation applies a smaller one.
+- Behaviour this design retires, including Identity-internal approval stages and waiting periods, stays available and marked deprecated until a new major contract version removes it with an owner-approved migration. An installation that supplies current rule disposition and completion evidence uses the evidence boundary instead.
+
+Tightening a security floor, such as the maximum age of authentication for high and critical changes, is not a compatibility guarantee to weaken; publish it as a behaviour change.
+
 <a id="conceptual-gui-and-host-navigation"></a>
 
 ## 6. Presentation, help and internationalisation

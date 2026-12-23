@@ -197,6 +197,13 @@
       "rationale": "Register technical settings."
     },
     {
+      "id": "policy",
+      "interface": "policy-evaluation",
+      "optional": false,
+      "scope": "Protected and consequential decisions",
+      "rationale": "Designated governed evaluation authority for attendance rules and procedure requirements."
+    },
+    {
       "id": "audit",
       "interface": "evidence-intake",
       "optional": false,
@@ -493,7 +500,8 @@
     "ADR-0016",
     "ADR-0017",
     "ADR-0018",
-    "ADR-0019"
+    "ADR-0019",
+    "ADR-0022"
   ],
   "unresolvedRelationships": [],
   "presentation": "optional",

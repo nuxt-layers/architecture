@@ -281,6 +281,13 @@
       "rationale": "Verified location facts when needed.",
       "scope": "Location-backed constraints",
       "absenceMode": "Affected location-dependent operation unavailable."
+    },
+    {
+      "id": "policy",
+      "optional": true,
+      "rationale": "Qualified governed terms and required procedure conditions; Booking retains enforcement and capacity ownership.",
+      "scope": "Offerings and operations subject to governed policy",
+      "absenceMode": "Refuse affected operation; independent ungated native operation remains available."
     }
   ],
   "relationships": [
@@ -513,6 +520,11 @@
       "target": "workflow",
       "type": "information-exchange",
       "rationale": "Cooperate through the scoped public boundary defined in the Booking specification; actual requirements are declared separately."
+    },
+    {
+      "target": "policy",
+      "type": "information-exchange",
+      "rationale": "Policy evaluates governed terms and procedure conditions; Booking supplies registered domain definitions and qualified facts and enforces the result without deriving IAM authority."
     }
   ],
   "governingDecisions": [

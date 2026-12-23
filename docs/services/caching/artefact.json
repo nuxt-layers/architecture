@@ -21,22 +21,22 @@
     {
       "id": "cache-read",
       "type": "service",
-      "description": "Namespace-bound lookup and read-through with coalesced fills, returning hit, labelled stale or miss with reason, provenance and fill ticket."
+      "description": "Namespace-bound lookup and read-through with coalesced fills, qualified freshness and opaque finite-validity fill tickets; subject-bearing reads observe the immediate erasure barrier."
     },
     {
       "id": "cache-write",
       "type": "service",
-      "description": "Guarded store of a source-qualified value with revision ordering, TTL clamping, tags and stale-fill fencing; explicit store outcomes."
+      "description": "Guarded store of source-qualified values with complete subject tagging, verified removal-capacity admission, revision ordering, TTL limits and non-renewable ticket or observation fencing."
     },
     {
       "id": "cache-invalidation",
       "type": "command",
-      "description": "Idempotent invalidation barriers by key, tag, partition or namespace with optional revision floor; receipts state per-tier results and when invalidation is fully effective."
+      "description": "Idempotent scope barriers and monotonic revision floors with finite admission and safe reclamation; qualified per-tier effect and propagation receipts."
     },
     {
       "id": "namespace-declaration",
       "type": "data",
-      "description": "Source-contributed namespace declarations: classification, partitions, audience, key inputs, revision model, TTL and stale bounds, consistency and tier; validated and activated or refused."
+      "description": "Source declarations of classification, subject coverage, scope, audience, keys, freshness, consistency and preferred tier; tighten or refuse modes unable to guarantee immediate erasure and bounded removal."
     },
     {
       "id": "cache-status",
@@ -46,12 +46,12 @@
     {
       "id": "cache-administration",
       "type": "command",
-      "description": "Protected administrator invalidation, namespace suspension and resumption, reset and operation history with receipts and Audit evidence."
+      "description": "Protected administrator invalidation, state changes, reset and bounded scoped operation queries with qualified receipts, removal progress and Audit evidence; no bulk export."
     },
     {
       "id": "privacy-custodian",
       "type": "command",
-      "description": "Subject erasure and partition or tenant purge of derived copies with custody receipts stating unreadable, removal and full-effect times."
+      "description": "Authorised subject erasure and partition/tenant purge; immediate subject unreadability across eligible tiers, independently qualified physical removal progress, deadline and confirmed outcome."
     },
     {
       "id": "cache-http",
@@ -61,7 +61,7 @@
     {
       "id": "task-handlers",
       "type": "service",
-      "description": "Shared-tier sweep task removing expired, invalidated and purged entries, expired barriers and operation records, and retrying evidence hand-off."
+      "description": "Bounded shared-tier sweep prioritises outstanding purge deadlines, verifies removal, reclaims barriers only when safe and retries stable Audit assertions."
     },
     {
       "id": "settings-declaration",
@@ -71,7 +71,7 @@
     {
       "id": "operational-signals",
       "type": "data",
-      "description": "Caching diagnostic codes, Audit evidence event types and metric definitions, handed to a host-composed signal sink."
+      "description": "Owner-defined safe diagnostics, versioned Audit assertion/receipt hand-off and metrics through host composition; no provider-private imports or cached payloads."
     },
     {
       "id": "error-definitions",
@@ -81,7 +81,7 @@
     {
       "id": "administration-workspace",
       "type": "presentation",
-      "description": "Optional embeddable administration workspace: overview, namespaces, namespace detail, operations and operation detail, in installation or tenant scope."
+      "description": "Optional scoped administration workspace with namespace policy, operations, per-tier effect, original removal deadline, confirmed removal and evidence state."
     },
     {
       "id": "help-resources",
@@ -114,7 +114,7 @@
       "id": "cryptographic",
       "interface": "content-digests",
       "optional": false,
-      "rationale": "Named SHA-256 profile for key, audience, tag and subject digests under cryptographic agility.",
+      "rationale": "Approved sha256-v1 content digests with qualified installation/partition scope, explicit current policy and authority; no fallback digest.",
       "scope": "Core operations"
     },
     {
@@ -127,7 +127,7 @@
       "id": "uuid-generator",
       "interface": "generate-uuid",
       "optional": false,
-      "rationale": "UUIDv4 identifiers for durable administrative and custodian operations.",
+      "rationale": "Secure synchronous UUIDv4 identifiers for durable operations, verified canonical text and bytes; refuse failed allocation before effect.",
       "scope": "Durable operations"
     },
     {
@@ -141,15 +141,15 @@
     {
       "id": "scheduler",
       "optional": true,
-      "rationale": "Run the registered shared-tier sweep task through the ADR-0012 tasks shape, or the host's own scheduler.",
+      "rationale": "Run the bounded purge-prioritising sweep through the ADR-0012 tasks shape, or the host's single conforming scheduler.",
       "scope": "Shared tier",
-      "absenceMode": "Readiness degraded; entries still expire on read and space is reclaimed only by eviction."
+      "absenceMode": "Readiness degraded; expiry remains enforced, pending removal obligations remain unreadable and overdue status is explicit."
     },
     {
       "id": "audit",
       "interface": "evidence-intake",
       "optional": true,
-      "rationale": "Accountable evidence for administrative and custodian operations through the host-composed signal sink.",
+      "rationale": "Accountable evidence by stable versioned assertion through verified producer context; only matching accepted retained evidence receipt proves custody.",
       "scope": "Administration enabled",
       "absenceMode": "Administration cannot be enabled; runtime unavailability leaves evidence pending and retried."
     },
@@ -207,7 +207,7 @@
     {
       "target": "privacy",
       "type": "information-exchange",
-      "rationale": "Privacy requests subject erasure and partition purge through the custodian interface and records Caching's custody receipts."
+      "rationale": "Verified Privacy service requests subject erasure and partition purge; receives immediate subject unreadability and separately qualified removal progress."
     },
     {
       "target": "identity",
@@ -217,17 +217,17 @@
     {
       "target": "authentication",
       "type": "information-exchange",
-      "rationale": "Protected routes receive independently established caller evidence at the composition boundary; Caching does not invoke Authentication."
+      "rationale": "Trusted composition supplies verified caller facts and applicable assurance; protected typed and HTTP binding fails closed without them."
     },
     {
       "target": "authorisation",
       "type": "information-exchange",
-      "rationale": "Caching declares its permissions and enforces decisions bound at the composition boundary; it does not invoke Authorisation, so Authorisation may optionally consume Caching."
+      "rationale": "Caching declares permissions and binds exact per-operation scope/resource decisions through ADR-0012 common ports; no direct Authorisation invocation or reverse dependency."
     },
     {
       "target": "audit",
       "type": "interface-consumption",
-      "rationale": "Evidence for administrative and custodian operations through the signal sink."
+      "rationale": "Stable attributable barrier-outcome assertions and independently confirmed Audit custody; physical removal progress remains Caching-owned."
     },
     {
       "target": "logging",

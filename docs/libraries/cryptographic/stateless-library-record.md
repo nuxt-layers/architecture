@@ -131,6 +131,7 @@ Scope and context are trusted inputs, not inferred from the envelope. The follow
 | Field | Type | Required / cardinality | Meaning, authority and constraints |
 |---|---|---|---|
 | Installation | Opaque identifier | One | Independently trusted installation namespace; no default global namespace. |
+| Ownership | Enum | One, supplied beside the context | Trusted classification of the protected information as installation or tenant data; never inferred from the tenant field or a key reference. |
 | Source and purpose | Opaque source ID and purpose ID | One each | Consumer-owned purpose and operation domain; separate unrelated uses of the same content or key. |
 | Scope | Enum | One | Platform, tenant, group, personal or public; public is a visibility classification, not unrestricted access. |
 | Tenant | Opaque identifier | Required for tenant-owned resources | Explicit tenant isolation, including public tenant-owned content. Absent only for genuinely installation-wide resources. |
@@ -139,6 +140,8 @@ Scope and context are trusted inputs, not inferred from the envelope. The follow
 | Resource version / additional context | Opaque identifier / bounded bytes | Optional, one each | Independently expected source revision or protocol context when required by the consumer; distinguish absence from empty input. |
 
 Identifiers are 1–128 ASCII characters, beginning alphanumeric and followed by letters, digits, dot, underscore, colon or hyphen. Reject inconsistent or missing required fields and exact-context mismatch. Tenant-owned personal/group resources also carry their tenant identifier; installation-wide group contexts require an explicit installation-wide decision. Key and handle scope must be compatible with the independently authorised operation; a platform key may protect tenant data only through an explicitly authorised scoped binding, never by implicit inheritance. Cross-installation use is refused unless an authorised transfer is executed as source recovery and destination protection with separate bindings and contexts. No sharing is inferred from a common user, parent group, organisation, recipient or administrator.
+
+Before provider dispatch, a key reference must carry the role the operation needs, and its purpose and installation scope must match the context, as must any tenant or group its scope names. The provider decides all other eligibility. A reference never widens the context.
 
 Public values may contain sensitive information even without secret keys: ciphertext, digest, signature and key identifiers retain the source classification and disclosure restrictions. Portable values contain no live handles, credentials or provider implementation objects. The library exposes canonical encode/decode functionality through the public value definitions, with bounded structural validation and qualified errors; decoding never authenticates a value or grants key access. Consumers may store or transmit those values unchanged; no library-owned import/export records or implicit persistence.
 
@@ -152,7 +155,6 @@ The public package exposes immutable versioned contract definitions, supported l
 |---|---|
 | Scope and policy | Trusted context and operation-specific eligibility decision; policy revision required for protection, recovery and verification; no policy supplied by an untrusted representation. |
 | Protection profile description | Stable ID/version, supported operation set, algorithm suite, key purpose and required custody, representation, current library security constraints, default/hard limits and interoperability. |
-
 | Operation context | Trusted authority, current policy and eligibility revision, expected context, selected profile/mode and scoped key access, as applicable. |
 | Execution controls | Published finite default limits on bytes, recipients, frames, work, concurrency, active handles, duration and provider deadlines; optional tighter caller limits and cancellation. Use elapsed time for deadlines. |
 | Content | Bounded bytes or byte stream with declared length or profile-defined bounded completion; signature input is bounded bytes or an explicitly profile-identified digest. |

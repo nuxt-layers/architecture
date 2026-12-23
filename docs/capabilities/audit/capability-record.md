@@ -417,29 +417,29 @@ Audit declares the following versioned `audit.*` settings with owner Audit, appl
 |---|---|---|
 | enabled | boolean true for selected capability; cannot disable mandatory source capture while producer enabled | platform, locked selection |
 | definitions | required versioned definition inventory; ≤10,000 per installation, ≤1,000 active per tenant; no implicit empty protected inventory | platform/tenant; critical definition authority |
-| requiredDefinitions | required applicable protected source/type/version/minimum tier inventory; no downgrade | platform/tenant, critical |
+| required-definitions | required applicable protected source/type/version/minimum tier inventory; no downgrade | platform/tenant, critical |
 | admission | required purpose/classification/allowed field and actor/outcome policy references | platform for installation contexts; tenant for tenant contexts, high/critical |
-| retentionPolicy | required per-class lawful schedule, approved region, residual/backup policy; no universal or indefinite default | platform for installation contexts; tenant for tenant contexts, critical |
-| disclosurePolicy | required purpose, classification, recipients and restrictions; no unrestricted default | platform for installation contexts; tenant/group tighten for tenant contexts, critical |
-| captureTier | standard/controlled/critical per definition, ≥ applicable floor | platform/tenant, critical |
-| controlledDeadlineMs | 60,000 default; 1,000–300,000, stricter policy wins | tenant, high |
-| criticalDeadlineMs | 2,000 default local; 100–30,000, no extension of source deadline | tenant, critical |
-| admissionLimit | 100/s, burst 200; 1–10,000/s subject to measured capacity | platform/tenant quota, high |
-| queryLimit / retentionBatch | 100 default/500 max page; 25 default/100 max retention candidates | tenant, high |
-| workerConcurrency | 4 installation-wide, 1–32 subject to measured capacity | platform, high |
-| verificationSegment | 100,000 max; 1–100,000 | platform, high |
-| providerTimeoutMs | 10,000; 100–30,000 | platform, high |
-| verificationInterval / coverageInterval / holdReviewInterval | 24h default, 1h–7d; stricter applicable policy wins | tenant, high |
-| retentionInterval | 1h default, 1min–24h; never exceeds lawful deadline | tenant, high |
-| diagnosticPolicy | required approved diagnostic classification, purpose, retention, disclosure destinations and preservation references when Logging collection enabled; no unrestricted payload/default | platform/tenant, high |
-| workDeadlineMs / workRetryLimit | 86,400,000 default long-job deadline (30s–24h) / 8 attempts (1–8); never weakens a mandated deadline | platform/tenant, high |
-| reconcileInterval | 60s default, 1–300s; respects critical deadlines | platform/tenant, high |
-| anchorProfile / anchorInterval | disabled unless approved; selected profile required, 24h default, 1min–24h; stricter policy wins | tenant, critical |
-| externalAuthority | disabled; approved provider/partition/region/profile and activated revision required | platform/tenant, critical |
-| exportExpiry | 24h maximum, 1min–24h or stricter retention | tenant, high |
-| capacityThresholds | 70% warning, 85% noncritical restriction, 20% reserved critical; valid bounded percentages, ordered thresholds | platform, critical |
-| presentationEnabled | boolean false; routes host-selected | platform, deployment |
-| reportSuppression | minimum cohort 5 by default for derived personal-sensitive aggregates; stricter applicable policy wins, 1 only where explicitly authorised for exact evidence scope | tenant, high |
+| retention-policy | required per-class lawful schedule, approved region, residual/backup policy; no universal or indefinite default | platform for installation contexts; tenant for tenant contexts, critical |
+| disclosure-policy | required purpose, classification, recipients and restrictions; no unrestricted default | platform for installation contexts; tenant/group tighten for tenant contexts, critical |
+| capture-tier | standard/controlled/critical per definition, ≥ applicable floor | platform/tenant, critical |
+| controlled-deadline-ms | 60,000 default; 1,000–300,000, stricter policy wins | tenant, high |
+| critical-deadline-ms | 2,000 default local; 100–30,000, no extension of source deadline | tenant, critical |
+| admission-limit | 100/s, burst 200; 1–10,000/s subject to measured capacity | platform/tenant quota, high |
+| query-limit / retention-batch | 100 default/500 max page; 25 default/100 max retention candidates | tenant, high |
+| worker-concurrency | 4 installation-wide, 1–32 subject to measured capacity | platform, high |
+| verification-segment | 100,000 max; 1–100,000 | platform, high |
+| provider-timeout-ms | 10,000; 100–30,000 | platform, high |
+| verification-interval / coverage-interval / hold-review-interval | 24h default, 1h–7d; stricter applicable policy wins | tenant, high |
+| retention-interval | 1h default, 1min–24h; never exceeds lawful deadline | tenant, high |
+| diagnostic-policy | required approved diagnostic classification, purpose, retention, disclosure destinations and preservation references when Logging collection enabled; no unrestricted payload/default | platform/tenant, high |
+| work-deadline-ms / work-retry-limit | 86,400,000 default long-job deadline (30s–24h) / 8 attempts (1–8); never weakens a mandated deadline | platform/tenant, high |
+| reconcile-interval | 60s default, 1–300s; respects critical deadlines | platform/tenant, high |
+| anchor-profile / anchor-interval | disabled unless approved; selected profile required, 24h default, 1min–24h; stricter policy wins | tenant, critical |
+| external-authority | disabled; approved provider/partition/region/profile and activated revision required | platform/tenant, critical |
+| export-expiry | 24h maximum, 1min–24h or stricter retention | tenant, high |
+| capacity-thresholds | 70% warning, 85% noncritical restriction, 20% reserved critical; valid bounded percentages, ordered thresholds | platform, critical |
+| presentation-enabled | boolean false; routes host-selected | platform, deployment |
+| report-suppression | minimum cohort 5 by default for derived personal-sensitive aggregates; stricter applicable policy wins, 1 only where explicitly authorised for exact evidence scope | tenant, high |
 
 Settings are server-visible where protected, no credentials, private keys or raw personal data. Credentials and provider references are trusted host bindings, never ordinary settings. Audit validates the effective snapshot against its domain invariants and required provider capabilities before activation; changes bind expected revision, effective time, authority and immutable request digest, and record protected control evidence. Use `getPolicy` for effective scoped read; Configuration owns generic settings change UI and permission, Audit owns definition/assurance/authority commands and refuses direct mutation of Configuration values. If Configuration is unavailable, continue only under a still-valid independently established effective revision; block effects requiring new/revoked/unknown policy.
 

@@ -198,10 +198,34 @@
     },
     {
       "id": "content-security",
+      "interface": "eligibility",
+      "optional": true,
+      "scope": "Policy-mandated safety assessment",
+      "rationale": "Current exact-revision eligibility before use.",
+      "absenceMode": "Hold affected work."
+    },
+    {
+      "id": "content-security",
       "interface": "assessment-request",
       "optional": true,
       "scope": "Policy-mandated safety assessment",
       "rationale": "Authoritative safety findings.",
+      "absenceMode": "Hold affected work."
+    },
+    {
+      "id": "moderation",
+      "interface": "case-intake",
+      "optional": true,
+      "scope": "Policy-mandated moderation",
+      "rationale": "Refer harmful translated content.",
+      "absenceMode": "Keep referral pending and any required hold."
+    },
+    {
+      "id": "moderation",
+      "interface": "enforcement-reconciliation",
+      "optional": true,
+      "scope": "Policy-mandated moderation",
+      "rationale": "Collect and receipt actions on own candidates.",
       "absenceMode": "Hold affected work."
     },
     {
@@ -211,6 +235,14 @@
       "scope": "Policy-mandated moderation",
       "rationale": "Current source restrictions.",
       "absenceMode": "Hold affected work."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-case",
+      "optional": true,
+      "scope": "Mandated procedure",
+      "rationale": "Open a candidate-bound approval case.",
+      "absenceMode": "Hold affected action."
     },
     {
       "id": "workflow",

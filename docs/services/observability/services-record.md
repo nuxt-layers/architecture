@@ -22,7 +22,7 @@ The service progresses through initialising, ready, degraded, unavailable and st
 
 ### 2.2 Monitoring and information model
 
-All persistent entities belong to the logical namespace observability. Identifiers are opaque, stable within the installation and unique per entity and scope; use the governing identifier contract. A scope is an installation ID plus either explicit installation scope or an authorised tenant and optional group/resource reference; tenant, group and resource references remain IAM/source-owned. A source cannot declare its own trusted scope in an unverified payload. Persist UTC instants, elapsed durations in milliseconds unless the instrument specifies another unit, schema version and provenance. All intervals are half-open [start, end); instants follow Clock's canonical UTC interchange. Definitions, policy and receipts carry a positive integer revision. All references in the following models are required unless marked optional. Text fields are bounded, sanitised, non-executable; no unrestricted free-text telemetry is admitted.
+All persistent entities belong to the logical namespace observability. Identifiers are opaque, stable within the installation and unique per entity and scope. Identifiers that Observability issues (alert episodes, receipts, jobs, holds and events) come from UUID Generator's default UUID; source, instrument, objective, rule and maintenance identifiers are stable tokens chosen by their authorised author. Request and content digests use Cryptographic's governed digest operations, never a local algorithm. A scope is an installation ID plus either explicit installation scope or an authorised tenant and optional group/resource reference; tenant, group and resource references remain IAM/source-owned. A source cannot declare its own trusted scope in an unverified payload. Persist UTC instants, elapsed durations in milliseconds unless the instrument specifies another unit, schema version and provenance. All intervals are half-open [start, end); instants follow Clock's canonical UTC interchange. Definitions, policy and receipts carry a positive integer revision. All references in the following models are required unless marked optional. Text fields are bounded, sanitised, non-executable; no unrestricted free-text telemetry is admitted.
 
 | Model | Required fields, relationships and constraints |
 |---|---|
@@ -40,7 +40,7 @@ All persistent entities belong to the logical namespace observability. Identifie
 | Data operation | ID, kind (export, import, erase, hold, release, migration, replay, retirement), scope, selection and policy/approval reference, requester, idempotency key, request digest, expected revision, state, timestamps, progress counts, safe result and residual-copy qualification. Optional provider reference and expiring authorised export handle. Hold records separately identify protected selection, reason/authority, effective period and release decision. |
 | Receipt and outbox | Scoped immutable operation/source key and request digest, committed result or uncertainty, expiry and correlation reference; event ID, type, version, aggregate reference/revision, sequence, occurrence time, safe payload, custody state and attempts. Evidence assertions and notification hand-offs are separate records, never inferred from event transport. |
 
-Each source or instrument has one effective active version at an instant. Validate references, scope, uniqueness, time ordering, units, finite values, field/byte limits, version and sensitivity before accepting. Immutable facts are not edited; corrections carry a new revision with provenance and retain relevant prior results. Source-supplied dimensions are limited to approved service, environment, deployment, operation, outcome category and enumerated resource class; do not admit arbitrary user IDs, addresses, raw URLs, query strings, exception bodies or personal labels. A deployment name is an opaque approved identifier, not a host secret.
+Each source or instrument has one effective active version at an instant. Validate references, scope, uniqueness, time ordering, units, finite values, field/byte limits, version and sensitivity before accepting. Immutable facts are not edited; corrections carry a new revision with provenance and retain relevant prior results. Source-supplied dimensions are limited to those declared by the instrument definition: service, environment, deployment, operation, outcome category, resource class and other technical classifications, each with enumerated values or an explicit bound on distinct values and bytes; do not admit arbitrary user IDs, addresses, raw URLs, query strings, exception bodies or personal labels. A deployment name is an opaque approved identifier, not a host secret.
 
 ### 2.3 Collection, aggregation and time
 
@@ -132,6 +132,8 @@ All operations resolve trusted caller context on the server; scope is required a
 | relayCommittedEvents | None (worker) | observability.worker:relay | Bounded outbox selection and trusted worker → per-event transport/evidence custody qualification |
 | composeObservability | None (server setup) | Trusted host composition | Selected mode, scoped provider ports, policy and resource declarations → initialised service and readiness |
 
+Signal intake also provides an in-process **recorder**, a server-only facet bound by composition to one registered source, so that producers whose public contracts publish synchronous, non-blocking measurement ports can connect through a thin host adapter. It admits measurements and spans to a bounded buffer and submits them through submitTelemetry with the same identity, permission, validation, limit and sampling rules. It never blocks or throws into the producer and returns only queued, disabled or dropped status, never durable acceptance. Drops are counted and reported as coverage limitations. Buffered items are not durable and can be lost on abrupt termination; it is unsuitable for mandatory evidence or for exact counts without qualified coverage.
+
 Relative paths in the table use the mount above. JSON commands reject unrecognised required schema versions and disallowed fields; ingestion uses bounded JSON or approved OTLP adapter. HTTP 200/201 conveys a known result or creation, 202 accepted work, 400 invalid, 401 unauthenticated, 403 forbidden, 404 absent/non-disclosable, 409 conflict, 413 oversized, 429 throttled with bounded retry advice, 503 unavailable and 500 safe unexpected failure. Partial intake returns 200 with per-item outcomes, never an unconditional success. HTTP status does not establish commitment: include explicit result certainty. Request/response content is private/no-store; protect browser state-changing requests against CSRF and never place secrets or arbitrary trace data in URL parameters. Mandatory access/evidence/procedure gates apply to direct API invocation. Optional HTTP is disabled when no remote or presentation consumer needs it; typed operations remain available. Do not expose worker or provider administration endpoints to browsers.
 
 ### Interoperability, events and errors
@@ -206,6 +208,8 @@ OBS-07 and OBS-10 — Use public host-supplied ports rather than private cross-o
 |---|---|---|---|
 | Clock | current-time, durations-and-intervals, temporal-interchange | Required time semantics; host supplies trusted clock and assurance | UTC/elapsed readings and quality; unknown prevents qualified evaluation/expiry; no clock repair |
 | Error Normalisation | normalise-error | Required source error projection | Trusted catalogue and extracted code; generic safe fallback |
+| UUID Generator | generate-uuid | Required identifier creation | Default UUID for Observability-issued identifiers; no other input or authority |
+| Cryptographic | content-digests | Required request, observation and package digests | Governed digest with policy and authority supplied by the host; refuse affected operations when unavailable |
 | IAM/Authorisation | access-decision, caller-resolution | Required for all protected operations | Verified caller/scope and current decision; fail closed |
 | Configuration | setting-declaration, effective-settings, setting-change | Required operational settings authority; diagnostic mode fixed validated host policy | Declare owner keys and consume qualified revision; change through public procedure; invalid/missing policy refuses affected operations |
 | Audit | evidence-intake | Required for protected operational effects and disclosure | Separate evidence assertion and custody; hold/refuse when mandatory guarantee absent |
@@ -225,33 +229,33 @@ Infrastructure supplies scoped application PostgreSQL, not bootstrap or private 
 
 ### Settings and activation
 
-Declare server-side versioned Configuration keys in namespace observability. All defaults are mandatory effective values, except provider/feature selection; integers have inclusive bounds. Installation settings establish ceilings and provider references; tenant overrides may only tighten scope-specific limits and retention, never exceed installation ceiling or weaken required coverage/security. No account/group override of monitoring security policy. Resolve deployment/platform → tenant → declared default under Configuration's public scope rules (most specific permitted value wins). For operational changes use Configuration's actual setting-change procedure and source semantic validation before activation; expose requested versus effective revision, reject unsafe or incompatible values and preserve last valid effective snapshot only while still authorised and within validity. Missing/expired required policy blocks affected intake, protected changes, disclosure or expiry. Never store secrets as settings; host supplies scoped provider references, credential rotation and secret resolution. Mode and provider binding changes require controlled reinitialisation; other compatible changes activate atomically at a defined window boundary. Publish active policy revision and evaluate historic windows against their recorded versions.
+Declare server-side versioned Configuration keys in namespace observability, using Configuration's lower-case hyphenated key form (for example `observability.max-sources`). Installation settings use Configuration's platform scope. All defaults are mandatory effective values, except provider/feature selection; integers have inclusive bounds. Installation settings establish ceilings and provider references; tenant overrides may only tighten scope-specific limits and retention, never exceed installation ceiling or weaken required coverage/security. No account/group override of monitoring security policy. Resolve deployment/platform → tenant → declared default under Configuration's public scope rules (most specific permitted value wins). For operational changes use Configuration's actual setting-change procedure and source semantic validation before activation; expose requested versus effective revision, reject unsafe or incompatible values and preserve last valid effective snapshot only while still authorised and within validity. Missing/expired required policy blocks affected intake, protected changes, disclosure or expiry. Never store secrets as settings; host supplies scoped provider references, credential rotation and secret resolution. Mode and provider binding changes require controlled reinitialisation; other compatible changes activate atomically at a defined window boundary. Publish active policy revision and evaluate historic windows against their recorded versions.
 
 | Key suffix (observability.) | Type, default and bounds / semantics |
 |---|---|
 | mode | enum operational (default), diagnostic; deployment only; no implicit switch |
-| maxSources | integer 100; 1–1,000 per installation |
-| maxSeries | integer 10,000; 1–100,000 per installation; per source ceiling 1,000 |
-| maxIngestPerSecond | integer 1,000; 1–10,000 per installation; per source default 100 |
-| maxBatchItems / maxBatchBytes | integers 100 / 262,144; 1–1,000 / 1,024–1,048,576 |
-| maxLabels / maxLabelBytes | integers 8 / 96; 0–16 / 1–128 |
-| maxSpanAttributes / maxSpanBytes | integers 16 / 8,192; 0–32 / 256–32,768 |
-| maxTraceSpans | integer 1,000; 1–5,000 per trace, report truncation |
-| maxBufferedItems / maxStoreBytes | integers 10,000 / 10 GiB; 100–100,000 / 256 MiB–100 GiB; diagnostic memory max 64 MiB |
-| maxConcurrentQueries / maxConcurrentJobs | integers 10 / 2; 1–50 / 1–10 per installation |
-| maxQuerySeconds / maxQueryGroups | integers 5 / 100; 1–30 / 1–1,000 |
-| maxRules / maxObjectives | integers 100 / 100; 1–1,000 each per installation |
-| evaluationSeconds / heartbeatSeconds | integers 60 / 60; 10–300 / 10–300; individual cadence no lower than configured minimum |
-| correctionSeconds / maxClockSkewSeconds | integers 300 / 30; 0–3,600 / 1–300 |
-| minimumCoverage / minimumSamples | number 0.95 (0–1), integer 1 (1–10,000); rule may require stricter |
-| traceSampleProbability | number 0.1; 0–1; approved deterministic sampling, exact SLO metrics unsampled |
-| rawMetricDays / spanDays / aggregateDays / alertDays | integers 7 / 3 / 90 / 90; 1–30 / 1–14 / 1–365 / 1–365, subject to legal policy and holds |
-| receiptDays / exportHours | integers 7 / 24; 1–30 / 1–72; pending mandatory work retained until reconciled |
-| maxSilenceHours / maxMaintenanceHours | integers 24 / 24; 1–168 each; no indefinite silence |
-| maxExportRows / maxImportBytes | integers 100,000 / 10 MiB; 1–1,000,000 / 1 KiB–100 MiB; bounded streaming, scope limits |
-| queryCacheSeconds | integer 15; 0–60; zero disables |
-| notificationEnabled / eventRelayEnabled / externalExportEnabled | booleans false; enabled only with approved conforming provider binding |
-| providerReference | optional opaque approved binding ID; mandatory for external export; no endpoint or secret values |
+| max-sources | integer 100; 1–1,000 per installation |
+| max-series | integer 10,000; 1–100,000 per installation; per source ceiling 1,000 |
+| max-ingest-per-second | integer 1,000; 1–10,000 per installation; per source default 100 |
+| max-batch-items / max-batch-bytes | integers 100 / 262,144; 1–1,000 / 1,024–1,048,576 |
+| max-labels / max-label-bytes | integers 8 / 96; 0–16 / 1–128 |
+| max-span-attributes / max-span-bytes | integers 16 / 8,192; 0–32 / 256–32,768 |
+| max-trace-spans | integer 1,000; 1–5,000 per trace, report truncation |
+| max-buffered-items / max-store-bytes | integers 10,000 / 10 GiB; 100–100,000 / 256 MiB–100 GiB; diagnostic memory max 64 MiB |
+| max-concurrent-queries / max-concurrent-jobs | integers 10 / 2; 1–50 / 1–10 per installation |
+| max-query-seconds / max-query-groups | integers 5 / 100; 1–30 / 1–1,000 |
+| max-rules / max-objectives | integers 100 / 100; 1–1,000 each per installation |
+| evaluation-seconds / heartbeat-seconds | integers 60 / 60; 10–300 / 10–300; individual cadence no lower than configured minimum |
+| correction-seconds / max-clock-skew-seconds | integers 300 / 30; 0–3,600 / 1–300 |
+| minimum-coverage / minimum-samples | number 0.95 (0–1), integer 1 (1–10,000); rule may require stricter |
+| trace-sample-probability | number 0.1; 0–1; approved deterministic sampling, exact SLO metrics unsampled |
+| raw-metric-days / span-days / aggregate-days / alert-days | integers 7 / 3 / 90 / 90; 1–30 / 1–14 / 1–365 / 1–365, subject to legal policy and holds |
+| receipt-days / export-hours | integers 7 / 24; 1–30 / 1–72; pending mandatory work retained until reconciled |
+| max-silence-hours / max-maintenance-hours | integers 24 / 24; 1–168 each; no indefinite silence |
+| max-export-rows / max-import-bytes | integers 100,000 / 10 MiB; 1–1,000,000 / 1 KiB–100 MiB; bounded streaming, scope limits |
+| query-cache-seconds | integer 15; 0–60; zero disables |
+| notification-enabled / event-relay-enabled / external-export-enabled | booleans false; enabled only with approved conforming provider binding |
+| provider-reference | optional opaque approved binding ID; mandatory for external export; no endpoint or secret values |
 
 Register validated declarations and permissions once through one public composition operation; automatically discover selected source definitions, resource contributions and worker entry points. Host supplies only its own trusted context, provider binding, resource selection and policy, not reusable logic. Apply the applicable 50-line capability-specific composition ceiling under ADR-0012, including adapters and runtime setup, and independently verify actual host cost. Publish required infrastructure-requirements.json, root CONTRACT.md, owned storage register, compatible versions, resource contributions and recovery/upgrade instructions in the implementation repository. Test substitutes only in isolated test configuration and refuse them in operational configuration.
 

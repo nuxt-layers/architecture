@@ -106,6 +106,20 @@
       "rationale": "Source error projection."
     },
     {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "All modes",
+      "rationale": "Identifiers issued by Observability."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "scope": "All modes",
+      "rationale": "Request, observation and package digests for deduplication and integrity."
+    },
+    {
       "id": "authentication",
       "interface": "authentication-assertion",
       "optional": false,
@@ -363,6 +377,16 @@
       "target": "legal-compliance",
       "type": "information-exchange",
       "rationale": "Scoped source-owned facts or qualified public cooperation; see canonical design."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "cryptographic",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
     }
   ],
   "governingDecisions": [

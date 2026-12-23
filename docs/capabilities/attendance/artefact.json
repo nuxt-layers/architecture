@@ -120,6 +120,14 @@
       "rationale": "Independently established current caller and assurance."
     },
     {
+      "id": "authentication",
+      "interface": "guest-authentication",
+      "optional": true,
+      "scope": "Selected accountless Attendance mode",
+      "rationale": "Supply and withdraw guest eligibility and request scoped guest challenges.",
+      "absenceMode": "Accountless mode unavailable; account holders unaffected."
+    },
+    {
       "id": "authorisation",
       "interface": "access-decision",
       "optional": false,
@@ -501,7 +509,8 @@
     "ADR-0017",
     "ADR-0018",
     "ADR-0019",
-    "ADR-0022"
+    "ADR-0022",
+    "ADR-0023"
   ],
   "unresolvedRelationships": [],
   "presentation": "optional",

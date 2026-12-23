@@ -220,6 +220,14 @@
     },
     {
       "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": true,
+      "rationale": "Declare owned settings for governed resolution.",
+      "scope": "Governed settings mode",
+      "absenceMode": "Use approved native profile and safe defaults."
+    },
+    {
+      "id": "configuration",
       "interface": "effective-settings",
       "optional": true,
       "rationale": "Supply approved resolved settings snapshot without recursive calls.",

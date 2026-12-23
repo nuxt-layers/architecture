@@ -176,12 +176,18 @@
       "absenceMode": "No decision accepted; preserve pending request."
     },
     {
+      "id": "policy",
+      "interface": "policy-evaluation",
+      "optional": false,
+      "scope": "Durable and timed operations",
+      "rationale": "User-defined control of procedure, assurance, retention, expiry and limits."
+    },
+    {
       "id": "legal-compliance",
       "interface": "qualified-constraint",
-      "optional": true,
-      "scope": "Applicable legal restrictions",
-      "rationale": "Qualified legal requirements and holds.",
-      "absenceMode": "Refuse affected change/disclosure/disposal when mandatory constraints cannot be established."
+      "optional": false,
+      "scope": "Durable and timed operations",
+      "rationale": "Legal constraints bind policy for changes, disclosure, retention and holds."
     },
     {
       "id": "privacy",
@@ -386,6 +392,11 @@
       "type": "event-publication",
       "interface": "configuration-events",
       "rationale": "Host-selected relay of committed source outbox, not a dependency for Configuration commits or initialisation."
+    },
+    {
+      "target": "policy",
+      "type": "information-exchange",
+      "rationale": "Versioned policy definition contribution and evaluation."
     }
   ],
   "governingDecisions": [
@@ -403,12 +414,7 @@
     "ADR-0019",
     "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Policy provider discovery and delivery",
-      "reason": "ADR-0018 establishes the required applicability/evaluation boundary, but Policy is not registered in the current catalogue. The specification defines the port and fail-closed behaviour; add the provider reference when its owning descriptor is approved. This is not a deferred Configuration-domain decision."
-    }
-  ],
+  "unresolvedRelationships": [],
   "implementation": [
     "typescript",
     "nuxt-layer"

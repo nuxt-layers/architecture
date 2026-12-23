@@ -134,6 +134,8 @@ Keep owned evidence, definitions, control and review history, commitments, recei
 
 Scheduler owns timing, missed/overlap and dispatch; Audit provides bounded worker handlers and durable job state, claims with fencing, heartbeat and checkpoints. One active job per kind/scope/cutoff, exclusive per-item disposition transitions; a later occurrence coalesces behind the active sweep rather than overlaps. Reconcile missed runs from the last completed watermark. Explicit cancellation marks cancel-requested and stops at a safe checkpoint; committed evidence/dispositions are not reversed. Job retry uses same identity, maximum 8 attempts over 24 hours (exponential delay 1s to 1h), then visible exception requiring authorised reconciliation. A critical source deadline is never extended by retries. No permanent quarantine of an unrecorded event. Workflow may supply required procedure evidence; Audit owns only its own command and result, not approval routing.
 
+Scheduled task identifiers are stable: `audit:` followed by the work operation, namely `reconcile`, `verify`, `coverage`, `retention`, `hold-review`, `anchor`, `outbox` and `cleanup`. A task is offered only where its mode is enabled.
+
 | Bound or target | Initial supported profile |
 |---|---|
 | Intake | 50 durable accepted assertions/s for 15 min across 10 streams, 16 concurrent calls, each payload up to 4 KiB; p95 ≤250 ms, p99 ≤1 s from trusted local call to committed receipt |
@@ -157,6 +159,8 @@ Caching is optional for immutable public definitions, authorised derived counts 
 ## 3. Public interfaces
 
 The published typed service is framework-independent; all operations that perform I/O return promises of the qualified results defined below, with finite deadlines. Pure schema validation and error projection are synchronous and bounded. Audit owns the typed client, validation, reusable HTTP bindings, worker and relay interfaces; consumers do not reproduce them. Use the canonical public definitions under the Information architecture. Publish the following stable operation identifiers and versioned inputs/outputs. Existing public operation names with compatible meaning remain supported through documented mappings (e.g. the existing `record` lifecycle discriminator maps to the corresponding review/checkpoint/hold/dispose operation). Incompatible changes require an explicitly versioned contract and migration.
+
+**Earlier surface.** The implementation published before the target contract remains supported unchanged: its entry points, exported names, operation shapes, receipt and error codes, operator bridge and accepted records. Composition selects the surface explicitly, so one name never changes shape silently; target composition is identified by the required installation identity. Migrations are additive and keep earlier records readable under their original commitments. Removal of the earlier surface requires an explicitly approved later major contract version after its consumers have migrated.
 
 A command supplies requestId, purpose, source/scope selection, expectedRevision where editing an existing revision, typed payload, and opaque applicable authority/procedure reference (required only when the applicable governing procedure requires it); authenticated caller and producer context is independently bound server-side. All successful commands return operation identity, status accepted/committed/pending/partial/cancelled/refused/uncertain/unavailable, applicable revision, result reference, recording time and per-item outcomes if applicable. Accepted pending work requires durable intent and job ID; unknown commit never reports a definite refusal. ErrorResult contains the safe normalised public error and separately qualified operation outcome; trusted diagnostic facts never enter public responses. Queries return records, scope, cutoff, observedAt, next cursor, disclosure, coverage and limitations, or a safe failure. Stable cursors bind filter, direction, scope, cutoff and current access; invalid/stale cursors require a new query, never broaden scope. As-of queries reflect information known by the cutoff, subject to **current** disclosure and disposal; no restoration of expired permission or removed content.
 
@@ -225,6 +229,8 @@ For optional external authority, define a partition by complete custody scope (i
 ### Events, diagnostics and accountability
 
 Producers submit directly or via their own committed outbox and verified transport claim. Audit acknowledges only the selected source custody guarantee; Message Queue delivery alone is not custody. Deduplicate by immutable source identity and version; preserve the original claim on uncertainty. Audit exposes its committed outbox to the host-composed transport (not a private producer store). Use the Information architecture event envelope version 1: eventId, source=`audit`, type, version, trusted scope, source revision, effective/recorded times with quality, correlationId?, causationId?, and bounded minimal facts. The following are owned event names; publish only when committed or explicitly qualified, with no raw evidence content, actor secrets or broad personal data.
+
+**Source control evidence.** Where a source publishes a control-evidence relay port, such as [Message Queue](../../services/message-queue/services-record.md#control-evidence-relay), Audit supplies the adapter to its direct intake, so hosts write no business mapping. The adapter submits under the registered source with the control identifier as the stable source identity, binds actor and tenant from the trusted producer context and refuses a mismatch, normalises instants, and reports accepted only for a durable Audit receipt. It takes no dependency on the source's package.
 
 | Event type (prefix audit.) | Trigger and minimum facts |
 |---|---|
@@ -413,33 +419,35 @@ The selected mandatory dependency is the independently completing IAM authority 
 
 Audit declares the following versioned `audit.*` settings with owner Audit, applicable scope, type/constraints and defaults. Use Configuration's public setting declarations, effective revision and approved change lifecycle, not a parallel settings database. Platform technical deployment values are locked where infrastructure or trusted provider selection requires it; tenant/group overrides only where explicitly allowed below. Tenant scope never inherits another tenant's values; group may tighten within its own tenant, not grant broader access. Account scope is not supported for Audit operational controls. Locale/zone are existing Profile/host preferences, not a second authoritative store. Governing law/policy and protected floor take precedence over technical settings. Missing required values block affected readiness; invalid updates do not replace valid effective settings. Externally imposed policy revocation takes effect immediately even if an earlier snapshot remains recorded.
 
+Keys use Configuration's lower-case hyphenated form.
+
 | Key suffix | Type, default and constraints | Scope / change authority |
 |---|---|---|
 | enabled | boolean true for selected capability; cannot disable mandatory source capture while producer enabled | platform, locked selection |
 | definitions | required versioned definition inventory; ≤10,000 per installation, ≤1,000 active per tenant; no implicit empty protected inventory | platform/tenant; critical definition authority |
-| requiredDefinitions | required applicable protected source/type/version/minimum tier inventory; no downgrade | platform/tenant, critical |
+| required-definitions | required applicable protected source/type/version/minimum tier inventory; no downgrade | platform/tenant, critical |
 | admission | required purpose/classification/allowed field and actor/outcome policy references | platform for installation contexts; tenant for tenant contexts, high/critical |
-| retentionPolicy | required per-class lawful schedule, approved region, residual/backup policy; no universal or indefinite default | platform for installation contexts; tenant for tenant contexts, critical |
-| disclosurePolicy | required purpose, classification, recipients and restrictions; no unrestricted default | platform for installation contexts; tenant/group tighten for tenant contexts, critical |
-| captureTier | standard/controlled/critical per definition, ≥ applicable floor | platform/tenant, critical |
-| controlledDeadlineMs | 60,000 default; 1,000–300,000, stricter policy wins | tenant, high |
-| criticalDeadlineMs | 2,000 default local; 100–30,000, no extension of source deadline | tenant, critical |
-| admissionLimit | 100/s, burst 200; 1–10,000/s subject to measured capacity | platform/tenant quota, high |
-| queryLimit / retentionBatch | 100 default/500 max page; 25 default/100 max retention candidates | tenant, high |
-| workerConcurrency | 4 installation-wide, 1–32 subject to measured capacity | platform, high |
-| verificationSegment | 100,000 max; 1–100,000 | platform, high |
-| providerTimeoutMs | 10,000; 100–30,000 | platform, high |
-| verificationInterval / coverageInterval / holdReviewInterval | 24h default, 1h–7d; stricter applicable policy wins | tenant, high |
-| retentionInterval | 1h default, 1min–24h; never exceeds lawful deadline | tenant, high |
-| diagnosticPolicy | required approved diagnostic classification, purpose, retention, disclosure destinations and preservation references when Logging collection enabled; no unrestricted payload/default | platform/tenant, high |
-| workDeadlineMs / workRetryLimit | 86,400,000 default long-job deadline (30s–24h) / 8 attempts (1–8); never weakens a mandated deadline | platform/tenant, high |
-| reconcileInterval | 60s default, 1–300s; respects critical deadlines | platform/tenant, high |
-| anchorProfile / anchorInterval | disabled unless approved; selected profile required, 24h default, 1min–24h; stricter policy wins | tenant, critical |
-| externalAuthority | disabled; approved provider/partition/region/profile and activated revision required | platform/tenant, critical |
-| exportExpiry | 24h maximum, 1min–24h or stricter retention | tenant, high |
-| capacityThresholds | 70% warning, 85% noncritical restriction, 20% reserved critical; valid bounded percentages, ordered thresholds | platform, critical |
-| presentationEnabled | boolean false; routes host-selected | platform, deployment |
-| reportSuppression | minimum cohort 5 by default for derived personal-sensitive aggregates; stricter applicable policy wins, 1 only where explicitly authorised for exact evidence scope | tenant, high |
+| retention-policy | required per-class lawful schedule, approved region, residual/backup policy; no universal or indefinite default | platform for installation contexts; tenant for tenant contexts, critical |
+| disclosure-policy | required purpose, classification, recipients and restrictions; no unrestricted default | platform for installation contexts; tenant/group tighten for tenant contexts, critical |
+| capture-tier | standard/controlled/critical per definition, ≥ applicable floor | platform/tenant, critical |
+| controlled-deadline-ms | 60,000 default; 1,000–300,000, stricter policy wins | tenant, high |
+| critical-deadline-ms | 2,000 default local; 100–30,000, no extension of source deadline | tenant, critical |
+| admission-limit | 100/s, burst 200; 1–10,000/s subject to measured capacity | platform/tenant quota, high |
+| query-limit / retention-batch | 100 default/500 max page; 25 default/100 max retention candidates | tenant, high |
+| worker-concurrency | 4 installation-wide, 1–32 subject to measured capacity | platform, high |
+| verification-segment | 100,000 max; 1–100,000 | platform, high |
+| provider-timeout-ms | 10,000; 100–30,000 | platform, high |
+| verification-interval / coverage-interval / hold-review-interval | 24h default, 1h–7d; stricter applicable policy wins | tenant, high |
+| retention-interval | 1h default, 1min–24h; never exceeds lawful deadline | tenant, high |
+| diagnostic-policy | required approved diagnostic classification, purpose, retention, disclosure destinations and preservation references when Logging collection enabled; no unrestricted payload/default | platform/tenant, high |
+| work-deadline-ms / work-retry-limit | 86,400,000 default long-job deadline (30s–24h) / 8 attempts (1–8); never weakens a mandated deadline | platform/tenant, high |
+| reconcile-interval | 60s default, 1–300s; respects critical deadlines | platform/tenant, high |
+| anchor-profile / anchor-interval | disabled unless approved; selected profile required, 24h default, 1min–24h; stricter policy wins | tenant, critical |
+| external-authority | disabled; approved provider/partition/region/profile and activated revision required | platform/tenant, critical |
+| export-expiry | 24h maximum, 1min–24h or stricter retention | tenant, high |
+| capacity-thresholds | 70% warning, 85% noncritical restriction, 20% reserved critical; valid bounded percentages, ordered thresholds | platform, critical |
+| presentation-enabled | boolean false; routes host-selected | platform, deployment |
+| report-suppression | minimum cohort 5 by default for derived personal-sensitive aggregates; stricter applicable policy wins, 1 only where explicitly authorised for exact evidence scope | tenant, high |
 
 Settings are server-visible where protected, no credentials, private keys or raw personal data. Credentials and provider references are trusted host bindings, never ordinary settings. Audit validates the effective snapshot against its domain invariants and required provider capabilities before activation; changes bind expected revision, effective time, authority and immutable request digest, and record protected control evidence. Use `getPolicy` for effective scoped read; Configuration owns generic settings change UI and permission, Audit owns definition/assurance/authority commands and refuses direct mutation of Configuration values. If Configuration is unavailable, continue only under a still-valid independently established effective revision; block effects requiring new/revoked/unknown policy.
 

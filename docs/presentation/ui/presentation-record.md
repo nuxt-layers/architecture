@@ -89,7 +89,7 @@ The owning repository publishes a self-contained root CONTRACT.md, typed compone
 | interaction-primitives | Local user input, current controlled state and permitted affordances → typed synchronous value, activation, selection, navigation, visibility, confirmation, query, sort, page, refresh, retry or dismissal intent. No business result or asynchronous job receipt. |
 | rich-text-rendering | RichTextNode[], declared profile, approved reference map and rendering context → safe semantic content or safe unavailable/reference fallback (§2). Browser/SSR; conditional non-page rendering as specified above. |
 | Component metadata | Versioned read-only public descriptive catalogue → component identity, supported source export, prop names/types/defaults/required status, slots and events. Discovery only; not executable configuration or an authoring registry. |
-| Context and message resources | Source-owned stable context key, optional assistance slot and host locale → inert marker or provider-composed assistance; UI-owned versioned message catalogue contribution. |
+| Context and message resources | Source-owned stable context key, optional parent key and role (screen, section, field, action or error), optional assistance slot and host locale → inert marker or provider-composed assistance; UI-owned versioned message catalogue contribution. |
 
 ### Common public value model
 

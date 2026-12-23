@@ -194,7 +194,7 @@ Where wider discovery is selected, Search may return eligible supplementary or o
 
 Publisher is optional. Help provides a reusable help document type through the Publisher public registration contract. Publisher owns each article, revision, approval, address, access and withdrawal. Content Editor supplies the normal editor and history tools. Help contributes the authorised document reference and a host-resolved navigation link to that independently composed workspace; it never invokes Editor functions, initialises Editor or depends on its availability for Help operation.
 
-Accept only approved articles with source, version and language facts that fit. Use explicit links to native topics where needed. Label this as extra guidance. It must not silently replace native instructions.
+Accept only approved articles with source, version and language facts that fit. Offer restricted articles only where Publisher's public contract enforces audience-restricted reads; otherwise supplementary help is public only and the Help document type carries no restricted content. Use explicit links to native topics where needed. Label this as extra guidance. It must not silently replace native instructions.
 
 Check current publication and access on each read, including search hits and direct links. Withdrawal or loss of rights blocks further reads. Change notices can clear old references but do not prove rights. If Publisher is down, native help still works. Show the extra source as unavailable. Never serve stale protected articles. Use a neutral read port for publication and access facts and the selected Search query port for full-text or wider discovery. Keep adapters inside Help.
 

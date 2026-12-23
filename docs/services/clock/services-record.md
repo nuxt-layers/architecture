@@ -228,7 +228,7 @@ Parameters and raw messages are never projected. An exception that is not a Cloc
 | `CLOCK_FORBIDDEN` | The access decision denies `clock.diagnostics.read` / forbidden | Rejected; no | As above |
 | `CLOCK_AUTHORISATION_UNAVAILABLE` | The caller or decision port failed / unavailable | Failed closed; retry when the port recovers | As above |
 
-An unrecognised disambiguation option fails with `CLOCK_INVALID_CONFIG`; a kind outside the explicit pattern API fails with `CLOCK_INVALID_PATTERN`. An explicitly supplied but absent or non-callable diagnostic provider fails with `CLOCK_PROVIDER_UNAVAILABLE` (HTTP 503); an omitted optional diagnostic provider permits an ordinary system-clock reading. A required clock factory without a callable provider fails with `CLOCK_INVALID_CONFIG`. A provider failure is distinct from invalid caller input. Clock reports it as `CLOCK_PROVIDER_UNAVAILABLE` itself rather than relying on the caller to classify it. The code establishes only that no reading was obtained; it never qualifies assurance.
+An unrecognised disambiguation option fails with `CLOCK_INVALID_CONFIG`; a kind outside the explicit pattern API fails with `CLOCK_INVALID_PATTERN`. An explicitly supplied but absent or non-callable diagnostic provider fails with `CLOCK_PROVIDER_UNAVAILABLE` (HTTP 503); an omitted optional diagnostic provider permits an ordinary system-clock reading. A required clock factory without a callable provider fails with `CLOCK_INVALID_CONFIG`. An invalid zone passed to an instance factory fails with `CLOCK_INVALID_TIME_ZONE`; the settings validators report every invalid setting, including a zone, as `CLOCK_INVALID_CONFIG`. A provider failure is distinct from invalid caller input. Clock reports it as `CLOCK_PROVIDER_UNAVAILABLE` itself rather than relying on the caller to classify it. The code establishes only that no reading was obtained; it never qualifies assurance.
 
 ## 4. Roles, permissions and data protection
 
@@ -289,6 +289,20 @@ Clock declares these settings in namespace `clock` to Configuration's setting de
 | `clock.datePattern`, `clock.timePattern`, `clock.dateTimePattern` | Pattern / `dd/MM/yyyy`, `HH:mm:ss`, `dd/MM/yyyy HH:mm:ss` | As above | Valid lossless or presentation pattern of its kind |
 | `clock.diagnostics.route` | Boolean / `false` | Deployment only | Requires independently composed protected route binding; no Clock-to-IAM provider calls |
 
+Configuration accepts only lower-case hyphenated keys of one namespace segment and one name segment, so the host registers and resolves each setting under its Configuration key. Clock's setting keys and API are unchanged, and the host passes each value to Clock's validator under the Clock key.
+
+| Clock key | Configuration key |
+|---|---|
+| `clock.locale` | `clock.locale` |
+| `clock.timeZone` | `clock.time-zone` |
+| `clock.hourCycle` | `clock.hour-cycle` |
+| `clock.firstDayOfWeek` | `clock.first-day-of-week` |
+| `clock.calendar` | `clock.calendar` |
+| `clock.datePattern` | `clock.date-pattern` |
+| `clock.timePattern` | `clock.time-pattern` |
+| `clock.dateTimePattern` | `clock.date-time-pattern` |
+| `clock.diagnostics.route` | `clock.diagnostics-route`, a locked deployment value |
+
 Precedence, highest first:
 
 1. an option passed to a call;
@@ -346,6 +360,7 @@ One optional, embeddable diagnostics workspace for developers and operators. The
 | Sample states | `checking` (no sample yet), `observed` (the latest refresh succeeded), `stale` (the latest refresh failed after an earlier success; the old values stay visible but are marked stale and never shown as current) and `unavailable` (no sample has been obtained). A `401` or `403` response shows a no-access state with no values. |
 | Interaction | The sample refreshes after hydration and then every 5 seconds while the workspace is visible, plus on demand. Edits, previews and simulated failures stay in the browser and are discarded on reset or removal. Nothing is saved and no source is changed. Invalid entries show inline localised guidance beside the field, and the previous valid preview remains. |
 | Quality | Container-responsive layout; keyboard and assistive-technology operation with announced state changes; light and dark modes; WCAG 2.2 AA. |
+| Extension | Two host slots: `toolbar`, shown in every state including no access, so it must carry no restricted content; and `infrastructure-assurance`, for a host-authorised Infrastructure panel, not shown without access. |
 | Public operations | `diagnostics-api` (or a host route the `endpoint` property names) and the client-side operations of §3. |
 | Help and messages | Contexts `clock.diagnostics`, `.overview`, `.preferences`, `.assurance` and `.facilities`; messages `clock.diagnostics.*` and `clock.error.*`, with optional host overrides of `clock.*` keys. |
 

@@ -208,7 +208,7 @@ Configuration settings are edited through Configuration's authorised public oper
 | readSnapshot / readChanges | source-projection authority + current read/disclosure | authorised projection, cutoff/cursor, purpose, limit → qualified page/change position or gap |
 | discoveryProjection | same, Search service | approved terms/labels/definitions, source refs, revision, language and audience → minimised searchable projection or withdrawal |
 | reportingProjection | same, Reporting service | authorised measures/dimensions/cutoff → bounded source data, no derived cross-domain report ownership |
-| receiveExternalSnapshot | approved Integrations identity | version, digest, licence, stream and staged bytes → ImportJob/duplicate/conflict |
+| receiveExternalSnapshot | approved Integrations or Federation identity | version, digest, licence, stream and staged bytes → ImportJob/duplicate/conflict |
 | applyDisposition | trusted Privacy/Legal instruction plus authorised operator | scoped subject/record references, verified instruction, hold/rights/revision → protected result of restriction, export, erasure or hold, with remaining copies and uncertainty |
 | runTask | authenticated Metadata worker only | job/occurrence ref, fencing lease → qualified attempt result |
 | relayOutbox | authenticated worker only | bounded claim/checkpoint, verified custody receipt → relay progress, no business-outcome change |

@@ -366,3 +366,7 @@ G2 requires all §1–6 mandatory functionality in every selected mode, includin
 | G3 | §2.6 contributions: disabled mode refuses; duplicate and reused keys, rejection, cancellation racing inclusion, concurrent edit, lost acknowledgement and provider outage add at most one item and never report false acceptance. |
 
 No material conceptual ownership alternative remains within this design. Required provider delivery and actual contract alignment are separate implementation prerequisites; the affected mode must refuse operation until its required public contract is available.
+
+### Content Security source relationship
+
+For applicable screening, this owner supplies the registered scoped inspection open/release contribution and consumes the Content Security compatibility-1 assessment, eligibility, invalidation and event interfaces under the authoritative Content Security design's *Scoped Content Security source cooperation* section. Preserve this owner's immutable material identity, own disposition and applicable policy gates; no direct foreign data access or clearance from an accepted job. Scope, revision, purpose, grant expiry and confirmed/unknown release must be independently verified; unavailable required checks refuse admission/exposure. The source retains enforcement, rechecks before effect and reconciles invalidation sequences. Source-specific ports are projections only and cannot omit mandatory checks.

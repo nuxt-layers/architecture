@@ -202,3 +202,7 @@ Own en-GB /i18n/ resources under content-editor: field.*, toolbar.*, schema.*, d
 | CE-12 | G2/G4: source-owned checkpoint/revision resources, scoped infrastructure, restart/recovery and owner-defined retention/erasure, actual authorised security/audit outcomes; no independent Editor business schema, durable outbox, Scheduler, index or cache. |
 
 G1 requires owner acceptance of this complete conceptual candidate and its reciprocal Publisher design; later gates require actual implementation and real-provider evidence. The design does not certify existing implementation or waive any approved first-release requirement.
+
+### Content Security presentation relationship
+
+Consume the source owner's authorised revision-bound admission/exposure status and source-advertised review/recheck actions under the Content Security source cooperation contract. The editor is not a direct screening, grant, custody or enforcement provider and does not add a runtime Content Security dependency. It cannot render unadmitted bytes or imply clearance from status alone.

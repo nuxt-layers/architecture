@@ -91,6 +91,7 @@ Names in this table are conceptual Content Editor public interactions; owner met
 | publish / schedule / unpublish / archive | POST /admin/documents/{id}/actions | publisher.<type>.publish | Action, expectedVersion, applicable schedule/backlink acknowledgement → Receipt (act()). |
 | remove | DELETE /admin/documents/{id} | publisher.<type>.delete | ID, expectedVersion, explicit confirmation in UI → source deletion result/version count (remove()). |
 | reconcile | GET /admin/documents/{id}/receipts/{requestId} and GET /admin/documents/{id} | view-draft and authority for receipt | Outstanding request/ID/base → confirmed matching receipt, current source facts, or unresolved uncertainty; no deletion inferred. |
+| reconcileCreation | GET /admin/receipts/{requestId} | type edit and originating receipt authority | Type and request ID when creation/import ID is unknown → qualified receipt or concealed/unknown. |
 | joinSession / recoverSession | POST /admin/documents/{id}/sessions | view-draft; edit for write membership | Mode, format version, prior epoch/watermark? → authorised session, snapshot or replay/reset, current base, expiry. |
 | subscribeSession | GET /admin/documents/{id}/sessions/{sessionId}/stream | view-draft and active membership | Epoch, after watermark → authenticated ordered stream of changes, presence and status. |
 | applyUpdate / updatePresence | POST /admin/documents/{id}/sessions/{sessionId}/updates or /presence | edit for update; view-draft for presence | Epoch, unique request, base watermark, bounded typed edits or presence → acknowledged update or scoped conflict, current watermark. |
@@ -202,3 +203,7 @@ Own en-GB /i18n/ resources under content-editor: field.*, toolbar.*, schema.*, d
 | CE-12 | G2/G4: source-owned checkpoint/revision resources, scoped infrastructure, restart/recovery and owner-defined retention/erasure, actual authorised security/audit outcomes; no independent Editor business schema, durable outbox, Scheduler, index or cache. |
 
 G1 requires owner acceptance of this complete conceptual candidate and its reciprocal Publisher design; later gates require actual implementation and real-provider evidence. The design does not certify existing implementation or waive any approved first-release requirement.
+
+### Content Security presentation relationship
+
+Consume the source owner's authorised revision-bound admission/exposure status and source-advertised review/recheck actions under the Content Security source cooperation contract. The editor is not a direct screening, grant, custody or enforcement provider and does not add a runtime Content Security dependency. It cannot render unadmitted bytes or imply clearance from status alone.

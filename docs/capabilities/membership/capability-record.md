@@ -310,6 +310,28 @@ Help: Membership owns versioned en-GB resources, context IDs `membership.dashboa
 
 Interface messages source-owned `membership.<screen>.<field|action|state|validation|feedback|help>`, `membership.error.<suffix>`, `membership.notice.<event>`, `membership.status.<state>`, `membership.reason.<rule-outcome>`; complete en-GB catalogue for all surfaces, state labels, accessible names, validation, messages and notices; stable keys, typed parameters count integer, quantity decimal/unit, date/time Clock, safe field/reason label, operation reference only when permitted. BCP 47 locale from authorised host/user or published offer, fallback requested exact → language → en-GB; required accepted terms translation separately versioned and assented, never machine-translate binding text silently. User content remains source-owned; optional Localisation handoff produces qualified revision, no invented translated content. CLDR/ECMA-402 formats, Clock time zones, currency/quote display from owner, RTL and expansion, accessible wording and no hard-coded interface strings. Contribute resources with owner/version/locale/scope; missing optional translation falls back visibly, mandatory legal-language absence holds assent.
 
+
+### Pricing eligibility fact exchange (target conceptual interface)
+
+Membership owns eligibility and allowance; Pricing owns money, coupons and promotion budgets. The authorised Membership consumer or service supplies qualified facts through Pricing's existing source binding; Pricing never calls Membership. Qualification is a scoped projection of Membership's benefit qualification, not a new public HTTP route or new permission. Use the current permission for that operation and disclosure purpose, and only the subject's necessary eligibility facts, not scheme internals. A Membership decision does not reserve or consume quota; its owner separately coordinates any applicable hold and redemption. Never use Pricing promotion reservations as membership quota receipts.
+
+```ts
+export namespace MembershipPricingFactV1 {
+ type Scope = {installationId:string;tenantId:string;ownerGroupId:string}
+type Ref = {owner:string;type:string;id:string;scope:Scope;revision?:string}
+type Context = {scope:Scope;actor:Ref;authority:Ref;purpose:string;correlationId:string;deadline:string}
+type Result<T> = {status:'verified';value:T;revision:string;observedAt:string;validUntil:string}|{status:'refused'|'unknown'|'unavailable';code:string}
+ export type BenefitEvidence = {subject:Ref; benefit:Ref; eligibilityKind:string;
+  status:'eligible'|'ineligible'|'pending'|'unknown'; observedAt:string; validUntil?:string;
+  revision:string; source:Ref; allowance?:{quantity:string;unit:string}; reasons:readonly string[]}
+ export type PricingEligibility = {issuer:Ref;subject:Ref;scope:Scope;reference:Ref;revision:string;
+  observedAt:string;validUntil:string;status:'verified'|'refused'|'unknown'|'unavailable';digest:string;
+  data:{kind:'eligibility';eligibilityKind:string;eligible:boolean;allowance?:string;allowanceUnit?:string}}
+}
+```
+
+Project only current eligible/ineligible decisions with attributable revision, same qualified subject, applicable benefit/resource, permitted scope and unexpired validity as verified. Pending/unknown, missing or incompatible unit/scope/authority hold any mandatory benefit; optional benefit does not apply. Use exact decimal allowance only with its unit. Bind digest to canonical fact, issuer, scope, source reference, revision and validity. No member records, personal attributes, monetary value or grant copied. Supply the fact with the authorised calculation/quote or submitSourceFact on a registered source. Pricing verifies binding and freshness independently; revoked/expired observations are not usable. No mandatory reverse dependency. This is authoritative conceptual contract pending publication in the Membership repository; no fake package or implementation claim.
+
 ## 7. Acceptance criteria
 
 These are observable candidate requirements, not implementation or execution evidence. Apply G2 implementation conformance, G3 independent consumer and real-provider verification, G4 composed host journeys, with G1 owner acceptance of this design separately. Preserve MEM-01–10 and all five cross-cutting safeguards in §§1–6. No design criterion is waived because another artefact is not implemented.

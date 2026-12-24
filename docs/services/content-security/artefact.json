@@ -200,6 +200,20 @@
       "optional": true,
       "rationale": "Shared components for optional workspace.",
       "absenceMode": "Headless unaffected; workspace unavailable."
+    },
+    {
+      "id": "policy",
+      "interface": "policy-evaluation",
+      "optional": true,
+      "rationale": "Current applicable governed procedure requirements.",
+      "absenceMode": "Refuse affected governed action where a required policy or procedure cannot be independently qualified."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "rationale": "Current exact-intent procedure completion where required.",
+      "absenceMode": "Refuse affected governed action where a required policy or procedure cannot be independently qualified."
     }
   ],
   "relationships": [
@@ -342,6 +356,23 @@
       "target": "content-editor",
       "type": "information-exchange",
       "rationale": "Scoped public contract cooperation as defined in the canonical specification."
+    },
+    {
+      "target": "policy",
+      "type": "interface-consumption",
+      "interface": "policy-evaluation",
+      "rationale": "Current applicable governed procedure requirements."
+    },
+    {
+      "target": "workflow",
+      "type": "interface-consumption",
+      "interface": "approval-outcome",
+      "rationale": "Current exact-intent procedure completion where required."
+    },
+    {
+      "target": "mailer",
+      "type": "information-exchange",
+      "rationale": "Source-owned exact material screening when applicable."
     }
   ],
   "governingDecisions": [

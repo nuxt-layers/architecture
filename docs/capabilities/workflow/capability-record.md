@@ -299,3 +299,7 @@ Apply the four gates in CONTRIBUTING and the Artefact Definition. Governing arch
 | G4 | Installation lifecycle (§5) | Bootstrap independent of Workflow, scoped connections, required provider readiness, real installation restart/recovery, revocation and evidence/retention obligations; applicable infrastructure/host gates satisfied, production readiness separately established |
 
 No unresolved Workflow conceptual decision or relationship remains. The required Policy evidence boundary is specified in §3.1 and §5; the separately approved Policy capability must publish its own conforming design and provider contract under ADR-0018. Actual provider delivery, bindings and verification belong to G2–G4, not Workflow conceptual design. No implementation or operational availability is asserted.
+
+### Content Security exact-intent approval outcome
+
+Provide a scope-capable read-only projection of approval-outcome for a genuine installation, tenant or owning group (tenant without owning group is valid; never manufacture one). Verify independently established applicable Policy requirements, exact source operation/key/request, target and revision, commitment digest, scope, participants, required route/policy revisions, stage proofs and required Audit receipts. Current approved with complete current qualification and unexpired evidence confirms only the procedure; no other outcome grants admission, exposure or permission. Content Security enforces independently; no reverse callback or new procedure engine.

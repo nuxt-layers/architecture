@@ -132,6 +132,12 @@
       "scope": "Classified physical stock"
     },
     {
+      "id": "policy",
+      "optional": false,
+      "rationale": "Governed policy evaluation",
+      "scope": "Governed actions"
+    },
+    {
       "id": "workflow",
       "optional": true,
       "rationale": "Verified required procedure outcomes",
@@ -144,20 +150,6 @@
       "rationale": "Verified external authority/evidence",
       "scope": "External stock mode",
       "absenceMode": "Native scope remains; external authority cannot activate."
-    },
-    {
-      "id": "quality",
-      "optional": true,
-      "rationale": "Verified inspection and disposition",
-      "scope": "Quality-governed workflows",
-      "absenceMode": "No affected quality release without required evidence."
-    },
-    {
-      "id": "asset",
-      "optional": true,
-      "rationale": "Verified asset handover and classification",
-      "scope": "Stock-to-asset transfers",
-      "absenceMode": "Asset conversion unavailable."
     },
     {
       "id": "scheduler",
@@ -186,6 +178,13 @@
       "rationale": "Scoped advisory caching",
       "scope": "Advisory summaries",
       "absenceMode": "Read authoritative source."
+    },
+    {
+      "id": "storage",
+      "optional": true,
+      "rationale": "Protected export file custody",
+      "scope": "Selected export retention",
+      "absenceMode": "Exports stream from the authoritative database."
     },
     {
       "id": "ui",
@@ -383,6 +382,16 @@
       "target": "theme-manager",
       "type": "information-exchange",
       "rationale": "Scoped public cooperation and source ownership as defined in the Inventory specification."
+    },
+    {
+      "target": "policy",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and source ownership as defined in the Inventory specification."
+    },
+    {
+      "target": "storage",
+      "type": "information-exchange",
+      "rationale": "Scoped public cooperation and source ownership as defined in the Inventory specification."
     }
   ],
   "governingDecisions": [
@@ -399,12 +408,7 @@
     "ADR-0021",
     "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Policy catalogue synchronisation (ADR-0018)",
-      "reason": "The conceptual owner, required input/output contract and failure behaviour are established in section 5 of the Inventory record. The accepted catalogue has not yet registered the separately approved Policy capability; add its machine-readable dependency reference when catalogued. This is discovery housekeeping, not an unresolved Inventory design decision or a claim about provider implementation."
-    }
-  ],
+  "unresolvedRelationships": [],
   "implementation": [
     "typescript",
     "nuxt-layer"

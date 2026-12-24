@@ -212,7 +212,8 @@ Core consumes the named conceptual contracts below; these are selected-host bind
 | Owner / required conceptual interface | Mode and responsibility / absence |
 |---|---|
 | Identity standing-query; Authentication authentication-assertion; Authorisation access-decision | Core protected context and current authority; deny unknown. Authentication guest-authentication selected guest flow; no guest credential owned locally. |
-| Clock current-time, temporal-arithmetic, temporal-validation, time-zone-interpretation; UUID Generator generate-uuid, validate-uuid | Core qualified times and owned ids; fail closed affected actions. |
+| Clock current-time, temporal-arithmetic, temporal-validation, time-zone-interpretation | Core qualified times; fail closed affected actions. |
+| UUID Generator `generate-uuid`, `validate-uuid` (target contract version 1) | Required for Membership-owned IDs. Bind the provider's synchronous root `generateUuid` and `validateUuid` operations; accept only successful canonical UUIDv4/v7 output according to the owner's selected version and validation constraint. Refuse affected allocation or validation on failure; no fallback. Membership owns scoped uniqueness, collision reconciliation and reuse of committed identities; UUID validity does not confer authority or attest trusted time. |
 | Cryptographic content-digests, authenticated-encryption; Error Normalisation normalise-error | Core evidence/input integrity, protected material and safe errors; no unsafe release, generic safe failure if normalisation unavailable. |
 | Configuration setting-declaration, effective-settings, setting-change | Core declared bounded settings, effective revision and change; invalid required setting holds affected operation. |
 | Audit evidence-intake; Logging diagnostic-intake; Message Queue message-handoff | Core accountable evidence, diagnostics and committed relay; §3.3 degradation; no claimed external custody. |

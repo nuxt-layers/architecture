@@ -163,6 +163,28 @@
       "scope": "Authoritative time"
     },
     {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "rationale": "Opaque stable identifiers for owned records, receipts and events.",
+      "scope": "Owned identifiers"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "validate-uuid",
+      "optional": false,
+      "rationale": "Validation of supplied identifiers.",
+      "scope": "Identifier validation"
+    },
+    {
+      "id": "authentication",
+      "interface": "guest-authentication",
+      "optional": true,
+      "rationale": "Restricted guest sessions for invited reviewers; Reviews supplies and withdraws eligibility under ADR-0023.",
+      "scope": "Invited-guest mode",
+      "absenceMode": "Invited-guest mode unavailable"
+    },
+    {
       "id": "error-normalisation",
       "interface": "normalise-error",
       "optional": false,
@@ -521,6 +543,16 @@
       "target": "workflow",
       "type": "information-exchange",
       "rationale": "Qualified procedure completion evidence."
+    },
+    {
+      "target": "uuid-generator",
+      "type": "information-exchange",
+      "rationale": "Identifier generation and validation; no domain ownership."
+    },
+    {
+      "target": "authentication",
+      "type": "information-exchange",
+      "rationale": "Source-supplied guest eligibility and withdrawal; Authentication owns the session."
     }
   ],
   "governingDecisions": [
@@ -538,7 +570,8 @@
     "ADR-0017",
     "ADR-0018",
     "ADR-0019",
-    "ADR-0022"
+    "ADR-0022",
+    "ADR-0023"
   ],
   "unresolvedRelationships": [],
   "implementation": [

@@ -212,7 +212,8 @@ Core consumes the named conceptual contracts below; these are selected-host bind
 | Owner / required conceptual interface | Mode and responsibility / absence |
 |---|---|
 | Identity standing-query; Authentication authentication-assertion; Authorisation access-decision | Core protected context and current authority; deny unknown. Authentication guest-authentication selected guest flow; no guest credential owned locally. |
-| Clock current-time, temporal-arithmetic, temporal-validation, time-zone-interpretation; UUID Generator generate-uuid, validate-uuid | Core qualified times and owned ids; fail closed affected actions. |
+| Clock current-time, temporal-arithmetic, temporal-validation, time-zone-interpretation | Core qualified times; fail closed affected actions. |
+| UUID Generator `generate-uuid`, `validate-uuid` (target contract version 1) | Required for Membership-owned IDs. Bind the provider's synchronous root `generateUuid` and `validateUuid` operations; accept only successful canonical UUIDv4/v7 output according to the owner's selected version and validation constraint. Refuse affected allocation or validation on failure; no fallback. Membership owns scoped uniqueness, collision reconciliation and reuse of committed identities; UUID validity does not confer authority or attest trusted time. |
 | Cryptographic content-digests, authenticated-encryption; Error Normalisation normalise-error | Core evidence/input integrity, protected material and safe errors; no unsafe release, generic safe failure if normalisation unavailable. |
 | Configuration setting-declaration, effective-settings, setting-change | Core declared bounded settings, effective revision and change; invalid required setting holds affected operation. |
 | Audit evidence-intake; Logging diagnostic-intake; Message Queue message-handoff | Core accountable evidence, diagnostics and committed relay; §3.3 degradation; no claimed external custody. |
@@ -334,3 +335,32 @@ These are observable candidate requirements, not implementation or execution evi
 | MEM-A17 §§1–5 | G2/G3: public dependency and mode declarations match actual public contract, no reciprocal synchronous Membership/Checkout/Subscription dependency, owner source facts remain distinct, compatible evolution/migration and independent host composition. |
 
 G1 follows the [38 conceptual design completeness criteria](../../artefact-definition.md#conceptual-design-completeness-criteria); acceptance evidence belongs in the architecture PR, not this record. The only governing interface registration limitation is Policy's unregistered public contract in the current index under ADR-0018. Qualified policy/procedure evidence semantics and safe refusal are defined in §5; no new Policy interface identifier or implementation assumption is made. No unresolved Membership functional decision is intentionally deferred.
+
+
+## Subscription consumption facet v1
+
+Scope: membership-standing. Normative source: [Membership conceptual design](https://github.com/nuxt-layers/architecture/blob/master/docs/capabilities/membership/capability-record.md). This bounded, server-side target projection defines the independently mockable contract for Subscription consumption, not a replacement for the owner's full contract or a claim of implementation. The owner may adapt its complete public service into this facet; Subscription must not implement owner decisions. No runtime dependency on Subscription, new public HTTP route, or new permission is introduced. The named operations map to the conceptual design's corresponding operations and permissions. The projection returns only facts appropriate to the purpose and independently verified scope; reference scopes can differ only with explicit verified sharing/representation authority.
+
+```ts
+export namespace SubscriptionMembershipFacetV1 {
+export type Instant = string
+export type Decimal = string
+export type Scope = {installationId:string;authorityDomain:'installation'|'application'} & (
+ {scopeKind:'installation-system';tenantId?:never;ownerGroupId?:never} |
+ {scopeKind:'tenant';tenantId:string;ownerGroupId?:never} |
+ {scopeKind:'group'|'personal-tenant';tenantId:string;ownerGroupId:string} |
+ {scopeKind:'personal-installation';tenantId?:never;ownerGroupId:string})
+export interface Ref {owner:string;type:string;id:string;scope:Scope;revision?:string}
+export interface Context {scope:Scope;actor:Ref;authority:Ref;purpose:string;correlationId:string;deadline:Instant}
+export type Result<T> = {status:'verified';value:T;revision:string;observedAt:Instant;validUntil:Instant} | {status:'refused'|'unknown'|'unavailable';code:string}
+export type CommandResult<T> = {status:'committed';value:T;receipt:Ref;revision:string} | {status:'pending'|'unknown';operation:Ref;code:string} | {status:'rejected';code:string}
+export interface Standing { subject:Ref; scheme:Ref; term:Ref|null; action:string|null; state:'eligible'|'ineligible'|'unknown'; reasons:readonly string[]; evidence:readonly Ref[] }
+export interface Service { getStanding(ctx:Context,input:{subject:Ref;scheme:Ref;term?:Ref;action?:string;asOf?:Instant}):Promise<Result<Standing>> }
+}
+```
+
+Times are UTC instants; decimal values are exact decimal strings with explicit currency or unit. Verify input authority, scope, reference type, current revision, permitted purpose and deadline at execution, not caller assertion. A verified result is only valid for its exact subject, authority, purpose, action, revision and validity interval; expiration, changed authority or conflicting evidence requires requalification. A verified negative is not unavailable. Use owner error codes normalised without revealing inaccessible existence; refused means no authorised effect, unavailable means no verified result, unknown means insufficient evidence. A command commitment confirms only the named owner operation, not any later external effect. Identical authorised key and canonical input return the original durable result; conflicting reuse is refused; pending/unknown must be reconciled by original identity before any new dispatch. Cancellation or timeout does not imply rollback. The owner applies its conceptual limits and permission vocabulary; no cross-tenant access, privileged browser caller or private data bypass.
+
+Requires standing.read or self.read, exact subject/scheme/term/action and scope. Standing is a qualified eligibility fact, never Subscription entitlement or security permission. Expired, held, unverified, or unknown facts never establish eligibility. No reverse mandatory dependency. This defines the conceptual consumption projection; no repository or released implementation is implied.
+
+Conformance: verify authorised and denied scope, stale revision/expiry, missing/unknown facts, dependency outage, operation replay and conflicting key (where commands apply), minimised output, and independent mock behaviour. Production availability requires implementation and separate acceptance.

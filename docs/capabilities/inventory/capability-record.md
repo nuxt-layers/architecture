@@ -239,7 +239,8 @@ Settings names prefixed `inventory.`; Configuration owns values, Inventory schem
 
 | Setting | Type / default | Scope / constraints | Authority and activation |
 |---|---|---|---|
-| reservation.defaultSeconds / maxSeconds | integer 900 / 86400 | account, 1–604800, default ≤ max | manage; existing expiry unchanged |
+| reservation.defaultSeconds / maxSeconds | integer 900 / 86400 | installation, tenant, account; user-defined whole seconds from 1 with no fixed upper bound; default ≤ max; the nearest set value applies and may be longer or shorter than the inherited one | manage; existing expiry unchanged |
+| reservation.ceilingSeconds | integer, absent | installation only, whole seconds from 1; absent means no ceiling; caps every effective maxSeconds | operator; applies prospectively, existing expiry unchanged |
 | safetyStock / reorderPoint / reorderTarget | decimal by product, 0 / 0 / 0 | account, nonnegative, target ≥ point ≥ safety | manage; recompute availability, flag affected holds |
 | allocation | enum FEFO / FIFO | account, default FEFO | manage; applies new allocations |
 | expiryWarningDays | integer 30 | account, 0–365 | manage; advisory |

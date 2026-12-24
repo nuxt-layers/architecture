@@ -36,6 +36,11 @@
       "description": "publication query within the stated ownership boundary."
     },
     {
+      "id": "member-contribution-intake",
+      "type": "service",
+      "description": "Conditional member submissions with durable receipts, Workflow review and revision-conditioned inclusion."
+    },
+    {
       "id": "collaborative-authoring",
       "type": "service",
       "description": "Authorised source-owned sessions, ordered updates, durable checkpoints, commit and recovery."
@@ -141,10 +146,10 @@
     },
     {
       "id": "workflow",
-      "scope": "Approval types and mandated procedures",
+      "scope": "Approval types, mandated procedures and enabled member contributions",
       "rationale": "Exact revision-bound procedure evidence",
       "optional": true,
-      "absenceMode": "Refuse affected approval-dependent effects."
+      "absenceMode": "Refuse affected approval-dependent effects and member contributions."
     },
     {
       "id": "scheduler",

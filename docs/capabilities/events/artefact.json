@@ -154,6 +154,13 @@
       "absenceMode": "Manual operation and bounded maintenance remain; scheduled features disabled."
     },
     {
+      "id": "policy",
+      "optional": true,
+      "rationale": "Versioned policy evaluation for governed transitions",
+      "scope": "Governed transitions",
+      "absenceMode": "Affected governed operation unavailable."
+    },
+    {
       "id": "workflow",
       "optional": true,
       "rationale": "Verified procedural completion",
@@ -381,6 +388,11 @@
       "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
     },
     {
+      "target": "policy",
+      "type": "information-exchange",
+      "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
+    },
+    {
       "target": "privacy",
       "type": "information-exchange",
       "rationale": "Source-owned scoped public cooperation as defined in Events; actual contract requirements are declared separately."
@@ -438,14 +450,10 @@
     "ADR-0011",
     "ADR-0012",
     "ADR-0016",
+    "ADR-0018",
     "ADR-0019",
     "ADR-0022"
   ],
-  "unresolvedRelationships": [
-    {
-      "description": "Catalogue registration of the separately owned Policy decision contract",
-      "reason": "The accepted catalogue has no Policy artefact entry; the conceptual decision and procedure boundary is defined in section 5 and remains enforceable. Reconcile the discovery dependency when the governing catalogue registers that owner; no Events-domain design decision is deferred."
-    }
-  ],
+  "unresolvedRelationships": [],
   "presentation": "optional"
 }

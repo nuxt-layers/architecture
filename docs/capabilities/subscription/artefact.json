@@ -602,6 +602,22 @@
       "scope": "Binding procedure evidence",
       "rationale": "Approved digest profile and compatibility",
       "absenceMode": "Required procedure binding unavailable; no case or affected commitment."
+    },
+    {
+      "id": "policy",
+      "interface": "policy-definition-intake",
+      "optional": true,
+      "scope": "Applicable governed policy",
+      "rationale": "Trusted registration of owner definitions",
+      "absenceMode": "No affected operation requiring policy may execute without qualified policy evidence."
+    },
+    {
+      "id": "policy",
+      "interface": "policy-evaluation",
+      "optional": true,
+      "scope": "Applicable governed policy",
+      "rationale": "Current exact scoped rule resolution and evaluation",
+      "absenceMode": "Confirmed absence permits direct authorised operation; unknown refuses."
     }
   ],
   "relationships": [
@@ -784,6 +800,18 @@
       "target": "cryptographic",
       "type": "information-exchange",
       "rationale": "Qualified procedure binding digest and approved cryptographic profile."
+    },
+    {
+      "target": "policy",
+      "type": "interface-consumption",
+      "interface": "policy-definition-intake",
+      "rationale": "Approved Subscription §5 binding to designated Policy authority; no reverse runtime dependency."
+    },
+    {
+      "target": "policy",
+      "type": "interface-consumption",
+      "interface": "policy-evaluation",
+      "rationale": "Approved Subscription §5 binding to designated Policy authority; no reverse runtime dependency."
     }
   ],
   "governingDecisions": [

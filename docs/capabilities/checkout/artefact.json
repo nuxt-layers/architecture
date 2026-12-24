@@ -142,25 +142,18 @@
       "scope": "All modes"
     },
     {
-      "id": "authentication",
-      "interface": "authentication-assertion",
+      "id": "iam-integration",
+      "interface": "caller-resolution",
       "optional": false,
-      "rationale": "Trusted caller and workload",
-      "scope": "Trusted caller and workload"
+      "rationale": "Trusted caller",
+      "scope": "Trusted caller"
     },
     {
-      "id": "identity",
-      "interface": "standing-query",
+      "id": "iam-integration",
+      "interface": "access-decision-port",
       "optional": false,
-      "rationale": "Current standing and scope",
-      "scope": "Current standing and scope"
-    },
-    {
-      "id": "authorisation",
-      "interface": "access-decision",
-      "optional": false,
-      "rationale": "Protected operations",
-      "scope": "Protected operations"
+      "rationale": "Resource access",
+      "scope": "Resource access"
     },
     {
       "id": "configuration",
@@ -312,27 +305,11 @@
       "absenceMode": "Disable charge-dependent mode."
     },
     {
-      "id": "subscription",
-      "interface": "subscription-agreement",
-      "optional": true,
-      "rationale": "Subscription initiation",
-      "scope": "Subscription initiation",
-      "absenceMode": "Disable affected mode."
-    },
-    {
       "id": "membership",
       "interface": "membership-enrolment",
       "optional": true,
       "rationale": "Membership purchase",
       "scope": "Membership purchase",
-      "absenceMode": "Disable affected mode."
-    },
-    {
-      "id": "enrolment",
-      "interface": "admission-decision",
-      "optional": true,
-      "rationale": "Admission-qualified purchase",
-      "scope": "Admission-qualified purchase",
       "absenceMode": "Disable affected mode."
     },
     {
@@ -478,6 +455,29 @@
       "rationale": "Enabled GUI",
       "scope": "Enabled GUI",
       "absenceMode": "Headless only."
+    },
+    {
+      "id": "policy",
+      "interface": "policy-evaluation",
+      "optional": false,
+      "rationale": "Governed purchase evaluation",
+      "scope": "Governed purchase evaluation"
+    },
+    {
+      "id": "logistics",
+      "interface": "carrier-services",
+      "optional": true,
+      "rationale": "Delivery and collection options",
+      "scope": "Delivery and collection options",
+      "absenceMode": "Disable affected options."
+    },
+    {
+      "id": "temporal-gateway",
+      "interface": "execution-port",
+      "optional": true,
+      "rationale": "Complex durable execution",
+      "scope": "Complex durable execution",
+      "absenceMode": "Use native execution."
     }
   ],
   "relationships": [
@@ -577,24 +577,6 @@
       "type": "interface-consumption",
       "interface": "normalise-error",
       "rationale": "All modes"
-    },
-    {
-      "target": "authentication",
-      "type": "interface-consumption",
-      "interface": "authentication-assertion",
-      "rationale": "Trusted caller and workload"
-    },
-    {
-      "target": "identity",
-      "type": "interface-consumption",
-      "interface": "standing-query",
-      "rationale": "Current standing and scope"
-    },
-    {
-      "target": "authorisation",
-      "type": "interface-consumption",
-      "interface": "access-decision",
-      "rationale": "Protected operations"
     },
     {
       "target": "configuration",
@@ -711,22 +693,10 @@
       "rationale": "Billing-qualified charge"
     },
     {
-      "target": "subscription",
-      "type": "interface-consumption",
-      "interface": "subscription-agreement",
-      "rationale": "Subscription initiation"
-    },
-    {
       "target": "membership",
       "type": "interface-consumption",
       "interface": "membership-enrolment",
       "rationale": "Membership purchase"
-    },
-    {
-      "target": "enrolment",
-      "type": "interface-consumption",
-      "interface": "admission-decision",
-      "rationale": "Admission-qualified purchase"
     },
     {
       "target": "events",
@@ -835,6 +805,46 @@
       "type": "interface-consumption",
       "interface": "component-library",
       "rationale": "Enabled GUI"
+    },
+    {
+      "target": "subscription",
+      "type": "information-exchange",
+      "rationale": "Subscription supplies proposals and agreement results as data and consumes Checkout; no dependency."
+    },
+    {
+      "target": "enrolment",
+      "type": "information-exchange",
+      "rationale": "Enrolment supplies proposals and admission results as data and consumes Checkout; no dependency."
+    },
+    {
+      "target": "iam-integration",
+      "type": "interface-consumption",
+      "interface": "caller-resolution",
+      "rationale": "Trusted caller"
+    },
+    {
+      "target": "iam-integration",
+      "type": "interface-consumption",
+      "interface": "access-decision-port",
+      "rationale": "Resource access"
+    },
+    {
+      "target": "policy",
+      "type": "interface-consumption",
+      "interface": "policy-evaluation",
+      "rationale": "Governed purchase evaluation"
+    },
+    {
+      "target": "logistics",
+      "type": "interface-consumption",
+      "interface": "carrier-services",
+      "rationale": "Delivery and collection options"
+    },
+    {
+      "target": "temporal-gateway",
+      "type": "interface-consumption",
+      "interface": "execution-port",
+      "rationale": "Complex durable execution"
     }
   ],
   "governingDecisions": [

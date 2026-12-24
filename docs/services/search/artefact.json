@@ -230,6 +230,27 @@
       "scope": "Selected external sources or models",
       "rationale": "Approved external source synchronisation",
       "absenceMode": "External mode unavailable"
+    },
+    {
+      "id": "uuid-generator",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "All modes",
+      "rationale": "Search-created identifiers"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "scope": "All modes",
+      "rationale": "Request, projection and export digests"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "authenticated-encryption",
+      "optional": false,
+      "scope": "All modes",
+      "rationale": "Tamper-resistant cursors and tokens"
     }
   ],
   "relationships": [
@@ -427,6 +448,24 @@
       "type": "interface-consumption",
       "interface": "synchronisation",
       "rationale": "Approved external source synchronisation"
+    },
+    {
+      "target": "uuid-generator",
+      "type": "interface-consumption",
+      "interface": "generate-uuid",
+      "rationale": "Search-created identifiers"
+    },
+    {
+      "target": "cryptographic",
+      "type": "interface-consumption",
+      "interface": "content-digests",
+      "rationale": "Request, projection and export digests"
+    },
+    {
+      "target": "cryptographic",
+      "type": "interface-consumption",
+      "interface": "authenticated-encryption",
+      "rationale": "Tamper-resistant cursors and tokens"
     }
   ],
   "governingDecisions": [

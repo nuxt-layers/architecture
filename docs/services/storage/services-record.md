@@ -313,3 +313,7 @@ These are outcome conditions for later gates, not implementation evidence. Apply
 | G4 | Coordinated installation recovery | Exact accepted provider revisions and protected independent checkpoint; coordinate ledger, object store, source records, authority and exclusions, verify source-visible restored references and no resurrection; applicable infrastructure/installation gates and operating modes accepted separately |
 
 No unresolved conceptual ownership or functional choice remains within the agreed design scope. Required dependency implementations and operational evidence remain later-gate prerequisites, not a declaration of current integration readiness. Current implementations and provider contracts must be reconciled and independently accepted before operational use; this specification does not assert their availability or authorise implementation, release or merge.
+
+### Content Security custody relationship
+
+Preserve the existing StorageEligibilityFacet v1 supplied to the source; the exact source revision/digest/size/type, independently authorised source decision, stage and validity must bind Files eligibility. Content Security's source grant reads only protected immutable staged material through an authorised scoped Files get or source stream; no public URL or storage reverse scanner integration. Temporary custody is not normal admission. Source revocation fences the protected grant and independently reconciles release. No new Storage public API or provider protocol.

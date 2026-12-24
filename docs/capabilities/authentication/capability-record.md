@@ -253,6 +253,8 @@ Startup validates versions, resource isolation, settings, key custody, time and 
 
 Optional complete reusable presentation, headless and components-only modes; host owns chrome, navigation and route selection. Enable actual theme contract when GUI enabled; no unstyled operational acceptance. Host can place public flows in minimal unauthenticated layout, personal security in account menu, and separately authorised management in protected workspace. No automatic global sidebar modifications. Default routes move through documented configuration.
 
+`AuthenticationReauthenticate` is embeddable. Its optional property `requirement` is an `AuthenticationRequirement`. It emits `completed`, without payload, only after the rotated session's proof satisfies the requirement, and `cancelled` when the person abandons it. It performs no other navigation.
+
 | Screen / default path | Audience and behaviour |
 |---|---|
 | Sign in /sign-in | Anonymous: identifier/password, passkey, enabled provider buttons, safe redirect; show challenge, generic failure, retry, recovery and accessible method choice. |

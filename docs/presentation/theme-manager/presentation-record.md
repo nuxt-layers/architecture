@@ -49,7 +49,7 @@ The HTTP body limit is 256 KiB; definition limits are in §3. The list retrieves
 
 ## 3. Public interfaces
 
-The package root is the Nuxt layer; `/contracts` exports TypeScript models and synchronous value/runtime functions; `/capability` exposes package declarations; `/presentation.css` exposes the styling vocabulary. The owning [CONTRACT.md](https://github.com/nuxt-layers/theme-manager/blob/dbd4ce2ab3faca65a7731d35a2e587f69799cae5/CONTRACT.md) and exported definitions own exact signatures. The published contract defines consumer integration. Private server registration utilities are not integration entry points. The following inventory identifies the complete direction and ownership of the conceptual interface; the operation tables define the corresponding behaviour.
+The package root is the Nuxt layer; `/contracts` exports TypeScript models and synchronous value/runtime functions; `/capability` exposes package declarations; `/presentation.css` exposes the styling vocabulary. The owning [CONTRACT.md](https://github.com/nuxt-layers/theme-manager/blob/6b9adb021e1ef72f935406202d199a8214b5d291/CONTRACT.md) and exported definitions own exact signatures. The published contract defines consumer integration. Private server registration utilities are not integration entry points. The following inventory identifies the complete direction and ownership of the conceptual interface; the operation tables define the corresponding behaviour.
 
 ### What Theme Manager provides and exports
 

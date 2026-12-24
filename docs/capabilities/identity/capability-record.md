@@ -174,7 +174,7 @@ The following combined table maps protected typed operations to HTTP paths relat
 | reparentGroup | POST /groups/:groupId/reparent | groups:reparent | parent?, revisions and affected scope → receipt |
 | archiveGroup / restoreGroup / deleteGroup | POST /groups/:groupId/archive, /restore; DELETE /groups/:groupId | groups:archive, groups:archive, groups:delete | disposition/receipts as applicable → receipt |
 | setGroupRules | PUT /groups/:groupId/settings | group-settings:manage | approved effective admission/pause/attribution disposition and revision → receipt |
-| listMembers / membership | GET /groups/:groupId/members; GET /memberships/:membershipId | memberships:view or self | filters/id → permitted memberships |
+| listMembers / membership | GET /groups/:groupId/members; GET /memberships/:membershipId | memberships:view or self | optional member/guest kind, membership state, principal standing, effective interval and owner-indicator filters applied before pagination; sort by start date, creation date, state or reference / id → permitted memberships, with principal standing where disclosable |
 | pauseMembership / resumeMembership / leaveGroup | POST /memberships/:membershipId/pause, /resume, /leave | self | revision → receipt |
 | suspendMember / restoreMember / removeMember | POST /memberships/:membershipId/suspend, /restore, /remove | memberships:suspend, memberships:suspend, memberships:remove | reason → receipt |
 | scheduleMembership | PUT /memberships/:membershipId/dates | memberships:schedule | start/end → receipt |

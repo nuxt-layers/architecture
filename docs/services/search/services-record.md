@@ -223,6 +223,8 @@ Search's core is a stateful service, not a stateless library or a host-specific 
 | Selected source owner contracts and Search-owned projection mapping | Each selected source's bounded snapshot/revision/withdrawal/current disclosure and owner references; missing/incompatible source never admitted or affected scope excluded |
 | Installation-scoped persistence and search engine port | Durable registrations, checkpoints, restrictions, receipts/outbox and derived generation lifecycle; no in-memory production substitute |
 
+For the caller and access ports, Search takes IAM Integration's scoped facet in place of the [ADR-0012](../../decisions/ADR-0012-trivial-composition.md) §2 `resolveCaller` and `decide` shapes, which cannot express installation scope, owning group or step-up. The project owner accepted this for Search on 24 December 2026. It does not change the shared shapes for any other artefact.
+
 | Optional contract or exchange | Enabled mode and absence |
 |---|---|
 | Logging diagnostic-intake | Submit structured diagnostics; absence/degradation leaves bounded health counters and no false log receipt |

@@ -152,7 +152,7 @@ A calculation uses one currency. Native multi-currency trading uses a book per c
 
 A promotion revision states scope (offers, books, markets, channels, audience), window, benefit, conditions, stacking, priority and limits. Benefits are limited to percentage off, amount off, fixed unit price, buy-N-get-M free or discounted, and waiving a named fee. Conditions are limited to minimum quantity, minimum subtotal, required offers, first use per subject and coupon code.
 
-Activation is automatic, by a public code, or by issued codes with a use limit each. Issued codes are random with at least 100 bits of entropy and are stored only as digests with a short hint. They are returned in the issuing response and nowhere else; repeating the request returns the receipt without them, so a lost batch is revoked and reissued. Published shared codes are not secrets and need usage limits.
+Activation is automatic, by a public code, or by issued codes with a use limit each. Issued codes are random with at least 100 bits of entropy and are stored only as digests with a short hint. For v1 use the existing UUID Generator generateUuid(4) contract (122 independent secure random bits; canonical lowercase hyphenated text), never v7, a digest-derived code or a fallback. Code values are secret and distinct from public record identifiers. Verify variant/version, byte/text agreement and atomic digest uniqueness before issuance; bound collision retries and refuse the whole affected batch on exhaustion or generator failure. They are returned in the issuing response and nowhere else; repeating the request returns the receipt without them, so a lost batch is revoked and reissued. Published shared codes are not secrets and need usage limits.
 
 Limits may cap total redemptions, redemptions per subject and total discount value per currency. A per-subject limit needs a trusted subject reference; without one the promotion does not apply. A promotion is `scheduled`, `active`, `paused`, `ended` or `exhausted`. Pausing or ending stops new holds but honours existing ones.
 
@@ -323,7 +323,7 @@ Paths are relative to `/api/pricing/v1`. Permissions omit the `pricing.` prefix.
 | withdrawQuote | POST /quotes/:id/withdrawal | quotes:withdraw | reason → state |
 | reserveRedemption; getReservation; listReservations | POST /reservations; GET /reservations/:id; GET /reservations | reservations:manage; reads reservations:view | promotion or code, subject, quantity, value → hold |
 | markCommitting; releaseReservation | POST /reservations/:id/committing; …/release | reservations:manage | consumer and commitment references → state |
-| confirmRedemption; reverseRedemption | POST /reservations/:id/redemption; …/reversal | reservations:confirm | completion or cancellation evidence → state |
+| confirmRedemption; reverseRedemption | POST /reservations/:id/redemption; …/reversal | reservations:confirm for human decision; reservations:record_outcome for qualified service outcome intake | completion or cancellation evidence → state |
 | getPriceHistory; getPriorPrice | GET /history; GET /prior-prices | advertised-prices:view and price-books:view | offer, context, asAt, knownAt or window → evidence and coverage |
 | recordAdvertisement | POST /advertisements | advertised-prices:record | observation → record |
 | getEvidence | GET /evidence/:resultId | evidence:view | → full rule trace and source facts |
@@ -391,7 +391,8 @@ All are prefixed `pricing.`, scoped to the owning group unless stated, and decla
 | prices:calculate, :simulate | Calculate and record decisions; test drafts with trace | low, medium |
 | quotes:issue, :issue_firm, :issue_bespoke | Issue the three kinds | medium, medium, high |
 | quotes:view, :view_own, :withdraw | Read scoped or own quotes; withdraw | medium, low, high |
-| reservations:view, :manage, :confirm | Read, hold and release; record redemption or reversal | low, medium, high |
+| reservations:view, :manage, :confirm | Read, hold and release; discretionary redemption/reversal decisions by humans | low, medium, high |
+| reservations:record_outcome | Bound service only: apply already-established, independently verified completion/cancellation evidence for one reservation; no discretionary decision | medium |
 | advertised-prices:view, :record | Read history; record observations | medium, medium |
 | evidence:view | Read full traces and source facts | high |
 | exchange:import, :export | Import; export | high, high |
@@ -403,7 +404,7 @@ All are prefixed `pricing.`, scoped to the owning group unless stated, and decla
 
 Permissions are not fixed roles; the organisation assigns them. Typical bundles are catalogue price editor, approver, sales quoter, promotions manager, finance reader, operator and consuming service. Only `quotes:view_own` is self-scoped; only public price queries are guest-eligible. Delegation follows Authorisation rules and never crosses tenants. Service identities receive only the operations and seller scopes they need and cannot approve prices or represent a buyer's consent.
 
-High-risk actions need the Authorisation assurance floor (AAL2 or stronger); critical actions need phishing-resistant authentication within 900 seconds. Authority is rechecked when a job runs and at download. Losing membership or a share ends access at the next decision.
+High-risk actions need the Authorisation assurance floor (AAL2 or stronger); critical actions need phishing-resistant authentication within 900 seconds. Service identities have null human AAL and cannot satisfy either floor. The distinct medium-risk reservations:record_outcome permission is service-only, bound to the verified commitment authority, tenant, owner group, reservation, audience and exact operation. It may record an already-established authorised commercial outcome, including late evidence where the existing capacity rules permit it; it cannot approve a purchase, decide or waive reversal policy, alter capacity or pricing rules, resolve exceptions discretionarily, or act without positive, current independent completion/cancellation evidence. Human confirm/reverse remains high-risk and unchanged. If any human decision or stronger policy is required, hold until that actual authority is established. The typed and HTTP confirmRedemption/reverseRedemption operations select the actor-appropriate permission server-side; callers may not select it. Authority is rechecked when a job runs and at download. Losing membership or a share ends access at the next decision.
 
 ### 4.2 Disclosure, privacy and security
 

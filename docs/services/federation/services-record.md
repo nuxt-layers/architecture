@@ -147,7 +147,7 @@ Trusted server bindings use these typed operations without public HTTP exposure;
 | publishSourceChange | source workload with collection grant | collection, sourceChangeId, item ref/revision, upsert or withdrawal, causal ref → durable receipt and local sequence; never remote completion |
 | readReleasedProjection / readSourceSnapshot | authorised Federation workload at source owner's port | collection/item or bounded snapshot request, audience/purpose → currently releasable projection or refusal/unknown; owner controls revision |
 | receivePublicReply | authorised origin source adapter, publication-exchange | accepted attributed public reply projection and proof → owner admission receipt; no automatic domain mutation |
-| readAcceptedProjections | authorised selected consumer workload | subscription, bounded cursor/filter → eligible projections, tombstones, provenance, cursor, coverage |
+| readAcceptedProjections | authorised selected consumer workload | subscription, bounded cursor/filter → eligible projections, tombstones, provenance, cursor, coverage; each identifies its origin Node, peer, rights evidence and expiry |
 | checkEligibility | authorised selected consumer workload | scope, origin/generation/item/revision → allow/deny/unknown, expiry and policy revision; no stale allow |
 | acknowledgeConsumerApplication | authorised consumer workload | projection/withdrawal ref, revision, applied/suppressed/failed/unknown, time/evidence → recorded qualified receipt |
 | consumeSourceEvent / consumeControlEvent | authenticated declared event source | event ID/version, source ref, revision, withdrawal/authority/policy/rights/key/case change → idempotent disposition/work intent |

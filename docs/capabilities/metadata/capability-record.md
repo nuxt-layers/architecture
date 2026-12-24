@@ -190,6 +190,7 @@ Permission abbreviations in table are prefixed **metadata.**; exact vocabulary a
 | listExchangeJobs | GET /exchange/jobs | exchange.import or exchange.export | filters → Page of permitted jobs by type |
 | grantShare | POST /shares | share.manage | ref, recipient/audience, purpose, period, evidence → receipt |
 | revokeShare | POST /shares/:id/revoke | share.manage | id, revision, reason → receipt |
+| requestApproval | POST /approvals | the governed operation's permission | governed operation, its consequential input and expected revision → Workflow case reference, opened by Metadata as the registered source; no domain change |
 | listShares | GET /shares | share.manage | filters/ref → Page of shares |
 | getHistory | GET /history/:id | history.read | entity type/id, revision/filters → Page of permitted revisions |
 | getCommandOutcome | GET /commands/:key | originating operation | key and operation → known/uncertain receipt, never cross-principal |

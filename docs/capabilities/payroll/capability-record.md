@@ -42,7 +42,7 @@ Apply the Architecture, Capability, Identity and Access, Security, Privacy and P
 
 An **employer payroll** is the unit of ownership and access. It belongs to one installation, tenant and owning Identity group, and names one employer (a Party reference), one pay regime, one currency and one IANA time zone. A tenant cannot hold two unclosed employer payrolls for the same employer and regime.
 
-- An organisation or department group normally owns it. A household or sole employer may use a personal group where `personalEmployers.enabled` permits; it is private to that person and uses the tenant scope Identity returns for the group.
+- An organisation or department group normally owns it. A household or sole employer may use a personal group where `personal-employers-enabled` permits; it is private to that person and uses the tenant scope Identity returns for the group.
 - There is no public or platform-wide pay data. Only published rule packs are installation-wide. Installation administrators manage packs, settings and health, not pay records.
 - Group or tenant hierarchy, membership and creation confer nothing. Sharing is an Authorisation grant on an employer payroll or a single payee record.
 - A person paid by several employers has unrelated records. Payroll never aggregates or matches across tenants. It combines a person's figures within one employer only where the rule pack requires it.
@@ -72,7 +72,7 @@ The payee's pay profile holds effective-dated versions of:
 - **Recurring elements** and **deduction orders**, such as loans, salary advances, attachment of earnings and subscriptions, with priority, amount or percentage, protected earnings, total to recover, balance and recipient.
 - **Opening balances** for a mid-year start or migration, with source evidence.
 
-A destination is `proposed` → `verified` → `active` → `superseded` or `rejected`. With `destinations.independentVerification`, someone other than the proposer verifies it. It becomes usable after `destinations.coolingOffHours`, and the payee is notified of every change. A change never alters a released payment batch.
+A destination is `proposed` → `verified` → `active` → `superseded` or `rejected`. With `independent-destination-verification`, someone other than the proposer verifies it. It becomes usable after `destination-cooling-off-hours`, and the payee is notified of every change. A change never alters a released payment batch.
 
 **Pay elements** are earnings, deductions, employer contributions, benefits in kind, reimbursements or information lines. Each has a stable code, a calculation basis (amount, quantity × rate, or percentage of a named base), a rule classification that decides its tax and contribution treatment, a deduction priority and an accounting key. A used element is retired, never deleted or reclassified.
 
@@ -84,7 +84,7 @@ Steps run in declared order and may refer only to inputs, parameters and earlier
 
 Where a regime cannot be expressed this way, the host may compose a **calculator adapter**: a pure, version-identified function with the same inputs, outputs, trace and qualification, no input or output access and a five-second limit per payee.
 
-A pack is `imported` → `validated` → `qualified` → `published` → `retired`, or `withdrawn`. Validation checks schema, references, limits and that every test case passes and every step is exercised. **Qualification** records who confirmed which coverage, on what authority and for what period, taken from Legal Compliance where bound, otherwise from an authorised qualifier's recorded evidence. The importer cannot qualify their own pack. An installation publisher makes a pack available to all tenants; with `rulePacks.tenantImport`, a tenant may keep private packs. Each employer payroll selects a version from a period boundary. A newer version never applies itself or alters approved results. Withdrawal stops new calculation and approval and flags affected runs for review.
+A pack is `imported` → `validated` → `qualified` → `published` → `retired`, or `withdrawn`. Validation checks schema, references, limits and that every test case passes and every step is exercised. **Qualification** records who confirmed which coverage, on what authority and for what period, taken from Legal Compliance where bound, otherwise from an authorised qualifier's recorded evidence. The importer cannot qualify their own pack. An installation publisher makes a pack available to all tenants; with `tenant-rule-pack-import`, a tenant may keep private packs. Each employer payroll selects a version from a period boundary. A newer version never applies itself or alters approved results. Withdrawal stops new calculation and approval and flags affected runs for review.
 
 Calculation is refused, never approximated, for a date, category, frequency, currency or case outside the pack's coverage.
 
@@ -115,9 +115,9 @@ A run is `regular` (one per calendar period), `off-cycle` (chosen payees and pay
 
 Calculation is a durable job. It commits results per payee, can be cancelled between payees and resumes without duplicates. A run records the digest of each result's inputs, parameters, balances and rule version. Any later change to those marks the result **stale**; submission and approval refuse stale results. A run cannot be approved while an earlier unfinished run holds the same payee's cumulative balances.
 
-**Exceptions** are blocking (missing or held input, missing required parameter, unsupported case, negative pay, unavailable rule or employer evidence, no usable destination for a paid amount) or warnings (below a rule's minimum pay, protected earnings shortfall, net pay changed by more than `review.variancePercent`, new or changed destination, destination shared by payees, pay date already passed, statement due late). Blocking exceptions cannot be overridden: resolve them or hold the payee. Each warning needs an acknowledgement with a reason before submission.
+**Exceptions** are blocking (missing or held input, missing required parameter, unsupported case, negative pay, unavailable rule or employer evidence, no usable destination for a paid amount) or warnings (below a rule's minimum pay, protected earnings shortfall, net pay changed by more than `review-variance-percent`, new or changed destination, destination shared by payees, pay date already passed, statement due late). Blocking exceptions cannot be overridden: resolve them or hold the payee. Each warning needs an acknowledgement with a reason before submission.
 
-Approval shows totals, changes from the previous run, held payees and warnings, and binds to the exact run digest. With `separation.independentApproval`, the approver did not prepare the run or, since each included payee's last approved run, change its inputs or payee data. The approval records when the approver is also paid by the run. Where a governed procedure also applies (ADR-0018), approval waits for its confirmed completion and then rechecks authority and revision. Approval atomically locks results, consumes inputs, updates balances and deduction orders, creates liabilities and records the outbox events.
+Approval shows totals, changes from the previous run, held payees and warnings, and binds to the exact run digest. With `independent-approval`, the approver did not prepare the run or, since each included payee's last approved run, change its inputs or payee data. The approval records when the approver is also paid by the run. Where a governed procedure also applies (ADR-0018), approval waits for its confirmed completion and then rechecks authority and revision. Approval atomically locks results, consumes inputs, updates balances and deduction orders, creates liabilities and records the outbox events.
 
 Approval may be **revoked**, with a reason, only while no statement has been issued, no payment batch or filing has been released and no posting fact has been delivered. Revocation releases inputs, restores balances and order totals and cancels the run's liabilities and unsent facts. The approval and revocation remain in history and the run returns to draft. Otherwise, correct it.
 
@@ -140,9 +140,9 @@ A leaver's final run collects outstanding pay, leave payment or recovery from Em
 
 ### 2.8 Statements, self-service and queries (PAY-08)
 
-Each approved result with a payee produces one **statement**, issued on approval or `statements.issueDaysBeforePayDate` before pay day, whichever is later. It shows employer and payee names, period, pay date, earnings with units and rates, itemised deductions, employer contributions where enabled, net pay, year-to-date figures, masked payment method and the pack's required content. It is immutable. A correction issues a new statement that names the one it supersedes. Annual and leaver summaries are statement types declared by the pack. Statements render accessibly in the browser and as a document through Export when composed.
+Each approved result with a payee produces one **statement**, issued on approval or `statement-issue-days-before-pay-date` before pay day, whichever is later. It shows employer and payee names, period, pay date, earnings with units and rates, itemised deductions, employer contributions where enabled, net pay, year-to-date figures, masked payment method and the pack's required content. It is immutable. A correction issues a new statement that names the one it supersedes. Annual and leaver summaries are statement types declared by the pack. Statements render accessibly in the browser and as a document through Export when composed.
 
-A payee sees their own records when Party confirms that their account is linked to the payee's party. This access depends on neither employment nor group membership, so it survives leaving, subject to account standing, `selfService.formerPayeeMonths` and record retention. A delegate needs an Authorisation grant on that payee record. Payees may propose destinations and payee-declarable parameters where enabled; nothing takes effect without the usual verification.
+A payee sees their own records when Party confirms that their account is linked to the payee's party. This access depends on neither employment nor group membership, so it survives leaving, subject to account standing, `self-service-former-payee-months` and record retention. A delegate needs an Authorisation grant on that payee record. Payees may propose destinations and payee-declarable parameters where enabled; nothing takes effect without the usual verification.
 
 A payee may raise a **query** against a statement: `open` → `answered` → `closed`, reopenable for 30 days. Resolution may create an adjustment. Notices say that a statement or answer is available and contain no amounts.
 
@@ -150,7 +150,7 @@ A payee may raise a **query** against a statement: `open` → `answered` → `cl
 
 Approval creates **liabilities** for net pay and for amounts owed to tax, pension, order and other recipients, each with component, amount, due date and status: `open`, `part-paid`, `paid`, `disputed`, `offset` or `cancelled`. Overdue is derived. Corrections add or offset entries; they do not rewrite them.
 
-A **payment batch** selects outstanding liabilities of one employer payroll and currency and freezes each recipient, verified destination and amount. It is `prepared` → `released` → `sent` → `completed`, or `cancelled` before sending. With `separation.independentRelease`, the releaser did not prepare the batch. Sending is a file export (ISO 20022 `pain.001.001.09` or formula-safe CSV; other bank formats through adapters), an approved provider through Integrations, or recorded manual payment.
+A **payment batch** selects outstanding liabilities of one employer payroll and currency and freezes each recipient, verified destination and amount. It is `prepared` → `released` → `sent` → `completed`, or `cancelled` before sending. With `independent-release`, the releaser did not prepare the batch. Sending is a file export (ISO 20022 `pain.001.001.09` or formula-safe CSV; other bank formats through adapters), an approved provider through Integrations, or recorded manual payment.
 
 Each item is `pending`, `accepted`, `rejected`, `settled`, `returned`, `cancelled` or `unknown`. Acceptance by a bank is not settlement. Settlement comes from the provider, Accounting's reconciliation or an attributable attestation, and shows which. An amount with a pending, accepted or unknown item cannot be instructed again. Only confirmed rejection, return or cancellation reopens it. Exporting a released batch again produces the same message identity and bytes and is audited.
 
@@ -166,7 +166,7 @@ Export returns a versioned, complete employer payroll or a selected part, with r
 
 ### 2.11 Retention, rights and disposal (PAY-11)
 
-Pay records are retained for the longer of the pack's minimum, `retention.minimumYears` from the end of the tax year and any qualified obligation or hold. No single legal period is assumed. Unused drafts and rejected proposals expire after 90 days, staged imports after 24 hours and operation receipts no sooner than 90 days.
+Pay records are retained for the longer of the pack's minimum, `retention-minimum-years` from the end of the tax year and any qualified obligation or hold. No single legal period is assumed. Unused drafts and rejected proposals expire after 90 days, staged imports after 24 hours and operation receipts no sooner than 90 days.
 
 A rights officer or trusted Privacy source may obtain everything held about one payee, restrict processing, place or release a hold or request disposal. Restriction blocks optional use but not an identified legal duty to pay or report. After retention, disposal removes or anonymises personal values, particulars, destinations, statements and queries, keeping non-identifying totals, identifiers needed for integrity and a tombstone. Results are completed, partly completed with reasons, blocked or unknown, separately for live data, derived data and backups. A daily review lists eligible records; nothing personal is destroyed without an authorised decision.
 
@@ -442,23 +442,23 @@ The host supplies a scoped PostgreSQL-compatible connection with separate migrat
 
 ### 5.1 Configuration
 
-Declare under `payroll.` through Configuration. Precedence is employer payroll, tenant, installation, default. For a setting marked †, a lower scope may only make the inherited value stricter. Changes apply prospectively with an effective revision and never rewrite pay. Management uses Configuration permissions; Payroll keeps no settings store and holds no secrets in settings.
+Declare each setting as `payroll.<name>` through Configuration, using its lowercase hyphenated key form. An employer payroll is a registered Configuration resource context with tenant fallback; installation scope is Configuration's platform scope. Precedence is employer payroll, tenant, installation, default. For a setting marked †, a lower scope may only make the inherited value stricter. Changes apply prospectively with an effective revision and never rewrite pay. Management uses Configuration permissions; Payroll keeps no settings store and holds no secrets in settings.
 
 | Setting | Type and default | Scope and constraint |
 |---|---|---|
-| `personalEmployers.enabled` † | boolean, false | installation, tenant; disabling leaves existing ones completion and read only |
-| `modes.allowed` † | non-empty subset of native/recorded/external, `recorded` and `native` | installation, tenant |
-| `rulePacks.tenantImport` † | boolean, false | installation, tenant |
-| `separation.independentApproval` † | boolean; true, or false for a personal-group employer | installation, tenant, employer payroll |
-| `separation.independentRelease` † | boolean; true, or false for a personal-group employer | installation, tenant, employer payroll; true is stricter |
-| `destinations.independentVerification` † | boolean; true, or false for a personal-group employer | installation, tenant, employer payroll |
-| `destinations.coolingOffHours` † | integer 0–168, 24 | installation, tenant, employer payroll; higher is stricter |
-| `review.variancePercent` † | integer 1–100, 20 | tenant, employer payroll; lower is stricter |
-| `statements.issueDaysBeforePayDate` | integer 0–7, 0 | tenant, employer payroll |
-| `statements.showEmployerContributions` | boolean, true | employer payroll; pack-required content cannot be hidden |
-| `selfService.destinationProposals` † | boolean, true | installation, tenant, employer payroll |
-| `selfService.formerPayeeMonths` | integer 0–120, 72 | tenant, employer payroll; qualified rights still apply |
-| `retention.minimumYears` † | integer 1–100, 7 | installation, tenant; longer is stricter |
+| `personal-employers-enabled` † | boolean, false | installation, tenant; disabling leaves existing ones completion and read only |
+| `modes-allowed` † | non-empty subset of native/recorded/external, `recorded` and `native` | installation, tenant |
+| `tenant-rule-pack-import` † | boolean, false | installation, tenant |
+| `independent-approval` † | boolean; true, or false for a personal-group employer | installation, tenant, employer payroll |
+| `independent-release` † | boolean; true, or false for a personal-group employer | installation, tenant, employer payroll; true is stricter |
+| `independent-destination-verification` † | boolean; true, or false for a personal-group employer | installation, tenant, employer payroll |
+| `destination-cooling-off-hours` † | integer 0–168, 24 | installation, tenant, employer payroll; higher is stricter |
+| `review-variance-percent` † | integer 1–100, 20 | tenant, employer payroll; lower is stricter |
+| `statement-issue-days-before-pay-date` | integer 0–7, 0 | tenant, employer payroll |
+| `statement-show-employer-contributions` | boolean, true | tenant, employer payroll; pack-required content cannot be hidden |
+| `self-service-destination-proposals` † | boolean, true | installation, tenant, employer payroll |
+| `self-service-former-payee-months` | integer 0–120, 72 | tenant, employer payroll; qualified rights still apply |
+| `retention-minimum-years` † | integer 1–100, 7 | installation, tenant; longer is stricter |
 
 The personal-group defaults let a household employer work alone, still with critical assurance and audit; an explicitly inherited stricter value prevails. Payroll setups, rules, destinations and authority are managed records, not settings.
 

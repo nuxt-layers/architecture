@@ -65,6 +65,8 @@ Names, identifiers, addresses, contact points, legal form, registered status, re
 | merged | Alias of a surviving party (§2.6). May return only through split |
 | erased | Terminal tombstone holding ID, register and erasure time |
 
+A party is usable for new business only while active. A reference to a merged party resolves to its survivor and reports the survivor's status.
+
 Deletion means erasure (§2.9). The creator of a record made in error may discard it within 24 hours if no consumer has resolved or read it and nobody else has changed it. Discard erases it in the same way.
 
 ### 2.3 Identifiers, addresses and contacts (PTY-03)
@@ -104,6 +106,8 @@ A representation check names the represented party, the representative (a party,
 - `supported`: a current mandate meets every condition, with the number of joint actors still required;
 - `not-supported`: no mandate covers the action, instant or amount, or it is withdrawn or ended;
 - `indeterminate`: evidence is disputed, stale or below the required qualification, currency cannot be compared, the party is restricted or ceased, or a required source cannot be confirmed.
+
+A check may also name the resource concerned. Mandates are not limited to particular resources, so the resource is recorded with the result and never widens it. The joint actors still required are the mandate's number less the representative named; where several mandates qualify, the one needing fewest applies. A check is `indeterminate`, never `supported`, where the only otherwise qualifying mandates have a monetary limit and no amount is given, or carry territorial or textual conditions, which Party cannot evaluate. The conditions are returned for the consumer to judge.
 
 Action codes match exactly; there are no wildcards. The result is evidence for the consumer's decision, not permission, a signature or proof of legal capacity. The consumer collects any joint acceptance.
 
@@ -213,11 +217,13 @@ All operations are asynchronous typed server operations taking a trusted caller 
 
 A **PartyRef** is `{installationId, partyId}`. It is opaque, survives merge and transfer, and grants nothing.
 
-`getSnapshot` takes a PartyRef, purpose code, requested fields, `asOf`, optional `knownAt` and minimum qualification. Purpose declarations fix the maximum fields: `display` (display name, kind, status), `transaction` (legal and trading names, legal form, standard identifiers, registered or billing address), `invoicing` (transaction fields, tax and electronic-invoicing identifiers, billing contact), `delivery` (names, delivery address and contact), `employment` (legal name, addresses, contacts and permitted restricted identifiers), `contact` and `representation`. A composed consumer may declare a narrower purpose; widening requires host approval and a new purpose revision.
+`getSnapshot` takes a PartyRef, purpose code, requested fields, `asOf`, optional `knownAt` and minimum qualification. Purpose declarations fix the maximum fields: `display` (display name, kind, status), `transaction` (legal and trading names, legal form, standard identifiers, registered or billing address), `invoicing` (transaction fields, tax and electronic-invoicing identifiers, billing contact), `delivery` (names, delivery address and contact), `employment` (legal name, addresses, contacts and permitted restricted identifiers), `contact` (display name and contact points) and `representation` (legal names, kind, status and legal form). A composed consumer may declare a narrower purpose; widening requires host approval and a new purpose revision.
 
 It returns current party ID, party revision, `asOf`, `knownAt`, each field with value, qualification and evidence time, and for every requested field not supplied a reason: `absent`, `not-permitted`, `unqualified`, `stale`, `disputed` or `erased`. A SHA-256 digest of the canonical (RFC 8785) content lets the consumer freeze and later check its copy. Party does not store snapshots. Missing data is never replaced by a lower qualification.
 
 Consumers must hold access to the register or record, state a genuine purpose, keep only what their records require, treat `indeterminate` and missing fields as unresolved, and act on change events or the change feed. A service acting for a person gets no more than both may access.
+
+Party also publishes server-side projections of these operations in the shapes consuming artefacts declare, so hosts write no adapters. A projection adds no authority, data or HTTP route.
 
 ### 3.2 Typed operations and HTTP mapping
 
@@ -377,9 +383,9 @@ Logging receives `party.log.dependency_failed`, `source_failed`, `job_failed`, `
 
 | Dependency | Public contract | Applicability and behaviour when unavailable |
 |---|---|---|
-| Identity | standing-query | Required: principal, group and tenant facts. Refuse affected action |
+| Identity | standing-query | Required: principal standing. Refuse affected action |
 | Identity | governance-facts | Optional: group and tenant links; unavailable otherwise |
-| Identity | directory-query | Optional: register names in presentation; show a neutral label |
+| Identity | directory-query | Required: group and tenant facts (register owner, tenant and state) and register names. Refuse affected action |
 | Authentication | authentication-assertion | Required: caller and assurance. Refuse |
 | Authentication | service-authentication | Optional: remote consumers and unattended work; otherwise neither |
 | Authorisation | access-decision, access-scope-query | Required: decisions and permitted scope. Fail closed |
@@ -389,6 +395,7 @@ Logging receives `party.log.dependency_failed`, `source_failed`, `job_failed`, `
 | Error Normalisation | normalise-error | Required safe projection; generic fallback |
 | Cryptographic | content-digests, authenticated-encryption | Required: digests and restricted values; never store unprotected |
 | Audit | evidence-intake | Required: §4.4 |
+| UI, Theme Manager | component-library, effective-theme | Optional: required only by the presentation entry; headless use is unaffected |
 | Logging | diagnostic-intake | Optional: host diagnostic sink otherwise |
 | Privacy | disclosure-constraint, retention-coordination | Optional where no constraint applies; a required unknown constraint holds disclosure or disposal |
 | Legal Compliance | qualified-constraint, hold-instruction | As above |
@@ -405,7 +412,7 @@ The host supplies a scoped PostgreSQL-compatible connection with separate migrat
 
 ### 5.1 Configuration
 
-Declare under `party.` through Configuration. Precedence is register, tenant, installation, default. The installation sets any value it is scoped for; for a setting marked †, a tenant or register may only make the inherited value stricter. Changes apply prospectively with an effective revision and never rewrite history. Invalid values are rejected. Configuration manages approval and history; Party exposes no separate settings store and holds no secrets there.
+Declare under `party.` through Configuration, writing each setting below in Configuration's key form (`personalRegisters.enabled` is declared as `party.personal-registers-enabled`). Precedence is register, tenant, installation, default. The installation sets any value it is scoped for; for a setting marked †, a tenant or register may only make the inherited value stricter. Changes apply prospectively with an effective revision and never rewrite history. Invalid values are rejected. Configuration manages approval and history; Party exposes no separate settings store and holds no secrets there.
 
 | Setting | Type and default | Scope and constraint |
 |---|---|---|

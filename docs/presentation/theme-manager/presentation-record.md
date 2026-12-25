@@ -70,6 +70,8 @@ The package root is the Nuxt layer; `/contracts` exports TypeScript models and s
 
 No public composition-registration operation, direct database interface, event feed, report, identity service, translation catalogue or native Help resource contribution is exported by this canonical implementation.
 
+The existing read-only effective-theme runtime contribution is the compatibility-1 conceptual projection for Qualification presentation: useThemeRuntime() exposes reactive effectiveTheme; null is the known selected bundled default, not an unavailable provider. The registered contribution owns token application and hydration, and is selected alongside UI's registered interaction primitives. Hosts and consuming artefacts do not supply a substitute theme service or duplicate styling; when required presentation bindings are unavailable, disable that presentation mode while retaining headless service. This is a target compatibility designation for this projection only, not a new export or release claim; existing theme APIs remain unchanged.
+
 ### Information model
 
 | Field | Type and constraints |

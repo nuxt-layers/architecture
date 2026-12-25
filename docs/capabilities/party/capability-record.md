@@ -452,6 +452,10 @@ Report measures are party counts by kind, status and qualification; stale and di
 
 Public contracts and the export format are versioned. Additive fields are compatible; changed meaning needs a new major version with migration guidance and a deprecation period. Event consumers ignore unknown fields. Migrations are resumable and preserve IDs, aliases, history, receipts and outbox order. Existing approved interface identifiers remain.
 
+### Quality cooperation
+
+Supply the purpose-bound party reference/status, authorised representation or relationship evidence where applicable through existing party-reference and representation reads; no identity duplication, broad grant or public disclosure. The canonical minimum exchange shape, source mapping, failure semantics and independent acceptance obligations are in [Quality — qualified cross-owner exchange](../quality/capability-record.md#qualified-cross-owner-exchange-compatibility-1). This is conditional information exchange under the existing ownership and public interface families, not a required runtime dependency, new permission or change to an existing consumer contract.
+
 ## 6. Presentation, help and internationalisation
 
 ### 6.1 Presentation

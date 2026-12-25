@@ -426,6 +426,10 @@ Apply the [Resource references](../../../RESOURCES.md): ISO/IEC 25012 and 25024 
 
 **Provider readiness:** The design defines the required Policy boundary under ADR-0018 without defining that artefact. Sensitive/external release requires the specified independently governed review and verifiable completion, and refuses unknown authority. Source/provider selection and readiness are composition and implementation prerequisites under the preceding contracts, not open Reporting design decisions. No claim of current provider availability. Cross-source reconciliation and cross-tenant benchmarking remain excluded.
 
+### Quality cooperation
+
+Quality contributes bounded authorised native measure snapshots through the existing ReportSource declaration/readSnapshot/readBatch/verifyCurrent projection (optional detail), with source revisions, purpose, cutoff, completeness and withdrawal. Reporting owns cross-owner aggregation, not Quality verdict calculation. The canonical minimum exchange shape, source mapping, failure semantics and independent acceptance obligations are in [Quality — qualified cross-owner exchange](../quality/capability-record.md#qualified-cross-owner-exchange-compatibility-1). This is conditional information exchange under the existing ownership and public interface families, not a required runtime dependency, new permission or change to an existing consumer contract.
+
 ## 6. Presentation, help and internationalisation
 
 <a id="8-gui-and-host-composition"></a>

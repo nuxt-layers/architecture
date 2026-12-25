@@ -338,6 +338,10 @@ All keys `logistics.<name>`, with `<name>` in lower-case hyphenated form as Conf
 
 Automatic work never releases despatch or verifies proof without required authority and conditions. Scheduled deadline triggers raise qualified exception/reminder, not legal judgment or physical movement. Use Clock for expiry and temporal calculation; if authoritative time unavailable, hold time-sensitive mutation, preserve explicitly uncertain protective observations only when safe qualified recorded time can be established, otherwise refuse and recover. Bounded in-process computation and durable PostgreSQL state; optional external services cannot cause unbounded waits.
 
+### Quality cooperation
+
+Supply exact current shipment/leg/handling unit and delivery/custody proof from native proof and shipment reads. Pending, unconfirmed or failed delivery remains so; Quality neither owns delivery decisions nor confirms custody. The canonical minimum exchange shape, source mapping, failure semantics and independent acceptance obligations are in [Quality — qualified cross-owner exchange](../quality/capability-record.md#qualified-cross-owner-exchange-compatibility-1). This is conditional information exchange under the existing ownership and public interface families, not a required runtime dependency, new permission or change to an existing consumer contract.
+
 ## 6. Presentation, help and internationalisation
 
 ### 6.1 Workspace structure and visual language

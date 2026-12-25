@@ -498,6 +498,10 @@ Each key is `product.` followed by the name below, in the form Configuration acc
 | retention-working-days | integer, 365 | 30–2,192; tenant |
 | evidence-maximum-backlog | integer, 10,000 | 100–1,000,000; installation |
 
+### Quality cooperation
+
+Provide the approved revision and explicit source-owned technical specification/criterion, unit, limits and binding floor evidence for the exact item and revision. Use getRevision and validateSelection; the Quality-specific projection is additive when the selected evidence is not already exposed. Quality alone owns the inspection method, sampling and verdict. The canonical minimum exchange shape, source mapping, failure semantics and independent acceptance obligations are in [Quality — qualified cross-owner exchange](../quality/capability-record.md#qualified-cross-owner-exchange-compatibility-1). This is conditional information exchange under the existing ownership and public interface families, not a required runtime dependency, new permission or change to an existing consumer contract.
+
 ## 6. Presentation, help and internationalisation
 
 Presentation is optional and uses only the public operations; hiding a control never replaces server enforcement. The host owns shell, sign-in, group selection, navigation placement and public storefronts. Suggested base route `/products`, configurable.

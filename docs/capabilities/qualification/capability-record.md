@@ -256,6 +256,10 @@ Configuration owns effective values; Qualification contributes definition, const
 
 Configuration management uses Configuration's own authorised setting UI, not Qualification endpoints. Composition exports one headless composition entry, typed client/server ports, optional presentation and native contribution declarations (permissions, policy, settings, error/log/audit/event, search/report, help and messages). Consumer can integrate solely from root contract within 50 capability-specific lines, including optional Nuxt adapter; no host-owned stores/validators. Core does not require Nuxt. Select optional modes at composition, declare version/availability, reject unsupported operations safely. Verify conceptual interfaces against actual providers during QUAL-11 implementation/acceptance; no assumption of implementation availability.
 
+### Quality cooperation
+
+Supply award-decision, award-eligibility and scheme-definition evidence; Quality may consume the published getAward facet for exact current final award and qualified source revisions. Historical award revisions do not constitute a separate award-history interface. Preserve the existing Credentials-facing award-decision facet unchanged; Quality owns application of the plan competence requirement and independent inspection/review authority. The canonical minimum exchange shape, source mapping, failure semantics and independent acceptance obligations are in [Quality — qualified cross-owner exchange](../quality/capability-record.md#qualified-cross-owner-exchange-compatibility-1). This is conditional information exchange under the existing ownership and public interface families, not a required runtime dependency, new permission or change to an existing consumer contract.
+
 ## 6. Presentation, help and internationalisation
 
 ### 6.1 Presentation contract and visual language

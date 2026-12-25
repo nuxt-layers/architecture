@@ -188,6 +188,23 @@ Audit source definitions v1: `job.definition.create`, `job.definition.edit`, `jo
 
 Logging/observability source codes: `job.operation.rejected` (warning), `job.dependency.unavailable` (error), `job.commit.uncertain` (error), `job.relay.retry` (warning), `job.relay.quarantined` (error), `job.reconciliation.failed` (error), `job.capacity.exceeded` (warning), `job.lifecycle.ready` and `job.lifecycle.stopped` (info), `job.integrity.failure` (critical). Emit safe structured diagnostic code, operation, correlation, duration, dependency class, qualified outcome and source version; scoped identifiers only where authorised and needed. Exclude content, names, notes, credentials, raw errors and sensitive labels. Metrics: request count/latency/outcome, contention, validation refusals, outbox backlog/age/quarantine, reference/provider failures, readiness and restore status; no identifiers as metric labels. Technical diagnostic failure does not change committed outcome or recursively log. Audit, logging, traces, metrics and business event delivery have distinct receipts.
 
+### Composition read facet
+
+An additive, server-only, read-only projection of listPositions for authorised compositions such as Office. It adds no permission, HTTP route, event, stored state or dependency, and changes no existing operation. Job publishes it from its composition and keeps all authority: the actor comes from the trusted event, never from input; job.read and every disclosure rule apply exactly as for the underlying operation; refused, unavailable and unknown are never returned as empty. label is the effective position title; the group is the owner group of the Job scope.
+
+```ts
+type ReadCall<E> = { event: E; scope: { installationId: string; tenantId: string; groupId: string }
+  correlationId: string; deadline: string; signal?: AbortSignal }
+type ReadPage<T> =
+  | { status: 'verified'; items: readonly T[]; nextCursor?: string; asOf: string; revision: string; coverage: 'complete' | 'partial' | 'unknown' }
+  | { status: 'refused' | 'unavailable' | 'unknown'; code: string }
+type PageInput = { cursor?: string; limit: number /* 1–100 */ }
+type ReadItem = { id: string; label: string; status?: string; due?: string; permittedActions: readonly string[] }
+interface JobReadFacet<E> {
+  listPositions(c: ReadCall<E>, i: PageInput & { positionIds: readonly string[] /* 1–100 */ }): Promise<ReadPage<ReadItem>>
+}
+```
+
 ## 4. Roles, permissions and data protection
 
 Use IAM's trusted caller resolution, access decision and standing contracts. No Job accounts, role store, policy evaluator, membership cache or implicit grants. Server-side checks apply to each action, read, count, history, source contribution, filter, cursor, field and receipt; bind scope and current authority to query and mutation. Deny missing/ambiguous context; conceal absent and inaccessible resources identically. Group hierarchy, creator, tenant administration, infrastructure operator standing and a position's title never establish privilege. Users with multiple memberships explicitly select authorised scope; switching scope clears drafts in the UI, cursors, caches and displayed records. All normal positions are restricted organisational resources; no anonymous catalogue or cross-installation access. Publishing a separately authorised description belongs to Publisher. Cross-owner copy requires both permissions; cross-tenant disclosure requires explicit source and destination authority under governing security policy, no broad cross-tenant query. Installation operations report redacted readiness only unless independently authorised for a named tenant.

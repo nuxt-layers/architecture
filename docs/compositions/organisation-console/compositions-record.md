@@ -52,7 +52,7 @@ All Console values are release-bound or transient. No private SQL schema, persis
 | WorkspaceView / SectionView (transient) | scope, contextEpoch, sections (ordered unique ids), generatedAt, section status: loading/available/empty/partial/stale/denied/unavailable/error; sourceFacts, permittedActions, pagination? (opaque cursor and hasMore), safeIssue?; confirmed empty only on successful authorised complete result; no count for denied scopes. |
 | PageRequest / PageResult | limit integer 1–100 default 25; cursor?: source-bound opaque token; search?: trimmed string ≤ 200 characters; sort?: allowlisted source field + direction; filters?: owner-defined typed filters. Result items, nextCursor?, hasMore, source coverage/asOf. No fabricated global sorting or totals over partial sources. |
 
-Definition limits: 256 KiB UTF-8 canonical JSON, 16 nesting levels, 128 fields, 64 position types, 64 relationship types, 128 suggestions, 64 selected definitions and 32 enabled sections per workspace. Token length ≤128; ordinary label/message references ≤256; reject duplicate keys, unsafe property names, unresolved references, unsupported dialect, unknown fields, invalid defaults, recursive relationship constraints and executable expressions. No remote schema resolution. Digest is computed from deterministic canonical representation excluding digest itself; compare supplied digest and trusted release provenance, not a user assertion. Validate first, then resolve compatibility against explicitly selected public declarations. No auto-installation or runtime plugin discovery.
+Definition limits: 256 KiB UTF-8 canonical JSON, 16 nesting levels, 128 fields, 64 position types, 64 relationship types, 128 suggestions, 64 selected definitions and 32 enabled sections per workspace. Token length ≤128; ordinary label/message references ≤256; reject duplicate keys, unsafe property names, unresolved references, unsupported dialect, unknown fields, invalid defaults, recursive relationship constraints and executable expressions. No remote schema resolution. Digest is SHA-256 over the RFC 8785 canonical representation excluding digest itself, written `sha256:` and lower-case hexadecimal; it is an integrity check, equal in value to Cryptographic's `sha256-v1` profile, computed synchronously without a library dependency. Compare supplied digest and trusted release provenance, not a user assertion. Validate first, then resolve compatibility against explicitly selected public declarations. No auto-installation or runtime plugin discovery.
 
 ### Archetypes and selection
 
@@ -201,18 +201,24 @@ The host selects exact compatible public provider contracts; no private imports,
 
 Policy evaluation remains the operation owner's required interaction under ADR-0018; Console does not evaluate or bypass policy, and displays only disclosed requirements/outcomes. No direct Policy service dependency; any Console-disclosed policy fact comes from its responsible owner, and a configuration request is subject to Configuration's policy-controlled operation. External systems, connectors, storage, notification delivery, queues, workflows and scheduled tasks are entirely behind source public contracts; no direct Integrations, scheduler, message-queue, Temporal or infrastructure credentials. Selected owners require their own scoped infrastructure; Console requires no dedicated database, queue, worker, search engine, object store or external provider. Use in-process composition and stateless framework-independent core; optional Nuxt presentation and thin mounted transport. Host installation lifecycle, first-start and operational recovery follow Installation Architecture; never provide installation bootstrap or infrastructure admin routes. No independent durable runtime state to restore.
 
+### Owner adapters and required reads
+
+Console owns the adapters from each owner's public read to its own section and constraint projections, so a host passes the owner's service and request context and maps no result. Where a designed owner read has no published typed contract, Console's contract states the minimal bounded list shape it requires and the feature stays unavailable until the owner publishes it or a compatible facet. This applies to Membership listMembers, Job listPositions, Employment listEngagements and listAssignments, and Task listMyWork. Each owner keeps its own authorisation, disclosure and result meaning; the requirement adds no dependency from an owner to Console.
+
+Contexts may span tenants. The access decision is asked for the tenant of the resource being judged, and the provider verifies the person's standing there.
+
 ### Configuration and public contributions
 
-Configuration owns applied values. Release defaults are lowest precedence; host-approved selection/capability restrictions are a hard ceiling; effective organisation/group overrides follow Configuration's approved scope precedence; personal presentation preferences only affect display. No setting grants access. Public schema namespace organisation-console, initial version 1:
+Configuration owns applied values. Release defaults are lowest precedence; host-approved selection/capability restrictions are a hard ceiling; effective organisation/group overrides follow Configuration's approved scope precedence; personal presentation preferences only affect display. No setting grants access. Public schema namespace organisation-console, initial version 1; keys take Configuration's lower-case hyphenated key form:
 
 | Setting | Type / default | Scope and validation |
 |---|---|---|
-| enabled | boolean / true when selected | Host deployment, mandatory effective gate |
-| enabledSections | unique list of declared section ids / all selected supported sections | Host ceiling, authorised organisational subset; ≤32; mandatory overview/context cannot be removed in workspace mode |
-| defaultSection | declared id / overview | Organisation or personal preference; must be currently permitted, else overview |
-| pageSize | integer 10–100 / 25 | Organisation or personal display preference |
-| showOptionalSummaries | boolean / true | Organisation/personal preference; no extra disclosure |
-| archetypeSelection | definition id/version/digest and permitted override map / absent | Organisation/group Configuration scope; explicit applied version, no automatic default; owner revision and validation mandatory |
+| organisation-console.enabled | boolean / true when selected | Host deployment, mandatory effective gate |
+| organisation-console.enabled-sections | unique list of declared section ids / all selected supported sections | Host ceiling, authorised organisational subset; ≤32; mandatory overview/context cannot be removed in workspace mode |
+| organisation-console.default-section | declared id / overview | Organisation or personal preference; must be currently permitted, else overview |
+| organisation-console.page-size | integer 10–100 / 25 | Organisation or personal display preference |
+| organisation-console.show-optional-summaries | boolean / true | Organisation/personal preference; no extra disclosure |
+| organisation-console.archetype-selection | definition id/version/digest and permitted override map / absent | Organisation/group Configuration scope; explicit applied version, no automatic default; owner revision and validation mandatory |
 
 Host route base, provider selection and audience are composition inputs, not tenant-editable settings. No secrets. Manage effective selections and preferences through Configuration-owned UI/operations, with provenance and revision. Invalid host declarations refuse affected startup; invalid stored selection qualified unavailable and recover through authorised change; optional display settings use safe release defaults if missing, not to relax permissions. Disablement hides Console without disabling owners. Update compatible display settings on next authorised read; changes to package selection require new validated deployment. Preserve previous selected release references and report unavailable versions on upgrade; supported schema v1 rejects incompatible versions, no hidden migration.
 

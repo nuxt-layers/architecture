@@ -42,7 +42,7 @@ Apply the Architecture, Capability, Identity and Access, Security, Privacy and P
 
 An **employer payroll** is the unit of ownership and access. It belongs to one installation, tenant and owning Identity group, and names one employer (a Party reference), one pay regime, one currency and one IANA time zone. A tenant cannot hold two unclosed employer payrolls for the same employer and regime.
 
-- An organisation or department group normally owns it. A household or sole employer may use a personal group where `personal-employers-enabled` permits; it is private to that person and uses the tenant scope Identity returns for the group.
+- An organisation or department group normally owns it. A household or sole employer may use a personal group where `personal-employers-enabled` permits; it is private to that person and uses the tenant scope Identity returns for the group. Without a tenant scope there is no access decision, so setup is refused.
 - There is no public or platform-wide pay data. Only published rule packs are installation-wide. Installation administrators manage packs, settings and health, not pay records.
 - Group or tenant hierarchy, membership and creation confer nothing. Sharing is an Authorisation grant on an employer payroll or a single payee record.
 - A person paid by several employers has unrelated records. Payroll never aggregates or matches across tenants. It combines a person's figures within one employer only where the rule pack requires it.
@@ -78,7 +78,7 @@ A destination is `proposed` → `verified` → `active` → `superseded` or `rej
 
 ### 2.3 Rule packs and calculators (PAY-03)
 
-A **rule pack** is declarative, versioned, immutable data in JSON format `nuxt-layers.payroll-rules` version 1. It states: jurisdiction and regime; effective period and tax-year definition; covered and excluded worker categories and frequencies; element classifications; parameter schema (type, permitted values, required, sensitive, payee-declarable); calculation steps; rounding; proration methods; retrospective treatment; validations such as minimum pay; deduction limits; statement content; liability recipients and due dates; filing types; minimum record retention; and known-answer test cases.
+A **rule pack** is declarative, versioned, immutable data in JSON format `nuxt-layers.payroll-rules` version 1. It states: jurisdiction and regime; effective period and tax-year definition; covered and excluded worker categories and frequencies; element classifications; parameter schema (type, permitted values, required, sensitive, payee-declarable); accumulated balances; calculation steps; rounding; proration methods; retrospective treatment; validations such as minimum pay; deduction limits; statement content; liability recipients and due dates; filing types; minimum record retention; and known-answer test cases.
 
 Steps run in declared order and may refer only to inputs, parameters and earlier results. The closed set of operations is: sum of classified lines, arithmetic, percentage, fixed amount, marginal bands, single-bracket rate, table lookup, minimum, maximum, proration, conditional selection and rounding. Bands may apply per period or cumulatively over the tax year. A pack has no code, loops or external access and at most 500 steps, 200 parameters and 10,000 table rows.
 
@@ -178,7 +178,7 @@ The logical schema is `payroll`. Identifiers come from UUID Generator, are opaqu
 |---|---|
 | EmployerPayroll | employerPartyRef, regimeCode, currency, timeZone, status, name 1–150, payingAccount? (S), accountingBookRef? |
 | AuthorityPeriod | mode, fromPeriodStart, to?, providerConnectionRef?, packRef? (native requires one); no overlaps |
-| PayCalendar | name, frequency, anchorDate, payDateRule, adjustment, holidayListRef?, cutOffDays 0–31 |
+| PayCalendar | name, frequency, anchorDate, payDateRule, adjustment, holidayList? (name and dates), cutOffDays 0–31 |
 | PayPeriod | calendarId, start, end, payDate, taxYear, number, cutOff; unique per calendar and start |
 | PayeeRecord | partyRef, engagementRef?, calendarId, workerCategory, payrollNumber (unique per employer payroll), startDate, leaveDate?, status |
 | ParameterVersion | payeeId, code, value (typed by pack; S where sensitive), effective period, evidenceRef? |
@@ -431,10 +431,12 @@ Logging receives `payroll.log.` events: `outcome_reconciled` (info); `source_rej
 | Accounting | accounting-source | Optional: posting facts stay pending or are absent |
 | Export | render-document | Optional: document download; browser statement remains |
 | Notifications | notice-intake | Optional: no notices; queues and statements remain |
-| Workflow | approval-outcome | Optional: only where a governed procedure applies; otherwise that action is held |
+| Workflow | approval-case, approval-outcome | Optional: only where a governed procedure applies; otherwise that action is held |
 | Scheduler | schedule-registration, occurrence-dispatch | Optional: operator runs due work |
 | Message Queue | message-handoff | Optional: outbox retained; use listChanges |
 | Logging | diagnostic-intake | Optional: host diagnostic sink |
+| UI | component-library | Optional: presentation only; headless unaffected |
+| Theme Manager | effective-theme | Optional: presentation only; headless unaffected |
 
 Help, Reporting and Organisation Console consume contributions. Search receives nothing: pay data is not discoverable. Storage is not needed: statements and files are produced from authoritative records. Required dependencies are acyclic and no private store, schema or import is shared.
 
@@ -464,7 +466,7 @@ The personal-group defaults let a household employer work alone, still with crit
 
 ### 5.2 Composition, lifecycle and operations
 
-One documented composition operation accepts the ports, calculators and adapters, registers permissions, settings, errors, messages, help, events, task handlers and optional presentation, and returns typed operations and readiness. A second Nuxt layer entry adds routes and components. The core is framework-independent TypeScript (ADR-0019) and meets ADR-0012's integration ceiling.
+One documented composition operation accepts the ports, calculators and adapters and names the source identities bound to each employer payroll, registers permissions, settings, errors, messages, help, events, task handlers and optional presentation, and returns typed operations and readiness. A second Nuxt layer entry adds routes and components. The core is framework-independent TypeScript (ADR-0019) and meets ADR-0012's integration ceiling.
 
 Startup validates resources, migrations, keys, contract and adapter versions and pack integrity, then reports readiness separately for reads, calculation, approval, payments, filings, self-service and relay. An incompatible schema blocks writes. Shutdown stops admission, settles or releases leases and leaves durable work resumable. Maintenance permits safe reads. Upgrades never change a stored result and must reproduce the pack test cases. Metrics cover operation rate, latency and errors, job progress and age, outbox age, unknown outcomes, overdue obligations and refusals, without tenant or person labels outside authorised operator views.
 

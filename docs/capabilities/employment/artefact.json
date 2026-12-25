@@ -366,14 +366,6 @@
       "absenceMode": "Hold applicable eligibility; no automatic termination."
     },
     {
-      "id": "recruitment",
-      "interface": "employment-handover",
-      "optional": true,
-      "scope": "Selected recruitment input",
-      "rationale": "Selected recruitment input",
-      "absenceMode": "Native draft remains available."
-    },
-    {
       "id": "reporting",
       "optional": true,
       "scope": "Selected cross-domain reporting",

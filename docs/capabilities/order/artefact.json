@@ -234,6 +234,14 @@
       "absenceMode": "Native approvals for simple flows; refuse procedures requiring unavailable provider."
     },
     {
+      "id": "policy",
+      "interface": "policy-evaluation",
+      "optional": true,
+      "scope": "governed acceptance, cancellation, return and closure rules",
+      "rationale": "Deterministic evaluation of the applicable governed rule.",
+      "absenceMode": "Manual seller acceptance; refuse acts whose selected rule needs evaluation."
+    },
+    {
       "id": "publisher",
       "interface": "document-revision",
       "optional": true,
@@ -576,6 +584,11 @@
       "rationale": "Optional external source and receipt exchange."
     },
     {
+      "target": "policy",
+      "type": "information-exchange",
+      "rationale": "Governed rule definitions, qualified outcomes and revisions."
+    },
+    {
       "target": "publisher",
       "type": "information-exchange",
       "rationale": "Qualified immutable term document revisions."
@@ -748,6 +761,12 @@
     {
       "target": "reporting",
       "type": "interface-consumption",
+      "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
+    },
+    {
+      "target": "policy",
+      "type": "interface-consumption",
+      "interface": "policy-evaluation",
       "rationale": "Selected public provider contract and mode-specific constraints defined in §5."
     }
   ],

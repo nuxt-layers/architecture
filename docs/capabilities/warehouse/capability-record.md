@@ -538,6 +538,10 @@ The host supplies a scoped database with separate migration and runtime identiti
 
 **Technology policy (WLIB-01–05):** maintained, commercially permissive public-source dependencies, reviewed for each release and its transitive licences and security; platform facilities reused rather than duplicated; vendor detail behind replaceable ports; no open-core or proprietary mandatory component; no extra cache, search, graph or warehouse system as a required authority. Preferred, subject to that review: [PostgreSQL](../../../RESOURCES.md#postgresql) with [`pg`](../../../RESOURCES.md#node-postgres--pg) and, if needed, [Kysely](../../../RESOURCES.md#kysely); [Zod](../../../RESOURCES.md#zod); [bwip-js](../../../RESOURCES.md#bwip-js) for labels; [`@zxing/browser`](../../../RESOURCES.md#zxingbrowser) for camera decoding.
 
+### Quality cooperation
+
+Supply qualified receiving work, line confirmation, actual counted quantity/condition and committed custody, with Inventory receipt separately attributed when present. Accept a qualified Quality finding/disposition through existing source observation handling; never treat it as a physical work or stock confirmation. The canonical minimum exchange shape, source mapping, failure semantics and independent acceptance obligations are in [Quality — qualified cross-owner exchange](../quality/capability-record.md#qualified-cross-owner-exchange-compatibility-1). This is conditional information exchange under the existing ownership and public interface families, not a required runtime dependency, new permission or change to an existing consumer contract.
+
 ## 6. Presentation, help and internationalisation
 
 The workspace is optional, reusable and built only on §3, following the [Presentation Standard](../../standards/presentation-standard.md), shared UI and Theme Manager. The host mounts routes (default `/warehouse`), navigation and identity and supplies people and group pickers from IAM-owned components. Settings are edited in Configuration's workspace, sharing in IAM's and reports in Reporting's.

@@ -258,6 +258,10 @@ Initialise selected ports, schema/version, migrations, context, time quality, au
 
 Preferred replaceable implementation candidates retained as approved guidance, not required libraries: Konva.js (MIT) 2D editor, Graphology and RBush (MIT) graph/spatial computation; optional polygon-clipping and Turf.js with qualified CRS, SVG.js alternative not second renderer, PDF.js, OpenLayers or MapLibre, Yjs for collaborative drafts, Three.js for optional 3D view. DXF/IFC adapters require reviewed coverage, licence and bounded parsing. No library is a safety authority; pin reviewed compatible versions under governing supply-chain rules. 3D and multi-user live collaboration are optional enhancements, not native requirements; ordinary concurrent drafts already supported.
 
+### Quality cooperation
+
+Supply qualified zone/layout revision, restrictions and permitted intended-use eligibility by existing approved space qualification or source proof. Quality evidence may inform a restriction but cannot independently release it. The canonical minimum exchange shape, source mapping, failure semantics and independent acceptance obligations are in [Quality — qualified cross-owner exchange](../quality/capability-record.md#qualified-cross-owner-exchange-compatibility-1). This is conditional information exchange under the existing ownership and public interface families, not a required runtime dependency, new permission or change to an existing consumer contract.
+
 ## 6. Presentation, help and internationalisation
 
 ### 6.1 Workspace and journeys (FAC-08)

@@ -531,6 +531,41 @@
       "scope": "Assisted content translation",
       "rationale": "Assisted content translation",
       "absenceMode": "Manual translation."
+    },
+    {
+      "id": "cryptographic",
+      "interface": "authenticated-encryption",
+      "optional": false,
+      "scope": "Restricted-field protection with host-managed keys",
+      "rationale": "Restricted-field protection with host-managed keys"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "cryptographic-profiles",
+      "optional": false,
+      "scope": "Profile eligibility for restricted-field protection and digest commitments",
+      "rationale": "Profile eligibility for restricted-field protection and digest commitments"
+    },
+    {
+      "id": "rich-text",
+      "interface": "normalise-rich-text",
+      "optional": false,
+      "scope": "Advert description content",
+      "rationale": "Advert description content"
+    },
+    {
+      "id": "rich-text",
+      "interface": "validate-rich-text",
+      "optional": false,
+      "scope": "Advert description content",
+      "rationale": "Advert description content"
+    },
+    {
+      "id": "rich-text",
+      "interface": "safe-content-tree",
+      "optional": false,
+      "scope": "Advert description safe rendering",
+      "rationale": "Advert description safe rendering"
     }
   ],
   "relationships": [
@@ -728,6 +763,11 @@
       "target": "workflow",
       "type": "information-exchange",
       "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "rich-text",
+      "type": "interface-consumption",
+      "rationale": "Validate and render advert description using the stateless source-owned profile."
     }
   ],
   "governingDecisions": [

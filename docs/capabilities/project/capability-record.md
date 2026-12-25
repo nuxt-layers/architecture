@@ -242,7 +242,7 @@ Apply ADR-0001/0002/0003/0005/0006/0007/0008/0009/0011/0012/0016/0017/0018/0019/
 | policy | policy-evaluation | Required | Scope, action, facts, entitlement/procedure requirement; fail closed on unknown |
 | audit | evidence-intake | Required | Independent receipt, hold governed effect on uncertain custody |
 | error-normalisation | normalise-error | Required | Pure error projection, safe generic fallback, no outcome mutation |
-| workflow | approval-outcome | Optional, gated feature | Qualified current procedure outcome; hold gated action, native review otherwise |
+| workflow | approval-case, approval-outcome | Optional, gated feature | Project opens the governed case that applicable policy requires, supplies current requirement evidence through Workflow's procedure-requirement-evidence port and reads the qualified outcome. That port never depends on Workflow. Hold gated action when unavailable; native review otherwise |
 | task | task-progress, task-completion, task-verification | Optional linked work | Source-owned progress, proof and verification; if absent manual remains self-reported |
 | process | process-outcome | Optional linked process | Qualified outcome not Project acceptance; absence unavailable |
 | time-attendance | approved-time-statement | Optional effort view | Approved time evidence separate from Task effort; absent unknown |
@@ -251,7 +251,7 @@ Apply ADR-0001/0002/0003/0005/0006/0007/0008/0009/0011/0012/0016/0017/0018/0019/
 | publisher | publication-query | Optional publication evidence | Qualified source revision; absent unavailable |
 | integrations | synchronisation, provider-operation | Optional external sync | Scoped mapping and source-qualified result; absent native import and workspace continue |
 | privacy | disclosure-constraint, retention-coordination | Optional where required | Current qualified restrictions and dispositions; mandatory unknown holds affected access/disposal |
-| legal-compliance | qualified-constraint, hold-instruction | Optional where required | Qualified applicable constraint/hold; unknown blocks governed changes |
+| legal-compliance | qualified-constraint, hold-instruction | Optional where required | Qualified applicable constraint/hold; unknown blocks governed changes. Where Legal Compliance governs destructive disposition, Project as custodian fences the record, obtains a reservation, is admitted immediately before the irreversible step and records the actual outcome |
 | message-queue | message-handoff | Optional distribution | Durable outbox pending until qualified handoff, local commits remain |
 | scheduler | schedule-registration, execution-reconciliation | Optional dispatch | Occurrence IDs and control, no domain authority; operator maintenance available |
 | notifications | notice-intake | Optional reminders | Send minimised authorised reminder; delivery not progress, absent dashboard deadlines |

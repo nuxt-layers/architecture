@@ -304,7 +304,7 @@
       "optional": true,
       "scope": "Link invitations and notices",
       "rationale": "Link invitations and notices",
-      "absenceMode": "No invitations or notices; evidence linking and review queues remain."
+      "absenceMode": "No notices; review queues remain."
     },
     {
       "id": "workflow",

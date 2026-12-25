@@ -469,6 +469,25 @@ Logging failure reverses nothing and is not logged recursively. Metrics cover la
 
 **Reporting source:** counts by scope, state, qualification, priority and label; throughput; lead time (publish to completion) and cycle time (start to completion); overdue and on-time completion by due period; verification rejection and reopen rates; blocked time by category; estimated against logged effort; declared resource demand by kind and unit. Each result states period, time zone, asOf, coverage and omissions. Measures are per scope and permission-filtered; per-person measures require `task.report:view` for that scope; restricted tasks are excluded unless the caller may view them. Cancelled work is never counted as completed. Native `getSummary` works without Reporting.
 
+### Composition read facet
+
+An additive, server-only, read-only projection of listMyWork and listTasks for authorised compositions such as Office. It adds no permission, HTTP route, event, stored state or dependency, and changes no existing operation. Task publishes it from its composition and keeps all authority: the actor comes from the trusted event, never from input; tasks:view and every disclosure rule apply exactly as for the underlying operation; refused, unavailable and unknown are never returned as empty. listMyWork covers the caller's assigned work in the scope; listTasks covers the group work the caller may view.
+
+```ts
+type ReadCall<E> = { event: E; scope: { installationId: string; tenantId: string; groupId: string }
+  correlationId: string; deadline: string; signal?: AbortSignal }
+type ReadPage<T> =
+  | { status: 'verified'; items: readonly T[]; nextCursor?: string; asOf: string; revision: string; coverage: 'complete' | 'partial' | 'unknown' }
+  | { status: 'refused' | 'unavailable' | 'unknown'; code: string }
+type PageInput = { cursor?: string; limit: number /* 1–100 */ }
+type ReadItem = { id: string; label: string; status?: string; due?: string; permittedActions: readonly string[] }
+type WorkFilter = PageInput & { status?: readonly string[]; dueFrom?: string; dueTo?: string; sort?: 'due' | 'updated' | 'title'; direction?: 'asc' | 'desc' }
+interface TaskReadFacet<E> {
+  listMyWork(c: ReadCall<E>, i: WorkFilter): Promise<ReadPage<ReadItem>>
+  listTasks(c: ReadCall<E>, i: WorkFilter): Promise<ReadPage<ReadItem>>
+}
+```
+
 ## 4. Roles, permissions and data protection
 
 ### Identity and enforcement

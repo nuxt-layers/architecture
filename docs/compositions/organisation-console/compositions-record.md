@@ -86,6 +86,18 @@ The following are intended typed public operations, not claims of existing expor
 
 The permission aliases in the catalogue below denote exact registered permissions (§4): V = `organisation-console:view`, A = `organisation-console.archetype:view`, M = `organisation-console.archetype:manage`, D = `organisation-console.diagnostics:view`. Every protected operation also requires a verified caller, current permitted standing and exact installation/tenant/group scope; V is the workspace baseline, not a grant of any source permission. For candidates, test V against each candidate group before disclosure; for active-context calls, bind the scope/generation to the trusted session and verify V again. A, M and D are additional, independent requirements; M does not implicitly grant A. Owner authority is required separately for each source operation or disclosure.
 
+The consumer signatures for definition validation and release contribution, which Office relies on, are:
+
+```ts
+type ContractRef = { provider: string; interface: string; version: string }
+function validateDefinition(input: { definition: unknown; contracts: readonly ContractRef[] }):
+  | { ok: true; definition: ArchetypeDefinition }
+  | { ok: false; diagnostics: readonly { field?: string; code: string }[] }
+type ConsoleContribution = { definitions: readonly ArchetypeDefinition[]; sections: readonly SectionDescriptor[] }
+```
+
+validateDefinition is synchronous and pure. A consuming composition publishes a ConsoleContribution that the host includes among the selected releases of composeOrganisationConsole; ArchetypeDefinition, FieldDefinition and SectionDescriptor have exactly the fields in §2.
+
 | Typed operation | Input → output | Authority / effect |
 |---|---|---|
 | listDefinitions (OM-O01) | selected release declarations, optional kind/search/page → paged permitted definition summaries | Pure public or authorised distribution; protected workspace V + A; deterministic id/version order |

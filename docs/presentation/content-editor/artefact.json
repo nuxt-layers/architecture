@@ -174,6 +174,11 @@
       "rationale": "Preserve source facts and safe error projection."
     },
     {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Host-composed review decision view for member submissions; no Editor service call."
+    },
+    {
       "target": "logging",
       "type": "information-exchange",
       "rationale": "Source-qualified facts or independently host-composed provider view; no Editor service call."

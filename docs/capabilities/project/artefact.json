@@ -76,6 +76,11 @@
       "description": "Permitted search projections and removal facts."
     },
     {
+      "id": "project-procedure-evidence",
+      "type": "service",
+      "description": "Read-only current requirement evidence for Project-governed Workflow cases."
+    },
+    {
       "id": "project-events",
       "type": "event",
       "description": "Committed Project-owned facts."
@@ -191,6 +196,13 @@
       "interface": "normalise-error",
       "optional": false,
       "rationale": "Safe public error projection."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-case",
+      "optional": true,
+      "rationale": "Open policy-required cases.",
+      "absenceMode": "Hold procedure-gated changes."
     },
     {
       "id": "workflow",

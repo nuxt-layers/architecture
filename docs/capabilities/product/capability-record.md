@@ -64,7 +64,7 @@ A **catalogue** belongs to exactly one installation, tenant and owning group, an
 
 | Context | Rule |
 |---|---|
-| Public | Only public fields of the effective revision of an item marked public in a public-enabled catalogue may be read without sign-in |
+| Public | Only public fields of the effective revision of an item marked public in a public-enabled catalogue may be read without sign-in. The mark is part of revision content and off by default, so publication is approved like any other change |
 | Personal | A personal catalogue follows the same rules as any other; its owner may approve their own work |
 | Group or organisation | Records need a permission in that exact group. Parent, child and sibling groups inherit nothing |
 | Tenant | Records do not cross tenants except through an explicit share or installation publication |
@@ -145,6 +145,8 @@ Matching is deterministic and uses no learned model. It never changes an item. C
 
 **Merge** keeps one survivor. The other item becomes `merged`, its identifiers become survivor aliases, and resolving it returns the survivor and the fact of merger; its revisions stay resolvable. Merge needs the same kind and base-unit dimension and lists affected structures first. It may be reversed only while neither item has a newer approved revision; otherwise split. **Split** creates new items and records the mapping; resolving the old item returns all successors for the consumer to choose. Product never rewrites another artefact's records.
 
+An item is classified **virtual** when its kind is `service` or `digital` or its revision carries a virtual bundle, and **physical** otherwise. Consumers that account for stock read this classification, unit conversions and kit components from Product rather than deciding them.
+
 ### 2.6 Revisions and item lifecycle (PRO-06, PRO-10)
 
 Content changes happen in a **draft**. An item has at most one open draft; concurrent editing uses expected revision numbers and reports conflicts.
@@ -222,8 +224,8 @@ Every command carries an idempotency key; a change also carries the expected rev
 
 | Record | Retention |
 |---|---|
-| Approved, superseded and withdrawn revisions | While the item exists, then `retention.retiredDays` after retirement |
-| Rejected proposals, quarantined deliveries, discarded-draft evidence | `retention.workingDays` |
+| Approved, superseded and withdrawn revisions | While the item exists, then `product.retention-retired-days` after retirement |
+| Rejected proposals, quarantined deliveries, discarded-draft evidence | `product.retention-working-days` |
 | Import staging and export files | 24 hours |
 | Idempotency receipts | At least 7 days, and as long as their job |
 
@@ -290,13 +292,13 @@ Paths are relative to `/api/product/v1`; permissions omit the `product.` prefix.
 | createCatalogue; updateCatalogue; setCatalogueState | POST /catalogues; PATCH /catalogues/:id; POST …/state | catalogues:manage | header or state → catalogue |
 | offerTransfer; acceptTransfer | POST /catalogues/:id/transfers; POST /transfers/:tid/acceptance | catalogues:manage in each group | target → transfer |
 | listTransfers; declineTransfer; cancelTransfer | GET /transfers; POST /transfers/:tid/decline; …/cancellation | catalogues:manage | → page; state |
-| listStructureElements; saveCategory; saveAttributeDefinition; saveItemTemplate; retireElement | GET /catalogues/:id/schema; PUT …/categories/:x, …/attributes/:x, …/templates/:x; POST …/schema/:x/retirement | catalogues:view; catalogues:manage | definition → element |
+| listStructureElements; saveCategory; saveAttributeDefinition; saveItemTemplate; saveIdentifierScheme; retireElement | GET /catalogues/:id/schema; PUT …/categories/:x, …/attributes/:x, …/templates/:x, …/identifier-schemes/:x; POST …/schema/:x/retirement | catalogues:view; catalogues:manage | definition → element |
 | getDraft; listPendingDrafts | GET /items/:id/draft; /reviews | items:view; engineering content also engineering:view | → draft and findings; review queue page |
 | listItems | GET /items | items:view; none for public | §3.1 filters → page |
 | getItem; getRevision | GET /items/:id; /items/:id/revisions/:rid | items:view; none for public | optional asOf → item or revision |
 | getHistory; compareRevisions | GET /items/:id/history; /items/:id/comparison | items:view | range or two revisions → timeline; differences |
 | resolveReferences | POST /resolutions | items:view; none for public | up to 200 IDs or identifiers, asOf → per-entry result, including merged, split, retired |
-| validateSelection | POST /selections/validation | items:view; none for public | up to 200 of reference or item, selections, quantity, unit, purpose → per entry: usable, reasons, pinned reference, descriptor and trade identifiers, unit and increments, tracking, packaging, holds |
+| validateSelection | POST /selections/validation | items:view; none for public | up to 200 of reference or item, selections, quantity, unit, purpose → per entry: usable, reasons, pinned reference, descriptor and trade identifiers, unit, increments and unit conversions, physical or virtual classification, tracking and expiry requirement, packaging, kit or bundle components, holds |
 | convertQuantity; listUnits | POST /conversions; GET /units | items:view; units need sign-in only | quantity, units, item, rounding → exact result; register |
 | evaluateConfiguration | POST /items/:id/configurations | items:view; none for public | partial selections → allowed values, errors, configurationKey |
 | createItem; createDraft; editDraft; discardDraft | POST /items; POST /items/:id/drafts; PATCH, DELETE /items/:id/draft | items:edit; engineering content also engineering:edit | content, distinct reason → item or draft with findings |
@@ -324,7 +326,7 @@ Paths are relative to `/api/product/v1`; permissions omit the `product.` prefix.
 | submitProposal; amendProposal; withdrawProposal | POST /proposals; PATCH /proposals/:id; POST …/withdrawal | proposals:submit | request reference and content → proposal |
 | listProposals; getProposal | GET /proposals; /proposals/:id | proposals:decide, or own with proposals:submit | → page; status |
 | decideProposal | POST /proposals/:id/decision | proposals:decide | accept, match, request information or reject → result |
-| previewImport; applyImport | POST /imports; POST /imports/:id/application | exchange:import and items:edit | file, mapping → report; job |
+| previewImport; getImport; applyImport | POST /imports; GET /imports/:id; POST /imports/:id/application | exchange:import and items:edit | file, mapping → report; job |
 | startExport; downloadExport | POST /exports; GET /exports/:id/content | exchange:export and view of each selected content | selection, format → job; file |
 | listJobs; getJob; cancelJob | GET /jobs; /jobs/:id; POST /jobs/:id/cancellation | originating permission | → progress, manifest |
 | listSources; saveSource; changeAuthority; publishToSource | GET, PUT /sources/:id; POST …/authority; …/publications | sources:manage; authority also items:approve | binding or selection → state |
@@ -424,6 +426,7 @@ High-risk actions require at least AAL2; critical actions require phishing-resis
 
 | Dependency | Public contract | Applicability | Behaviour when missing or failing |
 |---|---|---|---|
+| IAM Integration | caller-resolution, access-decision-port | Protected operations | Refuse; public reads continue |
 | Authentication; Authorisation | authentication-assertion; access-decision, access-scope-query | Protected operations | Refuse; public reads continue |
 | Identity | standing-query | Scope, sharing, transfer | Refuse changes and new disclosure that need standing |
 | Clock | current-time, temporal-validation | All modes | Refuse writes and as-of-now answers; reads of a pinned revision continue with `time unqualified`, public reads stop |
@@ -475,23 +478,25 @@ The core is framework-independent TypeScript; Nuxt integration is separable. Req
 
 Product declares these settings under `product.` to Configuration. Precedence is mandatory legal and security floors, installation limits, tenant, then owning group or catalogue; a narrower scope may only tighten. Changes are authorised, validated together, versioned and audited by Configuration and apply to new operations. Approved revisions and pinned references never change. A missing or invalid setting disables its feature and never loosens a limit. No setting holds a secret; connections belong to Integrations.
 
+Each key is `product.` followed by the name below, in the form Configuration accepts.
+
 | Setting | Type and default | Constraints and scope |
 |---|---|---|
-| approval.independent | boolean, true; false for personal catalogues | Tenant may require it everywhere; safety and legal hold release always independent |
-| approval.procedureRef | reference, none | Group or catalogue; needs Workflow |
-| publication.publicAllowed | boolean, false | Installation, tenant; catalogue must also enable it |
-| sharing.crossTenantAllowed; sharing.installationAllowed | boolean, false | Installation |
-| catalogue.maximumPerGroup | integer, 20 | 1–100; installation, tenant |
-| catalogue.maximumItems | integer, 100,000 | 1–1,000,000; installation, tenant |
-| catalogue.requiredLocales | BCP 47 list, empty | At most 20; catalogue; checked at approval |
-| identifiers.skuPrefix | text, empty | ≤20 safe characters; catalogue |
-| import.maximumRows | integer, 10,000 | 100–100,000; installation |
-| sources.maximumStalenessSeconds | integer, 86,400 | 60–2,592,000; binding |
-| sources.autoApprove | boolean, false | Authoritative binding only |
-| public.maximumAgeSeconds | integer, 60 | 0–300; catalogue |
-| retention.retiredDays | integer, 3,653 | 365–36,525; tenant; qualified rules must confirm before production |
-| retention.workingDays | integer, 365 | 30–2,192; tenant |
-| evidence.maximumBacklog | integer, 10,000 | 100–1,000,000; installation |
+| approval-independent | boolean, no declared default; absent means false for a personal catalogue, otherwise true | Tenant may require it everywhere; safety and legal hold release always independent |
+| approval-procedure-ref | reference, none | Group or catalogue; needs Workflow |
+| publication-public-allowed | boolean, false | Installation, tenant; catalogue must also enable it |
+| sharing-cross-tenant-allowed; sharing-installation-allowed | boolean, false | Installation |
+| catalogue-maximum-per-group | integer, 20 | 1–100; installation, tenant |
+| catalogue-maximum-items | integer, 100,000 | 1–1,000,000; installation, tenant |
+| catalogue-required-locales | BCP 47 list, empty | At most 20; catalogue; checked at approval |
+| identifiers-sku-prefix | text, empty | ≤20 safe characters; catalogue |
+| import-maximum-rows | integer, 10,000 | 100–100,000; installation |
+| sources-maximum-staleness-seconds | integer, 86,400 | 60–2,592,000; binding |
+| sources-auto-approve | boolean, false | Authoritative binding only |
+| public-maximum-age-seconds | integer, 60 | 0–300; catalogue |
+| retention-retired-days | integer, 3,653 | 365–36,525; tenant; qualified rules must confirm before production |
+| retention-working-days | integer, 365 | 30–2,192; tenant |
+| evidence-maximum-backlog | integer, 10,000 | 100–1,000,000; installation |
 
 ## 6. Presentation, help and internationalisation
 

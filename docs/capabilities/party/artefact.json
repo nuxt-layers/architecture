@@ -206,10 +206,9 @@
     {
       "id": "identity",
       "interface": "directory-query",
-      "optional": true,
-      "scope": "Register names in presentation",
-      "rationale": "Register names in presentation",
-      "absenceMode": "Neutral register labels."
+      "optional": false,
+      "scope": "Group and tenant facts and register names",
+      "rationale": "Group and tenant facts and register names"
     },
     {
       "id": "authentication",
@@ -218,6 +217,22 @@
       "scope": "Remote consumers and unattended work",
       "rationale": "Remote consumers and unattended work",
       "absenceMode": "No remote service calls or unattended work."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Optional presentation",
+      "rationale": "Optional presentation",
+      "absenceMode": "Headless use; no Party screens or components."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Optional presentation",
+      "rationale": "Optional presentation",
+      "absenceMode": "Headless use; no Party screens or components."
     },
     {
       "id": "logging",
@@ -289,7 +304,7 @@
       "optional": true,
       "scope": "Link invitations and notices",
       "rationale": "Link invitations and notices",
-      "absenceMode": "No invitations or notices; evidence linking and review queues remain."
+      "absenceMode": "No notices; review queues remain."
     },
     {
       "id": "workflow",

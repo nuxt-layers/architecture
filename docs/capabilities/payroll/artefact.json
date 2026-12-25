@@ -306,6 +306,13 @@
     },
     {
       "id": "workflow",
+      "interface": "approval-case",
+      "optional": true,
+      "rationale": "Request a governed procedure for a payroll action.",
+      "absenceMode": "Actions subject to a procedure are held."
+    },
+    {
+      "id": "workflow",
       "interface": "approval-outcome",
       "optional": true,
       "rationale": "Governed procedures.",
@@ -338,6 +345,22 @@
       "optional": true,
       "rationale": "Diagnostics.",
       "absenceMode": "The host diagnostic sink is used."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Optional presentation",
+      "rationale": "Optional presentation",
+      "absenceMode": "Headless unaffected; the optional screens are unavailable."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Optional presentation",
+      "rationale": "Optional presentation",
+      "absenceMode": "Headless unaffected; no unthemed workspace."
     }
   ],
   "relationships": [

@@ -65,13 +65,15 @@ Names, identifiers, addresses, contact points, legal form, registered status, re
 | merged | Alias of a surviving party (§2.6). May return only through split |
 | erased | Terminal tombstone holding ID, register and erasure time |
 
+A party is usable for new business only while active. A reference to a merged party resolves to its survivor and reports the survivor's status.
+
 Deletion means erasure (§2.9). The creator of a record made in error may discard it within 24 hours if no consumer has resolved or read it and nobody else has changed it. Discard erases it in the same way.
 
 ### 2.3 Identifiers, addresses and contacts (PTY-03)
 
 An identifier has a scheme, value and, where the scheme requires, a jurisdiction. The scheme catalogue is declarative and versioned: code, label, party kinds, jurisdiction rule, normalisation, syntax and check-digit rules, classification and whether a verified value must be unique within a register. Ship at least company and charity registration, VAT and other business tax numbers, LEI (ISO 17442), electronic-invoicing endpoint (ISO 6523 scheme), D-U-N-S and a consumer-specific reference. Hosts may add schemes but cannot weaken a shipped scheme's classification.
 
-Valid syntax never means a true identifier. Personal tax and social-security numbers are restricted, accepted only when `restrictedIdentifiers.enabled` and a recorded purpose requires them. Passport, driving licence and national identity document numbers, biometrics, dates of birth, payment data and special-category data are refused; eligibility questions go to Verification.
+A verified company or charity registration, VAT number, LEI or D-U-N-S number is unique within a register; the other shipped schemes are not. Valid syntax never means a true identifier. Personal tax and social-security numbers are restricted, accepted only when `restrictedIdentifiers.enabled` and a recorded purpose requires them. Passport, driving licence and national identity document numbers, biometrics, dates of birth, payment data and special-category data are refused; eligibility questions go to Verification.
 
 Addresses have a purpose (registered, principal, trading, billing, delivery, correspondence or residential), ISO 3166 country and country-appropriate components. A person's residential address is restricted. Contact points are email, telephone (E.164), web or electronic address, each with a purpose. Store them only where the recording register has a purpose and no existing owner supplies the fact: for a linked account holder, consumers use Profile's disclosure instead. Recording a contact point is not permission to market or evidence that it reaches the party.
 
@@ -105,6 +107,10 @@ A representation check names the represented party, the representative (a party,
 - `not-supported`: no mandate covers the action, instant or amount, or it is withdrawn or ended;
 - `indeterminate`: evidence is disputed, stale or below the required qualification, currency cannot be compared, the party is restricted or ceased, or a required source cannot be confirmed.
 
+A check may also name the resource concerned. Mandates are not limited to particular resources, so the resource is recorded with the result and never widens it. The joint actors still required are the mandate's number less the representative named; where several mandates qualify, the one needing fewest applies. A check is `indeterminate`, never `supported`, where the only otherwise qualifying mandates have a monetary limit and no amount is given, or carry territorial or textual conditions, which Party cannot evaluate. The conditions are returned for the consumer to judge.
+
+Any mandate that meets every condition gives `supported`. Otherwise the result is `indeterminate` if a mandate covering the action is blocked only by a reason for indeterminacy, and `not-supported` if not.
+
 Action codes match exactly; there are no wildcards. The result is evidence for the consumer's decision, not permission, a signature or proof of legal capacity. The consumer collects any joint acceptance.
 
 ### 2.6 Duplicates, merge and split (PTY-06)
@@ -128,11 +134,13 @@ A link states that a person party corresponds to an Identity principal, or an or
 
 A person link is made by qualified linking evidence from Identity or Verification, or by invitation: an officer invites one recorded contact point; the single-use invitation expires after seven days; the authenticated recipient accepts; and a second officer action confirms the link after reviewing who accepted. Group or tenant links require acceptance by a current owner of that group or tenant, confirmed through Identity. States are proposed → accepted → active, with rejected, expired, suspended and revoked outcomes. Either side may revoke. Revocation ends self-access immediately and changes nothing else.
 
+Invitations are delivered to an email or telephone contact through Party's own delivery contract, which the host meets with a transactional message provider; Notifications admits no raw address. A person invited, or a group or tenant owner, can list the links awaiting their acceptance.
+
 A linked person may view the record's names, their own non-restricted identifiers, addresses and contacts, the register's configured privacy contact and purpose statement, and submit a correction proposal. They do not see internal evidence, review rationale, duplicates, other parties or third parties' mandates. A proposal is pending, accepted, partly accepted, rejected or withdrawn; only an officer's decision changes the record. Accountless people exercise rights through Privacy, which calls Party's rights operations.
 
 ### 2.8 External registries and exchange (PTY-08)
 
-Registry lookup is optional and uses adapters connected through Integrations. A lookup returns attributed candidates and stores nothing. Applying a chosen result creates assertions with its source, observation time and qualification. A binding lets Party refresh a record on demand or on schedule. Differences never overwrite local values: they create a successor proposal for review, or add contradicting evidence. A source may be approved as authoritative for named fields, in which case its current values are applied as verified successors automatically and history is preserved. Report unavailable, not found and dissolved distinctly. No particular provider is required.
+Registry lookup is optional and uses adapters connected through Integrations. Party defines the versioned registry operation and schemas that such a connector declares. A lookup returns attributed candidates and stores nothing. Applying a chosen result creates assertions with its source, observation time and qualification. A binding lets Party refresh a record on demand or on schedule. Differences never overwrite local values: they create a successor proposal for review, or add contradicting evidence. A source may be approved as authoritative for named fields, in which case its current values are applied as verified successors automatically and history is preserved. Report unavailable, not found and dissolved distinctly. No particular provider is required.
 
 Import accepts UTF-8 CSV with declared column mapping, or JSON format `nuxt-layers.party` version 1, up to 10,000 rows or 10 MiB. Validation is a dry run returning per-row creates, matches by source reference, possible duplicates and errors, and a digest. Commit applies only that validated digest within 24 hours, then deletes staged rows. Rows commit independently and report created, unchanged, updated (only by matching source reference and expected revision), rejected or unknown. Imported facts are declared, whatever the file claims; qualification, mandates and account links are never imported as active.
 
@@ -213,11 +221,13 @@ All operations are asynchronous typed server operations taking a trusted caller 
 
 A **PartyRef** is `{installationId, partyId}`. It is opaque, survives merge and transfer, and grants nothing.
 
-`getSnapshot` takes a PartyRef, purpose code, requested fields, `asOf`, optional `knownAt` and minimum qualification. Purpose declarations fix the maximum fields: `display` (display name, kind, status), `transaction` (legal and trading names, legal form, standard identifiers, registered or billing address), `invoicing` (transaction fields, tax and electronic-invoicing identifiers, billing contact), `delivery` (names, delivery address and contact), `employment` (legal name, addresses, contacts and permitted restricted identifiers), `contact` and `representation`. A composed consumer may declare a narrower purpose; widening requires host approval and a new purpose revision.
+`getSnapshot` takes a PartyRef, purpose code, requested fields, `asOf`, optional `knownAt` and minimum qualification. Purpose declarations fix the maximum fields: `display` (display name, kind, status), `transaction` (legal and trading names, legal form, standard identifiers, registered or billing address), `invoicing` (transaction fields, tax and electronic-invoicing identifiers, billing contact), `delivery` (names, delivery address and contact), `employment` (legal name, addresses, contacts and permitted restricted identifiers), `contact` (display name and contact points) and `representation` (legal names, kind, status and legal form). A composed consumer may declare a narrower purpose; widening requires host approval and a new purpose revision.
 
 It returns current party ID, party revision, `asOf`, `knownAt`, each field with value, qualification and evidence time, and for every requested field not supplied a reason: `absent`, `not-permitted`, `unqualified`, `stale`, `disputed` or `erased`. A SHA-256 digest of the canonical (RFC 8785) content lets the consumer freeze and later check its copy. Party does not store snapshots. Missing data is never replaced by a lower qualification.
 
 Consumers must hold access to the register or record, state a genuine purpose, keep only what their records require, treat `indeterminate` and missing fields as unresolved, and act on change events or the change feed. A service acting for a person gets no more than both may access.
+
+Party also publishes server-side projections of these operations in the shapes consuming artefacts declare, so hosts write no adapters. A projection adds no authority, data or HTTP route.
 
 The party-reference interface supports Qualification as a protected purpose in addition to the existing Subscription-facing facet. A bounded getPartyReference read binds exact party reference, optional asOf, purpose and actual permitted scope. Return party reference, party kind (person or organisation), source standing, current indicator and permitted qualified value references; no raw personal fields, identity inference or awarding authority. Use the native getParty operation and existing access rules; representation, where relevant, is a separate checkRepresentation finding, never an IAM grant. Preserve the existing Subscription facet and its legal scope.
 
@@ -279,6 +289,8 @@ Base path `/api/party/v1`. Permissions omit the `party.` prefix. Every command t
 | listJobs, retryJob, cancelJob | GET /jobs; POST /jobs/:id/retry; POST /jobs/:id/cancel | operations:view; operations:manage | State and control |
 | runDueWork | Server only | operations:manage or bound service identity | §2.11 handler |
 | getReadiness | GET /health | operations:view | Safe dependency and mode status |
+| listMyLinkRequests | GET /me/link-requests | Authenticated invited subject or group or tenant owner | Links awaiting the caller's acceptance |
+| getCatalogue | GET /catalogue | Any Party permission | Identifier schemes, purposes and enabled registry sources |
 
 Success is 200, 201 for creation or 202 for jobs. Errors are RFC 9457 problem details through Error Normalisation: 400 or 422 invalid, 401, 403, 404 for missing or concealed resources, 409 conflict, 413, 429 and 503. No route bypasses a typed operation's validation, authority or approval. Responses containing party data are `Cache-Control: no-store`.
 
@@ -381,9 +393,9 @@ Logging receives `party.log.dependency_failed`, `source_failed`, `job_failed`, `
 
 | Dependency | Public contract | Applicability and behaviour when unavailable |
 |---|---|---|
-| Identity | standing-query | Required: principal, group and tenant facts. Refuse affected action |
+| Identity | standing-query | Required: principal standing. Refuse affected action |
 | Identity | governance-facts | Optional: group and tenant links; unavailable otherwise |
-| Identity | directory-query | Optional: register names in presentation; show a neutral label |
+| Identity | directory-query | Required: group and tenant facts (register owner, tenant and state) and register names. Refuse affected action |
 | Authentication | authentication-assertion | Required: caller and assurance. Refuse |
 | Authentication | service-authentication | Optional: remote consumers and unattended work; otherwise neither |
 | Authorisation | access-decision, access-scope-query | Required: decisions and permitted scope. Fail closed |
@@ -393,23 +405,24 @@ Logging receives `party.log.dependency_failed`, `source_failed`, `job_failed`, `
 | Error Normalisation | normalise-error | Required safe projection; generic fallback |
 | Cryptographic | content-digests, authenticated-encryption | Required: digests and restricted values; never store unprotected |
 | Audit | evidence-intake | Required: §4.4 |
+| UI, Theme Manager | component-library, effective-theme | Optional: required only by the presentation entry; headless use is unaffected |
 | Logging | diagnostic-intake | Optional: host diagnostic sink otherwise |
 | Privacy | disclosure-constraint, retention-coordination | Optional where no constraint applies; a required unknown constraint holds disclosure or disposal |
 | Legal Compliance | qualified-constraint, hold-instruction | As above |
-| Verification | qualified-finding | Optional: no `verified` qualification from findings; review remains |
+| Verification | qualified-finding | Optional: evaluation and status of an existing finding; without it, no `verified` qualification from findings and review remains |
 | Integrations | connection-management, provider-operation | Optional: registry lookup and refresh |
-| Notifications | notice-intake | Optional: without it, no invitations or notices; evidence linking and review queues remain |
+| Notifications | notice-intake | Optional: without it, no notices; review queues remain |
 | Workflow | approval-outcome, procedure-requirement-evidence | Optional: only where a governed procedure applies; hold that action if completion cannot be confirmed |
 | Message Queue | message-handoff | Optional: outbox retained; consumers use listChanges |
 | Scheduler | schedule-registration, occurrence-dispatch | Optional: expiry stays correct on read; operator runs due work |
 
 Profile, Order, Invoice, Billing, Employment, Subscription, Membership and other consumers call Party or receive host-supplied facts; Party requires none of them. Help, Search, Reporting and Organisation Console consume contributions. Verification receives Party facts as supplied data and is never called while waiting on Party. Required dependencies are acyclic.
 
-The host supplies a scoped PostgreSQL-compatible connection with separate migration and runtime authority, encryption key references and backup under the infrastructure catalogue. Party owns its schema, migrations and outbox. It needs no other store.
+The host supplies a scoped PostgreSQL-compatible connection with separate migration and runtime authority, encryption key references and backup under the infrastructure catalogue. Party owns its schema, migrations and outbox. It needs no other store. Invitations additionally need a host-supplied transactional message provider; without one there are none, and evidence linking remains.
 
 ### 5.1 Configuration
 
-Declare under `party.` through Configuration. Precedence is register, tenant, installation, default. The installation sets any value it is scoped for; for a setting marked †, a tenant or register may only make the inherited value stricter. Changes apply prospectively with an effective revision and never rewrite history. Invalid values are rejected. Configuration manages approval and history; Party exposes no separate settings store and holds no secrets there.
+Declare under `party.` through Configuration, writing each setting below in Configuration's key form (`personalRegisters.enabled` is declared as `party.personal-registers-enabled`). Precedence is register, tenant, installation, default. The installation sets any value it is scoped for; for a setting marked †, a tenant or register may only make the inherited value stricter. Changes apply prospectively with an effective revision and never rewrite history. Invalid values are rejected. Configuration manages approval and history; Party exposes no separate settings store and holds no secrets there.
 
 | Setting | Type and default | Scope and constraint |
 |---|---|---|

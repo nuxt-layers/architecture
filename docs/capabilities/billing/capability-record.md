@@ -272,7 +272,7 @@ Use provider-neutral public ports and the current governing Composition Standard
 | Identity, Authentication, Authorisation | standing-query, governance-facts; authentication-assertion, reauthentication; access-decision | Required | Trusted scope/standing, caller and assurance, current decision; deny on absence |
 | Clock | current-time, calendar-periods, temporal-arithmetic, temporal-validation, time-zone-interpretation | Required | Qualified instants, intervals and rule provenance; block time-dependent effects |
 | Configuration | setting-declaration, effective-settings | Required | Versioned effective values; absent/invalid required values block affected scope |
-| Party | party-reference, representation-evidence | Required attributable operation | Qualified counterparties and representation; hold ambiguous attribution |
+| Party | party-reference, representation-evidence | Required attributable operation | Qualified counterparties from a purpose-limited party reference, and representation checked for the action `billing.act`; Billing assigns billing roles itself. Hold ambiguous attribution |
 | Error Normalisation | normalise-error | Required | Source catalogue and safe outcome; unknown remains qualified |
 | UUID Generator | generate-uuid, validate-uuid | Required | Owned stable identities; refuse unsafe new identities |
 | Audit | evidence-intake, evidence-definition | Required accountable mode | Tier/receipt; enforce required guarantee before effect |

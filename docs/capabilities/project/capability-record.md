@@ -197,6 +197,24 @@ Logging codes project.validation.rejected (INFO), project.authority.denied (WARN
 
 Reporting source exposes permitted project counts by scope/group/state/time, approved baseline count, planned/forecast budget by currency/period, qualified variances, milestone counts and overdue by zone/date, progress coverage/classes, risk/issue severity/status and closure durations (activation to completion UTC), source freshness/watermark and omissions. Filter/group by permitted owner, grouping, project, phase/status, period, currency; aggregate counts only over distinct IDs, prevent double counting members of multiple groupings; no totals across currencies or incompatible coverage. Reporting owns derived report schedules/exports; native dashboard remains usable. Search receives minimised permitted source projections (project code/name, permitted description/status, opaque id/revision, access constraints) and removal/invalidation events; Search owns index, Project reauthorises detail, no direct private access. No published database read interface is needed; bounded typed query contributions suffice. No independent public anonymous API, external callback or public source bytes route applies.
 
+### Composition read facet
+
+An additive, server-only, read-only projection of listProjects for authorised compositions such as Office. It adds no permission, HTTP route, event, stored state or dependency, and changes no existing operation. Project publishes it from its composition and keeps all authority: the actor comes from the trusted event, never from input; project:view and every disclosure rule apply exactly as for the underlying operation; refused, unavailable and unknown are never returned as empty. mine limits results to projects in which the caller holds a role. label is the permitted code and name, due the current forecast or baseline date.
+
+```ts
+type ReadCall<E> = { event: E; scope: { installationId: string; tenantId: string; groupId: string }
+  correlationId: string; deadline: string; signal?: AbortSignal }
+type ReadPage<T> =
+  | { status: 'verified'; items: readonly T[]; nextCursor?: string; asOf: string; revision: string; coverage: 'complete' | 'partial' | 'unknown' }
+  | { status: 'refused' | 'unavailable' | 'unknown'; code: string }
+type PageInput = { cursor?: string; limit: number /* 1–100 */ }
+type ReadItem = { id: string; label: string; status?: string; due?: string; permittedActions: readonly string[] }
+type ProjectFilter = PageInput & { mine: boolean; status?: readonly string[]; dueFrom?: string; dueTo?: string; sort?: 'due' | 'updated' | 'title'; direction?: 'asc' | 'desc' }
+interface ProjectReadFacet<E> {
+  listProjects(c: ReadCall<E>, i: ProjectFilter): Promise<ReadPage<ReadItem>>
+}
+```
+
 ## 4. Roles, permissions and data protection
 
 IAM establishes current actor, account/tenant/organisation context, membership and assurance; Project registers only its domain vocabulary and resource predicates, never roles/policies as IAM grants. Owners, managers, sponsors, contributors and reviewers are duties, not roles with automatic access. IAM can assign permissions to appropriate roles and scopes. Every operation, record, field, list, export, background workload and direct API call is checked server-side; denied/unknown fails closed. Group membership, parent organisation, platform administration or creator identity does not inherit access. Delegation is an explicit IAM decision scoped to resource/action/time and revocable; access checked again on source resolution and pending commit. Role references cannot broaden access.

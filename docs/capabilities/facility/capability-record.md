@@ -177,6 +177,24 @@ Outbox atomic with source commit; Message Queue owns transport, at-least-once de
 
 Diagnostic codes facility.log.validation-failed (warning), import-failed (warning), qualification-unknown (warning), dependency-unavailable (error), authority-denied (warning), concurrency-conflict (info), job-retry (warning), outbox-backlog (error), audit-pending (error), integrity-failed (critical), recovery-failed (critical), unexpected-error (error), lifecycle (info). Prefix applies to each. Include operation, safe code, duration, retry count, opaque correlation and qualified scope; no coordinates, plans, names, credentials or personal details. Logging failure degrades visibility, does not reverse committed state or substitute for Audit. Observability receives scoped readiness, latency/throughput, graph limit hits, closure commit time, outbox lag, unresolved restriction mapping, stale evidence and job metrics; no high-cardinality sensitive labels. Operators use authorised provider views; no unrestricted infrastructure access.
 
+### Composition read facet
+
+An additive, server-only, read-only projection of listSites, listSpaces and listRestrictions for authorised compositions such as Office. It adds no permission, HTTP route, event, stored state or dependency, and changes no existing operation. Facility publishes it from its composition and keeps all authority: the actor comes from the trusted event, never from input; facility.read and facility.restriction.read and every disclosure rule apply exactly as for the underlying operation; refused, unavailable and unknown are never returned as empty. A Site's locationRef associates it with a Location place; a place with no authorised Site contributes nothing and never implies an open or unrestricted space.
+
+```ts
+type ReadCall<E> = { event: E; scope: { installationId: string; tenantId: string; groupId: string }
+  correlationId: string; deadline: string; signal?: AbortSignal }
+type ReadPage<T> =
+  | { status: 'verified'; items: readonly T[]; nextCursor?: string; asOf: string; revision: string; coverage: 'complete' | 'partial' | 'unknown' }
+  | { status: 'refused' | 'unavailable' | 'unknown'; code: string }
+type PageInput = { cursor?: string; limit: number /* 1–100 */ }
+type ReadItem = { id: string; label: string; status?: string; due?: string; permittedActions: readonly string[] }
+interface FacilityReadFacet<E> {
+  listSpaces(c: ReadCall<E>, i: PageInput & { placeRefs: readonly string[] /* 1–50 */ }): Promise<ReadPage<ReadItem & { placeRef: string }>>
+  listRestrictions(c: ReadCall<E>, i: PageInput & { placeRefs: readonly string[] /* 1–50 */ }): Promise<ReadPage<ReadItem & { placeRef: string }>>
+}
+```
+
 ## 4. Roles, permissions and data protection
 
 IAM resolves trusted installation/domain, principal standing, tenant/group context, assurance and resource/action access. Facility registers permissions in §3, scoped to site and narrower resources. Suggested roles are viewer (read, qualify, restriction.read), surveyor/editor (layout.read/edit, evidence.record), competent attester (layout.attest), reviewer (layout.approve, site.approve), publisher (layout.publish), protective operator (restriction.impose), independent release reviewer (restriction.release), steward (site.manage, authority.read/manage, share.manage, evidence.resolve), analyst (report.read, export), operator (operations.read, job.read/manage) and evidence reviewer (evidence.read). Roles are suggestions, never automatic grants; every listed permission is individually assignable. Separate submitter/attester and approving/releasing authority where required; a restriction imposer cannot be the sole release approver. Require current phishing-resistant step-up within 10 minutes for authority/disclosure changes, approvals/publication, release, retirement, sensitive export and recovery, or stricter governing policy. Protective imposition uses current valid scoped authority without unnecessary delay; invalid IAM never grants emergency permission. IAM revocation overrides sessions and cached data. Domain 1 operators have no business data access by default; Domain 2 installation administration and Domain 3 application authority remain distinct. Parent tenant, subscription, group or legal title does not confer privileges. Cross-tenant access requires explicit grant and current authorisation for each target; no inferred membership or implicit privilege inheritance. Anonymous users may see only explicitly published non-sensitive directory summaries through approved host exposure with authorised public scope; no public blueprint, eligibility or protected route. Personal accounts may operate explicitly owned premises within their authorised tenant context, not an unscoped personal store.

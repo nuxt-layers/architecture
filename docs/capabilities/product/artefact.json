@@ -108,6 +108,20 @@
   ],
   "requires": [
     {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "scope": "protected operations",
+      "rationale": "Access decision shape bound to protected operations."
+    },
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "scope": "protected operations",
+      "rationale": "Trusted caller behind protected operations."
+    },
+    {
       "id": "authentication",
       "interface": "authentication-assertion",
       "optional": false,

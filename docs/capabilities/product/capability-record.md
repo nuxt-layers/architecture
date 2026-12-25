@@ -292,7 +292,7 @@ Paths are relative to `/api/product/v1`; permissions omit the `product.` prefix.
 | createCatalogue; updateCatalogue; setCatalogueState | POST /catalogues; PATCH /catalogues/:id; POST …/state | catalogues:manage | header or state → catalogue |
 | offerTransfer; acceptTransfer | POST /catalogues/:id/transfers; POST /transfers/:tid/acceptance | catalogues:manage in each group | target → transfer |
 | listTransfers; declineTransfer; cancelTransfer | GET /transfers; POST /transfers/:tid/decline; …/cancellation | catalogues:manage | → page; state |
-| listStructureElements; saveCategory; saveAttributeDefinition; saveItemTemplate; retireElement | GET /catalogues/:id/schema; PUT …/categories/:x, …/attributes/:x, …/templates/:x; POST …/schema/:x/retirement | catalogues:view; catalogues:manage | definition → element |
+| listStructureElements; saveCategory; saveAttributeDefinition; saveItemTemplate; saveIdentifierScheme; retireElement | GET /catalogues/:id/schema; PUT …/categories/:x, …/attributes/:x, …/templates/:x, …/identifier-schemes/:x; POST …/schema/:x/retirement | catalogues:view; catalogues:manage | definition → element |
 | getDraft; listPendingDrafts | GET /items/:id/draft; /reviews | items:view; engineering content also engineering:view | → draft and findings; review queue page |
 | listItems | GET /items | items:view; none for public | §3.1 filters → page |
 | getItem; getRevision | GET /items/:id; /items/:id/revisions/:rid | items:view; none for public | optional asOf → item or revision |
@@ -326,7 +326,7 @@ Paths are relative to `/api/product/v1`; permissions omit the `product.` prefix.
 | submitProposal; amendProposal; withdrawProposal | POST /proposals; PATCH /proposals/:id; POST …/withdrawal | proposals:submit | request reference and content → proposal |
 | listProposals; getProposal | GET /proposals; /proposals/:id | proposals:decide, or own with proposals:submit | → page; status |
 | decideProposal | POST /proposals/:id/decision | proposals:decide | accept, match, request information or reject → result |
-| previewImport; applyImport | POST /imports; POST /imports/:id/application | exchange:import and items:edit | file, mapping → report; job |
+| previewImport; getImport; applyImport | POST /imports; GET /imports/:id; POST /imports/:id/application | exchange:import and items:edit | file, mapping → report; job |
 | startExport; downloadExport | POST /exports; GET /exports/:id/content | exchange:export and view of each selected content | selection, format → job; file |
 | listJobs; getJob; cancelJob | GET /jobs; /jobs/:id; POST /jobs/:id/cancellation | originating permission | → progress, manifest |
 | listSources; saveSource; changeAuthority; publishToSource | GET, PUT /sources/:id; POST …/authority; …/publications | sources:manage; authority also items:approve | binding or selection → state |
@@ -426,6 +426,7 @@ High-risk actions require at least AAL2; critical actions require phishing-resis
 
 | Dependency | Public contract | Applicability | Behaviour when missing or failing |
 |---|---|---|---|
+| IAM Integration | caller-resolution, access-decision-port | Protected operations | Refuse; public reads continue |
 | Authentication; Authorisation | authentication-assertion; access-decision, access-scope-query | Protected operations | Refuse; public reads continue |
 | Identity | standing-query | Scope, sharing, transfer | Refuse changes and new disclosure that need standing |
 | Clock | current-time, temporal-validation | All modes | Refuse writes and as-of-now answers; reads of a pinned revision continue with `time unqualified`, public reads stop |

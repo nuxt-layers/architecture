@@ -179,7 +179,7 @@ The host must carry the resolved scope with the request, treat it as a restricti
 
 ### 2.8 Commands, concurrency and lifecycle events (SH-06)
 
-Every command carries a command identifier and, when changing a record, its expected revision. Repeating an identical command returns the original result; reuse with different input is refused. Reservation uniqueness is enforced in the store, so of two concurrent proofs one reserves and the other contests. Checks and observations carry the claim revision and are discarded if stale. Each committed change updates the record, history, routing generation and outbox together. External calls never occur inside a transaction. An interrupted command is either committed or not; its result can be queried.
+Every command carries a command identifier and, when changing a record, its expected revision. Repeating an identical command returns the original result; reuse with different input is refused. A one-time secret is never disclosed again: a repeated transfer offer returns the offer without its code, and the holder cancels and makes a new offer if the code was lost. Reservation uniqueness is enforced in the store, so of two concurrent proofs one reserves and the other contests. Checks and observations carry the claim revision and are discarded if stale. Each committed change updates the record, history, routing generation and outbox together. External calls never occur inside a transaction. An interrupted command is either committed or not; its result can be queried.
 
 Identity lifecycle facts are applied idempotently: suspension places `scope-suspended`; restoration lifts it; tenant closure, group dissolution or account deletion stops resolution at once, then releases the scope's names and archives its sites. A group moved to another tenant is held until its sites are transferred. Because events can be lost, reconcile the standing of every scope with a resolving name at least every 15 minutes. During an Identity outage existing bindings keep resolving and changes are refused.
 
@@ -270,7 +270,7 @@ HTTP base is `/api/site-hosting`. Permissions are prefixed `site-hosting.`. Chan
 | listTransfers | GET /transfers | domains:transfer | scope, page → own offers and redemptions |
 | getCommandResult | GET /commands/:commandId | Original caller, or the view permission for the record | ID → CommandResult |
 | importDomains | POST /imports | domains:manage | siteId, names, preview flag → per-name pending claim or refusal; never imports proof |
-| exportDomains | POST /exports | data:export | scope, filters → versioned JSON of sites, domains and history; no tokens or codes |
+| exportDomains | POST /exports | data:export | scope, filters, format → versioned JSON or CSV (formula-injection safe) of sites, domains and history, with as-of time, completeness and limitations; no tokens or codes |
 | getHostingSummary | GET /reports/summary | reports:view | scope, period → §3.5 measures |
 | listPlatformDomainPolicy | GET /installation/platform-domains | platform-domains:manage | page → PlatformDomain records and allocation counts |
 | savePlatformDomain | PUT /installation/platform-domains/:baseName | platform-domains:manage | PlatformDomain → record; disabling stops new allocations only |
@@ -450,7 +450,7 @@ Prefer Node's `dns`, `URL` and `crypto` facilities, with [tldts](../../../RESOUR
 
 ### 5.3 Configuration
 
-Declare these settings under `site-hosting.`. Installation values need Configuration authority at installation scope; where marked T, a tenant may only make them stricter. Effective values are captured when an operation starts; shorter periods and lower limits apply to later work and never silently delete bindings.
+Declare these settings under `site-hosting.`. The names below identify each setting's meaning; the public contract gives the registered keys in Configuration's key form. Installation values need Configuration authority at installation scope; where marked T, a tenant may only make them stricter. Effective values are captured when an operation starts; shorter periods and lower limits apply to later work and never silently delete bindings.
 
 | Setting | Default and range | Scope |
 |---|---|---|

@@ -209,6 +209,24 @@ Task handlers: due-start, due-terms, due-end, offer-expiry, probation/eligibilit
 
 Native report source: headcount distinct engagement/worker counts (label distinction), FTE contracted/occupied, establishment approved/reserved/available/deficit, starters/leavers, turnover numerator/average headcount with stated period and zero-denominator unavailable, leave credited/used/reserved/remaining by unit, due probation/eligibility/notice, pending handoffs and stale provider coverage. Dimensions employer, authorised organisation/position, category, status, period, scheme/unit; pay measures require pay.read and qualified currency, never sum unlike currencies without authorised conversion. Suppress small cohorts per Privacy policy, no cross-tenant aggregation without explicit authority. Reporting owns cross-domain reporting; native queries/CSV/JSON remain available without it. Source read includes effective and observed time, revision, freshness, coverage and limitations. Optional Search contribution only permitted operational metadata and opaque reference, scope/visibility/revision/withdrawal; no general index of workforce names, pay or cases, recheck current source disclosure before retrieval. Native scoped search works without Search. Caching optional only non-sensitive reference metadata keyed installation/tenant/employer/revision/visibility with max 60 seconds, invalidate on change/revocation; no cached current access, legal eligibility, balance or capacity authority; bypass failed cache. No published database read interface initially: protected typed projections suffice.
 
+### Composition read facet
+
+An additive, server-only, read-only projection of listAssignments for authorised compositions such as Office. It adds no permission, HTTP route, event, stored state or dependency, and changes no existing operation. Employment publishes it from its composition and keeps all authority: the actor comes from the trusted event, never from input; employment.read and every disclosure rule apply exactly as for the underlying operation; refused, unavailable and unknown are never returned as empty. Employment resolves the group to its own employer or unit association and refuses where none exists. subjectId is the Identity identity of the worker, returned only where that association is verified.
+
+```ts
+type ReadCall<E> = { event: E; scope: { installationId: string; tenantId: string; groupId: string }
+  correlationId: string; deadline: string; signal?: AbortSignal }
+type ReadPage<T> =
+  | { status: 'verified'; items: readonly T[]; nextCursor?: string; asOf: string; revision: string; coverage: 'complete' | 'partial' | 'unknown' }
+  | { status: 'refused' | 'unavailable' | 'unknown'; code: string }
+type PageInput = { cursor?: string; limit: number /* 1–100 */ }
+type ReadItem = { id: string; label: string; status?: string; due?: string; permittedActions: readonly string[] }
+type AssignmentSummary = ReadItem & { subjectId: string; positionId?: string; from: string; until?: string }
+interface EmploymentReadFacet<E> {
+  listAssignments(c: ReadCall<E>, i: PageInput & { subjectIds: readonly string[] /* 1–100 */ }): Promise<ReadPage<AssignmentSummary>>
+}
+```
+
 ## 4. Roles, permissions and data protection
 
 Every permission has namespace employment. Roles are illustrative assignments through IAM, not hard-coded grants. Resource scope is installation, tenant, employer and organisation/engagement as appropriate; verify current access and Party representation independently. Self-service permits only the verified worker's own permitted fields/requests, not other staff or all records sharing their Party reference. Line managers are limited to explicit current assignments, minimum staffing/absence facts; HR manages delegated employment scope; payroll service gets pay basis only; compliance reviewers have separately granted evidence and rights access; operators see redacted health, not personnel. Tenant owner, payer, platform operator, parent tenant or manager title never implies data authority. Cross-tenant transfer uses separate source and target authorisation and qualified minimal handover, no global lookup. Public access not applicable: all employment information is protected, including directory existence. Accountless workers may receive authorised rights/assent assistance through verified employer channels, never a public CRUD route.

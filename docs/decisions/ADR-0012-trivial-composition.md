@@ -81,11 +81,13 @@ Verify actual composed applications against accepted development revisions. Meas
 
 ### 6. A self-contained consumer contract
 
-Every capability has a root `CONTRACT.md`, regardless of framework. It is the shortest complete public integration description. A consumer MUST be able to install, configure, compose and use the capability from that document alone, without private source or other documents. No fixed line limit applies. Exclude repetition, private design and history, not information needed for correct use.
+Every independently consumable artefact has a root `CONTRACT.md`, regardless of type or framework. It is the shortest complete public integration description. A consumer MUST be able to install, configure, compose and use the artefact from that document alone, without private source or other documents. No fixed line limit applies. Exclude repetition, private design and history, not information needed for correct use. It is derived from the conceptual design under [Design and contract](../artefact-definition.md#design-and-contract) and does not copy the design's purpose discussion, rationale or acceptance criteria.
+
+Give concrete definitions a consumer can build against: signatures and types, a composition or usage example for each supported mode, and enough stated behaviour to write a conforming test substitute.
 
 Publish the public contract before implementation where needed to enable independent provider and consumer development, composition design and contract-conformant test doubles. A target contract specifies intended public behaviour completely, without claiming that implementation, release or verified behaviour exists. Its opening status table identifies it as a target contract, uses a pre-release contract version (for example `1.0.0-target`) and states the absence of implementation, release and verification as applicable to the actual state. Keep lifecycle status in that table alone. A target contract is not an accepted operational dependency or evidence of compatibility. Reconcile it with the accepted implementation and record the implemented contract version when implementation is accepted. Do not invent provider interfaces where no published contract exists; identify unresolved dependencies explicitly.
 
-Use these sections in order after any opening status table; mark presentation sections not applicable where no screens exist:
+Use these sections in order after any opening status table; mark a section not applicable where it does not apply:
 
 | Section | Holds |
 |---|---|
@@ -94,7 +96,7 @@ Use these sections in order after any opening status table; mark presentation se
 | Host passes | What the host must supply, in the shared shapes of decision 2, and nothing with a default |
 | Client and server functions | Those screens and other capabilities call, with inputs, outputs and error codes |
 | Permissions | Each permission it asks about, with its risk and effect |
-| Screens | Its presentation part, if any: pages, paths, message keys, and how to switch it off |
+| Screens | Its presentation part, if any: pages, embeddable components with their properties, events and slots, paths, message keys, and how to switch it off |
 | Headless surface | What any screen must still do (ADR-0009) |
 | You will hit this | Rules a host would otherwise discover by failing: identifier formats, name patterns, what needs a second person or step-up |
 

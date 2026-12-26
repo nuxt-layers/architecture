@@ -194,7 +194,7 @@ Section 7 states artefact-specific conditions for G2 implementation completion, 
 
 ### Target contract acceptance
 
-For an independently consumable artefact, the project owner accepts the target `CONTRACT.md` before implementation starts ([CONTRIBUTING](../CONTRIBUTING.md#four-acceptance-gates)). Check that:
+For an independently consumable artefact, derive the initial target `CONTRACT.md` from the G1-accepted conceptual design before implementation. Routine contract derivation within the explicitly authorised design and scope may proceed with code, tests and mock data in one coherent Phase 1 assignment. The project owner accepts the target contract before G2 completion; this does not require a separate pre-implementation approval interaction for routine details. Material changes to public behaviour, compatibility, responsibilities, dependencies or design require owner resolution before the implementation relies on them. A previously accepted contract remains authoritative unless an approved change supersedes it. Apply the [development protocol](../CONTRIBUTING.md#four-acceptance-gates). Check that:
 
 1. every public operation in the design has a signature, and every signature traces to a design operation;
 2. every remotely usable operation has its method and path or protocol mapping, and no other route exists;

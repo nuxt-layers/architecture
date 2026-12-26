@@ -187,7 +187,7 @@ Declarative specialisation may use validated, published extension points without
 
 ## 7. Testing
 
-Apply the [Common Engineering Standard's test specification and verification requirements](engineering-standard.md#test-specification-and-verification) before implementation. This section defines capability-specific acceptance evidence.
+Apply the [Common Engineering Standard's contract-led development, test specification and verification requirements](engineering-standard.md#test-specification-and-verification). Prepare the capability's contract, codebase, test suite and applicable mock dataset as a coherent Phase 1 candidate before local verification. This section defines capability-specific acceptance evidence.
 
 Apply the [four acceptance gates](../../CONTRIBUTING.md#four-acceptance-gates). G2 requires a complete implementation and prepared verification, not a test pass inferred from code. G3 requires independent evidence of the implemented contract, owned rules, security boundaries, dependency integration and public consumption. A reference or operational host consumes independently accepted artefacts at G4 under the Composition Standard. Isolated candidate verification under the development protocol does not establish either gate in advance.
 

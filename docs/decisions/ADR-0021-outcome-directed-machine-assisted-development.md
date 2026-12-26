@@ -14,6 +14,14 @@ The project owner establishes intended functionality and accepts conceptual desi
 
 Use the existing requirement-to-evidence mapping from G1 through G4 to preserve intent, including the precise governing and design revisions, public behaviour, implementation location and verification. Canonical machine-readable contracts and conformance evidence constrain interface interpretation under the Information architecture. Split implementation work at meaningful responsibility boundaries where it improves understanding or verification, not by fixed code size, model capability or number of interactions. Complete the approved cohesive scope without unnecessary handovers.
 
+### Artefact-first delivery
+
+Use the [two-phase development sequence](../../CONTRIBUTING.md#two-phase-development-and-delivery). Phase 1 delivers one independently consumable artefact from an accepted conceptual design: derive the initial public contract, prepare the codebase, prepare the test suite and prepare its mock dataset, deliver the coherent candidate through the protected-branch workflow, then support the owner's consolidated local verification and defect-resolution cycle and G2/G3 acceptance. Routine contract derivation is authorised by the approved scope; formal target-contract acceptance is required at G2 completion. Resolve material contract or design decisions with the owner before implementing them.
+
+The governing design and contract determine the expected behaviour. Test assertions and fixture expectations remain independent of implementation output. The default preparation sequence is contract-led, not a prescribed test-first process; earlier test design is permitted. No separate PR, interaction or execution step is required between contract, code, test suite and mock-data preparation.
+
+Phase 2 establishes the host application test platform and integrates the selected independently accepted artefacts for G4. A minimal independent consumer or conforming provider needed for G3 remains within Phase 1. G4 is not a prerequisite to Phase 1 completion; it remains mandatory where applicable. Explicitly authorised candidate delivery to protected `master` for local verification does not imply any gate acceptance, dependency adoption or release. Do not weaken mandatory quality, security, provider or merge controls to deliver sooner. If a required pre-merge check or generated deliverable needs owner/CI execution, deliver the exact candidate branch for that execution first.
+
 ### Governing principles
 
 | Ref | Principle |
@@ -42,6 +50,7 @@ Use the existing requirement-to-evidence mapping from G1 through G4 to preserve 
 | ODE-10 | Preserve objective, decisions and implementation state across commits, PRs and conversational transitions. |
 | ODE-11 | Assess completion against explicit outcome-based acceptance criteria. |
 | ODE-12 | Assess and report conceptual design acceptance, implementation completion, independent artefact acceptance and integrated application acceptance separately under the [four acceptance gates](../../CONTRIBUTING.md#four-acceptance-gates). Do not infer a later gate, production readiness or release from an earlier gate. |
+| ODE-13 | Deliver the coherent contract, codebase, tests and required mock data in a single Phase 1 preparation assignment wherever practicable. Provide one reproducible local verification handover; consolidate defects and preserve independent acceptance evidence. Defer host integration to separately authorised Phase 2. |
 
 ### Execution control loop
 
